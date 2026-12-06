@@ -844,8 +844,10 @@ async function route(req, env) {
       if (!["bKash", "Nagad", "Rocket"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 10000000) {
         return json({ error: "সঠিক Withdrawal তথ্য দিন" }, 400);
       }
-      const minWithdrawSetting = await env.DB.prepare("SELECT value FROM settings WHERE key='minimum_withdraw_amount'").first();
-      const minimumWithdrawAmount = Math.max(1,Math.min(10000000,Number(minWithdrawSetting?.value)||100));
+      const methodKey=methodName==='bKash'?'bkash':methodName==='Nagad'?'nagad':'rocket';
+      const minWithdrawSetting = await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind("minimum_withdraw_amount_"+methodKey).first();
+      const legacyMinWithdrawSetting = await env.DB.prepare("SELECT value FROM settings WHERE key='minimum_withdraw_amount'").first();
+      const minimumWithdrawAmount = Math.max(1,Math.min(10000000,Number(minWithdrawSetting?.value)||Number(legacyMinWithdrawSetting?.value)||100));
       if (amount < minimumWithdrawAmount) return json({error:"সর্বনিম্ন Withdrawal Amount "+minimumWithdrawAmount+" টাকা।"} ,400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       try {
@@ -1039,7 +1041,7 @@ async function route(req, env) {
 
     if (p === "/api/support-settings" && method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount')"
+        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket')"
       ).all();
       const values = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
       const image = String(values.support_telegram_image_url || "");
@@ -1086,7 +1088,13 @@ async function route(req, env) {
         },
         deposit_content: parseDepositContent(values.deposit_content),
         withdraw_content: parseWithdrawContent(values.withdraw_content),
-        minimum_withdraw_amount: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount)||100))
+        minimum_withdraw_amount: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount)||100)),
+        withdrawal_limits: {
+          bkash: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount_bkash)||Number(values.minimum_withdraw_amount)||100)),
+          nagad: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount_nagad)||Number(values.minimum_withdraw_amount)||100)),
+          rocket: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount_rocket)||Number(values.minimum_withdraw_amount)||100))
+        },
+        withdraw_amount_placeholder: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80)
       });
     }
 
