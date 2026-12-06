@@ -1665,3 +1665,123 @@ body{background:#063b39}
 .aviator-loading-brand{display:inline-flex;flex-direction:column;align-items:center;color:#fff;font-size:clamp(25px,7vw,38px);font-weight:800;letter-spacing:1.8px;line-height:1.2;white-space:nowrap}
 .aviator-loading-line{display:block;width:100%;height:2px;margin-top:9px;background:#e50914;transform:scaleX(1);transform-origin:center;animation:aviatorLineShrink 1s linear forwards}
 @keyframes aviatorLineShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+
+
+/* GB444 APK resource conversion — web-safe UI motion and layered surfaces.
+   Converted from the supplied Android layouts/animation resources.
+   TK777 branding, API, wallet, games and existing page structure stay intact. */
+:root{
+  --apk-ink:#071a20;
+  --apk-deep:#0a2b30;
+  --apk-glass:rgba(9,35,39,.82);
+  --apk-line:rgba(116,222,190,.22);
+  --apk-gold:#f4c64f;
+  --apk-glow:rgba(38,218,173,.18);
+}
+html{scroll-behavior:smooth}
+body{
+  background-image:
+    radial-gradient(ellipse at 50% -12%,rgba(35,154,128,.18),transparent 48%),
+    linear-gradient(180deg,#073532 0%,#052b2b 52%,#041f25 100%);
+  background-attachment:fixed;
+}
+.shell{
+  isolation:isolate;
+  box-shadow:0 0 42px rgba(0,0,0,.24);
+}
+.top{
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  background:linear-gradient(105deg,rgba(5,57,54,.96),rgba(10,73,66,.93));
+}
+.hero,.card,.cat,.game,.balance-panel,.notice{
+  box-shadow:0 7px 22px rgba(0,14,17,.16),inset 0 1px rgba(255,255,255,.035);
+}
+.hero{
+  overflow:hidden;
+  isolation:isolate;
+}
+.hero:before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.07) 48%,transparent 72%);
+  transform:translateX(-110%);
+  animation:apk-sheen 7s ease-in-out infinite;
+}
+.game,.cat,.quick button,.tabs button,.bottom button,.admin-nav button{
+  transition:transform .18s ease,filter .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.game:active,.cat:active,.quick button:active,.tabs button:active{
+  transform:scale(.975);
+  filter:brightness(1.12);
+}
+.game:hover,.cat:hover{
+  border-color:rgba(246,207,94,.62);
+  box-shadow:0 8px 24px rgba(0,0,0,.25),0 0 16px var(--apk-glow);
+}
+.card{
+  border-radius:14px;
+  border-color:var(--apk-line);
+  background:linear-gradient(145deg,rgba(12,73,66,.96),rgba(7,48,48,.98));
+}
+.field{
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.field:focus{
+  outline:none;
+  border-color:#4ad9b6;
+  box-shadow:0 0 0 3px rgba(74,217,182,.14);
+  background:#073536;
+}
+button{
+  -webkit-tap-highlight-color:transparent;
+  transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+button:active{transform:translateY(1px) scale(.985);filter:brightness(1.08)}
+.primary{
+  box-shadow:0 5px 14px rgba(215,158,37,.16),inset 0 1px rgba(255,255,255,.28);
+}
+.bottom{
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:0 -8px 28px rgba(0,0,0,.2);
+}
+.toast{
+  animation:apk-toast-in .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.page,.card,.game-screen{
+  animation:apk-fade-in .24s ease-out both;
+}
+.modal,.dialog,.popup,.avatar-picker{
+  animation:apk-popup-in .24s cubic-bezier(.16,1,.3,1) both;
+  transform-origin:center bottom;
+}
+.bottom-sheet,.sheet-panel{
+  animation:apk-sheet-in .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.loading,.loading-overlay,.spinner-overlay{
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+@keyframes apk-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes apk-popup-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes apk-sheet-in{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:translateY(0)}}
+@keyframes apk-toast-in{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes apk-sheen{0%,65%,100%{transform:translateX(-110%)}82%{transform:translateX(110%)}}
+@keyframes apk-ring{to{transform:rotate(360deg)}}
+@keyframes apk-success-pop{0%{opacity:0;transform:scale(.65)}75%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes apk-error-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.success-icon,.result-success{animation:apk-success-pop .38s cubic-bezier(.2,.9,.3,1.3) both}
+.error-message,.result-error{animation:apk-error-shake .28s ease both}
+.spinner,.loading-spinner{
+  animation:apk-ring .8s linear infinite;
+}
+@media(max-width:520px){
+  .shell{box-shadow:none}
+  .card{border-radius:12px}
+  .hero{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
