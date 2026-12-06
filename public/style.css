@@ -1799,3 +1799,102 @@ body{background:#063b39}
   .brand,.brand::after{animation:none}
 }
 
+/* TK777 emerald-and-gold VIP header identity */
+.brand{
+  display:flex;align-items:center;gap:7px;position:relative;
+  font-size:inherit;letter-spacing:0;line-height:1;filter:none;
+  animation:none;
+}
+.brand-mark{
+  width:34px;height:36px;flex:0 0 34px;display:grid;place-items:center;
+  position:relative;border:1.5px solid #ffe58a;border-radius:10px 10px 13px 13px;
+  color:#fff1a0;font-size:23px;line-height:1;
+  background:linear-gradient(145deg,#38d6a0 0%,#08795f 42%,#064338 100%);
+  text-shadow:0 1px 0 #a96b12,0 2px 0 #75420a,0 0 8px #ffe66a;
+  box-shadow:0 2px 0 #67400e,0 0 9px #f6c94b88,inset 0 1px 5px #ffffff70;
+  animation:tk777VipMarkGlow 2.5s ease-in-out infinite;
+}
+.brand-mark::after{
+  content:"VIP";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
+  padding:1px 4px;border-radius:5px;background:linear-gradient(90deg,#fff0a1,#e4a82e);
+  color:#3d2908;font-size:6px;font-weight:1000;letter-spacing:.6px;
+  text-shadow:none;box-shadow:0 1px 3px #001b18
+}
+.brand-word{
+  display:block;font-size:27px;font-weight:1000;letter-spacing:1.1px;line-height:.95;
+  color:#ffe27a;
+  background:linear-gradient(180deg,#fffbd0 0%,#ffe77a 20%,#f5b92e 48%,#fff0a2 62%,#a9630c 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.45px #fff0a6;
+  filter:drop-shadow(0 1px 0 #95600e) drop-shadow(0 2px 0 #613b0a) drop-shadow(0 3px 0 #2a2411) drop-shadow(0 0 7px #ffd34c99);
+  animation:tk777BrandLight 2.8s ease-in-out infinite;
+}
+.brand-word small{
+  display:block;margin-top:3px;font-size:7px;line-height:8px;letter-spacing:2px;
+  -webkit-text-fill-color:#d8fff1;color:#d8fff1;
+  -webkit-text-stroke:0;
+  text-shadow:0 1px 0 #064338,0 0 7px #37e3b5;
+}
+@keyframes tk777VipMarkGlow{
+  0%,100%{filter:brightness(1);box-shadow:0 2px 0 #67400e,0 0 6px #f6c94b66,inset 0 1px 5px #ffffff55}
+  50%{filter:brightness(1.2);box-shadow:0 2px 0 #67400e,0 0 13px #ffe36b,inset 0 1px 8px #ffffff88}
+}
+.top-vip-badge{
+  background:linear-gradient(135deg,#fff4b7 0%,#f3c34b 48%,#c17b19 100%);
+  border:1px solid #fff2ad;color:#3a2608;
+  box-shadow:0 0 9px #f6c94b66,inset 0 1px 3px #fff9;
+  text-shadow:0 1px 0 #fff6;font-size:9px;letter-spacing:.2px
+}
+
+/* Smooth entry and distinct transitions for login / registration */
+.auth-card{
+  transform-origin:50% 18%;
+  animation:tk777AuthEnter .52s cubic-bezier(.18,.82,.25,1) both;
+  border:1px solid #c99d45;
+  background:radial-gradient(ellipse at 50% 0,#fff1ad18 0%,transparent 48%),linear-gradient(145deg,#104d43,#082d31);
+  box-shadow:0 10px 28px #001b1880,0 0 15px #e6b84622,inset 0 1px 0 #fff3;
+}
+.auth-card h2{
+  color:#ffe27a;text-shadow:0 2px 0 #71440b,0 0 10px #f5ca5b88
+}
+.auth-card.auth-login-mode{animation:tk777AuthLogin .38s cubic-bezier(.2,.8,.2,1) both}
+.auth-card.auth-register-mode{animation:tk777AuthRegister .42s cubic-bezier(.2,.8,.2,1) both}
+.auth-card .tabs button{
+  border:1px solid #3c8e78;background:linear-gradient(145deg,#104b43,#092f32);
+  color:#e8fff4;transition:all .22s ease
+}
+.auth-card .tabs button.active{
+  background:linear-gradient(145deg,#fff0a4,#f2bd3d 55%,#bd7717);
+  border-color:#fff0a4;color:#382608;
+  box-shadow:0 0 12px #f5c94c88,inset 0 1px 3px #fff9;
+  transform:translateY(-1px)
+}
+.auth-card #authform{animation:tk777FormReveal .32s ease both}
+.auth-card #confirmPasswordWrap{transition:opacity .2s ease,transform .2s ease}
+@keyframes tk777AuthEnter{
+  from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(3px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes tk777AuthLogin{
+  from{opacity:.65;transform:translateX(-12px) scale(.985)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+@keyframes tk777AuthRegister{
+  from{opacity:.65;transform:translateX(12px) scale(.985)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+@keyframes tk777FormReveal{
+  from{opacity:.65;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:380px){
+  .brand-mark{width:30px;height:33px;flex-basis:30px;font-size:20px}
+  .brand-word{font-size:24px}
+  .brand-word small{font-size:6px;letter-spacing:1.7px}
+  .guest-auth-actions{gap:4px}
+  .guest-auth-actions button{padding:6px 8px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark,.brand-word,.auth-card,.auth-card #authform{animation:none!important}
+}
+
