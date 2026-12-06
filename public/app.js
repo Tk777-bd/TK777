@@ -787,45 +787,94 @@ function showWithdrawDemoIds(kind){
  const ids=kind?(withdrawDemoIds[kind]||[]):[];
  box.innerHTML=ids.length?'<small>'+esc(withdrawText('demoIdsLabel'))+' </small>'+ids.map(x=>'<span class="demo-withdraw-code">'+esc(x)+'</span>').join(' '):'<small>'+esc(withdrawText('noDemoIds'))+'</small>';
 }
-let withdrawBankAccounts=[],selectedWithdrawAccount=null;
-function toggleWithdrawAccountList(){
- const list=document.getElementById('withdrawAccountOptions');if(!list)return;
- list.hidden=!list.hidden;
+let withdrawBankAccounts=[],selectedWithdrawAccount=null,withdrawActiveMethod='Nagad',withdrawActiveCard=0,withdrawCardScrollLock=false;
+const withdrawMethods=['Nagad','bKash','Rocket'];
+function withdrawAccountsForMethod(method){return withdrawBankAccounts.filter(x=>x.method===method);}
+function withdrawFormatDate(value){
+ if(!value)return 'তারিখ পাওয়া যায়নি';
+ const raw=String(value).replace(' ','T');
+ const date=new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(raw)?raw:raw+'Z');
+ if(Number.isNaN(date.getTime()))return String(value);
+ return date.toLocaleString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 }
-function chooseWithdrawMethod(method){
- const wanted=String(method||'').replace(/^Demo\s+/i,'');
- const index=withdrawBankAccounts.findIndex(x=>x.method===wanted);
- if(index<0){toast('এই পদ্ধতির কোনো সংরক্ষিত নম্বর নেই।');return;}
- chooseWithdrawAccount(index);
+function withdrawMaskedNumber(value){
+ const digits=String(value||'').replace(/\\D/g,'');
+ return '••••••'+digits.slice(-4);
 }
-function chooseWithdrawAccount(index){
- const account=withdrawBankAccounts[Number(index)];if(!account)return;
- selectedWithdrawAccount=account;
- const button=document.getElementById('withdrawAccountPicker'),list=document.getElementById('withdrawAccountOptions');
- if(button)button.innerHTML='<span>'+esc(account.method)+' · '+esc(account.number)+'</span><span aria-hidden="true">▾</span>';
- if(list)list.hidden=true;
+function renderWithdrawAccountCards(){
+ const tabs=document.getElementById('withdrawMethodTabs');
+ const title=document.getElementById('withdrawBoundTitle');
+ const track=document.getElementById('withdrawCardTrack');
+ const dots=document.getElementById('withdrawCardDots');
+ if(!tabs||!title||!track||!dots)return;
+ tabs.innerHTML=withdrawMethods.map(method=>{
+  const count=withdrawAccountsForMethod(method).length;
+  const key=method==='bKash'?'bkash':method==='Nagad'?'nagad':'rocket';
+  const image=withdrawButtonImages[key];
+  return '<button type="button" class="withdraw-bank-tab'+(withdrawActiveMethod===method?' active':'')+'" onclick="setWithdrawActiveMethod(\''+method+'\')">'+(image?'<img src="'+esc(image)+'" alt="'+method+'">':'<span>'+method+'</span>')+'</button>';
+ }).join('');
+ const accounts=withdrawAccountsForMethod(withdrawActiveMethod);
+ title.textContent='Bound '+withdrawActiveMethod+' ('+accounts.length+'/5)';
+ if(!accounts.length){
+  track.innerHTML='<div class="withdraw-empty-card">এই পদ্ধতিতে কোনো নম্বর যোগ করা হয়নি।</div>';
+  dots.innerHTML='';
+  selectedWithdrawAccount=null;
+  selectedWithdrawMethod='';
+  return;
+ }
+ withdrawActiveCard=Math.max(0,Math.min(withdrawActiveCard,accounts.length-1));
+ track.innerHTML=accounts.map((account,index)=>{
+  const selected=selectedWithdrawAccount&&selectedWithdrawAccount.number===account.number&&selectedWithdrawAccount.method===account.method;
+  return '<button type="button" class="withdraw-bank-card'+(selected?' selected':'')+'" data-card-index="'+index+'" onclick="chooseWithdrawCard('+index+')"><span class="withdraw-card-brand"><span class="withdraw-card-wallet">▣</span>'+esc(account.method)+'</span><strong>'+esc(withdrawMaskedNumber(account.number))+'</strong><time>'+esc(withdrawFormatDate(account.created_at))+'</time></button>';
+ }).join('');
+ dots.innerHTML=accounts.length>1?accounts.map((x,i)=>'<button type="button" class="withdraw-card-dot'+(i===withdrawActiveCard?' active':'')+'" aria-label="নম্বর '+(i+1)+'" onclick="chooseWithdrawCard('+i+')"></button>').join(''):'';
+ const current=accounts[withdrawActiveCard];
+ if(current&&!selectedWithdrawAccount)chooseWithdrawCard(withdrawActiveCard,false);
+ else if(current&&selectedWithdrawAccount&&current.number!==selectedWithdrawAccount.number)chooseWithdrawCard(withdrawActiveCard,false);
+}
+function setWithdrawActiveMethod(method){
+ if(!withdrawMethods.includes(method))return;
+ withdrawActiveMethod=method;withdrawActiveCard=0;
+ const accounts=withdrawAccountsForMethod(method);
+ selectedWithdrawAccount=null;selectedWithdrawMethod='';
+ if(accounts.length)chooseWithdrawCard(0,false);
+ renderWithdrawAccountCards();
+}
+function chooseWithdrawCard(index,rerender=true){
+ const accounts=withdrawAccountsForMethod(withdrawActiveMethod);
+ const account=accounts[Number(index)];if(!account)return;
+ withdrawActiveCard=Number(index);selectedWithdrawAccount=account;
  const kind=account.method==='bKash'?'bkash':account.method==='Nagad'?'nagad':'rocket';
  selectWithdrawMethod('Demo '+account.method);showWithdrawDemoIds(kind);
+ if(rerender)renderWithdrawAccountCards();
+}
+function handleWithdrawCardScroll(){
+ const track=document.getElementById('withdrawCardTrack');if(!track||withdrawCardScrollLock)return;
+ const width=track.clientWidth||1;
+ const index=Math.round(track.scrollLeft/width);
+ if(index!==withdrawActiveCard)chooseWithdrawCard(index,true);
 }
 async function loadWithdrawBankAccounts(){
- const button=document.getElementById('withdrawAccountPicker'),list=document.getElementById('withdrawAccountOptions'),hint=document.getElementById('withdrawAccountHint');
- if(!button||!list)return;
+ const hint=document.getElementById('withdrawAccountHint');
  try{
   const d=await api('/bank-accounts');withdrawBankAccounts=Array.isArray(d.accounts)?d.accounts:[];
   if(!withdrawBankAccounts.length){
-   button.disabled=true;button.textContent='আগে Bank Account-এ নম্বর যোগ করুন';
    if(hint)hint.innerHTML='উইথড্র করার আগে <a href="#" onclick="page(\'bank\');return false">Bank Account</a> থেকে নম্বর যোগ করুন।';
-   return;
+   renderWithdrawAccountCards();return;
   }
-  button.disabled=false;
-  list.innerHTML=withdrawBankAccounts.map((x,i)=>'<button type="button" class="withdraw-account-option" onclick="chooseWithdrawAccount('+i+')"><b>'+esc(x.method)+'</b><span>'+esc(x.number)+'</span></button>').join('');
-  chooseWithdrawAccount(0);
+  const first=withdrawMethods.find(method=>withdrawAccountsForMethod(method).length);
+  withdrawActiveMethod=first||'Nagad';
+  withdrawActiveCard=0;
+  chooseWithdrawCard(0,false);
+  renderWithdrawAccountCards();
  }catch(e){if(hint)hint.textContent=e.message||'নম্বর লোড করা যায়নি';}
 }
 async function withdrawPage(){
- if(!me)return showAuth();selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];
+ if(!me)return showAuth();selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];withdrawActiveMethod='Nagad';withdrawActiveCard=0;
  shell(`<div class="page member-subpage"><div class="member-subpage-heading"><button onclick="page('member')">‹</button><h2>${esc(withdrawText('pageTitle'))}</h2></div>
- <div class="card coin-request-card"><p class="muted">${esc(withdrawText('safetyNote'))}</p><label style="display:block;font-size:15px;font-weight:700;margin:12px 0 6px">উইথড্র নম্বর নির্বাচন করুন</label><div class="withdraw-account-picker-wrap"><button id="withdrawAccountPicker" type="button" class="field withdraw-account-picker" onclick="toggleWithdrawAccountList()"><span>নম্বর লোড হচ্ছে...</span><span aria-hidden="true">▾</span></button><div id="withdrawAccountOptions" class="withdraw-account-options" hidden></div></div><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small><h3>${esc(withdrawText('methodTitle'))}</h3><div class="demo-payment-methods">
+ <div class="card coin-request-card"><p class="muted">${esc(withdrawText('safetyNote'))}</p>
+ <section class="withdraw-bank-selector"><div id="withdrawMethodTabs" class="withdraw-method-tabs"></div><h3 id="withdrawBoundTitle" class="withdraw-bound-title">Bound accounts</h3><div id="withdrawCardTrack" class="withdraw-card-track" onscroll="handleWithdrawCardScroll()"><div class="withdraw-empty-card">নম্বর লোড হচ্ছে...</div></div><div id="withdrawCardDots" class="withdraw-card-dots"></div><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small></section>
+ <h3>${esc(withdrawText('methodTitle'))}</h3><div class="demo-payment-methods">
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo bKash" onclick="chooseWithdrawMethod('Demo bKash')">${withdrawButtonImages.bkash ? '<img src="'+esc(withdrawButtonImages.bkash)+'" alt="bKash" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodBkash'))} <small>${esc(withdrawText('demoBadge'))}</small></button>
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo Nagad" onclick="chooseWithdrawMethod('Demo Nagad')">${withdrawButtonImages.nagad ? '<img src="'+esc(withdrawButtonImages.nagad)+'" alt="Nagad" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodNagad'))} <small>${esc(withdrawText('demoBadge'))}</small></button>
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo Rocket" onclick="chooseWithdrawMethod('Demo Rocket')">${withdrawButtonImages.rocket ? '<img src="'+esc(withdrawButtonImages.rocket)+'" alt="Rocket" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodRocket'))} <small>${esc(withdrawText('demoBadge'))}</small></button></div>
