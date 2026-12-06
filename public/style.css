@@ -1799,46 +1799,31 @@ body{background:#063b39}
   .brand,.brand::after{animation:none}
 }
 
-/* TK777 emerald-and-gold VIP header identity */
+/* TK777 text-only wordmark in the home page emerald palette */
 .brand{
-  display:flex;align-items:center;gap:7px;position:relative;
-  font-size:inherit;letter-spacing:0;line-height:1;filter:none;
-  animation:none;
-}
-.brand-mark{
-  width:34px;height:36px;flex:0 0 34px;display:grid;place-items:center;
-  position:relative;border:1.5px solid #ffe58a;border-radius:10px 10px 13px 13px;
-  color:#fff1a0;font-size:23px;line-height:1;
-  background:linear-gradient(145deg,#38d6a0 0%,#08795f 42%,#064338 100%);
-  text-shadow:0 1px 0 #a96b12,0 2px 0 #75420a,0 0 8px #ffe66a;
-  box-shadow:0 2px 0 #67400e,0 0 9px #f6c94b88,inset 0 1px 5px #ffffff70;
-  animation:tk777VipMarkGlow 2.5s ease-in-out infinite;
-}
-.brand-mark::after{
-  content:"VIP";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
-  padding:1px 4px;border-radius:5px;background:linear-gradient(90deg,#fff0a1,#e4a82e);
-  color:#3d2908;font-size:6px;font-weight:1000;letter-spacing:.6px;
-  text-shadow:none;box-shadow:0 1px 3px #001b18
+  display:block;position:relative;line-height:1;filter:none;animation:none;
 }
 .brand-word{
-  display:block;font-size:27px;font-weight:1000;letter-spacing:1.1px;line-height:.95;
-  color:#ffe27a;
-  background:linear-gradient(180deg,#fffbd0 0%,#ffe77a 20%,#f5b92e 48%,#fff0a2 62%,#a9630c 100%);
+  display:inline-block;position:relative;
+  font-size:29px;font-weight:1000;letter-spacing:1.3px;line-height:1;
+  color:#caffef;
+  background:linear-gradient(180deg,#f0fff9 0%,#a9ffe0 24%,#4ce6bd 52%,#baffea 72%,#32b995 100%);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  -webkit-text-stroke:.45px #fff0a6;
-  filter:drop-shadow(0 1px 0 #95600e) drop-shadow(0 2px 0 #613b0a) drop-shadow(0 3px 0 #2a2411) drop-shadow(0 0 7px #ffd34c99);
-  animation:tk777BrandLight 2.8s ease-in-out infinite;
+  -webkit-text-stroke:.35px #b8ffe9;
+  filter:drop-shadow(0 1px 0 #08765e) drop-shadow(0 2px 0 #064638) drop-shadow(0 3px 1px #022d2b) drop-shadow(0 0 7px #39e6b888);
+  animation:tk777EmeraldShimmer 3s ease-in-out infinite;
 }
-.brand-word small{
-  display:block;margin-top:3px;font-size:7px;line-height:8px;letter-spacing:2px;
-  -webkit-text-fill-color:#d8fff1;color:#d8fff1;
-  -webkit-text-stroke:0;
-  text-shadow:0 1px 0 #064338,0 0 7px #37e3b5;
+@keyframes tk777EmeraldShimmer{
+  0%,100%{
+    filter:drop-shadow(0 1px 0 #08765e) drop-shadow(0 2px 0 #064638) drop-shadow(0 3px 1px #022d2b) drop-shadow(0 0 5px #39e6b866);
+    brightness:1
+  }
+  50%{
+    filter:drop-shadow(0 1px 0 #08765e) drop-shadow(0 2px 0 #064638) drop-shadow(0 3px 1px #022d2b) drop-shadow(0 0 13px #70ffdc) drop-shadow(0 0 20px #20c99c99);
+  }
 }
-@keyframes tk777VipMarkGlow{
-  0%,100%{filter:brightness(1);box-shadow:0 2px 0 #67400e,0 0 6px #f6c94b66,inset 0 1px 5px #ffffff55}
-  50%{filter:brightness(1.2);box-shadow:0 2px 0 #67400e,0 0 13px #ffe36b,inset 0 1px 8px #ffffff88}
-}
+@media(max-width:380px){.brand-word{font-size:26px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){.brand-word{animation:none}}
 .top-vip-badge{
   background:linear-gradient(135deg,#fff4b7 0%,#f3c34b 48%,#c17b19 100%);
   border:1px solid #fff2ad;color:#3a2608;
