@@ -250,7 +250,7 @@ function shell(content) {
   $('#app').innerHTML = `
     <div class="shell">
       <header class="top">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">♛</span><span class="brand-word">TK777<small>PLAY • ENJOY</small></span></div>
+        <div class="brand"><span class="brand-word">TK777</span></div>
         <div class="top-actions">
           ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
           ${me ? '<span class="top-vip-badge" id="topVipBadge" hidden>VIP LEVEL —</span><button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
