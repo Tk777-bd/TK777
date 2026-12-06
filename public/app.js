@@ -824,7 +824,7 @@ function renderWithdrawAccountCards(){
   return '<button type="button" class="withdraw-bank-tab'+(withdrawActiveMethod===method?' active':'')+'" onclick="setWithdrawActiveMethod(\''+method+'\')">'+(image?'<img src="'+esc(image)+'" alt="'+method+'">':'<span>'+method+'</span>')+'</button>';
  }).join('');
  const accounts=withdrawAccountsForMethod(withdrawActiveMethod);
- title.textContent='Bound '+withdrawActiveMethod+' ('+accounts.length+'/5)';
+ title.textContent='Bound Accounts ('+withdrawBankAccounts.length+'/5)';
  if(!accounts.length){
   track.innerHTML='<div class="withdraw-empty-card">এই পদ্ধতিতে কোনো নম্বর যোগ করা হয়নি।</div>';
   dots.innerHTML='';
