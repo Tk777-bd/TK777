@@ -3,7 +3,16 @@ const api=async(path,body=null,method=null)=>{const r=await fetch('/api'+path,{m
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function frame(content){$('#admin').innerHTML=`<div class="admin-wrap"><header class="top" style="position:static;border-radius:10px"><div class="brand">TK777 <small>ADMIN PANEL</small></div><button onclick="location.href='/'">User Site ↗</button></header>${content}</div>`}
 function login(){frame(`<div class="card" style="max-width:480px;margin:40px auto"><h2>Admin Login</h2><p class="muted">Cloudflare ADMIN_EMAIL এবং ADMIN_PASSWORD secrets-এ সেট করা তথ্য দিয়ে প্রবেশ করুন।</p><form id="login"><input class="field" name="email" placeholder="Admin Email" type="email" required><input class="field" name="password" placeholder="Admin password" type="password" required><input class="field" name="username" placeholder="Admin display name"><button class="primary">Secure Login / Bootstrap</button></form><div id="msg"></div></div>`);$('#login').onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));const r=await api('/admin/bootstrap',d);token=r.token;localStorage.setItem('tk777_admin_token',token);admin=r.user;dashboard()}catch(err){$('#msg').textContent=err.message}}}
-async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="userManagement()">ইউজার ম্যানেজমেন্ট</button><button onclick="users()">Users & Free Credits</button><button onclick="coinRequests()">Coin Requests</button><button onclick="referralSettings()">Referral System</button><button onclick="demoDepositRequests()">Demo Deposit Requests</button><button onclick="pageTextEditor()">Deposit & Withdrawal Page Editor</button><button onclick="withdrawRequests()">Demo Withdrawal Requests</button><button onclick="withdrawalSettings()">Withdrawal Settings</button><button onclick="cats()">Categories</button><button onclick="games()">Games</button><button onclick="gameNameEdit()">গেম নাম এডিট</button><button onclick="aviatorControl()">Aviator Control</button><button onclick="superAceControl()">Super Ace Control</button><button onclick="banners()">Home Banners</button><button onclick="promotionSettings()">Promotion</button><button onclick="settings()">Settings</button><button onclick="logout()">Logout</button></div><div class="card"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
+async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="adminOpenSection('userManagement')">ইউজার ম্যানেজমেন্ট</button><button onclick="adminOpenSection('users')">Users & Free Credits</button><button onclick="adminOpenSection('coinRequests')">Coin Requests</button><button onclick="adminOpenSection('referralSettings')">Referral System</button><button onclick="adminOpenSection('demoDepositRequests')">Demo Deposit Requests</button><button onclick="adminOpenSection('pageTextEditor')">Deposit & Withdrawal Page Editor</button><button onclick="adminOpenSection('withdrawRequests')">Demo Withdrawal Requests</button><button onclick="adminOpenSection('withdrawalSettings')">Withdrawal Settings</button><button onclick="adminOpenSection('cats')">Categories</button><button onclick="adminOpenSection('games')">Games</button><button onclick="adminOpenSection('gameNameEdit')">গেম নাম এডিট</button><button onclick="adminOpenSection('aviatorControl')">Aviator Control</button><button onclick="adminOpenSection('superAceControl')">Super Ace Control</button><button onclick="adminOpenSection('banners')">Home Banners</button><button onclick="adminOpenSection('promotionSettings')">Promotion</button><button onclick="adminOpenSection('settings')">Settings</button><button onclick="logout()">Logout</button></div><div class="card admin-control-intro"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
+async function adminOpenSection(name){
+ const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');
+ if(nav)nav.hidden=true;if(intro)intro.hidden=true;
+ const view=$('#view');if(!view)return;
+ view.innerHTML='<div class="card">লোড হচ্ছে…</div>';
+ try{const fn=window[name];if(typeof fn!=='function')throw Error('এই বিভাগটি পাওয়া যায়নি');await fn();const back=document.createElement('button');back.type='button';back.className='admin-back-button';back.textContent='‹ Back to Dashboard';back.onclick=adminBackToDashboard;view.prepend(back);}
+ catch(e){view.innerHTML='<button type="button" class="admin-back-button" onclick="adminBackToDashboard()">‹ Back to Dashboard</button><div class="card">'+esc(e.message)+'</div>';}
+}
+function adminBackToDashboard(){const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');if(nav)nav.hidden=false;if(intro)intro.hidden=false;if($('#view'))$('#view').innerHTML='';if(aviatorRefreshTimer){clearInterval(aviatorRefreshTimer);aviatorRefreshTimer=null;}}
 async function loadAviatorControl(){
   if(!$('#aviatorCurrent'))return;
   try{
@@ -376,6 +385,8 @@ async function withdrawalSettings(){
   let withdrawData={fields:{}};
   try{if(values.withdraw_content)withdrawData=JSON.parse(values.withdraw_content);}catch{}
   const popupText=(withdrawData.fields||{}).refreshPopupText||'Transfer To Main Wallet';
+  const amountPlaceholder=(withdrawData.fields||{}).amountPlaceholder||'100 ~ 15,000';
+  const limitFor=kind=>values['minimum_withdraw_amount_'+kind]||values.minimum_withdraw_amount||'100';
   $('#view').innerHTML=`
    <div class="card withdrawal-admin-card">
     <h3>Withdrawal Settings</h3>
@@ -390,9 +401,16 @@ async function withdrawalSettings(){
     <h4>৪. Balance Refresh Popup</h4>
     <label>Popup-এর লেখা</label>
     <input class="field" id="withdrawRefreshPopupText" maxlength="180" value="${esc(popupText)}" placeholder="Popup-এর লেখা">
-    <h4>৫. Withdrawal Limit</h4>
-    <label>সর্বনিম্ন Withdrawal Amount (BDT)</label>
-    <input class="field" id="withdrawMinimumAmount" type="number" min="1" max="10000000" step="1" value="${esc(values.minimum_withdraw_amount||'100')}">
+    <h4>৫. Withdrawal Limit — পদ্ধতি অনুযায়ী</h4>
+    <label>bKash সর্বনিম্ন Withdrawal Amount (BDT)</label>
+    <input class="field" id="withdrawMinimumBkash" type="number" min="1" max="10000000" step="1" value="${esc(limitFor('bkash'))}">
+    <label>Nagad সর্বনিম্ন Withdrawal Amount (BDT)</label>
+    <input class="field" id="withdrawMinimumNagad" type="number" min="1" max="10000000" step="1" value="${esc(limitFor('nagad'))}">
+    <label>Rocket সর্বনিম্ন Withdrawal Amount (BDT)</label>
+    <input class="field" id="withdrawMinimumRocket" type="number" min="1" max="10000000" step="1" value="${esc(limitFor('rocket'))}">
+    <h4>৬. Amount ঘরের Placeholder</h4>
+    <label>Withdrawal Amount Input-এ দেখানো লেখা</label>
+    <input class="field" id="withdrawAmountPlaceholder" maxlength="80" value="${esc(amountPlaceholder)}" placeholder="যেমন: 100 ~ 15,000">
     <button type="button" class="primary" onclick="saveWithdrawalSettings()">সব Withdrawal Settings সংরক্ষণ করুন</button>
     <div id="withdrawalSettingsMsg" class="muted"></div>
    </div>`;
@@ -409,8 +427,10 @@ async function saveWithdrawalSettings(){
   }
   const popupText=$('#withdrawRefreshPopupText').value.trim();
   if(!popupText)throw Error('Balance Refresh Popup-এর লেখা খালি রাখা যাবে না।');
-  const minimum=Number($('#withdrawMinimumAmount').value);
-  if(!Number.isSafeInteger(minimum)||minimum<1||minimum>10000000)throw Error('সর্বনিম্ন Withdrawal Amount ১ থেকে ১,০০,০০,০০০-এর মধ্যে পূর্ণসংখ্যা দিন।');
+  const limits={bkash:Number($('#withdrawMinimumBkash').value),nagad:Number($('#withdrawMinimumNagad').value),rocket:Number($('#withdrawMinimumRocket').value)};
+  for(const [kind,amount] of Object.entries(limits))if(!Number.isSafeInteger(amount)||amount<1||amount>10000000)throw Error(kind.toUpperCase()+'-এর Withdrawal Limit ১ থেকে ১,০০,০০,০০০-এর মধ্যে দিন।');
+  const amountPlaceholder=$('#withdrawAmountPlaceholder').value.trim();
+  if(!amountPlaceholder||amountPlaceholder.length>80)throw Error('Amount Placeholder ১–৮০ অক্ষরের মধ্যে লিখুন।');
   msg.textContent='সংরক্ষণ হচ্ছে…';
   for(const [key,value] of Object.entries(all))await api('/admin/settings',{key,value});
   const d=await api('/admin/settings');
@@ -418,8 +438,11 @@ async function saveWithdrawalSettings(){
   try{const raw=d.settings.find(x=>x.key==='withdraw_content')?.value;if(raw)content=JSON.parse(raw);}catch{}
   content.fields={...(content.fields||{}),refreshPopupText:popupText};
   await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
-  await api('/admin/settings',{key:'minimum_withdraw_amount',value:String(minimum)});
-  msg.textContent='Withdrawal নম্বর, Refresh Popup এবং Limit সংরক্ষণ হয়েছে।';
+  for(const [kind,amount] of Object.entries(limits))await api('/admin/settings',{key:'minimum_withdraw_amount_'+kind,value:String(amount)});
+  await api('/admin/settings',{key:'minimum_withdraw_amount',value:String(Math.min(...Object.values(limits)))});
+  content.fields={...(content.fields||{}),amountPlaceholder};
+  await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
+  msg.textContent='Withdrawal নম্বর, Popup, তিনটি Limit এবং Amount Placeholder সংরক্ষণ হয়েছে।';
  }catch(e){msg.textContent=e.message;}
 }
 
