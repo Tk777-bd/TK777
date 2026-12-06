@@ -2135,3 +2135,13 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-refresh-popup-box:before{display:none!important;content:none!important}
 .withdraw-refresh-popup-box p{margin:0!important;font-size:17px!important;font-weight:600!important;color:#222!important}
 .withdraw-refresh-popup-box button{position:absolute!important;right:14px!important;bottom:8px!important;min-width:0!important;width:auto!important;height:auto!important;padding:7px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#145b5b!important;font-size:14px!important;font-weight:700!important;letter-spacing:0!important}
+
+
+/* Withdrawal submit feedback popup */
+.withdraw-request-popup[hidden]{display:none!important}
+.withdraw-request-popup{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.withdraw-request-popup-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(0,0,0,.38);padding:0}
+.withdraw-request-popup-box{position:relative;z-index:1;width:min(100%,330px);padding:24px 20px 16px;border-radius:12px;background:#fff;color:#222;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.22);animation:withdrawRefreshPop .2s ease-out}
+.withdraw-request-popup-box p{margin:0 0 20px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.withdraw-request-popup-box>button{min-width:76px;height:36px;border:0;border-radius:6px;background:#145b5b;color:#fff;font-weight:700}
+.withdraw-request-popup-box>button:focus,.withdraw-request-popup-box>button:active{outline:none;box-shadow:none}
