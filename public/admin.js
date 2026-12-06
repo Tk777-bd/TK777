@@ -3,7 +3,7 @@ const api=async(path,body=null,method=null)=>{const r=await fetch('/api'+path,{m
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function frame(content){$('#admin').innerHTML=`<div class="admin-wrap"><header class="top" style="position:static;border-radius:10px"><div class="brand">TK777 <small>ADMIN PANEL</small></div><button onclick="location.href='/'">User Site ↗</button></header>${content}</div>`}
 function login(){frame(`<div class="card" style="max-width:480px;margin:40px auto"><h2>Admin Login</h2><p class="muted">Cloudflare ADMIN_EMAIL এবং ADMIN_PASSWORD secrets-এ সেট করা তথ্য দিয়ে প্রবেশ করুন।</p><form id="login"><input class="field" name="email" placeholder="Admin Email" type="email" required><input class="field" name="password" placeholder="Admin password" type="password" required><input class="field" name="username" placeholder="Admin display name"><button class="primary">Secure Login / Bootstrap</button></form><div id="msg"></div></div>`);$('#login').onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));const r=await api('/admin/bootstrap',d);token=r.token;localStorage.setItem('tk777_admin_token',token);admin=r.user;dashboard()}catch(err){$('#msg').textContent=err.message}}}
-async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav"><button onclick="userManagement()">ইউজার ম্যানেজমেন্ট</button><button onclick="users()">Users & Free Credits</button><button onclick="coinRequests()">Coin Requests</button><button onclick="referralSettings()">Referral System</button><button onclick="demoDepositRequests()">Demo Deposit Requests</button><button onclick="pageTextEditor()">Deposit & Withdrawal Page Editor</button><button onclick="withdrawRequests()">Demo Withdrawal Requests</button><button onclick="demoNumberSettings()">নাম্বার চেঞ্জ</button><button onclick="cats()">Categories</button><button onclick="games()">Games</button><button onclick="gameNameEdit()">গেম নাম এডিট</button><button onclick="aviatorControl()">Aviator Control</button><button onclick="superAceControl()">Super Ace Control</button><button onclick="banners()">Home Banners</button><button onclick="promotionSettings()">Promotion</button><button onclick="settings()">Settings</button><button onclick="logout()">Logout</button></div><div class="card"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
+async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="userManagement()">ইউজার ম্যানেজমেন্ট</button><button onclick="users()">Users & Free Credits</button><button onclick="coinRequests()">Coin Requests</button><button onclick="referralSettings()">Referral System</button><button onclick="demoDepositRequests()">Demo Deposit Requests</button><button onclick="pageTextEditor()">Deposit & Withdrawal Page Editor</button><button onclick="withdrawRequests()">Demo Withdrawal Requests</button><button onclick="withdrawalSettings()">Withdrawal Settings</button><button onclick="cats()">Categories</button><button onclick="games()">Games</button><button onclick="gameNameEdit()">গেম নাম এডিট</button><button onclick="aviatorControl()">Aviator Control</button><button onclick="superAceControl()">Super Ace Control</button><button onclick="banners()">Home Banners</button><button onclick="promotionSettings()">Promotion</button><button onclick="settings()">Settings</button><button onclick="logout()">Logout</button></div><div class="card"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
 async function loadAviatorControl(){
   if(!$('#aviatorCurrent'))return;
   try{
@@ -364,6 +364,63 @@ async function saveDemoDisplayNumber(){
  if(!/^01[3-9][0-9]{8}$/.test(value)){msg.textContent='সঠিক ১১ সংখ্যার Demo নম্বর দিন (01 দিয়ে শুরু)।';return;}
  try{await api('/admin/settings',{key:'demo_display_number',value});msg.textContent='Demo নম্বর সংরক্ষণ হয়েছে।';}
  catch(e){msg.textContent=e.message;}
+}
+
+async function withdrawalSettings(){
+ try{
+  const d=await api('/admin/settings');
+  const values=Object.fromEntries((d.settings||[]).map(s=>[s.key,s.value]));
+  const bkash=readWithdrawDemoIds(values.withdraw_demo_ids_bkash,'DEMO-BKASH-01');
+  const nagad=readWithdrawDemoIds(values.withdraw_demo_ids_nagad,'DEMO-NAGAD-01');
+  const rocket=readWithdrawDemoIds(values.withdraw_demo_ids_rocket,'DEMO-ROCKET-01');
+  let withdrawData={fields:{}};
+  try{if(values.withdraw_content)withdrawData=JSON.parse(values.withdraw_content);}catch{}
+  const popupText=(withdrawData.fields||{}).refreshPopupText||'Transfer To Main Wallet';
+  $('#view').innerHTML=`
+   <div class="card withdrawal-admin-card">
+    <h3>Withdrawal Settings</h3>
+    <p class="muted">Withdrawal পেজের নম্বর/ডেমো কোড, Balance Refresh Popup এবং Withdrawal Limit এখান থেকে নিয়ন্ত্রণ করুন।</p>
+    <h4>১. বিকাশ নম্বর / Demo Code</h4><div id="withdrawDemoBkashList">${renderWithdrawDemoInputs('bkash',bkash)}</div>
+    <button type="button" class="withdraw-admin-add" onclick="addWithdrawDemoInput('bkash')">＋ Add bKash</button>
+    <h4>২. নগদ নম্বর / Demo Code</h4><div id="withdrawDemoNagadList">${renderWithdrawDemoInputs('nagad',nagad)}</div>
+    <button type="button" class="withdraw-admin-add" onclick="addWithdrawDemoInput('nagad')">＋ Add Nagad</button>
+    <h4>৩. রকেট নম্বর / Demo Code</h4><div id="withdrawDemoRocketList">${renderWithdrawDemoInputs('rocket',rocket)}</div>
+    <button type="button" class="withdraw-admin-add" onclick="addWithdrawDemoInput('rocket')">＋ Add Rocket</button>
+    <p class="muted">প্রতিটি কোডের ঘরে লিখে পরিবর্তন করুন, Remove দিয়ে মুছুন। সর্বোচ্চ ১০টি করে কোড রাখা যাবে।</p>
+    <h4>৪. Balance Refresh Popup</h4>
+    <label>Popup-এর লেখা</label>
+    <input class="field" id="withdrawRefreshPopupText" maxlength="180" value="${esc(popupText)}" placeholder="Popup-এর লেখা">
+    <h4>৫. Withdrawal Limit</h4>
+    <label>সর্বনিম্ন Withdrawal Amount (BDT)</label>
+    <input class="field" id="withdrawMinimumAmount" type="number" min="1" max="10000000" step="1" value="${esc(values.minimum_withdraw_amount||'100')}">
+    <button type="button" class="primary" onclick="saveWithdrawalSettings()">সব Withdrawal Settings সংরক্ষণ করুন</button>
+    <div id="withdrawalSettingsMsg" class="muted"></div>
+   </div>`;
+ }catch(e){$('#view').innerHTML='<div class="card">'+esc(e.message)+'</div>';}
+}
+async function saveWithdrawalSettings(){
+ const msg=$('#withdrawalSettingsMsg');
+ try{
+  const all={};
+  for(const kind of ['bkash','nagad','rocket']){
+   const vals=[...document.querySelectorAll('.withdraw-demo-id[data-kind="'+kind+'"]')].map(x=>x.value.trim().toUpperCase());
+   if(vals.length>10||vals.some(x=>!/^DEMO-[A-Z0-9-]{1,24}$/.test(x))||new Set(vals).size!==vals.length)throw Error('শুধু DEMO- দিয়ে শুরু কোড দিন; একই কোড দুবার নয়, সর্বোচ্চ ১০টি।');
+   all['withdraw_demo_ids_'+kind]=JSON.stringify(vals);
+  }
+  const popupText=$('#withdrawRefreshPopupText').value.trim();
+  if(!popupText)throw Error('Balance Refresh Popup-এর লেখা খালি রাখা যাবে না।');
+  const minimum=Number($('#withdrawMinimumAmount').value);
+  if(!Number.isSafeInteger(minimum)||minimum<1||minimum>10000000)throw Error('সর্বনিম্ন Withdrawal Amount ১ থেকে ১,০০,০০,০০০-এর মধ্যে পূর্ণসংখ্যা দিন।');
+  msg.textContent='সংরক্ষণ হচ্ছে…';
+  for(const [key,value] of Object.entries(all))await api('/admin/settings',{key,value});
+  const d=await api('/admin/settings');
+  let content={fields:{}};
+  try{const raw=d.settings.find(x=>x.key==='withdraw_content')?.value;if(raw)content=JSON.parse(raw);}catch{}
+  content.fields={...(content.fields||{}),refreshPopupText:popupText};
+  await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
+  await api('/admin/settings',{key:'minimum_withdraw_amount',value:String(minimum)});
+  msg.textContent='Withdrawal নম্বর, Refresh Popup এবং Limit সংরক্ষণ হয়েছে।';
+ }catch(e){msg.textContent=e.message;}
 }
 
 const DEPOSIT_TEXT_DEFAULTS = {"fields":{"pageTitle":"Demo Deposit","numberLabel":"DEMO NUMBER · COPY ONLY","copyButton":"Copy","numberNotice":"এটি শুধু কাল্পনিক Demo নম্বর। কোনো টাকা পাঠাবেন না।","paymentTitle":"পেমেন্ট পদ্ধতি (ডেমো)","amountLabel":"পরিমাণ","amountPlaceholder":"অথবা নিজের Demo Amount লিখুন","referenceLabel":"Demo Transaction ID (কাল্পনিক)","referencePlaceholder":"নিজের Demo Transaction ID লিখুন","referenceHint":"শুধু পরীক্ষার জন্য কাল্পনিক ID লিখুন। এটি কোনো আসল লেনদেনের প্রমাণ নয়।","submitButton":"Submit Demo Request","historyTitle":"আমার Demo Requests","loadingText":"লোড হচ্ছে…","backButton":"Member Center","chooseMethodError":"আগে একটি Demo পেমেন্ট পদ্ধতি সিলেক্ট করুন।","amountError":"সঠিক Demo Amount লিখুন।","referenceError":"একটি কাল্পনিক Demo Transaction ID লিখুন।","successMessage":"Demo Request জমা হয়েছে। এটি কোনো আসল পেমেন্ট নয় এবং কোনো কয়েন যোগ হবে না।","emptyHistory":"এখনো কোনো Demo Request নেই","historyDemoSuffix":"(Demo)","statusPending":"Pending","statusAccepted":"Accepted","statusCancelled":"Cancelled","currencyPrefix":"৳","methodBkash":"bKash","methodNagad":"Nagad","methodRocket":"Rocket","demoBadge":"DEMO","copiedButton":"Copied","copySuccess":"Demo নম্বর কপি হয়েছে","preset100":"100","preset200":"200","preset300":"300","preset500":"500","preset1000":"1000"},"categories":[]};
