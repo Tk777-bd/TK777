@@ -895,9 +895,16 @@ async function route(req, env) {
 
     if (p === "/api/admin/withdrawal-accounts" && method === "GET") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
+      const q=String(url.searchParams.get("q")||"").replace(/\\D/g,"").slice(0,20);
+      if(q.length<3)return json({error:"কমপক্ষে ৩টি সংখ্যা দিয়ে ইউজার সার্চ করুন"},400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
-      const rows=await env.DB.prepare("SELECT b.id,b.user_id,u.username,b.method,b.number,b.created_at FROM bank_accounts b LEFT JOIN users u ON u.id=b.user_id ORDER BY b.created_at DESC,b.slot ASC").all();
-      return json({accounts:rows.results||[]});
+      const rows=await env.DB.prepare("SELECT u.id AS user_id,u.username,u.email AS phone,b.id,b.method,b.number,b.created_at FROM users u LEFT JOIN bank_accounts b ON b.user_id=u.id WHERE u.email LIKE ? ORDER BY u.created_at DESC,b.slot ASC LIMIT 200").bind("%"+q+"%").all();
+      const grouped=new Map();
+      for(const row of rows.results||[]){
+        if(!grouped.has(row.user_id))grouped.set(row.user_id,{id:row.user_id,username:row.username,phone:row.phone,accounts:[]});
+        if(row.id)grouped.get(row.user_id).accounts.push({id:row.id,method:row.method,number:row.number,created_at:row.created_at});
+      }
+      return json({users:Array.from(grouped.values())});
     }
     if (p === "/api/admin/withdrawal-accounts" && method === "POST") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
