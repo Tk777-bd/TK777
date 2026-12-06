@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06251b"/><stop offset=".52" stop-color="#087c4d"/><stop offset="1" stop-color="#03170f"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4a6"/><stop offset=".45" stop-color="#e9b83f"/><stop offset="1" stop-color="#8b5a08"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9ffe9"/><stop offset=".48" stop-color="#50f5a2"/><stop offset="1" stop-color="#078c54"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="20" y="20" width="472" height="472" rx="112" fill="#03170f" stroke="url(#gold)" stroke-width="12"/>
+<rect x="34" y="34" width="444" height="444" rx="98" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="185" fill="none" stroke="#00f59a" stroke-width="7" opacity=".85" filter="url(#glow)"/>
+<path d="M90 316 C165 92 350 95 425 184 C345 135 213 158 145 360 C240 418 346 372 411 305" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+<path d="M98 375 C188 438 327 438 414 350" fill="none" stroke="#00e88b" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+<path d="M112 111 l10 24 25 3 -19 16 5 25 -21 -13 -22 13 6 -25 -19 -16 25 -3z" fill="#fff3a0" filter="url(#glow)"/>
+<text x="256" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="900" font-style="italic" letter-spacing="-7" fill="#001c12" stroke="#001c12" stroke-width="18" stroke-linejoin="round">TK777</text>
+<text x="256" y="280" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="112" font-weight="900" font-style="italic" letter-spacing="-7" fill="url(#green)" stroke="#f0fff5" stroke-width="3" paint-order="stroke">TK777</text>
+</svg>
