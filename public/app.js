@@ -462,10 +462,17 @@ function home() {
       <button onclick="page('member')"><b>♙</b><span>Account</span></button>
     </div>
 
-    <div class="section">
+    <div class="lobby-shortcuts">
+      <button onclick="page('promotion')"><i>🎁</i><span>Promotions</span></button>
+      <button onclick="page('invite')"><i>👥</i><span>Invite</span></button>
+      <button onclick="page('history')"><i>📋</i><span>Records</span></button>
+      <button onclick="page('member')"><i>👤</i><span>Account</span></button>
+    </div>
+
+    <div class="section lobby-categories">
       <div class="section-head">
         <span>GAME CATEGORIES</span>
-        <small>ALL CATEGORIES ›</small>
+        <small>SWIPE TO EXPLORE</small>
       </div>
       <div class="cats">
         ${categories.map((c,i) => `
@@ -479,7 +486,7 @@ function home() {
       </div>
     </div>
 
-    <div class="section">
+    <div class="section lobby-games-section">
       <div class="section-head">
         <span>🔥 HOT GAMES</span>
         <small>${games.filter(g => !isLiveGame(g)).length + displaySlotGames.length} GAMES</small>
