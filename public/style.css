@@ -2106,4 +2106,17 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-refresh-popup[hidden]{display:none!important}.withdraw-refresh-popup{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box}.withdraw-refresh-popup-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32)}.withdraw-refresh-popup-box{position:relative;width:min(100%,330px);padding:24px 20px 18px;border-radius:10px;background:#fff;color:#222;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.2)}.withdraw-refresh-popup-box p{margin:0 0 22px;font-size:17px;font-weight:600}.withdraw-refresh-popup-box button{min-width:88px;height:38px;border:0;border-radius:6px;background:#145b5b;color:#fff;font-weight:700}
 
 /* Remove focus ring only from the withdrawal amount input */
-.withdraw-reference-content #withdrawCoinAmount:focus,.withdraw-reference-content #withdrawCoinAmount:focus-visible{outline:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-tap-highlight-color:transparent}
+.withdraw-reference-content #withdrawCoinAmount:focus,.withdraw-reference-content #withdrawCoinAmount:focus-visible,
+.withdraw-reference-content #withdrawPassword:focus,.withdraw-reference-content #withdrawPassword:focus-visible,
+.withdraw-reference-content #withdrawPasswordSet:focus,.withdraw-reference-content #withdrawPasswordSet:focus-visible{outline:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-tap-highlight-color:transparent}
+.withdraw-reference-content .withdraw-eye{font-size:20px!important;color:#647b78!important;line-height:1!important}
+
+/* Refined white refresh-balance popup */
+.withdraw-refresh-popup{align-items:center;justify-content:center;padding:20px}
+.withdraw-refresh-popup-backdrop{background:rgba(3,20,24,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.withdraw-refresh-popup-box{width:min(100%,340px);min-height:142px;padding:30px 22px 54px;border:1px solid #e5efec;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f7fffc 100%);color:#183c38;text-align:center;box-shadow:0 18px 55px rgba(0,30,28,.24);animation:withdrawRefreshPop .24s cubic-bezier(.2,.8,.2,1)}
+.withdraw-refresh-popup-box:before{content:"↻";display:grid;place-items:center;width:42px;height:42px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#e3fff5,#c8f5e8);color:#12856e;font-size:27px;font-weight:700;box-shadow:inset 0 0 0 1px #b7eadb}
+.withdraw-refresh-popup-box p{margin:0;font-size:16px;line-height:1.5;font-weight:700;color:#244c46}
+.withdraw-refresh-popup-box button{position:absolute;right:16px;bottom:10px;min-width:0;width:auto;height:auto;padding:7px 2px;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:#087f69;font-size:14px;font-weight:800;letter-spacing:1px}
+.withdraw-refresh-popup-box button:focus,.withdraw-refresh-popup-box button:active{outline:none;box-shadow:none}
+@keyframes withdrawRefreshPop{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
