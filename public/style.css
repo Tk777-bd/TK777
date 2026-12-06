@@ -2021,3 +2021,48 @@ body{background:#063b39}
 .withdraw-reference-content>.withdraw-reference-submit{min-height:70px;margin-top:24px!important;background:#fa0645!important;color:#fff!important;border:0!important;border-radius:8px!important;font-size:22px!important}
 .withdraw-reference-content .withdraw-quick-amounts button{background:#fff;border:1px solid #ccc;color:#555}
 @media(max-width:420px){.withdraw-reference-content .withdraw-bound-title{font-size:22px!important;margin:26px 22px 28px!important}.withdraw-reference-content .withdraw-card-track{padding-left:9.7%!important;padding-right:9.7%!important}.withdraw-reference-content .withdraw-bank-card{height:207px;min-height:207px;padding:18px 16px}.withdraw-reference-content .withdraw-card-brand{font-size:23px}.withdraw-reference-content .withdraw-bank-card strong{font-size:24px}.withdraw-reference-content .withdraw-bank-card time{font-size:16px}.withdraw-reference-content .withdraw-card-wallet{width:32px;height:29px}.withdraw-reference-details{padding-left:24px;padding-right:24px;font-size:16px}.withdraw-reference-content>label,.withdraw-reference-content>input,.withdraw-reference-content>.withdraw-quick-amounts,.withdraw-reference-content>small,.withdraw-reference-content>#withdrawPasswordSetup,.withdraw-reference-content>#withdrawPasswordEntry,.withdraw-reference-content>.withdraw-reference-submit,.withdraw-reference-content>#withdrawRequestMsg{margin-left:24px!important;margin-right:24px!important;width:calc(100% - 48px)!important}}
+
+
+/* Reference-sized withdrawal form: compact mobile proportions */
+.withdraw-reference-page{padding-bottom:12px!important;min-height:0!important}
+.withdraw-reference-page .withdraw-reference-header{height:47px;min-height:47px;grid-template-columns:38px 1fr 38px;padding:0 7px}
+.withdraw-reference-header>button{height:40px;font-size:30px}
+.withdraw-reference-header h2{font-size:17px!important}
+.withdraw-reference-header .withdraw-history-shortcut{font-size:22px}
+.withdraw-reference-content{padding:0 0 14px!important}
+.withdraw-reference-content>.withdraw-bank-selector{padding:0 0 35px!important}
+.withdraw-reference-content .withdraw-method-tabs{height:42px;padding:0 5px}
+.withdraw-reference-content .withdraw-bank-tab{height:42px;min-width:108px;flex-basis:33.333%;padding:2px 6px;border-bottom-width:2px}
+.withdraw-reference-content .withdraw-bank-tab img{height:36px}
+.withdraw-reference-content .withdraw-bound-title{font-size:16px!important;margin:17px 19px 17px!important;line-height:1.2}
+.withdraw-reference-content .withdraw-card-track{gap:7px;padding:0 9.7% 3px!important}
+.withdraw-reference-content .withdraw-bank-card{height:104px;min-height:104px;padding:10px 10px;gap:7px;border-radius:9px;flex-basis:100%}
+.withdraw-reference-content .withdraw-bank-card:before{background:repeating-radial-gradient(ellipse at 100% 50%,transparent 0 4px,rgba(255,255,255,.13) 5px 5.5px)}
+.withdraw-reference-content .withdraw-card-brand{font-size:15px;gap:6px}
+.withdraw-reference-content .withdraw-card-wallet{width:20px;height:18px;border-radius:4px;font-size:12px}
+.withdraw-reference-content .withdraw-bank-card strong{font-size:16px}
+.withdraw-reference-content .withdraw-bank-card time{font-size:11px}
+.withdraw-reference-content .withdraw-card-dots{min-height:13px;gap:4px;padding:7px 0 0}
+.withdraw-reference-content .withdraw-card-dot{width:9px;height:9px}
+.withdraw-reference-content .withdraw-empty-card{height:104px;min-height:104px;border-radius:9px}
+.withdraw-reference-content #withdrawAccountHint{font-size:10px;margin:5px 21px 0}
+.withdraw-reference-details{padding:0 21px 12px;font-size:13px;line-height:1.48}
+.withdraw-reference-details p{margin:0 0 12px}
+.withdraw-reference-details .withdraw-time-note b{margin-left:7px}
+.withdraw-reference-details .withdraw-safety-note{margin:11px 0 22px;line-height:1.48}
+.withdraw-reference-details .withdraw-daily-note{margin-bottom:3px}
+.withdraw-reference-details .withdraw-wallet-line{margin-bottom:8px;line-height:1.45}
+.withdraw-refresh-balance{font-size:13px;padding:7px 11px;margin:0 auto 14px}
+.withdraw-reference-content .withdraw-form-caption{margin:0 21px 8px;font-size:14px;color:#555}
+.withdraw-reference-content .withdraw-input-row{height:50px;min-height:50px;width:calc(100% - 42px);margin:0 21px 12px;display:grid;grid-template-columns:34% 1fr 34px;align-items:center;border:1px solid #ccc;border-radius:7px;background:#fff;box-sizing:border-box;padding:0 9px 0 14px;gap:4px}
+.withdraw-reference-content .withdraw-input-row label{font-size:14px;line-height:1.15;color:#222;font-weight:400;margin:0!important}
+.withdraw-reference-content .withdraw-input-row input.field{width:100%;min-width:0;height:46px;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0 3px!important;margin:0!important;font-size:14px!important;color:#222}
+.withdraw-reference-content .withdraw-input-row input::placeholder{color:#aaa;opacity:1}
+.withdraw-reference-content .withdraw-eye{width:30px;height:38px;padding:0;border:0;background:transparent;color:#999;font-size:21px;display:grid;place-items:center}
+.withdraw-reference-content .withdraw-password-entry{margin-top:0!important;margin-bottom:24px!important}
+.withdraw-reference-content .withdraw-password-setup{margin:0!important}
+.withdraw-reference-content .withdraw-save-password{display:block;margin:-5px 21px 8px auto;padding:5px 12px;border:0;border-radius:5px;background:#dceaff;color:#4386e8;font-size:12px}
+.withdraw-reference-content .withdraw-password-setup small{display:block;margin:0 21px 8px;font-size:11px}
+.withdraw-reference-content>.withdraw-reference-submit{width:calc(100% - 42px)!important;margin:0 21px!important;min-height:45px;height:45px;padding:8px!important;border-radius:6px!important;font-size:17px!important}
+.withdraw-reference-content>#withdrawRequestMsg{width:calc(100% - 42px)!important;margin:8px 21px!important;font-size:12px}
+@media(max-width:420px){.withdraw-reference-details{padding-left:21px;padding-right:21px}.withdraw-reference-content .withdraw-bound-title{font-size:16px!important;margin:17px 19px 17px!important}.withdraw-reference-content .withdraw-bank-card{height:104px;min-height:104px;padding:10px}.withdraw-reference-content .withdraw-bank-card strong{font-size:16px}.withdraw-reference-content .withdraw-bank-card time{font-size:11px}.withdraw-reference-content .withdraw-input-row{width:calc(100% - 42px);margin-left:21px;margin-right:21px}}
