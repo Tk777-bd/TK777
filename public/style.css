@@ -1939,3 +1939,15 @@ body{background:#063b39}
   .auth-card,.auth-card #authform{animation:none!important;filter:none!important;transform:none!important}
 }
 
+
+/* Withdrawal saved bank-account selector */
+.withdraw-account-picker-wrap{position:relative;margin-bottom:8px}
+.withdraw-account-picker{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;text-align:left;padding:11px 13px!important;cursor:pointer}
+.withdraw-account-picker:disabled{opacity:.65;cursor:not-allowed}
+.withdraw-account-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:80;max-height:240px;overflow:auto;padding:6px;border:1px solid rgba(112,231,184,.38);border-radius:12px;background:#102b25;box-shadow:0 12px 30px rgba(0,0,0,.38)}
+.withdraw-account-options[hidden]{display:none!important}
+.withdraw-account-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 10px;margin:0;border:0;border-bottom:1px solid rgba(255,255,255,.09);border-radius:8px;background:transparent;color:inherit;text-align:left}
+.withdraw-account-option:last-child{border-bottom:0}
+.withdraw-account-option:active{background:rgba(45,220,145,.16)}
+.withdraw-account-option span{font-weight:700;letter-spacing:.3px}
+#withdrawAccountHint a{color:#62eab0;text-decoration:underline}
