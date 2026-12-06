@@ -391,10 +391,10 @@ async function withdrawalSettings(){
    <div class="card withdrawal-admin-card">
     <h3>Withdrawal Settings</h3>
     <p class="muted">Withdrawal পেজের নম্বর/ডেমো কোড, Balance Refresh Popup এবং Withdrawal Limit এখান থেকে নিয়ন্ত্রণ করুন।</p>
-    <h4>ইউজারদের সংরক্ষিত Withdrawal Wallet নাম্বার</h4>
-    <p class="muted">এখান থেকে শুধু Admin ইউজারের সংরক্ষিত নাম্বার ডিলেট করতে পারবেন। ডিলেট করলে ইউজারের ৫টির সীমায় একটি জায়গা খালি হবে।</p>
-    <button type="button" onclick="loadAdminWithdrawAccounts()">Refresh User Wallet List</button>
-    <div id="adminWithdrawAccounts" style="margin-top:10px">লোড হচ্ছে…</div>
+    <h4>ইউজার সার্চ করে Withdrawal Wallet নাম্বার ডিলেট</h4>
+    <p class="muted">ইউজারের মোবাইল নম্বর লিখে সার্চ করুন। শুধু সেই ইউজারের সংরক্ষিত bKash, Nagad ও Rocket নাম্বার দেখা যাবে। Delete শুধু Admin করতে পারবেন।</p>
+    <div class="row" style="gap:8px;align-items:center"><input class="field" id="adminWithdrawSearch" type="tel" inputmode="numeric" placeholder="ইউজারের মোবাইল নম্বর" onkeydown="if(event.key==='Enter')searchAdminWithdrawUser()"><button type="button" class="primary" onclick="searchAdminWithdrawUser()">Search</button></div>
+    <div id="adminWithdrawAccounts" style="margin-top:10px"><p class="muted">সার্চ করতে মোবাইল নম্বর লিখুন।</p></div>
     <div id="adminWithdrawAccountsMsg" class="muted"></div>
     <hr>
     <h4>১. বিকাশ নম্বর / Demo Code</h4><div id="withdrawDemoBkashList">${renderWithdrawDemoInputs('bkash',bkash)}</div>
@@ -420,24 +420,30 @@ async function withdrawalSettings(){
     <button type="button" class="primary" onclick="saveWithdrawalSettings()">সব Withdrawal Settings সংরক্ষণ করুন</button>
     <div id="withdrawalSettingsMsg" class="muted"></div>
    </div>`;
-  await loadAdminWithdrawAccounts();
  }catch(e){$('#view').innerHTML='<div class="card">'+esc(e.message)+'</div>';}
 }
-async function loadAdminWithdrawAccounts(){
- const box=$('#adminWithdrawAccounts');if(!box)return;
- box.innerHTML='<p class="muted">ইউজারদের সংরক্ষিত নাম্বার লোড হচ্ছে…</p>';
+async function searchAdminWithdrawUser(){
+ const box=$('#adminWithdrawAccounts'),input=$('#adminWithdrawSearch');
+ if(!box||!input)return;
+ const q=input.value.trim();
+ if(q.length<3){box.innerHTML='<p class="muted">কমপক্ষে ৩টি সংখ্যা দিয়ে ইউজার সার্চ করুন।</p>';return;}
+ box.innerHTML='<p class="muted">সার্চ হচ্ছে…</p>';
  try{
-  const d=await api('/admin/withdrawal-accounts');
-  const accounts=Array.isArray(d.accounts)?d.accounts:[];
-  if(!accounts.length){box.innerHTML='<p class="muted">এখনো কোনো ইউজার Withdrawal নাম্বার যোগ করেনি।</p>';return;}
-  box.innerHTML=accounts.map(x=>'<div class="row" style="gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line,#ddd);padding:10px 0"><div><b>'+esc(x.method)+'</b><div>'+esc(x.number)+'</div><small class="muted">ইউজার: '+esc(x.username||x.user_id)+' · '+esc(x.created_at||'')+'</small></div><button type="button" class="danger" onclick="deleteAdminWithdrawAccount(\''+esc(x.id)+'\')">Delete</button></div>').join('');
+  const d=await api('/admin/withdrawal-accounts?q='+encodeURIComponent(q));
+  const users=Array.isArray(d.users)?d.users:[];
+  if(!users.length){box.innerHTML='<p class="muted">এই নম্বরে কোনো ইউজার পাওয়া যায়নি।</p>';return;}
+  box.innerHTML=users.map(u=>{
+   const accounts=Array.isArray(u.accounts)?u.accounts:[];
+   return '<div class="card" style="margin:10px 0"><b>ইউজার: '+esc(u.username||'নাম নেই')+'</b><p>মোবাইল: '+esc(u.phone||'—')+'</p><p>সংরক্ষিত নাম্বার: '+accounts.length+'/5</p>'+
+    (accounts.length?accounts.map(x=>'<div class="row" style="gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line,#ddd);padding:10px 0"><div><b>'+esc(x.method)+'</b><div>'+esc(x.number)+'</div></div><button type="button" class="danger" onclick="deleteAdminWithdrawAccount(\''+esc(x.id)+'\',\''+esc(q)+'\')">Delete</button></div>').join(''):'<p class="muted">এই ইউজার কোনো Withdrawal নাম্বার যোগ করেনি।</p>')+'</div>';
+  }).join('');
  }catch(e){box.innerHTML='<p class="muted">'+esc(e.message)+'</p>';}
 }
-async function deleteAdminWithdrawAccount(id){
+async function deleteAdminWithdrawAccount(id,q){
  if(!confirm('এই ইউজারের Withdrawal নাম্বারটি ডিলেট করবেন?'))return;
  try{
   await api('/admin/withdrawal-accounts',{id});
-  await loadAdminWithdrawAccounts();
+  await searchAdminWithdrawUser();
   const msg=$('#adminWithdrawAccountsMsg');if(msg)msg.textContent='নাম্বার ডিলেট হয়েছে। ইউজার এখন নতুন নাম্বার যোগ করতে পারবে।';
  }catch(e){const msg=$('#adminWithdrawAccountsMsg');if(msg)msg.textContent=e.message;}
 }
