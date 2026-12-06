@@ -1693,7 +1693,7 @@ body{background:#063b39}
 }
 .tk777-boot-glow,.tk777-boot-emblem,.tk777-boot-brand,.tk777-boot-tagline{display:none!important}
 .tk777-boot-loader{
- position:absolute;left:9.2%;top:67.6%;width:81.6%;margin:0;
+ position:absolute;left:9.2%;top:67.2%;width:81.6%;margin:0;
  height:5.5%;display:flex;align-items:center;justify-content:center;
  background:rgba(0,20,5,.98);border:3px solid #f4c23e;border-radius:999px;
  box-shadow:0 0 9px #ffd34c,inset 0 0 5px #000;box-sizing:border-box;padding:4px
