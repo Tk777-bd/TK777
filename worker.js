@@ -2425,6 +2425,10 @@ async function route(req, env) {
         return json({ error: "সঠিক ১১ সংখ্যার নম্বর দিন" }, 400);
       }
 
+      if (key === "minimum_withdraw_amount" && (!Number.isSafeInteger(Number(value)) || Number(value) < 1 || Number(value) > 10000000)) {
+        return json({ error: "সর্বনিম্ন Withdrawal Amount ১ থেকে ১,০০,০০,০০০-এর মধ্যে পূর্ণসংখ্যা হতে হবে" }, 400);
+      }
+
       if (key === "withdraw_content") {
         try {
           const parsed = JSON.parse(String(value || "{}"));
