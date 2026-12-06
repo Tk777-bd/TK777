@@ -853,14 +853,14 @@ function chooseWithdrawCard(index,rerender=true){
  if(rerender){
   renderWithdrawAccountCards();
   const track=document.getElementById('withdrawCardTrack');
-  if(track){const card=track.querySelectorAll('.withdraw-bank-card')[Number(index)];if(card)track.scrollTo({left:card.offsetLeft-(track.clientWidth-card.offsetWidth)/2,behavior:'smooth'});}
+  if(track){const card=track.querySelectorAll('.withdraw-bank-card')[Number(index)];if(card){const trackRect=track.getBoundingClientRect(),cardRect=card.getBoundingClientRect();track.scrollTo({left:track.scrollLeft+(cardRect.left+cardRect.width/2)-(trackRect.left+trackRect.width/2),behavior:'smooth'});}}
  }
 }
 function handleWithdrawCardScroll(){
  const track=document.getElementById('withdrawCardTrack');if(!track||withdrawCardScrollLock)return;
  const cards=[...track.querySelectorAll('.withdraw-bank-card')];
- const center=track.scrollLeft+track.clientWidth/2;
- const index=cards.reduce((best,card,i)=>Math.abs(card.offsetLeft+card.offsetWidth/2-center)<Math.abs(cards[best]?.offsetLeft+cards[best]?.offsetWidth/2-center)?i:best,0);
+ const trackRect=track.getBoundingClientRect(),center=trackRect.left+trackRect.width/2;
+ const index=cards.reduce((best,card,i)=>Math.abs(card.getBoundingClientRect().left+card.getBoundingClientRect().width/2-center)<Math.abs(cards[best]?.getBoundingClientRect().left+cards[best]?.getBoundingClientRect().width/2-center)?i:best,0);
  if(index!==withdrawActiveCard){
   chooseWithdrawCard(index,false);
   track.querySelectorAll('.withdraw-bank-card').forEach((card,i)=>card.classList.toggle('selected',i===index));
