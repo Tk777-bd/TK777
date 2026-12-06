@@ -849,6 +849,7 @@ function chooseWithdrawCard(index,rerender=true){
  const accounts=withdrawAccountsForMethod(withdrawActiveMethod);
  const account=accounts[Number(index)];if(!account)return;
  withdrawActiveCard=Number(index);selectedWithdrawAccount=account;
+ const amountInput=document.getElementById('withdrawCoinAmount');if(amountInput)amountInput.placeholder=(account.method==='bKash'?'300':'100')+' ~ 15,000';
  selectWithdrawMethod('Demo '+account.method);
  if(rerender){
   renderWithdrawAccountCards();
