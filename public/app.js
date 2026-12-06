@@ -787,29 +787,47 @@ function showWithdrawDemoIds(kind){
  const ids=kind?(withdrawDemoIds[kind]||[]):[];
  box.innerHTML=ids.length?'<small>'+esc(withdrawText('demoIdsLabel'))+' </small>'+ids.map(x=>'<span class="demo-withdraw-code">'+esc(x)+'</span>').join(' '):'<small>'+esc(withdrawText('noDemoIds'))+'</small>';
 }
+let withdrawBankAccounts=[],selectedWithdrawAccount=null;
+function toggleWithdrawAccountList(){
+ const list=document.getElementById('withdrawAccountOptions');if(!list)return;
+ list.hidden=!list.hidden;
+}
+function chooseWithdrawAccount(index){
+ const account=withdrawBankAccounts[Number(index)];if(!account)return;
+ selectedWithdrawAccount=account;
+ const button=document.getElementById('withdrawAccountPicker'),list=document.getElementById('withdrawAccountOptions');
+ if(button)button.innerHTML='<span>'+esc(account.method)+' · '+esc(account.number)+'</span><span aria-hidden="true">▾</span>';
+ if(list)list.hidden=true;
+ const kind=account.method==='bKash'?'bkash':account.method==='Nagad'?'nagad':'rocket';
+ selectWithdrawMethod('Demo '+account.method);showWithdrawDemoIds(kind);
+}
+async function loadWithdrawBankAccounts(){
+ const button=document.getElementById('withdrawAccountPicker'),list=document.getElementById('withdrawAccountOptions'),hint=document.getElementById('withdrawAccountHint');
+ if(!button||!list)return;
+ try{
+  const d=await api('/bank-accounts');withdrawBankAccounts=Array.isArray(d.accounts)?d.accounts:[];
+  if(!withdrawBankAccounts.length){
+   button.disabled=true;button.textContent='আগে Bank Account-এ নম্বর যোগ করুন';
+   if(hint)hint.innerHTML='উইথড্র করার আগে <a href="#" onclick="page(\'bank\');return false">Bank Account</a> থেকে নম্বর যোগ করুন।';
+   return;
+  }
+  button.disabled=false;
+  list.innerHTML=withdrawBankAccounts.map((x,i)=>'<button type="button" class="withdraw-account-option" onclick="chooseWithdrawAccount('+i+')"><b>'+esc(x.method)+'</b><span>'+esc(x.number)+'</span></button>').join('');
+  chooseWithdrawAccount(0);
+ }catch(e){if(hint)hint.textContent=e.message||'নম্বর লোড করা যায়নি';}
+}
 async function withdrawPage(){
- if(!me)return showAuth();selectedWithdrawMethod='';
+ if(!me)return showAuth();selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];
  shell(`<div class="page member-subpage"><div class="member-subpage-heading"><button onclick="page('member')">‹</button><h2>${esc(withdrawText('pageTitle'))}</h2></div>
- <div class="card coin-request-card"><p class="muted">${esc(withdrawText('safetyNote'))}</p><label for="withdrawWalletNumber" style="display:block;font-size:15px;font-weight:700;margin:12px 0 6px">ওয়ালেট নম্বর</label><div style="display:flex;gap:8px;align-items:center"><input id="withdrawWalletNumber" class="field" type="tel" inputmode="numeric" autocomplete="tel" maxlength="20" placeholder="ওয়ালেট নাম্বার দিন" style="flex:1;width:100%;box-sizing:border-box;min-width:0;font-size:14px;height:32px;min-height:32px;padding:4px 8px"><button id="saveWithdrawWalletBtn" type="button" class="primary" onclick="saveWithdrawWalletNumber()" style="width:auto;min-width:64px;padding:10px 14px;margin:0">সেভ</button></div><small id="withdrawWalletMsg" class="muted"></small><h3>${esc(withdrawText('methodTitle'))}</h3><div class="demo-payment-methods">
+ <div class="card coin-request-card"><p class="muted">${esc(withdrawText('safetyNote'))}</p><label style="display:block;font-size:15px;font-weight:700;margin:12px 0 6px">উইথড্র নম্বর নির্বাচন করুন</label><div class="withdraw-account-picker-wrap"><button id="withdrawAccountPicker" type="button" class="field withdraw-account-picker" onclick="toggleWithdrawAccountList()"><span>নম্বর লোড হচ্ছে...</span><span aria-hidden="true">▾</span></button><div id="withdrawAccountOptions" class="withdraw-account-options" hidden></div></div><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small><h3>${esc(withdrawText('methodTitle'))}</h3><div class="demo-payment-methods">
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo bKash" onclick="selectWithdrawMethod('Demo bKash');showWithdrawDemoIds('bkash')">${withdrawButtonImages.bkash ? '<img src="'+esc(withdrawButtonImages.bkash)+'" alt="bKash" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodBkash'))} <small>${esc(withdrawText('demoBadge'))}</small></button>
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo Nagad" onclick="selectWithdrawMethod('Demo Nagad');showWithdrawDemoIds('nagad')">${withdrawButtonImages.nagad ? '<img src="'+esc(withdrawButtonImages.nagad)+'" alt="Nagad" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodNagad'))} <small>${esc(withdrawText('demoBadge'))}</small></button>
  <button type="button" class="demo-payment-method withdraw-method" data-method="Demo Rocket" onclick="selectWithdrawMethod('Demo Rocket');showWithdrawDemoIds('rocket')">${withdrawButtonImages.rocket ? '<img src="'+esc(withdrawButtonImages.rocket)+'" alt="Rocket" style="width:100%;height:34px;object-fit:contain">' : esc(withdrawText('methodRocket'))} <small>${esc(withdrawText('demoBadge'))}</small></button></div>
  <div id="withdrawDemoIdList" class="muted">${esc(withdrawText('demoIdsHint'))}</div><label for="withdrawCoinAmount">${esc(withdrawText('amountLabel'))}</label><input id="withdrawCoinAmount" class="field" type="number" min="1" step="1" inputmode="numeric" placeholder="${esc(withdrawText('amountPlaceholder'))}"><div class="withdraw-quick-amounts" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px"><button type="button" class="secondary" onclick="setWithdrawAmount(100)" style="min-width:58px;padding:8px 12px;margin:0">100</button><button type="button" class="secondary" onclick="setWithdrawAmount(200)" style="min-width:58px;padding:8px 12px;margin:0">200</button><button type="button" class="secondary" onclick="setWithdrawAmount(300)" style="min-width:58px;padding:8px 12px;margin:0">300</button><button type="button" class="secondary" onclick="setWithdrawAmount(500)" style="min-width:58px;padding:8px 12px;margin:0">500</button><button type="button" class="secondary" onclick="setWithdrawAmount(1000)" style="min-width:58px;padding:8px 12px;margin:0">1000</button></div>
  <small class="muted">${esc(withdrawText('balanceLabel'))} <b>${Number(me.balance||0).toLocaleString('en-US')} টাকা</b></small><div id="withdrawPasswordSetup" style="margin:14px 0"><label for="withdrawPasswordSet" style="display:block;font-weight:700;margin-bottom:6px">৬ সংখ্যার উইথড্র পাসওয়ার্ড সেট করুন</label><div style="display:flex;gap:8px;align-items:center"><input id="withdrawPasswordSet" class="field" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="৬ সংখ্যার পাসওয়ার্ড" style="flex:1;min-width:0;min-height:42px;padding:9px"><button id="saveWithdrawPasswordBtn" type="button" class="primary" onclick="saveWithdrawPassword()" style="width:auto;min-width:64px;padding:10px 14px;margin:0">সেভ</button></div><small id="withdrawPasswordMsg" class="muted"></small></div><div id="withdrawPasswordEntry" hidden><label for="withdrawPassword" style="display:block;font-weight:700;margin:10px 0 6px">উইথড্র পাসওয়ার্ড</label><input id="withdrawPassword" class="field" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="৬ সংখ্যার পাসওয়ার্ড দিন" style="max-width:220px"></div><button class="primary" onclick="submitWithdrawRequest()">${esc(withdrawText('submitButton'))}</button><p id="withdrawRequestMsg" class="muted"></p></div>
 <button class="secondary" onclick="page('member')">${esc(withdrawText('backButton'))}</button></div>`);
- loadWithdrawWalletNumber();
+ loadWithdrawBankAccounts();
  loadWithdrawPassword();
-}
-async function loadWithdrawWalletNumber(){
- const input=document.getElementById('withdrawWalletNumber'),btn=document.getElementById('saveWithdrawWalletBtn'),msg=document.getElementById('withdrawWalletMsg');if(!input)return;
- try{const d=await api('/wallet-number');if(d.walletNumber){input.value=d.walletNumber;input.readOnly=true;input.style.background='#d00000';input.style.color='#ffeb00';input.style.fontWeight='900';input.style.textShadow='1px 1px 0 #7a0000, 2px 2px 0 rgba(120,0,0,.35)';input.style.border='1px solid #a00000';input.style.height='32px';input.style.minHeight='32px';input.style.padding='4px 8px';input.style.boxSizing='border-box';input.style.width='100%';if(btn)btn.remove();if(msg)msg.textContent='নম্বর সেভ করা আছে।';}}
- catch(e){if(msg)msg.textContent=e.message;}
-}
-async function saveWithdrawWalletNumber(){
- const input=document.getElementById('withdrawWalletNumber'),msg=document.getElementById('withdrawWalletMsg'),btn=document.getElementById('saveWithdrawWalletBtn'),walletNumber=String(input?.value||'').trim();
- if(!/^[0-9+ -]{8,20}$/.test(walletNumber)){if(msg)msg.textContent='সঠিক ওয়ালেট নম্বর লিখুন।';return;}
- if(!confirm('এই নম্বরটি একবার সেভ করবেন? পরে নিজে পরিবর্তন করতে পারবেন না।'))return;
- try{const d=await api('/wallet-number',{walletNumber});input.value=d.walletNumber;input.readOnly=true;input.style.background='#d00000';input.style.color='#ffeb00';input.style.fontWeight='900';input.style.textShadow='1px 1px 0 #7a0000, 2px 2px 0 rgba(120,0,0,.35)';input.style.border='1px solid #a00000';input.style.height='32px';input.style.minHeight='32px';input.style.padding='4px 8px';input.style.boxSizing='border-box';input.style.width='100%';if(btn)btn.remove();if(msg)msg.textContent='নম্বর সেভ হয়েছে।';}catch(e){if(msg)msg.textContent=e.message;}
 }
 async function loadWithdrawPassword(){
  const setup=document.getElementById('withdrawPasswordSetup'),entry=document.getElementById('withdrawPasswordEntry');if(!setup||!entry)return;
@@ -835,14 +853,13 @@ async function withdrawRecordPage(){
 async function submitWithdrawRequest(){
  const msg=document.getElementById('withdrawRequestMsg');if(!msg)return;
  const amount=Number(document.getElementById('withdrawCoinAmount')?.value);
- const walletInput=document.getElementById('withdrawWalletNumber');
  const password=String(document.getElementById('withdrawPassword')?.value||'');
  if(!selectedWithdrawMethod){msg.textContent=withdrawText('chooseMethodError');return;}
- if(!walletInput?.readOnly||!walletInput.value.trim()){msg.textContent='আগে ওয়ালেট নম্বর সেভ করুন।';return;}
+ if(!selectedWithdrawAccount){msg.textContent='আগে Bank Account থেকে একটি নম্বর নির্বাচন করুন।';return;}
  if(!/^\d{6}$/.test(password)){msg.textContent='৬ সংখ্যার উইথড্র পাসওয়ার্ড দিন।';return;}
  if(!Number.isSafeInteger(amount)||amount<1){msg.textContent=withdrawText('amountError');return;}
  if(amount>Number(me.balance||0)){msg.textContent=withdrawText('balanceError');return;}
- try{await api('/withdraw-requests',{method:selectedWithdrawMethod,amount,withdrawPassword:password});msg.textContent=withdrawText('successMessage');const pass=document.getElementById('withdrawPassword');if(pass)pass.value='';await loadWithdrawRequests();await refreshBalance();}
+ try{await api('/withdraw-requests',{method:selectedWithdrawMethod,amount,withdrawPassword:password,walletNumber:selectedWithdrawAccount.number});msg.textContent=withdrawText('successMessage');const pass=document.getElementById('withdrawPassword');if(pass)pass.value='';await loadWithdrawRequests();await refreshBalance();}
  catch(e){msg.textContent=e.message;}
 }
 
