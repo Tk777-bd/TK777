@@ -2165,3 +2165,9 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-admin-add{margin:4px 0 10px;background:linear-gradient(110deg,#146b5b,#16856d)!important}
 @media(max-width:600px){.admin-wrap{padding:12px}.admin-nav-list button{min-height:46px;padding:11px 13px!important;font-size:13px!important}.withdrawal-admin-card .row{gap:6px!important}.withdrawal-admin-card .row button{padding:6px 9px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.admin-nav-list button{animation:none!important;transition:none!important}}
+
+.admin-nav-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+.admin-nav-list button{width:100%!important;min-width:0!important;min-height:52px!important}
+.admin-back-button{display:block;width:100%;margin:0 0 12px;padding:12px 15px;border:1px solid rgba(82,226,190,.45);border-radius:10px;background:linear-gradient(110deg,#104d45,#176c5c);color:#eafff7;font-weight:700;text-align:left}
+.admin-nav-list[hidden],.admin-control-intro[hidden]{display:none!important}
+@media(max-width:420px){.admin-nav-list{gap:8px!important}.admin-nav-list button{padding:10px 9px!important;font-size:12px!important;min-height:48px!important}}
