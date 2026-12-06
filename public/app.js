@@ -285,9 +285,17 @@ function toast(t) {
   setTimeout(() => e.remove(), 3000);
 }
 
+function updateBootProgress(percent) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  const bar = document.getElementById('tk777BootProgress');
+  const label = document.getElementById('tk777BootPercent');
+  if (bar) bar.style.width = value + '%';
+  if (label) label.textContent = value + '%';
+}
+
 async function init() {
-  // Load independent API resources together instead of waiting for each one in sequence.
-  const [meData, categoriesData, gamesData, homeBannerData, promotionBannerData, supportData, slotDisplayData] = await Promise.all([
+  updateBootProgress(8);
+  const bootTasks = [
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
     api('/games').catch(() => null),
@@ -295,7 +303,13 @@ async function init() {
     api('/promotion-banners').catch(() => null),
     api('/support-settings').catch(() => null),
     api('/slot-display-images').catch(() => null)
-  ]);
+  ];
+  let completedBootTasks = 0;
+  const bootResults = await Promise.all(bootTasks.map(task => task.finally(() => {
+    completedBootTasks += 1;
+    updateBootProgress(8 + completedBootTasks / bootTasks.length * 88);
+  })));
+  const [meData, categoriesData, gamesData, homeBannerData, promotionBannerData, supportData, slotDisplayData] = bootResults;
 
   if (token) {
     if (meData?.user) me = meData.user;
@@ -337,7 +351,8 @@ async function init() {
   const slotNameOverrides = slotDisplayData?.nameOverrides || {};
   displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
 
-  home();
+  updateBootProgress(100);
+  window.setTimeout(() => home(), 180);
 }
 
 
