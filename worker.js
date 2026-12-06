@@ -893,6 +893,21 @@ async function route(req, env) {
     }
 
 
+    if (p === "/api/admin/withdrawal-accounts" && method === "GET") {
+      if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
+      const rows=await env.DB.prepare("SELECT b.id,b.user_id,u.username,b.method,b.number,b.created_at FROM bank_accounts b LEFT JOIN users u ON u.id=b.user_id ORDER BY b.created_at DESC,b.slot ASC").all();
+      return json({accounts:rows.results||[]});
+    }
+    if (p === "/api/admin/withdrawal-accounts" && method === "POST") {
+      if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
+      const body=await req.json(),id=String(body.id||"").trim();
+      if(!id||id.length>128)return json({error:"সঠিক Wallet ID প্রয়োজন"},400);
+      const result=await env.DB.prepare("DELETE FROM bank_accounts WHERE id=?").bind(id).run();
+      if(!result.meta?.changes)return json({error:"নাম্বারটি পাওয়া যায়নি বা আগে ডিলেট হয়েছে"},404);
+      return json({ok:true});
+    }
+
     if (p === "/api/bank-accounts" && method === "GET") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
