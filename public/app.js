@@ -793,12 +793,12 @@ function withdrawAccountsForMethod(method){return withdrawBankAccounts.filter(x=
 function withdrawFormatDate(value){
  if(!value)return 'তারিখ পাওয়া যায়নি';
  const raw=String(value).replace(' ','T');
- const date=new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(raw)?raw:raw+'Z');
+ const date=new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(raw)?raw:raw+'Z');
  if(Number.isNaN(date.getTime()))return String(value);
  return date.toLocaleString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 }
 function withdrawMaskedNumber(value){
- const digits=String(value||'').replace(/\\D/g,'');
+ const digits=String(value||'').replace(/\D/g,'');
  return '••••••'+digits.slice(-4);
 }
 function renderWithdrawAccountCards(){
