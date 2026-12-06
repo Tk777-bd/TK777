@@ -1749,3 +1749,53 @@ body{background:#063b39}
   .quick button,.quick button::before{animation:none;transition:none}
 }
 
+/* TK777 header wordmark: animated 3D gold lettering */
+.brand{
+  position:relative;display:inline-block;isolation:isolate;
+  font-size:27px;line-height:1;font-weight:1000;letter-spacing:1.4px;
+  color:#ffe77a;
+  background:linear-gradient(180deg,#fff9c7 0%,#ffe76b 24%,#f4ad20 52%,#fff1a0 68%,#b86b08 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.45px #fff0a6;
+  filter:drop-shadow(0 1px 0 #9b5c08) drop-shadow(0 2px 0 #754006) drop-shadow(0 3px 1px #301b05) drop-shadow(0 0 7px #ffd54c99);
+  animation:tk777BrandLight 2.6s ease-in-out infinite;
+}
+.brand small{
+  -webkit-text-fill-color:#fff0a5;color:#fff0a5;
+  font-size:8px;letter-spacing:2.4px;line-height:10px;
+  text-shadow:0 1px 0 #80500a,0 0 7px #ffe36b;
+}
+.brand::after{
+  content:"";position:absolute;inset:-5px -8px;z-index:-1;pointer-events:none;
+  border-radius:10px;background:linear-gradient(110deg,transparent 20%,#fff8 48%,transparent 70%);
+  transform:translateX(-120%) skewX(-18deg);
+  animation:tk777BrandShine 4.2s ease-in-out infinite;
+}
+@keyframes tk777BrandLight{
+  0%,100%{filter:drop-shadow(0 1px 0 #9b5c08) drop-shadow(0 2px 0 #754006) drop-shadow(0 3px 1px #301b05) drop-shadow(0 0 5px #ffd54c66)}
+  50%{filter:drop-shadow(0 1px 0 #9b5c08) drop-shadow(0 2px 0 #754006) drop-shadow(0 3px 1px #301b05) drop-shadow(0 0 12px #ffe36b) drop-shadow(0 0 18px #f5ad25aa)}
+}
+@keyframes tk777BrandShine{
+  0%,62%{transform:translateX(-120%) skewX(-18deg);opacity:0}
+  70%{opacity:1}
+  90%,100%{transform:translateX(120%) skewX(-18deg);opacity:0}
+}
+.guest-auth-actions{display:flex;align-items:center;gap:6px}
+.guest-auth-actions button{
+  min-height:34px;padding:6px 11px;border-radius:9px;
+  font-size:11px;font-weight:800;letter-spacing:.15px;white-space:nowrap;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease
+}
+.guest-login-button{
+  color:#fff5d5!important;background:linear-gradient(145deg,#176b60,#073b3c)!important;
+  border:1px solid #50d8b3!important;box-shadow:0 0 8px #25d9ad55,inset 0 1px 5px #fff3
+}
+.guest-register-button{
+  color:#392307!important;background:linear-gradient(145deg,#fff0a0,#f5bd35 55%,#c77b12)!important;
+  border:1px solid #fff0a0!important;box-shadow:0 0 9px #ffd34c88,inset 0 1px 4px #fff9
+}
+.guest-auth-actions button:active{transform:scale(.95);filter:brightness(1.15)}
+@media(prefers-reduced-motion:reduce){
+  .brand,.brand::after{animation:none}
+}
+
