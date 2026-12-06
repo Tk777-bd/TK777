@@ -1883,3 +1883,19 @@ body{background:#063b39}
   .brand-mark,.brand-word,.auth-card,.auth-card #authform{animation:none!important}
 }
 
+/* Force the header TK777 letters to emerald green (override legacy gold rules) */
+.brand .brand-word{
+  color:#63f2c5!important;
+  background:none!important;
+  -webkit-background-clip:border-box!important;
+  -webkit-text-fill-color:#63f2c5!important;
+  -webkit-text-stroke:0!important;
+  text-shadow:0 1px 0 #08765e,0 2px 0 #055342,0 3px 0 #03372f,0 0 7px #37e6b9,0 0 14px #20c99c!important;
+  filter:none!important;
+  animation:tk777EmeraldTextGlow 2.5s ease-in-out infinite!important;
+}
+@keyframes tk777EmeraldTextGlow{
+  0%,100%{text-shadow:0 1px 0 #08765e,0 2px 0 #055342,0 3px 0 #03372f,0 0 5px #37e6b9,0 0 9px #20c99c!important}
+  50%{text-shadow:0 1px 0 #08765e,0 2px 0 #055342,0 3px 0 #03372f,0 0 10px #8affdf,0 0 19px #20e0ad!important}
+}
+
