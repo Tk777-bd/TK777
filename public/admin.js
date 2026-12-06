@@ -420,6 +420,7 @@ async function withdrawalSettings(){
     <button type="button" class="primary" onclick="saveWithdrawalSettings()">সব Withdrawal Settings সংরক্ষণ করুন</button>
     <div id="withdrawalSettingsMsg" class="muted"></div>
    </div>`;
+  await loadAdminWithdrawAccounts();
  }catch(e){$('#view').innerHTML='<div class="card">'+esc(e.message)+'</div>';}
 }
 async function loadAdminWithdrawAccounts(){
