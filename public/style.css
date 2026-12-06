@@ -1683,3 +1683,24 @@ body{background:#063b39}
 @keyframes tk777BootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes tk777BootGlow{from{transform:scale(.88);opacity:.55}to{transform:scale(1.12);opacity:1}}
 @media(prefers-reduced-motion:reduce){.tk777-boot-emblem,.tk777-boot-glow{animation:none}.tk777-boot-track span{transition:none}}
+
+
+/* TK777 original illustrated startup artwork with live progress overlay */
+.tk777-boot-screen{
+ position:fixed;inset:0;z-index:999999;display:block;overflow:hidden;padding:0;
+ background:#001b08 url('/file_0000000083ec8211b81001d2a06055e3.png') center center/100% 100% no-repeat;
+ color:#fff;text-align:center
+}
+.tk777-boot-glow,.tk777-boot-emblem,.tk777-boot-brand,.tk777-boot-tagline{display:none!important}
+.tk777-boot-loader{
+ position:absolute;left:9.2%;top:69.1%;width:81.6%;margin:0;
+ height:4.7%;display:flex;align-items:center;justify-content:center;
+ background:rgba(0,20,5,.98);border:3px solid #f4c23e;border-radius:999px;
+ box-shadow:0 0 9px #ffd34c,inset 0 0 5px #000;box-sizing:border-box;padding:4px
+}
+.tk777-boot-track{width:100%;height:100%;border:1px solid #e8c04a;border-radius:999px;background:#001b08;overflow:hidden;box-shadow:inset 0 1px 5px #000}
+.tk777-boot-track span{display:block;width:8%;height:100%;border-radius:999px;background:linear-gradient(180deg,#8aff31 0%,#00e500 48%,#00a900 100%);box-shadow:0 0 9px #00ff25;transition:width .3s ease}
+.tk777-boot-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;pointer-events:none;color:#fff;font-size:clamp(14px,4vw,23px);font-weight:800;text-shadow:0 1px 3px #004000}
+.tk777-boot-status span{display:none}
+.tk777-boot-status b{color:#fff}
+@media(max-aspect-ratio:430/900){.tk777-boot-screen{background-size:100% 100%}}
