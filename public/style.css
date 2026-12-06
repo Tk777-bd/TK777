@@ -1951,3 +1951,28 @@ body{background:#063b39}
 .withdraw-account-option:active{background:rgba(45,220,145,.16)}
 .withdraw-account-option span{font-weight:700;letter-spacing:.3px}
 #withdrawAccountHint a{color:#62eab0;text-decoration:underline}
+
+/* Withdrawal bank cards inspired by the supplied reference */
+.withdraw-bank-selector{margin:14px -4px 20px;padding:0 0 14px;border-bottom:1px solid rgba(120,130,130,.22);background:transparent}
+.withdraw-method-tabs{display:flex;align-items:stretch;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #ddd;padding:0 2px}
+.withdraw-method-tabs::-webkit-scrollbar{display:none}
+.withdraw-bank-tab{flex:1 0 30%;min-width:92px;max-width:150px;height:58px;padding:6px 8px;margin:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#666}
+.withdraw-bank-tab.active{border-bottom-color:#e52c36;color:#d92d37}
+.withdraw-bank-tab img{width:100%;height:42px;object-fit:contain}
+.withdraw-bound-title{margin:20px 14px 14px!important;font-size:16px;font-weight:500;color:var(--text,#555)}
+.withdraw-card-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 12px 8px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.withdraw-card-track::-webkit-scrollbar{display:none}
+.withdraw-bank-card{flex:0 0 100%;min-width:0;min-height:142px;box-sizing:border-box;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:20px 18px;margin:0;border:2px solid transparent;border-radius:17px;background:radial-gradient(ellipse at 85% 10%,rgba(255,255,255,.26),transparent 45%),linear-gradient(112deg,#9870e9 0%,#598ee9 48%,#08d4c8 100%);color:#fff;text-align:left;box-shadow:0 7px 18px rgba(74,105,188,.16);position:relative;overflow:hidden}
+.withdraw-bank-card:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 100% 50%,transparent 0 8px,rgba(255,255,255,.11) 9px 10px);pointer-events:none}
+.withdraw-bank-card.selected{border-color:#fff;box-shadow:0 0 0 2px rgba(20,181,142,.35),0 8px 20px rgba(74,105,188,.2)}
+.withdraw-card-brand,.withdraw-bank-card strong,.withdraw-bank-card time{position:relative;z-index:1}
+.withdraw-card-brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600}
+.withdraw-card-wallet{width:26px;height:23px;border-radius:6px;background:rgba(255,255,255,.92);color:#6c72dc;display:grid;place-items:center;font-size:16px}
+.withdraw-bank-card strong{font-size:22px;letter-spacing:1px;font-weight:800}
+.withdraw-bank-card time{font-size:13px;color:rgba(255,255,255,.92)}
+.withdraw-card-dots{display:flex;justify-content:center;align-items:center;gap:7px;min-height:22px;padding:3px 0 10px}
+.withdraw-card-dot{width:10px;height:10px;padding:0;margin:0;border:0;border-radius:50%;background:#c9ced2}
+.withdraw-card-dot.active{background:#1685ee;transform:scale(1.12)}
+.withdraw-empty-card{flex:0 0 100%;min-height:110px;border-radius:15px;background:linear-gradient(110deg,#f0edff,#e9fbf8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;color:#777;text-align:center}
+.withdraw-bank-tab:focus-visible,.withdraw-bank-card:focus-visible,.withdraw-card-dot:focus-visible{outline:2px solid #18b989;outline-offset:2px}
+@media(max-width:420px){.withdraw-bank-card{min-height:132px;padding:17px 16px}.withdraw-bank-card strong{font-size:20px}.withdraw-bank-tab{min-width:86px}}
