@@ -868,6 +868,44 @@ function handleWithdrawCardScroll(){
   document.querySelectorAll('#withdrawCardDots .withdraw-card-dot').forEach((dot,i)=>dot.classList.toggle('active',i===index));
  }
 }
+let withdrawAddMethod='bKash';
+function openWithdrawAddModal(){
+ const modal=document.getElementById('withdrawAddModal');if(!modal)return;
+ if(withdrawBankAccounts.length>=5){toast('সর্বোচ্চ ৫টি নম্বর যোগ করা যাবে');return;}
+ withdrawAddMethod=withdrawActiveMethod||'bKash';
+ const number=document.getElementById('withdrawAddNumber');if(number)number.value='';
+ const message=document.getElementById('withdrawAddMessage');if(message)message.textContent='';
+ renderWithdrawAddMethods();modal.hidden=false;document.body.classList.add('withdraw-modal-open');
+}
+function closeWithdrawAddModal(){
+ const modal=document.getElementById('withdrawAddModal');if(modal)modal.hidden=true;
+ document.body.classList.remove('withdraw-modal-open');
+}
+function renderWithdrawAddMethods(){
+ const box=document.getElementById('withdrawAddMethods'),type=document.getElementById('withdrawAddType');if(!box)return;
+ box.innerHTML=withdrawMethods.map(method=>{const key=method==='bKash'?'bkash':method==='Nagad'?'nagad':'rocket',img=withdrawButtonImages[key];return '<button type="button" class="withdraw-add-method'+(method===withdrawAddMethod?' active':'')+'" onclick="setWithdrawAddMethod(\''+method+'\')">'+(img?'<img src="'+esc(img)+'" alt="'+method+'">':'<span>'+method+'</span>')+'</button>';}).join('');
+ if(type)type.textContent=withdrawAddMethod;
+}
+function setWithdrawAddMethod(method){if(!withdrawMethods.includes(method))return;withdrawAddMethod=method;renderWithdrawAddMethods();}
+async function saveWithdrawAddedAccount(){
+ const input=document.getElementById('withdrawAddNumber'),message=document.getElementById('withdrawAddMessage'),button=document.querySelector('.withdraw-add-confirm');
+ const number=String(input?.value||'').replace(/\D/g,'');
+ if(!/^01[3-9]\d{8}$/.test(number)){if(message)message.textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন';return;}
+ if(withdrawBankAccounts.length>=5){if(message)message.textContent='সর্বোচ্চ ৫টি নম্বর যোগ করা যাবে';return;}
+ if(button){button.disabled=true;button.textContent='Saving...';}
+ try{
+  const result=await api('/bank-accounts',{method:withdrawAddMethod,number});
+  withdrawBankAccounts=Array.isArray(result.accounts)?result.accounts:[...withdrawBankAccounts,{method:withdrawAddMethod,number}];
+  withdrawActiveMethod=withdrawAddMethod;
+  const list=withdrawAccountsForMethod(withdrawActiveMethod);
+  withdrawActiveCard=Math.max(0,list.findIndex(x=>x.number===number));
+  selectedWithdrawAccount=list[withdrawActiveCard]||null;
+  selectedWithdrawMethod='Demo '+withdrawAddMethod;
+  closeWithdrawAddModal();renderWithdrawAccountCards();chooseWithdrawCard(withdrawActiveCard,true);
+  toast('নম্বর সফলভাবে যোগ হয়েছে');
+ }catch(error){if(message)message.textContent=error.message||'নম্বর যোগ করা যায়নি';}
+ finally{if(button){button.disabled=false;button.textContent='OK';}}
+}
 async function loadWithdrawBankAccounts(){
  const hint=document.getElementById('withdrawAccountHint');
  try{
@@ -887,11 +925,11 @@ async function withdrawPage(){
  if(!me)return showAuth();selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];withdrawActiveMethod='Nagad';withdrawActiveCard=0;
  shell(`<div class="page member-subpage withdraw-reference-page"><header class="withdraw-reference-header"><button type="button" onclick="page('member')" aria-label="ফিরে যান">‹</button><h2>${esc(withdrawText('pageTitle'))}</h2><button type="button" class="withdraw-history-shortcut" onclick="page('withdraw-record')" aria-label="উইথড্র হিস্ট্রি">▤</button></header>
  <main class="withdraw-reference-content">
- <section class="withdraw-bank-selector"><div id="withdrawMethodTabs" class="withdraw-method-tabs"></div><h3 id="withdrawBoundTitle" class="withdraw-bound-title">Bound accounts</h3><div id="withdrawCardTrack" class="withdraw-card-track" onscroll="handleWithdrawCardScroll()"><div class="withdraw-empty-card">নম্বর লোড হচ্ছে...</div></div><div id="withdrawCardDots" class="withdraw-card-dots"></div><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small></section>
+ <section class="withdraw-bank-selector"><div id="withdrawMethodTabs" class="withdraw-method-tabs"></div><h3 id="withdrawBoundTitle" class="withdraw-bound-title">Bound accounts</h3><div id="withdrawCardTrack" class="withdraw-card-track" onscroll="handleWithdrawCardScroll()"><div class="withdraw-empty-card">নম্বর লোড হচ্ছে...</div></div><div id="withdrawCardDots" class="withdraw-card-dots"></div><button type="button" class="withdraw-add-account-fab" onclick="openWithdrawAddModal()" aria-label="নতুন নম্বর যোগ করুন">+</button><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small></section>
  <section class="withdraw-reference-details"><p class="withdraw-time-note">Withdrawal time: <b>24 hours</b></p><p class="withdraw-safety-note">${esc(withdrawText('safetyNote'))}</p><p class="withdraw-daily-note">Daily withdrawal 99 (Times), Remaining withdrawal 99 (Times)</p><p class="withdraw-wallet-line">Main Wallet : ৳ ${Number(me.balance||0).toLocaleString('en-US')}<br>Available Amount : ৳ ${Number(me.balance||0).toLocaleString('en-US')}</p><button type="button" class="withdraw-refresh-balance" onclick="refreshBalance()">⟳ Refresh Balance</button></section>
  <div class="withdraw-form-caption">${esc(withdrawText('amountLabel'))}</div><div class="withdraw-input-row"><label for="withdrawCoinAmount">Amount</label><input id="withdrawCoinAmount" class="field" type="number" min="1" step="1" inputmode="numeric" placeholder="100 ~ 15,000"></div>
  <div id="withdrawPasswordSetup" class="withdraw-password-setup" hidden><div class="withdraw-input-row"><label for="withdrawPasswordSet">Transaction<br>Password</label><input id="withdrawPasswordSet" class="field" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Transaction Password"><button type="button" class="withdraw-eye" onclick="toggleWithdrawPassword('withdrawPasswordSet',this)" aria-label="পাসওয়ার্ড দেখান">◉</button></div><button id="saveWithdrawPasswordBtn" type="button" class="withdraw-save-password" onclick="saveWithdrawPassword()">Save Password</button><small id="withdrawPasswordMsg" class="muted"></small></div>
- <div id="withdrawPasswordEntry" class="withdraw-input-row withdraw-password-entry" hidden><label for="withdrawPassword">Transaction<br>Password</label><input id="withdrawPassword" class="field" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="Transaction Password"><button type="button" class="withdraw-eye" onclick="toggleWithdrawPassword('withdrawPassword',this)" aria-label="পাসওয়ার্ড দেখান">◉</button></div><button class="primary withdraw-reference-submit" onclick="submitWithdrawRequest()">${esc(withdrawText('submitButton'))}</button><p id="withdrawRequestMsg" class="muted"></p></main></div>`);
+ <div id="withdrawPasswordEntry" class="withdraw-input-row withdraw-password-entry" hidden><label for="withdrawPassword">Transaction<br>Password</label><input id="withdrawPassword" class="field" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="Transaction Password"><button type="button" class="withdraw-eye" onclick="toggleWithdrawPassword('withdrawPassword',this)" aria-label="পাসওয়ার্ড দেখান">◉</button></div><button class="primary withdraw-reference-submit" onclick="submitWithdrawRequest()">${esc(withdrawText('submitButton'))}</button><p id="withdrawRequestMsg" class="muted"></p></main><div id="withdrawAddModal" class="withdraw-add-modal" hidden><div class="withdraw-add-backdrop" onclick="closeWithdrawAddModal()"></div><section class="withdraw-add-dialog" role="dialog" aria-modal="true" aria-labelledby="withdrawAddTitle"><header><button type="button" onclick="closeWithdrawAddModal()" aria-label="বন্ধ করুন">‹</button><h3 id="withdrawAddTitle">Link E-wallet</h3><span></span></header><div class="withdraw-add-body"><p class="withdraw-add-label">Select E-wallet group</p><div id="withdrawAddMethods" class="withdraw-add-methods"></div><div class="withdraw-add-type-box"><p>E-wallet type</p><div id="withdrawAddType" class="withdraw-add-type-pill">bKash</div><label for="withdrawAddNumber">Account number</label><input id="withdrawAddNumber" class="field" type="tel" inputmode="numeric" maxlength="11" placeholder="Enter 11 digit number"></div><button type="button" class="withdraw-add-confirm" onclick="saveWithdrawAddedAccount()">OK</button><p id="withdrawAddMessage" class="withdraw-add-message"></p></div></section></div></div>`);
  loadWithdrawBankAccounts();
  loadWithdrawPassword();
 }
