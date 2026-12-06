@@ -822,10 +822,10 @@ async function route(req, env) {
       const body = await req.json();
       const methodName = String(body.method || "").replace(/^Demo\s+/i, "");
       const amount = Number(body.amount);
-      await env.DB.prepare("ALTER TABLE users ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run().catch(() => {});
-      const savedWallet=await env.DB.prepare("SELECT wallet_number FROM users WHERE id=?").bind(user.id).first();
-      const walletNumber=String(savedWallet?.wallet_number||"");
-      if(!walletNumber)return json({error:"আগে ওয়ালেট নম্বর একবার সেট করুন"},400);
+      const walletNumber=String(body.walletNumber||"").replace(/\D/g,"");
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
+      const savedAccount=await env.DB.prepare("SELECT number FROM bank_accounts WHERE user_id=? AND method=? AND number=? LIMIT 1").bind(user.id,methodName,walletNumber).first();
+      if(!savedAccount)return json({error:"Bank Account থেকে সঠিক সংরক্ষিত নম্বর নির্বাচন করুন"},400);
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_hash TEXT NOT NULL DEFAULT ''").run().catch(() => {});
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_salt TEXT NOT NULL DEFAULT ''").run().catch(() => {});
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_attempts INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
