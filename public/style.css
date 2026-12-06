@@ -1665,3 +1665,21 @@ body{background:#063b39}
 .aviator-loading-brand{display:inline-flex;flex-direction:column;align-items:center;color:#fff;font-size:clamp(25px,7vw,38px);font-weight:800;letter-spacing:1.8px;line-height:1.2;white-space:nowrap}
 .aviator-loading-line{display:block;width:100%;height:2px;margin-top:9px;background:#e50914;transform:scaleX(1);transform-origin:center;animation:aviatorLineShrink 1s linear forwards}
 @keyframes aviatorLineShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* TK777 startup loading screen */
+.tk777-boot-screen{position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:28px 24px;background:radial-gradient(ellipse at 50% 42%,#15544a 0%,#0b3934 42%,#041d1c 100%);color:#fff;text-align:center}
+.tk777-boot-glow{position:absolute;width:270px;height:270px;border-radius:50%;background:#e8b83a18;filter:blur(38px);animation:tk777BootGlow 2.8s ease-in-out infinite alternate}
+.tk777-boot-emblem{position:relative;width:174px;height:174px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #d9ae4f;border-radius:50%;background:radial-gradient(circle,#176153 0%,#092e2a 72%);box-shadow:0 0 0 7px #d9ae4f16,0 0 34px #e9bd4b45,inset 0 0 22px #e9bd4b25;animation:tk777BootFloat 2.4s ease-in-out infinite}
+.tk777-boot-crown{color:#ffe18a;font-size:35px;line-height:1;text-shadow:0 2px 12px #f7c84d88}
+.tk777-boot-seven{color:#ffe18a;font-size:47px;font-weight:800;line-height:1.05;letter-spacing:3px;text-shadow:0 2px 0 #80551a,0 0 16px #f7c84d88}
+.tk777-boot-suits{margin-top:7px;color:#f4d98b;font-size:15px;letter-spacing:2px}
+.tk777-boot-brand{position:relative;margin-top:23px;color:#ffe18a;font-size:35px;font-weight:800;letter-spacing:5px;text-shadow:0 2px 0 #80551a,0 0 18px #f7c84d55}
+.tk777-boot-tagline{position:relative;margin-top:3px;color:#c6dfd2;font-size:10px;letter-spacing:3px}
+.tk777-boot-loader{position:relative;width:min(290px,82vw);margin-top:45px}
+.tk777-boot-track{height:9px;overflow:hidden;border:1px solid #d5ad4c99;border-radius:20px;background:#031c1a;box-shadow:inset 0 1px 4px #0009}
+.tk777-boot-track span{display:block;width:8%;height:100%;border-radius:20px;background:linear-gradient(90deg,#b47b25,#ffe58b,#d69c31);box-shadow:0 0 12px #ffdc6a99;transition:width .28s ease}
+.tk777-boot-status{display:flex;justify-content:space-between;gap:12px;margin-top:11px;color:#d8e9df;font-size:12px}
+.tk777-boot-status b{color:#ffe18a;font-variant-numeric:tabular-nums}
+@keyframes tk777BootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes tk777BootGlow{from{transform:scale(.88);opacity:.55}to{transform:scale(1.12);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tk777-boot-emblem,.tk777-boot-glow{animation:none}.tk777-boot-track span{transition:none}}
