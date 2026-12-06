@@ -851,7 +851,11 @@ function chooseWithdrawCard(index,rerender=true){
  withdrawActiveCard=Number(index);selectedWithdrawAccount=account;
  const kind=account.method==='bKash'?'bkash':account.method==='Nagad'?'nagad':'rocket';
  selectWithdrawMethod('Demo '+account.method);showWithdrawDemoIds(kind);
- if(rerender)renderWithdrawAccountCards();
+ if(rerender){
+  renderWithdrawAccountCards();
+  const track=document.getElementById('withdrawCardTrack');
+  if(track)track.scrollLeft=Number(index)*(track.clientWidth+12);
+ }
 }
 function handleWithdrawCardScroll(){
  const track=document.getElementById('withdrawCardTrack');if(!track||withdrawCardScrollLock)return;
