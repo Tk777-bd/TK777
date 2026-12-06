@@ -250,7 +250,7 @@ function shell(content) {
   $('#app').innerHTML = `
     <div class="shell">
       <header class="top">
-        <div class="brand">TK777<small>PLAY • ENJOY</small></div>
+        <div class="brand"><span class="brand-mark" aria-hidden="true">♛</span><span class="brand-word">TK777<small>PLAY • ENJOY</small></span></div>
         <div class="top-actions">
           ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
           ${me ? '<span class="top-vip-badge" id="topVipBadge" hidden>VIP LEVEL —</span><button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
@@ -719,6 +719,12 @@ function authMode(m) {
   const currentMode = m;
   const f = $('#authform');
   if (!f) return;
+  const authCard = f.closest('.auth-card');
+  if (authCard) {
+    authCard.classList.remove('auth-login-mode','auth-register-mode');
+    void authCard.offsetWidth;
+    authCard.classList.add(m === 'register' ? 'auth-register-mode' : 'auth-login-mode');
+  }
   $('#confirmPasswordWrap').classList.toggle('hidden',m !== 'register');
   f.elements.confirmPassword.required = m === 'register';
   f.elements.password.autocomplete = m === 'register' ? 'new-password' : 'current-password';
