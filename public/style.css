@@ -1704,3 +1704,48 @@ body{background:#063b39}
 .tk777-boot-status span{display:none}
 .tk777-boot-status b{color:#fff}
 @media(max-aspect-ratio:430/900){.tk777-boot-screen{background-size:100% 100%}}
+
+/* TK777 home quick actions: luminous gold-and-emerald finish */
+.quick{gap:9px;padding:2px 12px 14px}
+.quick button{
+  position:relative;isolation:isolate;overflow:hidden;min-height:72px;
+  padding:9px 3px 8px;border:1px solid #e4bd55;border-radius:13px;
+  background:linear-gradient(150deg,#176b50 0%,#06443d 48%,#092c35 100%);
+  color:#fff5ce;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;
+  box-shadow:0 3px 0 #583c12,0 0 9px #f6c94b55,inset 0 1px 8px #fff2;
+  text-shadow:0 1px 3px #001d18;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+  animation:tk777QuickGlow 2.8s ease-in-out infinite;
+}
+.quick button:nth-child(2){animation-delay:.35s}
+.quick button:nth-child(3){animation-delay:.7s}
+.quick button:nth-child(4){animation-delay:1.05s}
+.quick button::before{
+  content:"";position:absolute;z-index:-1;top:-70%;left:-55%;width:42%;height:240%;
+  transform:rotate(24deg);background:linear-gradient(90deg,transparent,#fff8,transparent);
+  animation:tk777QuickShine 4.8s ease-in-out infinite;pointer-events:none
+}
+.quick button b{
+  display:grid;place-items:center;width:31px;height:31px;border-radius:50%;
+  font-size:21px;line-height:1;color:#fff0a0;
+  background:radial-gradient(circle at 35% 25%,#3df0b2,#087b62 70%);
+  border:1px solid #b6f4c9;box-shadow:0 0 9px #29e5ad99,0 2px 4px #001b18;
+  text-shadow:0 1px 3px #003c2c;transition:transform .25s ease
+}
+.quick button span{font-size:11px;font-weight:800;letter-spacing:.25px;color:#fff7dc}
+.quick button:active{transform:translateY(2px) scale(.97);filter:brightness(1.18);box-shadow:0 1px 0 #583c12,0 0 15px #f6c94b88}
+.quick button:active b{transform:scale(1.12) rotate(-7deg)}
+@keyframes tk777QuickGlow{
+  0%,100%{box-shadow:0 3px 0 #583c12,0 0 7px #f6c94b38,inset 0 1px 8px #fff2}
+  50%{box-shadow:0 3px 0 #583c12,0 0 14px #f6c94b88,inset 0 1px 11px #fff3}
+}
+@keyframes tk777QuickShine{
+  0%,65%{left:-55%;opacity:0}
+  72%{opacity:.9}
+  90%,100%{left:125%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .quick button,.quick button::before{animation:none;transition:none}
+}
+
