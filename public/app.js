@@ -832,6 +832,11 @@ function renderWithdrawAccountCards(){
  if(current&&!selectedWithdrawAccount)chooseWithdrawCard(withdrawActiveCard,false);
  else if(current&&selectedWithdrawAccount&&current.number!==selectedWithdrawAccount.number)chooseWithdrawCard(withdrawActiveCard,false);
 }
+function chooseWithdrawMethod(method){
+ const wanted=String(method||'').replace(/^Demo\\s+/i,'');
+ if(!withdrawAccountsForMethod(wanted).length){toast('এই পদ্ধতিতে কোনো সংরক্ষিত নম্বর নেই।');return;}
+ setWithdrawActiveMethod(wanted);
+}
 function setWithdrawActiveMethod(method){
  if(!withdrawMethods.includes(method))return;
  withdrawActiveMethod=method;withdrawActiveCard=0;
@@ -852,7 +857,11 @@ function handleWithdrawCardScroll(){
  const track=document.getElementById('withdrawCardTrack');if(!track||withdrawCardScrollLock)return;
  const width=track.clientWidth||1;
  const index=Math.round(track.scrollLeft/width);
- if(index!==withdrawActiveCard)chooseWithdrawCard(index,true);
+ if(index!==withdrawActiveCard){
+  chooseWithdrawCard(index,false);
+  track.querySelectorAll('.withdraw-bank-card').forEach((card,i)=>card.classList.toggle('selected',i===index));
+  document.querySelectorAll('#withdrawCardDots .withdraw-card-dot').forEach((dot,i)=>dot.classList.toggle('active',i===index));
+ }
 }
 async function loadWithdrawBankAccounts(){
  const hint=document.getElementById('withdrawAccountHint');
