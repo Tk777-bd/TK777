@@ -2663,3 +2663,21 @@ body.withdraw-modal-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.lk-home-dice.is-rolling .lk-die-face{animation:none!important}}
 
 .lk-home-dice.is-rolling .lk-die-face{display:grid!important;animation:lkDiceTumble .95s cubic-bezier(.22,.75,.24,1) both!important}
+
+
+/* Admin sections open as full-screen pages; keep dashboard back control above content */
+#view.admin-fullscreen{
+ position:fixed!important;inset:0!important;z-index:9998!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;
+ box-sizing:border-box!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+ background:var(--admin-bg,#071a19)!important;
+ overscroll-behavior:contain;
+}
+#view.admin-fullscreen>.admin-fullscreen-back{
+ position:sticky!important;top:0!important;z-index:10000!important;
+ display:block!important;width:100%!important;min-height:48px!important;
+ margin:0 0 12px!important;border-radius:0 0 12px 12px!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.35)!important;
+}
+#view.admin-fullscreen>.card:first-of-type{margin-top:0}
