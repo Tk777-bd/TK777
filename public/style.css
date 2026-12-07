@@ -2336,3 +2336,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 @keyframes ludoPulse{0%{box-shadow:0 0 0 0 rgba(43,128,110,.3)}100%{box-shadow:0 0 0 16px rgba(43,128,110,0)}}
 @keyframes ludoDot{to{opacity:.25;transform:translateY(-5px)}}
 @keyframes ludoTokenPulse{to{transform:scale(1.13);box-shadow:0 0 8px #ffe37d}}
+
+
+.ludo-mode-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+.ludo-mode-actions button{width:100%;min-height:46px;font-weight:900}
+.ludo-bot-button{border:1px solid rgba(246,201,75,.4);color:#ffe08a;background:linear-gradient(135deg,#103f3a,#0a302d)}
+.ludo-mode-actions button:disabled{opacity:.55}
+@media(min-width:420px){.ludo-mode-actions{grid-template-columns:1fr 1fr}}
