@@ -540,9 +540,23 @@ async function withdrawTextSettings(){
 }
 async function saveWithdrawTextFields(){
  const msg=$('#withdrawTextSaveMsg');
- try{const fields={};document.querySelectorAll('.withdraw-text-field').forEach(el=>fields[el.dataset.key]=el.value);
- if(!/(কোনো ওয়ালেট নম্বর|কোনো টাকা পাঠানো|no real money|no wallet)/i.test(fields.safetyNote||''))throw Error('Demo নির্দেশনায় কোনো ওয়ালেট নম্বর বা টাকা পাঠানো হয় না—এ কথা রাখতে হবে।');
- await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify({fields})});msg.textContent='Withdrawal পেজের সব লেখা সংরক্ষণ হয়েছে。';
+ try{
+  const fields={};document.querySelectorAll('.withdraw-text-field').forEach(el=>fields[el.dataset.key]=el.value);
+  if(!/(কোনো ওয়ালেট নম্বর|কোনো টাকা পাঠানো|no real money|no wallet)/i.test(fields.safetyNote||''))throw Error('Demo নির্দেশনায় কোনো ওয়ালেট নম্বর বা টাকা পাঠানো হয় না—এ কথা রাখতে হবে।');
+  const current=await api('/admin/settings');
+  let content={fields:{}};
+  try{const raw=current.settings.find(x=>x.key==='withdraw_content')?.value;if(raw)content=JSON.parse(raw);}catch{}
+  const merged={...(content.fields||{}),...fields};
+  merged.Badge=fields.demoBadge||merged.Badge||'DEMO';
+  merged.IdsHint=fields.demoIdsHint||merged.IdsHint||'বিকাশ বা নগদ নির্বাচন করলে Demo পরিচিতি দেখাবে।';
+  merged.IdsLabel=fields.demoIdsLabel||merged.IdsLabel||'শুধু Demo পরিচিতি:';
+  merged.noIds=fields.noDemoIds||merged.noIds||'এই পদ্ধতিতে কোনো Demo পরিচিতি যোগ করা হয়নি।';
+  for(const key of ['pageTitle','safetyNote','methodTitle','methodBkash','methodNagad','methodRocket','amountLabel','amountPlaceholder','balanceLabel','coinSuffix','submitButton','historyTitle','loadingText','emptyHistory','recordTitle','emptyRecord','backButton','chooseMethodError','amountError','balanceError','successMessage','statusPending','statusApproved','statusRejected','historyCoinSuffix']){
+   if(typeof merged[key]!=='string')throw Error('Withdrawal Text-এর '+key+' ঘরটি পূরণ করুন।');
+  }
+  content.fields=merged;
+  await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
+  msg.textContent='Withdrawal পেজের সব লেখা সংরক্ষণ হয়েছে।';
  }catch(e){msg.textContent=e.message;}
 }
 
