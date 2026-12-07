@@ -2661,3 +2661,5 @@ body.withdraw-modal-open{overflow:hidden!important}
 .ludo-token-stack .ludo-token{margin-left:-3px!important}
 .ludo-board-stage,.ludo-board-shell,.ludo-board{transition:none!important}
 @media(prefers-reduced-motion:reduce){.lk-home-dice.is-rolling .lk-die-face{animation:none!important}}
+
+.lk-home-dice.is-rolling .lk-die-face{display:grid!important;animation:lkDiceTumble .95s cubic-bezier(.22,.75,.24,1) both!important}
