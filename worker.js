@@ -1391,6 +1391,7 @@ async function route(req, env) {
       const roomId=decodeURIComponent(p.slice("/api/ludo/room/".length));
       const room=await env.DB.prepare("SELECT r.*,u1.username AS player1_name,u2.username AS player2_name FROM ludo_rooms r JOIN users u1 ON u1.id=r.player1_id LEFT JOIN users u2 ON u2.id=r.player2_id WHERE r.id=? AND (r.player1_id=? OR r.player2_id=?)").bind(roomId,user.id,user.id).first();
       if(!room)return json({error:"ম্যাচ পাওয়া যায়নি"},404);
+      if(room.status==="finished"&&room.winner_id)await ludoPayWinner(env,room.id,room.winner_id);
       let state={};try{state=JSON.parse(room.state_json||"{}");}catch(_){}
       const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
       return json({room:{id:room.id,status:room.status,betAmount:room.bet_amount,player1Id:room.player1_id,player2Id:room.player2_id,player1Name:room.player1_name,player2Name:room.player2_name,winnerId:room.winner_id,state},balance:bal?.balance||0});
