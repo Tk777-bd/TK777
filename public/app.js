@@ -1539,7 +1539,7 @@ function ludoRenderBoard(room){
     if(lanes.green.has(key))cls+=' ludo-lane-green';
     if(lanes.yellow.has(key))cls+=' ludo-lane-yellow';
     if(lanes.blue.has(key))cls+=' ludo-lane-blue';
-    if(x>=6&&x<=8&&y>=6&&y<=8)cls+=' ludo-center-cell';
+    if(x>=6&&x<=8&&y>=6&&y<=8){cls+=' ludo-center-cell';if(x<=7&&y<=7)cls+=' ludo-center-red';if(x>=7&&y<=7)cls+=' ludo-center-green';if(x<=7&&y>=7)cls+=' ludo-center-blue';if(x>=7&&y>=7)cls+=' ludo-center-yellow';}
     if(cellTokens.has(key))content='<div class="ludo-token-stack">'+cellTokens.get(key).join('')+'</div>';
     else if(trackIndex!==undefined&&safe.has(trackIndex))content='<span class="ludo-star">★</span>';
     if(x===7&&y===7)content='<div class="ludo-center-mark"><span>TK</span><b>777</b></div>';
