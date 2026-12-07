@@ -689,6 +689,77 @@ async function route(req, env) {
     const admin = () => requireAdmin(req, env);
 
 
+
+    if(p==="/api/support/threads"&&method==="POST"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const b=await req.json(),username=String(b.username||"").trim(),category=String(b.category||"").trim();
+      const allowed=["লগইন সমস্যা","ডিপোজিট সমস্যা","উইথড্র সমস্যা","গেম সংক্রান্ত সমস্যা","ব্যালেন্স সমস্যা","অ্যাকাউন্ট সমস্যা","অন্যান্য"];
+      if(username!==String(user.username||""))return json({error:"আপনার অ্যাকাউন্টের সঠিক ইউজার নাম দিন"},403);
+      if(!allowed.includes(category))return json({error:"সমস্যার ধরন নির্বাচন করুন"},400);
+      const id="CS-"+uid();
+      await env.DB.prepare("INSERT INTO support_threads(id,user_id,username,category) VALUES(?,?,?,?)").bind(id,user.id,username,category).run();
+      return json({ok:true,thread:{id,username,category,status:"open"}});
+    }
+    if(p.startsWith("/api/support/threads/")&&p.endsWith("/messages")&&method==="POST"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const id=decodeURIComponent(p.split("/")[4]||""),thread=await env.DB.prepare("SELECT id,status FROM support_threads WHERE id=? AND user_id=?").bind(id,user.id).first();
+      const b=await req.json(),body=String(b.body||"").trim();
+      if(!thread)return json({error:"এই Chat ID পাওয়া যায়নি"},404);
+      if(thread.status!=="open")return json({error:"এই কথোপকথনটি বন্ধ করা হয়েছে"},409);
+      if(!body||body.length>2000)return json({error:"মেসেজ ১–২০০০ অক্ষরের মধ্যে লিখুন"},400);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO support_messages(id,thread_id,sender_type,sender_id,body) VALUES(?,?,'user',?,?)").bind(uid(),id,user.id,body),
+        env.DB.prepare("UPDATE support_threads SET updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id)
+      ]);
+      return json({ok:true});
+    }
+    if(p.startsWith("/api/support/threads/")&&method==="GET"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const id=decodeURIComponent(p.split("/")[4]||"");
+      const thread=await env.DB.prepare("SELECT id,username,category,status,created_at,updated_at FROM support_threads WHERE id=? AND user_id=?").bind(id,user.id).first();
+      if(!thread)return json({error:"এই Chat ID পাওয়া যায়নি"},404);
+      const rows=await env.DB.prepare("SELECT sender_type,body,created_at FROM support_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC LIMIT 500").bind(id).all();
+      await env.DB.prepare("UPDATE support_messages SET read_by_user=1 WHERE thread_id=? AND sender_type='admin'").bind(id).run();
+      return json({thread,messages:rows.results||[]});
+    }
+    if(p==="/api/admin/support/threads"&&method==="GET"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const rows=await env.DB.prepare("SELECT t.id,t.username,t.category,t.status,t.created_at,t.updated_at,(SELECT body FROM support_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_message,(SELECT COUNT(*) FROM support_messages m WHERE m.thread_id=t.id AND m.sender_type='user' AND m.read_by_admin=0) AS unread_admin FROM support_threads t ORDER BY t.updated_at DESC LIMIT 300").all();
+      return json({threads:rows.results||[]});
+    }
+    if(p.startsWith("/api/admin/support/threads/")&&p.endsWith("/reply")&&method==="POST"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const id=decodeURIComponent(p.split("/")[5]||""),thread=await env.DB.prepare("SELECT id,status FROM support_threads WHERE id=?").bind(id).first(),b=await req.json(),body=String(b.body||"").trim();
+      if(!thread)return json({error:"Chat পাওয়া যায়নি"},404);
+      if(thread.status!=="open")return json({error:"এই কথোপকথনটি বন্ধ"},409);
+      if(!body||body.length>2000)return json({error:"রিপ্লাই ১–২০০০ অক্ষরের মধ্যে লিখুন"},400);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO support_messages(id,thread_id,sender_type,sender_id,body) VALUES(?,?,'admin',?,?)").bind(uid(),id,user.id,body),
+        env.DB.prepare("UPDATE support_threads SET updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id)
+      ]);
+      return json({ok:true});
+    }
+    if(p.startsWith("/api/admin/support/threads/")&&method==="GET"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const id=decodeURIComponent(p.split("/")[5]||""),thread=await env.DB.prepare("SELECT id,user_id,username,category,status,created_at,updated_at FROM support_threads WHERE id=?").bind(id).first();
+      if(!thread)return json({error:"Chat পাওয়া যায়নি"},404);
+      const rows=await env.DB.prepare("SELECT sender_type,body,created_at FROM support_messages WHERE thread_id=? ORDER BY created_at ASC,rowid ASC LIMIT 500").bind(id).all();
+      await env.DB.prepare("UPDATE support_messages SET read_by_admin=1 WHERE thread_id=? AND sender_type='user'").bind(id).run();
+      return json({thread,messages:rows.results||[]});
+    }
+
     if(p==="/api/rebate"&&method==="GET"){
       if(!user)return json({error:"লগইন করুন"},401);
       await ensureSchemaOnce('rebate', ensureRebateSchema, env);
