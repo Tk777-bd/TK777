@@ -386,6 +386,7 @@ async function withdrawalSettings(){
   try{if(values.withdraw_content)withdrawData=JSON.parse(values.withdraw_content);}catch{}
   const popupText=(withdrawData.fields||{}).refreshPopupText||'Transfer To Main Wallet';
   const amountPlaceholder=(withdrawData.fields||{}).amountPlaceholder||'100 ~ 15,000';
+  const placeholderFor=kind=>(withdrawData.fields||{})['amountPlaceholder'+kind.charAt(0).toUpperCase()+kind.slice(1)]||amountPlaceholder;
   const limitFor=kind=>values['minimum_withdraw_amount_'+kind]||values.minimum_withdraw_amount||'100';
   $('#view').innerHTML=`
    <div class="card withdrawal-admin-card">
@@ -414,9 +415,13 @@ async function withdrawalSettings(){
     <input class="field" id="withdrawMinimumNagad" type="number" min="1" max="10000000" step="1" value="${esc(limitFor('nagad'))}">
     <label>Rocket সর্বনিম্ন Withdrawal Amount (BDT)</label>
     <input class="field" id="withdrawMinimumRocket" type="number" min="1" max="10000000" step="1" value="${esc(limitFor('rocket'))}">
-    <h4>৬. Amount ঘরের Placeholder</h4>
-    <label>Withdrawal Amount Input-এ দেখানো লেখা</label>
-    <input class="field" id="withdrawAmountPlaceholder" maxlength="80" value="${esc(amountPlaceholder)}" placeholder="যেমন: 100 ~ 15,000">
+    <h4>৬. Amount ঘরের Placeholder — পদ্ধতি অনুযায়ী</h4>
+    <label>bKash Amount Placeholder</label>
+    <input class="field" id="withdrawAmountPlaceholderBkash" maxlength="80" value="${esc(placeholderFor('bkash'))}" placeholder="যেমন: 100 ~ 15,000">
+    <label>Nagad Amount Placeholder</label>
+    <input class="field" id="withdrawAmountPlaceholderNagad" maxlength="80" value="${esc(placeholderFor('nagad'))}" placeholder="যেমন: 100 ~ 15,000">
+    <label>Rocket Amount Placeholder</label>
+    <input class="field" id="withdrawAmountPlaceholderRocket" maxlength="80" value="${esc(placeholderFor('rocket'))}" placeholder="যেমন: 100 ~ 15,000">
     <button type="button" class="primary" onclick="saveWithdrawalSettings()">সব Withdrawal Settings সংরক্ষণ করুন</button>
     <div id="withdrawalSettingsMsg" class="muted"></div>
    </div>`;
@@ -461,8 +466,9 @@ async function saveWithdrawalSettings(){
   if(!popupText)throw Error('Balance Refresh Popup-এর লেখা খালি রাখা যাবে না।');
   const limits={bkash:Number($('#withdrawMinimumBkash').value),nagad:Number($('#withdrawMinimumNagad').value),rocket:Number($('#withdrawMinimumRocket').value)};
   for(const [kind,amount] of Object.entries(limits))if(!Number.isSafeInteger(amount)||amount<1||amount>10000000)throw Error(kind.toUpperCase()+'-এর Withdrawal Limit ১ থেকে ১,০০,০০,০০০-এর মধ্যে দিন।');
-  const amountPlaceholder=$('#withdrawAmountPlaceholder').value.trim();
-  if(!amountPlaceholder||amountPlaceholder.length>80)throw Error('Amount Placeholder ১–৮০ অক্ষরের মধ্যে লিখুন।');
+  const placeholders={bkash:$('#withdrawAmountPlaceholderBkash').value.trim(),nagad:$('#withdrawAmountPlaceholderNagad').value.trim(),rocket:$('#withdrawAmountPlaceholderRocket').value.trim()};
+  for(const [kind,value] of Object.entries(placeholders))if(!value||value.length>80)throw Error(kind.toUpperCase()+' Amount Placeholder ১–৮০ অক্ষরের মধ্যে লিখুন।');
+  const amountPlaceholder=placeholders.bkash;
   msg.textContent='সংরক্ষণ হচ্ছে…';
   for(const [key,value] of Object.entries(all))await api('/admin/settings',{key,value});
   const d=await api('/admin/settings');
@@ -472,9 +478,9 @@ async function saveWithdrawalSettings(){
   await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
   for(const [kind,amount] of Object.entries(limits))await api('/admin/settings',{key:'minimum_withdraw_amount_'+kind,value:String(amount)});
   await api('/admin/settings',{key:'minimum_withdraw_amount',value:String(Math.min(...Object.values(limits)))});
-  content.fields={...(content.fields||{}),amountPlaceholder};
+  content.fields={...(content.fields||{}),amountPlaceholder,amountPlaceholderBkash:placeholders.bkash,amountPlaceholderNagad:placeholders.nagad,amountPlaceholderRocket:placeholders.rocket};
   await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
-  msg.textContent='Withdrawal নম্বর, Popup, তিনটি Limit এবং Amount Placeholder সংরক্ষণ হয়েছে।';
+  msg.textContent='Withdrawal নম্বর, Popup, তিনটি Limit এবং bKash/Nagad/Rocket Placeholder সংরক্ষণ হয়েছে।';
  }catch(e){msg.textContent=e.message;}
 }
 
