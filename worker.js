@@ -290,7 +290,7 @@ function ludoLegalTokens(state,player,dice){
   return tokens.map((pos,i)=>({pos,i})).filter(x=>x.pos<57&&(x.pos<0?dice===6:x.pos+dice<=57)).map(x=>x.i);
 }
 async function ludoPayWinner(env,roomId,winnerId){
-  await env.DB.prepare("INSERT OR IGNORE INTO ludo_payouts(room_id,winner_id,payout,paid) SELECT id,?,bet_amount*2,0 FROM ludo_rooms WHERE id=? AND status='finished' AND winner_id=?").bind(winnerId,roomId,winnerId).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO ludo_payouts(room_id,winner_id,payout,paid) SELECT id,?,bet_amount*CASE WHEN player2_id='BOT' THEN 1 ELSE 2 END,0 FROM ludo_rooms WHERE id=? AND status='finished' AND winner_id=? AND ?<>'BOT' AND (player1_id=? OR player2_id=?)").bind(winnerId,roomId,winnerId,winnerId,winnerId,winnerId).run();
   const pending=await env.DB.prepare("SELECT payout FROM ludo_payouts WHERE room_id=? AND winner_id=? AND paid=0").bind(roomId,winnerId).first();
   if(!pending)return;
   const result=await env.DB.batch([
@@ -1473,6 +1473,26 @@ async function route(req, env) {
       if(room.status==="playing"&&room.player2_id==="BOT"&&String(state.turn)==="BOT"){await ludoRunBotTurn(env,room,state);const fresh=await env.DB.prepare("SELECT * FROM ludo_rooms WHERE id=?").bind(room.id).first();if(fresh){room.status=fresh.status;room.state_json=fresh.state_json;room.winner_id=fresh.winner_id;state=JSON.parse(fresh.state_json||"{}");}}
       const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
       return json({room:{id:room.id,status:room.status,betAmount:room.bet_amount,player1Id:room.player1_id,player2Id:room.player2_id,player1Name:room.player1_name,player2Name:room.player2_id==="BOT"?"কম্পিউটার":room.player2_name,mode:room.player2_id==="BOT"?"bot":"online",winnerId:room.winner_id,state},balance:bal?.balance||0});
+    }
+    if(p.startsWith("/api/ludo/room/")&&p.endsWith("/leave")&&method==="POST"){
+      await ensureSchemaOnce("ludo",ensureLudoSchema,env);
+      const roomId=decodeURIComponent(p.split("/")[4]||"");
+      const room=await env.DB.prepare("SELECT * FROM ludo_rooms WHERE id=? AND (player1_id=? OR player2_id=?)").bind(roomId,user.id,user.id).first();
+      if(!room)return json({error:"ম্যাচ পাওয়া যায়নি"},404);
+      let winnerId=room.winner_id||null,forfeited=false;
+      if(room.status==="waiting"){
+        const changed=await env.DB.prepare("UPDATE ludo_rooms SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='waiting'").bind(roomId).run();
+        forfeited=Number(changed.meta?.changes||0)>0;
+      }else if(room.status==="playing"){
+        winnerId=String(room.player1_id)===String(user.id)?String(room.player2_id||"BOT"):String(room.player1_id);
+        let state={};try{state=JSON.parse(room.state_json||"{}");}catch(_){}
+        state.winnerId=winnerId;state.phase="finished";state.lastMove="একজন খেলোয়াড় ম্যাচ ছেড়ে দিয়েছেন — প্রতিপক্ষ জয়ী";
+        const changed=await env.DB.prepare("UPDATE ludo_rooms SET status='finished',winner_id=?,state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='playing' AND state_json=?").bind(winnerId,JSON.stringify(state),roomId,room.state_json).run();
+        forfeited=Number(changed.meta?.changes||0)>0;
+        if(forfeited&&winnerId!=="BOT")await ludoPayWinner(env,roomId,winnerId);
+      }
+      const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
+      return json({ok:true,status:room.status==="playing"?"finished":room.status==="waiting"?"cancelled":room.status,balance:bal?.balance||0,forfeited});
     }
     if(p.startsWith("/api/ludo/room/")&&p.endsWith("/cancel")&&method==="POST"){
       await ensureSchemaOnce("ludo",ensureLudoSchema,env);
