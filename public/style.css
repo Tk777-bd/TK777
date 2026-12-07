@@ -2663,3 +2663,32 @@ body.withdraw-modal-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.lk-home-dice.is-rolling .lk-die-face{animation:none!important}}
 
 .lk-home-dice.is-rolling .lk-die-face{display:grid!important;animation:lkDiceTumble .95s cubic-bezier(.22,.75,.24,1) both!important}
+
+/* Admin section pages: full-screen view with a pinned top back button */
+#view:empty{display:none!important}
+#view:not(:empty){
+  position:fixed!important;
+  inset:0!important;
+  z-index:10000!important;
+  display:block!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding: max(12px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  background:#063b39!important;
+}
+#view .admin-back-button{
+  position:sticky!important;
+  top:0!important;
+  z-index:20!important;
+  width:100%!important;
+  min-height:46px!important;
+  margin:0 0 12px!important;
+  box-shadow:0 4px 14px #001b1a55!important;
+}
