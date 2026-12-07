@@ -1444,6 +1444,102 @@ function openGame(id) {
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
 
+
+/* ONLINE MULTIPLAYER LUDO */
+let ludoPollTimer=null,ludoRoomId="",ludoCurrentStatus="",ludoPollBusy=false,ludoActionBusy=false;
+const LUDO_UI_TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+function ludoStopPolling(){if(ludoPollTimer){clearInterval(ludoPollTimer);ludoPollTimer=null;}ludoPollBusy=false;}
+function ludoSetBalance(value){if(!me)return;me.balance=Number(value||0);const top=document.getElementById('topBalanceValue');if(top)top.textContent=money(me.balance);}
+function ludoMoney(value){return '৳'+Number(value||0).toLocaleString('en-US');}
+function openLudoGame(){
+  if(!me){showAuth();toast('Ludo খেলতে Login করুন');return;}
+  isPlayingGame=true;stopCrashMonitor();ludoStopPolling();ludoRoomId="";ludoCurrentStatus="";
+  shell('<div class="page ludo-page"><div class="ludo-topbar"><button class="secondary" onclick="ludoLeaveToHome()">‹ ফিরে যান</button><div><b>TK777 LUDO</b><small>অনলাইন মাল্টিপ্লেয়ার</small></div></div><div class="card ludo-loading">Ludo লোড হচ্ছে…</div></div>');
+  api('/ludo/current').then(d=>{if(d.roomId){ludoRoomId=d.roomId;ludoCurrentStatus=d.status;ludoStartPolling();}else ludoShowLobby();}).catch(e=>ludoShowLobby(e.message));
+}
+function ludoShowLobby(errorText){
+  ludoStopPolling();ludoRoomId="";ludoCurrentStatus="";
+  shell('<div class="page ludo-page"><div class="ludo-topbar"><button class="secondary" onclick="ludoLeaveToHome()">‹ ফিরে যান</button><div><b>TK777 LUDO</b><small>অনলাইন মাল্টিপ্লেয়ার</small></div></div><section class="ludo-hero"><div class="ludo-hero-dice">🎲</div><h2>লুডু চ্যালেঞ্জ</h2><p>অনলাইনে অন্য ইউজারের সঙ্গে খেলুন</p><div class="ludo-online-pill"><i></i> Random Match</div></section><div class="card ludo-bet-card"><label for="ludoBetAmount">আপনার বেট নির্বাচন করুন</label><div class="ludo-bet-input"><span>৳</span><input id="ludoBetAmount" type="number" inputmode="numeric" min="10" max="1000" step="10" value="10"></div><div class="ludo-bet-range"><span>সর্বনিম্ন ৳১০</span><span>সর্বোচ্চ ৳১,০০০</span></div><p>আপনার ব্যালেন্স: <b>'+ludoMoney(me&&me.balance)+'</b></p><button class="primary ludo-find-button" onclick="ludoFindMatch()">🎲 ম্যাচ খুঁজুন</button>'+(errorText?'<small class="ludo-error">'+esc(errorText)+'</small>':'')+'<small class="ludo-rules-note">দুইজন ইউজার একই বেট নির্বাচন করলে ম্যাচ শুরু হবে। বিজয়ী উভয়ের বেট পাবেন।</small></div></div>');
+}
+async function ludoFindMatch(){
+  if(ludoActionBusy)return;
+  const input=document.getElementById('ludoBetAmount'),bet=Number(input&&input.value);
+  if(!Number.isSafeInteger(bet)||bet<10||bet>1000||bet%10!==0){toast('১০ থেকে ১,০০০ টাকার মধ্যে ১০ টাকার ধাপে বেট দিন');return;}
+  if(Number(me&&me.balance||0)<bet){toast('পর্যাপ্ত ব্যালেন্স নেই');return;}
+  ludoActionBusy=true;const button=document.querySelector('.ludo-find-button');if(button){button.disabled=true;button.textContent='ম্যাচ খোঁজা হচ্ছে…';}
+  try{const d=await api('/ludo/match',{betAmount:bet});ludoSetBalance(d.balance);ludoRoomId=d.roomId;ludoCurrentStatus=d.status;ludoStartPolling();}
+  catch(e){toast(e.message||'ম্যাচ খোঁজা যায়নি');if(button){button.disabled=false;button.textContent='🎲 ম্যাচ খুঁজুন';}}
+  finally{ludoActionBusy=false;}
+}
+function ludoStartPolling(){ludoStopPolling();ludoLoadRoom();ludoPollTimer=setInterval(ludoLoadRoom,1700);}
+async function ludoLoadRoom(){
+  if(!ludoRoomId||ludoPollBusy)return;ludoPollBusy=true;
+  try{const d=await api('/ludo/room/'+encodeURIComponent(ludoRoomId));ludoSetBalance(d.balance);ludoCurrentStatus=d.room.status;
+    if(d.room.status==='waiting')ludoRenderWaiting(d.room);
+    else if(d.room.status==='playing'||d.room.status==='finished')ludoRenderGame(d.room);
+    else ludoShowLobby('ম্যাচটি আর সক্রিয় নেই।');
+  }catch(e){if(!document.querySelector('.ludo-error'))toast(e.message||'ম্যাচ আপডেট হয়নি');}
+  finally{ludoPollBusy=false;}
+}
+function ludoRenderWaiting(room){
+  const root=document.querySelector('.ludo-page');if(!root||root.querySelector('.ludo-waiting-card'))return;
+  root.innerHTML='<div class="ludo-topbar"><button class="secondary" onclick="ludoLeaveToHome()">‹ ফিরে যান</button><div><b>TK777 LUDO</b><small>ম্যাচ খোঁজা হচ্ছে</small></div></div><div class="card ludo-waiting-card"><div class="ludo-search-pulse"><span>🎲</span></div><h2>প্রতিপক্ষের অপেক্ষায়…</h2><p>একই বেটের অন্য ইউজার যোগ দিলেই খেলা শুরু হবে।</p><div class="ludo-wait-bet">বেট <b>'+ludoMoney(room.betAmount)+'</b></div><div class="ludo-searching-dots"><i></i><i></i><i></i></div><button class="secondary ludo-cancel-button" onclick="ludoCancelMatch()">ম্যাচ বাতিল করুন</button></div>';
+}
+async function ludoCancelMatch(){
+  if(!ludoRoomId)return;
+  try{const d=await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/cancel',{});ludoSetBalance(d.balance);ludoShowLobby('ম্যাচ বাতিল হয়েছে, বেট ফেরত দেওয়া হয়েছে।');}
+  catch(e){toast(e.message||'ম্যাচ বাতিল করা যায়নি');}
+}
+async function ludoLeaveToHome(){
+  if(ludoCurrentStatus==='waiting'&&ludoRoomId){await ludoCancelMatch();}
+  ludoStopPolling();isPlayingGame=false;home();
+}
+function ludoTokenCell(playerId,index,pos,room,state,cellTokens){
+  let xy;
+  if(pos<0){xy=String(playerId)===String(room.player1Id)?[[2,2],[4,2],[2,4],[4,4]][index]:[[10,10],[12,10],[10,12],[12,12]][index];}
+  else if(pos<52){const offset=String(playerId)===String(room.player1Id)?0:26;xy=LUDO_UI_TRACK[(offset+pos)%52];}
+  else{const lane=String(playerId)===String(room.player1Id)?[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]]:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]];xy=lane[Math.min(5,pos-52)];}
+  const key=xy[0]+','+xy[1];if(!cellTokens.has(key))cellTokens.set(key,[]);
+  const mine=String(playerId)===String(me.id),legal=mine&&String(state.turn)===String(me.id)&&state.phase==='move'&&(state.legalTokens||[]).includes(index);
+  cellTokens.get(key).push('<button class="ludo-token '+(String(playerId)===String(room.player1Id)?'red':'blue')+(legal?' is-legal':'')+'" '+(legal?'onclick="ludoMoveToken('+index+')"':'disabled')+' aria-label="গুটি '+(index+1)+'">'+(index+1)+'</button>');
+}
+function ludoRenderBoard(room){
+  const state=room.state||{},p1=String(room.player1Id),p2=String(room.player2Id),tokens=state.tokens||{},cellTokens=new Map();
+  [p1,p2].forEach(pid=>(tokens[pid]||[-1,-1,-1,-1]).forEach((pos,i)=>ludoTokenCell(pid,i,Number(pos),room,state,cellTokens)));
+  const trackMap=new Map(LUDO_UI_TRACK.map((xy,i)=>[xy[0]+','+xy[1],i]));
+  let cells='';
+  for(let y=0;y<15;y++)for(let x=0;x<15;x++){
+    const key=y+','+x,trackIndex=trackMap.get(key),isRed=x<=5&&y<=5,isBlue=x>=9&&y>=9,isGreen=x>=9&&y<=5,isYellow=x<=5&&y>=9;
+    let cls='ludo-cell';
+    if(isRed)cls+=' ludo-home-red';else if(isBlue)cls+=' ludo-home-blue';else if(isGreen)cls+=' ludo-home-green';else if(isYellow)cls+=' ludo-home-yellow';
+    if(trackIndex!==undefined)cls+=' ludo-path';
+    if(trackIndex===0)cls+=' ludo-start-red';if(trackIndex===26)cls+=' ludo-start-blue';
+    if(x===7&&y===7)cls+=' ludo-center';
+    const content=cellTokens.has(key)?'<div class="ludo-token-stack">'+cellTokens.get(key).join('')+'</div>':(x===7&&y===7?'★':'');
+    cells+='<div class="'+cls+'">'+content+'</div>';
+  }
+  return '<div class="ludo-board">'+cells+'</div>';
+}
+function ludoRenderGame(room){
+  const state=room.state||{},mine=String(state.turn)===String(me.id),finished=room.status==='finished',winner=String(room.winnerId||state.winnerId||'');
+  const p1Name=room.player1Name||'Player 1',p2Name=room.player2Name||'Player 2',root=document.querySelector('.ludo-page');
+  if(!root)return;
+  const board=ludoRenderBoard(room);
+  root.innerHTML='<div class="ludo-topbar"><button class="secondary" onclick="ludoLeaveToHome()">‹ Home</button><div><b>TK777 LUDO</b><small>অনলাইন ম্যাচ</small></div><span class="ludo-bet-badge">'+ludoMoney(room.betAmount)+'</span></div><div class="ludo-players"><div class="ludo-player red '+(String(state.turn)===String(room.player1Id)?'active':'')+'"><i></i><span><b>'+esc(p1Name)+'</b><small>'+(String(me.id)===String(room.player1Id)?'আপনি':'প্রতিপক্ষ')+'</small></span></div><div class="ludo-player blue '+(String(state.turn)===String(room.player2Id)?'active':'')+'"><i></i><span><b>'+esc(p2Name)+'</b><small>'+(String(me.id)===String(room.player2Id)?'আপনি':'প্রতিপক্ষ')+'</small></span></div></div>'+board+'<div class="ludo-control-card">'+(finished?'<h2>'+(winner===String(me.id)?'🎉 আপনি জিতেছেন!':'ম্যাচ শেষ')+'</h2><p>'+(winner===String(me.id)?'আপনার ব্যালেন্সে পুরস্কার যোগ হয়েছে।':'প্রতিপক্ষ এই ম্যাচে জিতেছেন।')+'</p><button class="primary" onclick="ludoStopPolling();ludoRoomId=\'\';ludoShowLobby()">নতুন ম্যাচ খেলুন</button>':'<div class="ludo-turn-line">'+(mine?'আপনার চাল':'প্রতিপক্ষের চাল')+' · '+esc(state.lastMove||'')+'</div><div class="ludo-dice">'+(state.lastDice||'🎲')+'</div>'+(state.phase==='move'&&mine?'<p>হাইলাইট করা গুটিতে চাপ দিন</p>':'')+'<button class="primary ludo-roll-button" onclick="ludoRollDice()" '+(!mine||state.phase!=='roll'||ludoActionBusy?'disabled':'')+'>🎲 ডাইস রোল করুন</button>')+'</div>';
+}
+async function ludoRollDice(){
+  if(!ludoRoomId||ludoActionBusy)return;ludoActionBusy=true;
+  try{await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/roll',{});await ludoLoadRoom();}
+  catch(e){toast(e.message||'ডাইস রোল হয়নি');}
+  finally{ludoActionBusy=false;}
+}
+async function ludoMoveToken(tokenIndex){
+  if(!ludoRoomId||ludoActionBusy)return;ludoActionBusy=true;
+  try{await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/move',{tokenIndex});await ludoLoadRoom();}
+  catch(e){toast(e.message||'গুটি চাল দেওয়া যায়নি');}
+  finally{ludoActionBusy=false;}
+}
+
 /* ==========================================
    FREE VIRTUAL-COIN MINI GAMES
 ========================================== */
