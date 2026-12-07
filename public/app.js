@@ -965,13 +965,13 @@ async function saveWithdrawPassword(){
 }
 async function loadWithdrawRequests(){
  const box=document.getElementById('withdrawRequestHistory');if(!box)return;
- try{const d=await api('/withdraw-requests');box.innerHTML=(d.requests||[]).map(x=>'<div class="history-row"><span>'+esc(x.method)+' · '+Number(x.amount)+' '+esc(withdrawText('historyCoinSuffix'))+'<small>'+esc(x.created_at)+'</small></span><b>'+esc(x.status==='approved'?withdrawText('statusApproved'):x.status==='rejected'?withdrawText('statusRejected'):withdrawText('statusPending'))+'</b></div>').join('')||esc(withdrawText('emptyHistory'));}catch(e){box.textContent=e.message;}
+ try{const d=await api('/withdraw-requests');box.innerHTML=(d.requests||[]).map(x=>'<div class="history-row"><span>'+esc(x.method)+' · '+Number(x.amount)+' '+'টাকা'+'<small>'+esc(x.created_at)+'</small></span><b>'+esc(x.status==='approved'?withdrawText('statusApproved'):x.status==='rejected'?withdrawText('statusRejected'):withdrawText('statusPending'))+'</b></div>').join('')||esc(withdrawText('emptyHistory'));}catch(e){box.textContent=e.message;}
 }
 async function withdrawRecordPage(){
  if(!me)return showAuth();
  shell('<div class="page member-subpage withdraw-record-page"><div class="member-subpage-heading"><button type="button" onclick="page(\'withdraw\')" aria-label="উইথড্র পেজে ফিরে যান">‹</button><h2>Withdrawal History</h2></div><div id="withdrawRecordList" class="card">'+esc(withdrawText('loadingText'))+'</div></div>');
  const box=document.getElementById('withdrawRecordList');
- try{const d=await api('/withdraw-requests');box.innerHTML=(d.requests||[]).map(x=>'<div class="history-row"><span>'+esc(x.method)+' · '+Number(x.amount)+' '+esc(withdrawText('historyCoinSuffix'))+'<small>'+esc(x.created_at)+'</small></span><b>'+esc(x.status==='approved'?withdrawText('statusApproved'):x.status==='rejected'?withdrawText('statusRejected'):withdrawText('statusPending'))+'</b></div>').join('')||esc(withdrawText('emptyRecord'));}catch(e){box.textContent=e.message;}
+ try{const d=await api('/withdraw-requests');box.innerHTML=(d.requests||[]).map(x=>'<div class="history-row"><span>'+esc(x.method)+' · '+Number(x.amount)+' '+'টাকা'+'<small>'+esc(x.created_at)+'</small></span><b>'+esc(x.status==='approved'?withdrawText('statusApproved'):x.status==='rejected'?withdrawText('statusRejected'):withdrawText('statusPending'))+'</b></div>').join('')||esc(withdrawText('emptyRecord'));}catch(e){box.textContent=e.message;}
 }
 function showWithdrawRequestPopup(message){const popup=document.getElementById('withdrawRequestPopup'),text=document.getElementById('withdrawRequestPopupText');if(text)text.textContent=String(message||'');if(popup)popup.hidden=false;}
 function closeWithdrawRequestPopup(){const popup=document.getElementById('withdrawRequestPopup');if(popup)popup.hidden=true;}
