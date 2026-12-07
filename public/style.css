@@ -2343,3 +2343,34 @@ body.withdraw-modal-open{overflow:hidden!important}
 .ludo-bot-button{border:1px solid rgba(246,201,75,.4);color:#ffe08a;background:linear-gradient(135deg,#103f3a,#0a302d)}
 .ludo-mode-actions button:disabled{opacity:.55}
 @media(min-width:420px){.ludo-mode-actions{grid-template-columns:1fr 1fr}}
+
+
+/* Classic four-corner Ludo board visual refresh */
+.ludo-board-shell{width:min(96vw,560px);margin:0 auto 14px;padding:7px;border-radius:16px;background:linear-gradient(145deg,#f7e9bd,#a98245 42%,#f8e8b9 72%,#8c6334);box-shadow:0 12px 30px #001b1a99,inset 0 1px 2px #fff9;box-sizing:border-box}
+.ludo-board{width:100%;aspect-ratio:1;margin:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));border:2px solid #f8f0d9;border-radius:5px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px #705c3b}
+.ludo-cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:.5px solid #b9b8ae;background:#fffef9}
+.ludo-home-red{background:#df414b;border-color:#b92e3a}.ludo-home-green{background:#16a66b;border-color:#087d50}.ludo-home-yellow{background:#f1c43e;border-color:#d5a51e}.ludo-home-blue{background:#3489dc;border-color:#1769b6}
+.ludo-base-inner{background:#fffdf5!important;border:1px solid #d4cbb5!important;box-shadow:inset 0 1px 4px #0002}
+.ludo-base-inner:after{content:"";position:absolute;inset:7%;border:2px solid currentColor;border-radius:8px;opacity:.18;pointer-events:none}
+.ludo-home-red.ludo-base-inner{color:#c92e3a}.ludo-home-green.ludo-base-inner{color:#087d50}.ludo-home-yellow.ludo-base-inner{color:#b88a08}.ludo-home-blue.ludo-base-inner{color:#1769b6}
+.ludo-path{background:#fffef9}
+.ludo-start-red{background:#e64a55!important}.ludo-start-green{background:#17a96c!important}.ludo-start-yellow{background:#f0c33d!important}.ludo-start-blue{background:#378ee4!important}
+.ludo-lane-red{background:#f4a1a4!important}.ludo-lane-green{background:#9bd9bd!important}.ludo-lane-yellow{background:#f7e29b!important}.ludo-lane-blue{background:#a7cef3!important}
+.ludo-safe{background:#f5f0df}
+.ludo-star{font-size:clamp(7px,2.3vw,17px);line-height:1;color:#9d8b62;text-shadow:0 1px #fff}
+.ludo-center-cell{border-color:#fff!important;background:#fff!important}
+.ludo-center-mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(from -45deg,#df414b 0 25%,#16a66b 0 50%,#f1c43e 0 75%,#3489dc 0);color:#fff;text-shadow:0 1px 3px #0008;font-size:clamp(5px,1.7vw,12px);font-weight:1000;line-height:1.05;clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%)}
+.ludo-center-mark span{font-size:.8em;letter-spacing:.5px}.ludo-center-mark b{font-size:1.1em}
+.ludo-token-stack{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;z-index:2}
+.ludo-token{width:88%;height:88%;max-width:25px;max-height:25px;padding:0;border:1.5px solid #fff;border-radius:50%;font-size:clamp(6px,1.35vw,10px);font-weight:1000;color:#fff;display:grid;place-items:center;box-shadow:0 2px 3px #2228,inset 0 1px 2px #fff9}
+.ludo-token.red{background:linear-gradient(145deg,#ff9b9f,#bd1d32)}
+.ludo-token.green{background:linear-gradient(145deg,#75e2ae,#08794b)}
+.ludo-token.yellow{background:linear-gradient(145deg,#ffe98b,#d09a08);color:#604500}
+.ludo-token.blue{background:linear-gradient(145deg,#a5d8ff,#145aa8)}
+.ludo-token:disabled{opacity:1}
+.ludo-player.green>i{background:#22c77b}.ludo-player.yellow>i{background:#f1c43e}.ludo-player.blue>i{background:#56aaff}
+.ludo-player.red>i{background:#ff555e}
+.ludo-players{flex-wrap:wrap}
+.ludo-player{flex-basis:calc(50% - 8px)}
+.ludo-token.is-legal{outline:2px solid #ffe37d;outline-offset:1px;animation:ludoTokenPulse .8s infinite alternate;cursor:pointer}
+@media(max-width:380px){.ludo-board-shell{padding:4px}.ludo-player{padding:7px 5px}.ludo-player b{font-size:10px}}
