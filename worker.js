@@ -1468,7 +1468,7 @@ async function route(req, env) {
       const roomId=decodeURIComponent(p.slice("/api/ludo/room/".length));
       const room=await env.DB.prepare("SELECT r.*,u1.username AS player1_name,u2.username AS player2_name FROM ludo_rooms r JOIN users u1 ON u1.id=r.player1_id LEFT JOIN users u2 ON u2.id=r.player2_id WHERE r.id=? AND (r.player1_id=? OR r.player2_id=?)").bind(roomId,user.id,user.id).first();
       if(!room)return json({error:"ম্যাচ পাওয়া যায়নি"},404);
-      if(room.status==="finished"&&room.winner_id)await ludoPayWinner(env,room.id,room.winner_id);
+      if(room.status==="finished"&&room.winner_id&&room.winner_id!=="BOT")await ludoPayWinner(env,room.id,room.winner_id);
       let state={};try{state=JSON.parse(room.state_json||"{}");}catch(_){}
       if(room.status==="playing"&&room.player2_id==="BOT"&&String(state.turn)==="BOT"){await ludoRunBotTurn(env,room,state);const fresh=await env.DB.prepare("SELECT * FROM ludo_rooms WHERE id=?").bind(room.id).first();if(fresh){room.status=fresh.status;room.state_json=fresh.state_json;room.winner_id=fresh.winner_id;state=JSON.parse(fresh.state_json||"{}");}}
       const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
