@@ -503,8 +503,9 @@ function gameCard(g) {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
+  const isLudo = id === 'ludo' || type === 'ludo';
   const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name);
-  const cardClick = playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
+  const cardClick = isLudo ? 'openLudoGame()' : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
     'baccarat': ['🃏', 'BACCARAT', 'live-cards'],
@@ -548,7 +549,7 @@ function gameCard(g) {
   const cover = g.image_url || officialCover || liveCoverArt[id] || '';
   const placeholder = live
     ? `<div class="placeholder live-game-cover ${live[2]}"><span>${live[0]}</span><small>${esc(live[1])}</small></div>`
-    : `<div class="placeholder">${type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : '🎮'}</div>`;
+    : `<div class="placeholder ${isLudo ? 'ludo-game-cover' : ''}">${isLudo ? '<span>🎲</span><i>ONLINE MATCH</i>' : type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : '🎮'}</div>`;
   return `
     <button class="game" onclick="${cardClick}">
       <span class="favorite-toggle"
@@ -559,7 +560,7 @@ function gameCard(g) {
         ? `<img ${live ? 'class="live-game-logo"' : ''} src="${esc(cover)}" data-fallback="${esc(liveCoverArt[id] || '')}" alt="${esc(g.name)}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.display='none'}">`
         : placeholder}
       <strong>${esc(g.name)}</strong>
-      <small>${live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : 'ARCADE GAME'}</small>
+      <small>${isLudo ? 'ONLINE MULTIPLAYER' : live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : 'ARCADE GAME'}</small>
     </button>`;
 }
 
@@ -651,7 +652,9 @@ function isLiveGame(g) {
 function homeGamesWithSlots() {
   const list = games.filter(g => !isLiveGame(g));
   const at = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
-  list.splice(at < 0 ? list.length : at + 1, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
+  list.splice(at < 0 ? list.length : at + 1, 0, {id:'ludo',name:'Ludo',game_type:'ludo',image_url:''});
+  const ludoAt = list.findIndex(g => g.id === 'ludo');
+  list.splice(ludoAt + 1, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
 function filterGames(id) {
