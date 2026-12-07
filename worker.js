@@ -2672,16 +2672,17 @@ async function route(req, env) {
         if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
         return json({ ok: true, status });
       }
+      const pending = await env.DB.prepare("SELECT d.user_id,d.amount FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
+      if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       const txId = uid();
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE demo_deposits SET status='accepted' WHERE id=? AND status='pending'").bind(id),
-        env.DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM demo_deposits WHERE id=?) WHERE id=(SELECT user_id FROM demo_deposits WHERE id=?) AND changes()=1").bind(id,id),
-        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,u.id,'deposit',d.amount,u.balance,'Admin approved deposit request' FROM users u JOIN demo_deposits d ON d.user_id=u.id WHERE d.id=? AND d.status='accepted' AND changes()=1").bind(txId,id)
+        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id)
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
-      const approved = await env.DB.prepare("SELECT user_id,amount FROM demo_deposits WHERE id=?").bind(id).first();
-      if (approved) await createInternalMessage(env, approved.user_id, "ডিপোজিট সফল হয়েছে", Number(approved.amount)+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
+      await createInternalMessage(env, pending.user_id, "ডিপোজিট সফল হয়েছে", Number(pending.amount)+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
       return json({ ok: true, status, credited: true });
     }
 
