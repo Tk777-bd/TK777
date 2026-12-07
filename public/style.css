@@ -2227,7 +2227,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 
 /* TK777 customer service chat refinements */
-.bank-account-page .bank-account-count{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin:0 0 14px;padding:7px 13px;border:1px solid rgba(244,215,126,.55);border-radius:20px;background:linear-gradient(120deg,#174f47,#0d3c38);color:#ffe49a;font-size:14px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+/* Counter uses the original simple 1/5 text style above. */
 .withdraw-reference-content #withdrawBoundTitle{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:1px solid rgba(244,215,126,.5);border-radius:18px;background:#10483f;color:#ffe49a;font-size:13px;font-weight:900}
 .support-chat-header{gap:10px!important;min-height:76px;box-sizing:border-box}
 .support-chat-header>button{align-self:flex-end!important;margin-bottom:2px!important}
