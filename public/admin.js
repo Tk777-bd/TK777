@@ -456,32 +456,33 @@ async function deleteAdminWithdrawAccount(id,q){
 async function saveWithdrawalSettings(){
  const msg=$('#withdrawalSettingsMsg');
  try{
-  const all={};
+  const demoIds={};
   for(const kind of ['bkash','nagad','rocket']){
    const vals=[...document.querySelectorAll('.withdraw-demo-id[data-kind="'+kind+'"]')].map(x=>x.value.trim().toUpperCase());
    if(vals.length>10||vals.some(x=>!/^DEMO-[A-Z0-9-]{1,24}$/.test(x))||new Set(vals).size!==vals.length)throw Error('শুধু DEMO- দিয়ে শুরু কোড দিন; একই কোড দুবার নয়, সর্বোচ্চ ১০টি।');
-   all['withdraw_demo_ids_'+kind]=JSON.stringify(vals);
+   demoIds[kind]=vals;
   }
   const popupText=$('#withdrawRefreshPopupText').value.trim();
-  if(!popupText)throw Error('Balance Refresh Popup-এর লেখা খালি রাখা যাবে না।');
+  if(!popupText||popupText.length>180)throw Error('Balance Refresh Popup-এর লেখা ১–১৮০ অক্ষরের মধ্যে দিন।');
   const limits={bkash:Number($('#withdrawMinimumBkash').value),nagad:Number($('#withdrawMinimumNagad').value),rocket:Number($('#withdrawMinimumRocket').value)};
   for(const [kind,amount] of Object.entries(limits))if(!Number.isSafeInteger(amount)||amount<1||amount>10000000)throw Error(kind.toUpperCase()+'-এর Withdrawal Limit ১ থেকে ১,০০,০০,০০০-এর মধ্যে দিন।');
   const placeholders={bkash:$('#withdrawAmountPlaceholderBkash').value.trim(),nagad:$('#withdrawAmountPlaceholderNagad').value.trim(),rocket:$('#withdrawAmountPlaceholderRocket').value.trim()};
-  for(const [kind,value] of Object.entries(placeholders))if(!value||value.length>80)throw Error(kind.toUpperCase()+' Amount Placeholder ১–৮০ অক্ষরের মধ্যে লিখুন।');
-  const amountPlaceholder=placeholders.bkash;
-  msg.textContent='সংরক্ষণ হচ্ছে…';
-  for(const [key,value] of Object.entries(all))await api('/admin/settings',{key,value});
-  const d=await api('/admin/settings');
-  let content={fields:{}};
-  try{const raw=d.settings.find(x=>x.key==='withdraw_content')?.value;if(raw)content=JSON.parse(raw);}catch{}
-  content.fields={...(content.fields||{}),refreshPopupText:popupText};
-  await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
-  for(const [kind,amount] of Object.entries(limits))await api('/admin/settings',{key:'minimum_withdraw_amount_'+kind,value:String(amount)});
-  await api('/admin/settings',{key:'minimum_withdraw_amount',value:String(Math.min(...Object.values(limits)))});
-  content.fields={...(content.fields||{}),amountPlaceholder,amountPlaceholderBkash:placeholders.bkash,amountPlaceholderNagad:placeholders.nagad,amountPlaceholderRocket:placeholders.rocket};
-  await api('/admin/settings',{key:'withdraw_content',value:JSON.stringify(content)});
-  msg.textContent='Withdrawal নম্বর, Popup, তিনটি Limit এবং bKash/Nagad/Rocket Placeholder সংরক্ষণ হয়েছে।';
- }catch(e){msg.textContent=e.message;}
+  for(const [kind,value] of Object.entries(placeholders))if(!value||value.length>80)throw Error(kind.toUpperCase()+' Amount Placeholder ১–৮০ অক্ষরের মধ্যে দিন।');
+  msg.textContent='সব Withdrawal Settings একসঙ্গে সংরক্ষণ হচ্ছে…';
+  await api('/admin/withdrawal-settings',{demoIds,popupText,limits,placeholders});
+  const check=await api('/admin/settings');
+  const stored=Object.fromEntries((check.settings||[]).map(x=>[x.key,x.value]));
+  const content=JSON.parse(stored.withdraw_content||'{}');
+  const f=content.fields||{};
+  for(const kind of ['bkash','nagad','rocket']){
+   if(stored['withdraw_demo_ids_'+kind]!==JSON.stringify(demoIds[kind]))throw Error(kind.toUpperCase()+' Demo Code সংরক্ষণ যাচাই হয়নি।');
+   if(Number(stored['minimum_withdraw_amount_'+kind])!==limits[kind])throw Error(kind.toUpperCase()+' Limit সংরক্ষণ যাচাই হয়নি।');
+   const cap=kind.charAt(0).toUpperCase()+kind.slice(1);
+   if(f['amountPlaceholder'+cap]!==placeholders[kind])throw Error(kind.toUpperCase()+' Placeholder সংরক্ষণ যাচাই হয়নি।');
+  }
+  if(f.refreshPopupText!==popupText)throw Error('Refresh Popup-এর লেখা সংরক্ষণ যাচাই হয়নি।');
+  msg.textContent='সব Withdrawal Settings সফলভাবে সংরক্ষিত ও যাচাই হয়েছে।';
+ }catch(e){msg.textContent='সংরক্ষণ হয়নি: '+e.message;}
 }
 
 const DEPOSIT_TEXT_DEFAULTS = {"fields":{"pageTitle":"Demo Deposit","numberLabel":"DEMO NUMBER · COPY ONLY","copyButton":"Copy","numberNotice":"এটি শুধু কাল্পনিক Demo নম্বর। কোনো টাকা পাঠাবেন না।","paymentTitle":"পেমেন্ট পদ্ধতি (ডেমো)","amountLabel":"পরিমাণ","amountPlaceholder":"অথবা নিজের Demo Amount লিখুন","referenceLabel":"Demo Transaction ID (কাল্পনিক)","referencePlaceholder":"নিজের Demo Transaction ID লিখুন","referenceHint":"শুধু পরীক্ষার জন্য কাল্পনিক ID লিখুন। এটি কোনো আসল লেনদেনের প্রমাণ নয়।","submitButton":"Submit Demo Request","historyTitle":"আমার Demo Requests","loadingText":"লোড হচ্ছে…","backButton":"Member Center","chooseMethodError":"আগে একটি Demo পেমেন্ট পদ্ধতি সিলেক্ট করুন।","amountError":"সঠিক Demo Amount লিখুন।","referenceError":"একটি কাল্পনিক Demo Transaction ID লিখুন।","successMessage":"Demo Request জমা হয়েছে। এটি কোনো আসল পেমেন্ট নয় এবং কোনো কয়েন যোগ হবে না।","emptyHistory":"এখনো কোনো Demo Request নেই","historyDemoSuffix":"(Demo)","statusPending":"Pending","statusAccepted":"Accepted","statusCancelled":"Cancelled","currencyPrefix":"৳","methodBkash":"bKash","methodNagad":"Nagad","methodRocket":"Rocket","demoBadge":"DEMO","copiedButton":"Copied","copySuccess":"Demo নম্বর কপি হয়েছে","preset100":"100","preset200":"200","preset300":"300","preset500":"500","preset1000":"1000"},"categories":[]};
