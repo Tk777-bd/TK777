@@ -1116,7 +1116,12 @@ async function route(req, env) {
           nagad: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount_nagad)||Number(values.minimum_withdraw_amount)||100)),
           rocket: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount_rocket)||Number(values.minimum_withdraw_amount)||100))
         },
-        withdraw_amount_placeholder: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80)
+        withdraw_amount_placeholder: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80),
+        withdrawal_amount_placeholders: {
+          bkash: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholderBkash||(parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80),
+          nagad: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholderNagad||(parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80),
+          rocket: String((parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholderRocket||(parseWithdrawContent(values.withdraw_content).fields||{}).amountPlaceholder||'100 ~ 15,000').slice(0,80)
+        }
       });
     }
 
