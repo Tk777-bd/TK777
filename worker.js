@@ -1342,6 +1342,11 @@ async function route(req, env) {
     }
 
 
+    if(p==="/api/ludo/current"&&method==="GET"){
+      await ensureSchemaOnce("ludo",ensureLudoSchema,env);
+      const room=await env.DB.prepare("SELECT id,status,bet_amount FROM ludo_rooms WHERE (player1_id=? OR player2_id=?) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1").bind(user.id,user.id).first();
+      return json({roomId:room?.id||null,status:room?.status||null,betAmount:room?.bet_amount||null,balance:user.balance});
+    }
     /* ONLINE LUDO MATCHES */
     if(p==="/api/ludo/match"&&method==="POST"){
       await ensureSchemaOnce("ludo",ensureLudoSchema,env);
