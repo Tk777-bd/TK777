@@ -2255,7 +2255,8 @@ body.withdraw-modal-open{overflow:hidden!important}
  .support-admin-layout{display:block!important;height:calc(100% - 72px)!important}
  .support-admin-list{height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
  .support-admin-layout:has(.support-admin-thread.selected) .support-admin-list{display:none!important}
- .support-admin-chat{position:absolute!important;inset:0!important;height:100%!important;border:0!important;border-radius:0!important}
+ .support-admin-chat{display:none!important}
+ .support-admin-layout:has(.support-admin-thread.selected) .support-admin-chat{display:flex!important;position:absolute!important;inset:0!important;height:100%!important;border:0!important;border-radius:0!important}
  .support-admin-chat-head{padding-top:max(12px,env(safe-area-inset-top))!important}
  .support-admin-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
  .support-admin-compose textarea{min-height:82px!important}
