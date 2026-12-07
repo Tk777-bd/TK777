@@ -111,10 +111,11 @@ const parseWithdrawContent = raw => {
 
   try {
     const parsed = JSON.parse(String(raw || "{}"));
-    const fields = {};
-    for (const [key, fallback] of Object.entries(defaults.fields)) {
-      const value = parsed?.fields?.[key];
-      fields[key] = typeof value === "string" ? value.slice(0, 300) : fallback;
+    const fields = { ...defaults.fields };
+    if (parsed?.fields && typeof parsed.fields === "object" && !Array.isArray(parsed.fields)) {
+      for (const [key, value] of Object.entries(parsed.fields)) {
+        if (typeof value === "string" && value.length <= 300) fields[key] = value;
+      }
     }
     return { fields };
   } catch {
@@ -1063,7 +1064,7 @@ async function route(req, env) {
 
     if (p === "/api/support-settings" && method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket')"
+        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket')"
       ).all();
       const values = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
       const image = String(values.support_telegram_image_url || "");
@@ -1107,6 +1108,11 @@ async function route(req, env) {
           bkash: parseRefIds(values.withdraw_ids_bkash, "BKASH-01"),
           nagad: parseRefIds(values.withdraw_ids_nagad, "NAGAD-01"),
           rocket: parseRefIds(values.withdraw_ids_rocket, "ROCKET-01")
+        },
+        withdraw_demo_ids: {
+          bkash: parseRefIds(values.withdraw_demo_ids_bkash || values.withdraw_ids_bkash, "DEMO-BKASH-01"),
+          nagad: parseRefIds(values.withdraw_demo_ids_nagad || values.withdraw_ids_nagad, "DEMO-NAGAD-01"),
+          rocket: parseRefIds(values.withdraw_demo_ids_rocket || values.withdraw_ids_rocket, "DEMO-ROCKET-01")
         },
         deposit_content: parseDepositContent(values.deposit_content),
         withdraw_content: parseWithdrawContent(values.withdraw_content),
@@ -2436,6 +2442,47 @@ async function route(req, env) {
     }
 
     /* ADMIN SETTINGS */
+
+    if (p === "/api/admin/withdrawal-settings" && method === "POST") {
+      if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
+      const body = await req.json();
+      const kinds = ["bkash", "nagad", "rocket"];
+      if (!body.demoIds || !body.limits || !body.placeholders || typeof body.popupText !== "string") {
+        return json({ error: "Withdrawal Settings-এর তথ্য অসম্পূর্ণ" }, 400);
+      }
+      const statements = [];
+      for (const kind of kinds) {
+        const ids = body.demoIds[kind];
+        if (!Array.isArray(ids) || ids.length > 10 || ids.some(x => typeof x !== "string" || !/^DEMO-[A-Z0-9-]{1,24}$/.test(x)) || new Set(ids).size !== ids.length) {
+          return json({ error: kind.toUpperCase() + " Demo Code সঠিক নয়" }, 400);
+        }
+        const limit = Number(body.limits[kind]);
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 10000000) {
+          return json({ error: kind.toUpperCase() + " Withdrawal Limit সঠিক নয়" }, 400);
+        }
+        const placeholder = String(body.placeholders[kind] || "").trim();
+        if (!placeholder || placeholder.length > 80) {
+          return json({ error: kind.toUpperCase() + " Amount Placeholder ১–৮০ অক্ষরের মধ্যে দিন" }, 400);
+        }
+        statements.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("withdraw_demo_ids_" + kind, JSON.stringify(ids)));
+        statements.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("minimum_withdraw_amount_" + kind, String(limit)));
+      }
+      const popupText = body.popupText.trim();
+      if (!popupText || popupText.length > 180) return json({ error: "Refresh Popup-এর লেখা ১–১৮০ অক্ষরের মধ্যে দিন" }, 400);
+      const existing = await env.DB.prepare("SELECT value FROM settings WHERE key='withdraw_content'").first();
+      let content = { fields: {} };
+      try { content = JSON.parse(String(existing?.value || "{}")); } catch {}
+      if (!content || typeof content !== "object" || !content.fields || typeof content.fields !== "object") content = { fields: {} };
+      content.fields = { ...content.fields, refreshPopupText: popupText };
+      for (const kind of kinds) {
+        const cap = kind.charAt(0).toUpperCase() + kind.slice(1);
+        content.fields["amountPlaceholder" + cap] = String(body.placeholders[kind]).trim();
+      }
+      statements.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES('minimum_withdraw_amount',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(Math.min(...kinds.map(k => Number(body.limits[k]))))));
+      statements.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES('withdraw_content',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(content)));
+      await env.DB.batch(statements);
+      return json({ ok: true });
+    }
 
     if (p === "/api/admin/settings" && method === "GET") {
       if (!await admin()) {
