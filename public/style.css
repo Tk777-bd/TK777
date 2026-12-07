@@ -2374,3 +2374,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 .ludo-player{flex-basis:calc(50% - 8px)}
 .ludo-token.is-legal{outline:2px solid #ffe37d;outline-offset:1px;animation:ludoTokenPulse .8s infinite alternate;cursor:pointer}
 @media(max-width:380px){.ludo-board-shell{padding:4px}.ludo-player{padding:7px 5px}.ludo-player b{font-size:10px}}
+
+.ludo-center-red{background:#e64a55!important}.ludo-center-green{background:#17a96c!important}.ludo-center-blue{background:#378ee4!important}.ludo-center-yellow{background:#f0c33d!important}
+.ludo-center-mark{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%);background:conic-gradient(from -45deg,#df414b 0 25%,#16a66b 0 50%,#f1c43e 0 75%,#3489dc 0)}
