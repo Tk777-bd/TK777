@@ -997,7 +997,7 @@ async function route(req, env) {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
       const body=await req.json(),methodName=String(body.method||""),number=String(body.number||"").replace(/\D/g,"");
-      if(!["bKash","Nagad","Rocket"].includes(methodName)||!/^\d{10,13}$/.test(number))return json({error:"১০ থেকে ১৩ সংখ্যার নম্বর দিন (১১ সংখ্যাই)"},400);
+      if(!["bKash","Nagad","Rocket"].includes(methodName)||!/^01[3-9]\d{8}$/.test(number))return json({error:"সঠিক ১১ সংখ্যার বাংলাদেশি নম্বর দিন"},400);
       const result=await env.DB.prepare("INSERT INTO bank_accounts(id,user_id,slot,method,number) SELECT ?,?,COALESCE(MAX(slot),0)+1,?,? FROM bank_accounts WHERE user_id=? HAVING COUNT(*)<5").bind(uid(),user.id,methodName,number,user.id).run();
       if(!result.meta?.changes)return json({error:"সর্বোচ্চ ৫টি নাম্বার যোগ করা যাবে। নতুন নাম্বার যোগ করতে একটি পুরোনো নাম্বার ডিলিট করুন।"},400);
       const rows=await env.DB.prepare("SELECT method,number,slot,created_at FROM bank_accounts WHERE user_id=? ORDER BY slot ASC").bind(user.id).all();
