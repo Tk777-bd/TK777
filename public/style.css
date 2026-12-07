@@ -2224,21 +2224,3 @@ body.withdraw-modal-open{overflow:hidden!important}
 .support-admin-chat{height:calc(100dvh - 105px);min-height:190px;max-height:calc(100dvh - 90px)}
 .support-admin-message-list{min-height:0}
 }
-
-
-/* Visible saved-account counters on Bank Account and Withdrawal pages */
-.bank-account-count{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid rgba(244,215,126,.35);border-radius:10px;background:rgba(244,215,126,.09);color:#ffe59a;font-size:14px}
-.bank-account-count strong,.withdraw-bound-title strong{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:5px 11px;border-radius:20px;background:#f4d77e;color:#3b3320;font-size:14px;font-weight:900;letter-spacing:.3px}
-.withdraw-reference-content .withdraw-bound-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:20px!important;color:#666!important}
-
-/* Customer Care profile header and lower-aligned back control */
-.support-chat-page .support-chat-header{gap:10px;padding:calc(max(12px,env(safe-area-inset-top)) + 5px) 13px 12px!important;min-height:76px;box-sizing:border-box}
-.support-chat-page .support-chat-header>button{flex:0 0 35px;align-self:flex-end;transform:translateY(5px)}
-.support-agent-avatar{flex:0 0 48px;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #ffe39a;background:#f5d6c6;box-shadow:0 0 0 3px rgba(255,227,154,.16),0 4px 12px #001b1a66}
-.support-agent-avatar svg{display:block;width:100%;height:100%}
-.support-chat-page .support-chat-header>div:not(.support-agent-avatar){min-width:0}
-
-/* Larger multi-line admin reply field */
-.support-admin-compose textarea{display:block;flex:1 1 0;min-width:0;min-height:76px;max-height:150px;resize:vertical;box-sizing:border-box;border:1px solid #287b70;border-radius:14px;padding:12px 14px;background:#062f30;color:#fff;font:inherit;font-size:16px;line-height:1.45;outline:none}
-.support-admin-compose textarea::placeholder{color:#a9c9c0}
-@media(max-width:520px){.support-admin-compose textarea{min-height:82px;font-size:16px}.support-admin-compose button{align-self:stretch}}
