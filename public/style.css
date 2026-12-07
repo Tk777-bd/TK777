@@ -2377,3 +2377,96 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 .ludo-center-red{background:#e64a55!important}.ludo-center-green{background:#17a96c!important}.ludo-center-blue{background:#378ee4!important}.ludo-center-yellow{background:#f0c33d!important}
 .ludo-center-mark{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%);background:conic-gradient(from -45deg,#df414b 0 25%,#16a66b 0 50%,#f1c43e 0 75%,#3489dc 0)}
+
+/* Ludo King-inspired full-screen classic match presentation — TK777 original artwork */
+.ludo-page.ludo-lobby-screen,.lk-game-screen{position:relative;isolation:isolate;min-height:calc(100dvh - 12px);margin:-8px -8px 0;padding:12px 12px 22px;box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2466a0 0,#124574 42%,#082c50 100%);color:#fff}
+.ludo-page.ludo-lobby-screen:before,.lk-game-screen:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.17;background-image:radial-gradient(circle at 20% 20%,#9ad5ff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#9ad5ff 0 1px,transparent 2px),linear-gradient(45deg,transparent 48%,#78b7e6 49%,transparent 51%);background-size:38px 38px,54px 54px,28px 28px}
+.lk-header,.lk-game-header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:5px 2px 12px}
+.lk-back{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:1px solid #a6d8ff;background:linear-gradient(145deg,#1c6198,#0a3158);color:#fff;font-size:25px;line-height:1;box-shadow:0 3px 8px #0018}
+.lk-brand{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}
+.lk-brand b{font-size:20px;letter-spacing:1px;color:#fff;text-shadow:0 2px 3px #0018}
+.lk-brand b i{font-style:normal;color:#ffdc68}
+.lk-brand small{font-size:8px;letter-spacing:2px;color:#a8d9ff;margin-top:4px}
+.lk-crown{color:#ffdc68;font-size:17px;line-height:1}
+.lk-balance,.lk-match-info{display:flex;flex-direction:column;align-items:flex-end;padding:7px 10px;border:1px solid #7bb8e4;border-radius:10px;background:linear-gradient(145deg,#164e7e,#092e52);box-shadow:0 3px 8px #0016;min-width:75px}
+.lk-balance small,.lk-match-info small{font-size:9px;color:#b8dfff}
+.lk-balance b,.lk-match-info b{font-size:14px;color:#ffe18a}
+.lk-welcome{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 15px;margin:7px 0 18px;border:1px solid #78b6e3;border-radius:17px;background:linear-gradient(115deg,#174f80dd,#0b3156ee);box-shadow:0 8px 20px #0018}
+.lk-eyebrow{font-size:9px;letter-spacing:2px;color:#ffdc68;font-weight:900}
+.lk-welcome h2{margin:6px 0;font-size:23px;color:#fff;text-shadow:0 2px 4px #0018}
+.lk-welcome p{margin:0;color:#b9dfff;font-size:11px;line-height:1.5}
+.lk-mini-board{flex:0 0 92px;width:92px;height:92px;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;transform:rotate(-7deg);border:4px solid #f4d98c;border-radius:9px;overflow:hidden;box-shadow:0 5px 14px #0018}
+.lk-mini-board span{display:grid;place-items:center;color:#fff;font-size:22px;text-shadow:0 2px 3px #0006}
+.lk-mini-red{background:#d9414b}.lk-mini-green{background:#1ca76d}.lk-mini-blue{background:#398bdc}.lk-mini-yellow{background:#efc33d}
+.lk-mini-board b{position:absolute;inset:35%;display:grid;place-items:center;border-radius:50%;background:#fff;color:#d6a52e;font-size:14px;border:2px solid #e5c878}
+.lk-mode-section,.lk-stake-panel{margin:0 0 14px;padding:15px;border:1px solid #4c91c1;border-radius:16px;background:linear-gradient(145deg,#154b78eF,#0b3158f2);box-shadow:0 7px 18px #0017}
+.lk-section-title{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.lk-section-title b{font-size:14px;color:#fff}
+.lk-section-title small{font-size:10px;color:#a9d3f1}
+.lk-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lk-mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:120px;padding:12px;border-radius:13px;border:1px solid #8fc7ee;text-align:left;color:#fff;box-shadow:0 4px 10px #0018;position:relative;overflow:hidden}
+.lk-online-card{background:linear-gradient(145deg,#1879a9,#0d4c79)}
+.lk-computer-card{background:linear-gradient(145deg,#5a5c91,#30345f)}
+.lk-mode-icon{font-size:25px;filter:drop-shadow(0 2px 3px #0018)}
+.lk-mode-card b{font-size:14px}.lk-mode-card small{font-size:10px;color:#d2eaff}
+.lk-mode-card i{margin-top:auto;font-size:9px;font-style:normal;letter-spacing:1px;color:#ffe18a;font-weight:900}
+.lk-stake-panel{padding-bottom:17px}
+.lk-stake-input{display:flex;align-items:center;gap:9px;padding:0 13px;border:1px solid #a8cfe7;border-radius:12px;background:#062b4c}
+.lk-stake-input>span{font-size:23px;font-weight:900;color:#ffdb72}
+.lk-stake-input input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:23px!important;font-weight:900;padding:13px 0!important;box-shadow:none!important}
+.lk-stake-input small{font-size:10px;color:#a9d5f5}
+.lk-stake-range{display:flex;justify-content:space-between;margin:7px 2px 10px;color:#b3d5ed;font-size:9px}
+.lk-quick-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px}
+.lk-quick-bets button{padding:8px 3px;border-radius:8px;border:1px solid #6eacd5;background:#123f67;color:#ffe18a;font-size:11px;font-weight:900}
+.lk-action-buttons{display:grid;gap:9px}
+.lk-primary-action,.lk-secondary-action{width:100%;min-height:46px;border-radius:11px;font-weight:900;font-size:13px;box-shadow:0 4px 10px #0018}
+.lk-primary-action{border:1px solid #fff0b5;background:linear-gradient(180deg,#ffe88c,#d89b2f);color:#53360b}
+.lk-secondary-action{border:1px solid #8bc4e8;background:linear-gradient(180deg,#246a9d,#12436f);color:#fff}
+.lk-note{margin:12px 0 0;text-align:center;color:#9fc7e5;font-size:9px;line-height:1.5}
+.lk-footer{text-align:center;margin:15px 0 0;color:#79b1d8;font-size:8px;letter-spacing:2px;font-weight:900}
+.lk-footer span{color:#ffdc68;padding:0 5px}
+.lk-wait-screen{max-width:440px;margin:5vh auto 0;padding:22px 17px;text-align:center;border:1px solid #77b9e5;border-radius:19px;background:linear-gradient(145deg,#174e7c,#0b3158);box-shadow:0 10px 25px #0019}
+.lk-wait-board{width:144px;height:144px;margin:0 auto 17px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;position:relative;border:5px solid #f4d98c;border-radius:12px;overflow:hidden;box-shadow:0 7px 17px #0018;animation:lkBoardFloat 3s ease-in-out infinite}
+.lk-wait-quadrant.red{background:#df414b}.lk-wait-quadrant.green{background:#16a66b}.lk-wait-quadrant.blue{background:#3489dc}.lk-wait-quadrant.yellow{background:#efc43e}
+.lk-wait-center{position:absolute;inset:38%;display:grid;place-items:center;border:2px solid #e9ca76;border-radius:50%;background:#fff;color:#d4a333;font-size:18px}
+.lk-searching-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;background:#082b4b;color:#a8d7f6;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.lk-searching-tag i{width:7px;height:7px;border-radius:50%;background:#48f0a3;box-shadow:0 0 9px #48f0a3;animation:lkBlink 1s infinite}
+.lk-wait-screen h2{margin:14px 0 5px;color:#ffe18a;font-size:21px}
+.lk-wait-screen>p{margin:0;color:#b8d9f1;font-size:11px;line-height:1.5}
+.lk-wait-slots{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0 12px}
+.lk-slot{display:grid;grid-template-columns:13px 1fr;gap:3px 7px;align-items:center;text-align:left;padding:10px;border-radius:10px;background:#082d4d;border:1px solid #477ca3}
+.lk-slot b{font-size:11px;color:#fff}.lk-slot small{grid-column:2;color:#9fc8e6;font-size:9px}
+.lk-slot>span{grid-row:1/3;width:12px;height:12px;border-radius:50%}.red-dot{background:#f0525d}.blue-dot{background:#55adff}
+.lk-wait-progress{height:5px;border-radius:8px;background:#062747;overflow:hidden;margin:15px 0 18px}
+.lk-wait-progress i{display:block;width:35%;height:100%;border-radius:8px;background:linear-gradient(90deg,#f6d56c,#fff0a6);animation:lkProgress 1.6s ease-in-out infinite alternate}
+.lk-cancel-match{width:100%;min-height:42px;border-radius:10px;border:1px solid #9dc9e4;background:#164a73;color:#fff;font-weight:800}
+.lk-game-screen{margin:0 -8px;padding:8px 8px 20px;min-height:100dvh}
+.lk-game-header{padding:3px 5px 10px}
+.lk-player-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 10px}
+.lk-player-card{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid #78a9cc;border-radius:10px;background:linear-gradient(145deg,#174c78,#092f53);box-shadow:0 3px 8px #0018;opacity:.78}
+.lk-player-card.active{opacity:1;border-color:#ffe18a;box-shadow:0 0 0 1px #ffe18a,0 0 12px #ffdb6b55}
+.lk-player-card.empty{opacity:.42;border-style:dashed}
+.lk-player-avatar{flex:0 0 29px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#e5f0f8;color:#17456a;font-size:16px;border:2px solid #f1d27c}
+.lk-player-info{display:flex;flex-direction:column;min-width:0;flex:1}
+.lk-player-info b{font-size:10px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-player-info small{font-size:8px;color:#acd3ed}
+.lk-player-status{font-size:7px;color:#ffe18a;font-weight:900;white-space:nowrap}
+.lk-player-card.red .lk-player-avatar{border-color:#f0525d}.lk-player-card.green .lk-player-avatar{border-color:#36ce8a}.lk-player-card.yellow .lk-player-avatar{border-color:#f4d15d}.lk-player-card.blue .lk-player-avatar{border-color:#62b8ff}
+.lk-game-screen .ludo-board-shell{width:min(96vw,560px);margin:0 auto 12px}
+.lk-game-controls{max-width:560px;margin:0 auto;padding:12px;border:1px solid #5a96bd;border-radius:15px;background:linear-gradient(145deg,#164b77,#092e52);box-shadow:0 6px 16px #0018;text-align:center}
+.lk-turn-status{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:7px}
+.lk-turn-status>span{width:8px;height:8px;border-radius:50%;background:#f3bb51}
+.lk-turn-status>span.your-turn{background:#4af0a3;box-shadow:0 0 9px #4af0a3}
+.lk-turn-status b{font-size:14px;color:#ffe18a}.lk-turn-status small{font-size:9px;color:#b7d9f0}
+.lk-dice-button{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,280px);min-height:58px;margin:8px auto;border:1px solid #fff1b3;border-radius:13px;background:linear-gradient(180deg,#fffdf4,#e6d7b2);color:#163d60;box-shadow:0 5px 0 #987b42,0 8px 12px #0018}
+.lk-dice-button span{font-size:35px;line-height:1}.lk-dice-button small{font-size:12px;font-weight:900}
+.lk-dice-button:disabled{opacity:.55;filter:grayscale(.35);box-shadow:0 3px 0 #756a52}
+.lk-move-hint{font-size:10px;color:#ffe18a;margin:8px 0}
+.lk-control-bottom{display:flex;justify-content:space-around;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff24}
+.lk-control-bottom span{font-size:8px;color:#b8d9f1}
+.lk-winner-crown{font-size:38px;color:#ffdf69;text-shadow:0 2px 9px #ffdb6b77}
+.lk-game-controls h2{color:#ffe18a;margin:5px 0;font-size:21px}
+.lk-game-controls p{color:#b8d9f1;font-size:11px}
+@keyframes lkBlink{50%{opacity:.25}}@keyframes lkProgress{to{width:88%}}@keyframes lkBoardFloat{50%{transform:translateY(-5px) rotate(2deg)}}
+@media(min-width:560px){.ludo-page.ludo-lobby-screen{max-width:620px;margin:0 auto;padding:18px 25px}.lk-game-screen{max-width:620px;margin:0 auto;padding:12px 20px 24px}.lk-welcome{padding:24px}.lk-mode-card{min-height:135px}}
+@media(max-width:380px){.ludo-page.ludo-lobby-screen{padding:8px}.lk-welcome{padding:15px 11px}.lk-mini-board{flex-basis:78px;width:78px;height:78px}.lk-player-card{gap:4px;padding:6px 4px}.lk-player-status{font-size:6px}}
