@@ -244,6 +244,13 @@ async function ludoPayWinner(env,roomId,winnerId){
     await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,'ludo_win',?,?,?)").bind(uid(),winnerId,pending.payout,bal?.balance||0,"Ludo ম্যাচে জয় · "+roomId).run();
   }
 }
+async function ludoExpireWaiting(env){
+  const rows=await env.DB.prepare("SELECT id,player1_id FROM ludo_rooms WHERE status='waiting' AND player2_id IS NULL AND created_at<datetime('now','-10 minutes') LIMIT 50").all();
+  for(const row of rows.results||[]){
+    const changed=await env.DB.prepare("UPDATE ludo_rooms SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='waiting' AND player2_id IS NULL").bind(row.id).run();
+    if(changed.meta.changes)await ludoRefundWaiting(env,row.id,String(row.player1_id));
+  }
+}
 async function ludoRefundWaiting(env,roomId,userId){
   await env.DB.prepare("INSERT OR IGNORE INTO ludo_refunds(room_id,user_id,amount,paid) SELECT id,player1_id,bet_amount,0 FROM ludo_rooms WHERE id=? AND status='cancelled' AND player1_id=?").bind(roomId,userId).run();
   const pending=await env.DB.prepare("SELECT amount FROM ludo_refunds WHERE room_id=? AND user_id=? AND paid=0").bind(roomId,userId).first();
@@ -1344,12 +1351,14 @@ async function route(req, env) {
 
     if(p==="/api/ludo/current"&&method==="GET"){
       await ensureSchemaOnce("ludo",ensureLudoSchema,env);
+      await ludoExpireWaiting(env);
       const room=await env.DB.prepare("SELECT id,status,bet_amount FROM ludo_rooms WHERE (player1_id=? OR player2_id=?) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1").bind(user.id,user.id).first();
       return json({roomId:room?.id||null,status:room?.status||null,betAmount:room?.bet_amount||null,balance:user.balance});
     }
     /* ONLINE LUDO MATCHES */
     if(p==="/api/ludo/match"&&method==="POST"){
       await ensureSchemaOnce("ludo",ensureLudoSchema,env);
+      await ludoExpireWaiting(env);
       const body=await req.json(),bet=Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<10||bet>1000)return json({error:"১০ থেকে ১,০০০ টাকার মধ্যে বেট নির্বাচন করুন"},400);
       const active=await env.DB.prepare("SELECT id,status,bet_amount FROM ludo_rooms WHERE (player1_id=? OR player2_id=?) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1").bind(user.id,user.id).first();
