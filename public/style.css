@@ -2179,6 +2179,12 @@ body.withdraw-modal-open{overflow:hidden!important}
 .support-welcome-card h3{margin:12px 0 5px;color:#ffe08b}.support-welcome-card p,.support-small-note{color:#b8e6d9;font-size:12px}
 .support-start-form{display:grid;gap:9px}.support-start-form label{color:#e6d18e;font-size:12px;font-weight:700}.support-confirm-button{margin-top:8px;border-radius:28px;min-height:46px;font-weight:900}.support-resume-button{width:100%;margin-top:10px;border-radius:24px}
 .support-chat-page{height:calc(100vh - 154px);min-height:420px;padding:0 0 82px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #1d766b;border-radius:17px;background:#052f30}
+.support-chat-page{position:fixed!important;inset:0!important;z-index:9990!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+.support-chat-page .support-chat-header{flex:0 0 auto;padding-top:max(12px,env(safe-area-inset-top))}
+.support-chat-page .support-chat-messages{min-height:0;overscroll-behavior:contain}
+.support-chat-page .support-chat-compose{flex:0 0 auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.support-chat-page .support-chat-compose input{background:#fff!important;color:#172f2b!important;-webkit-text-fill-color:#172f2b!important;border:1px solid #d5ddd9!important;font-size:16px!important}
+.support-chat-page .support-chat-compose input::placeholder{color:#77827e!important;-webkit-text-fill-color:#77827e!important}
 .support-chat-header{display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(110deg,#0b665a,#073d3c);border-bottom:1px solid #238879}
 .support-chat-header>button{width:35px;height:35px;border-radius:50%;background:#ffffff20;color:#fff;font-size:26px}.support-chat-header>div{display:grid;gap:3px;flex:1}.support-chat-header b{color:#ffe19a}.support-chat-header small{font-size:10px;color:#b8ded3}.support-online-dot{width:10px;height:10px;border-radius:50%;background:#42e6a2;box-shadow:0 0 9px #42e6a2}
 .support-chat-topic{padding:8px 13px;background:#0b4944;color:#b9e5d7;font-size:11px}
