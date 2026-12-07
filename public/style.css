@@ -2095,7 +2095,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-add-type-box>p{margin:0 0 12px;color:#777;font-size:15px}
 .withdraw-add-type-pill{display:inline-flex;min-width:100px;min-height:40px;align-items:center;justify-content:center;padding:0 14px;border:1px solid #ef4355;border-radius:9px;background:#fff7f8;color:#222;font-size:15px;margin-bottom:16px}
 .withdraw-add-type-box>label{display:block;margin:0 0 6px;color:#777;font-size:13px}
-.withdraw-add-type-box input.field{width:100%;height:48px;min-height:48px;border:1px solid #ccc;border-radius:8px;background:#f0f0f0;padding:0 13px;box-sizing:border-box;font-size:15px}
+.withdraw-add-type-box input.field{width:100%;height:48px;min-height:48px;border:1px solid #ccc;border-radius:8px;background:#f0f0f0;padding:0 13px;box-sizing:border-box;font-size:15px;color:#111!important;-webkit-text-fill-color:#111!important;caret-color:#111}
 .withdraw-add-confirm{display:block;width:100%;height:48px;margin-top:18px;border:0;border-radius:8px;background:#f20c46;color:#fff;font-size:17px;box-shadow:0 3px 8px #0002}
 .withdraw-add-confirm:disabled{opacity:.6}
 .withdraw-add-message{min-height:16px;margin:8px 0 0;color:#c33;font-size:12px}
