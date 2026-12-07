@@ -546,7 +546,7 @@ function gameCard(g) {
     'evo-crazy-coin-flip': 'https://games.evolution.com/wp-content/uploads/2023/05/crazy-coin-flip-logo-s-1.png',
     'evo-xxx-lightning': 'https://games.evolution.com/wp-content/uploads/2023/03/xxxtreme-lightning-roulette-logo.svg'
   };
-  const cover = g.image_url || officialCover || liveCoverArt[id] || '';
+  const cover = g.image_url || (isLudo ? '/ludo-logo.svg' : officialCover || liveCoverArt[id] || '');
   const placeholder = live
     ? `<div class="placeholder live-game-cover ${live[2]}"><span>${live[0]}</span><small>${esc(live[1])}</small></div>`
     : `<div class="placeholder ${isLudo ? 'ludo-game-cover' : ''}">${isLudo ? '<span>🎲</span><i>ONLINE MATCH</i>' : type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : '🎮'}</div>`;
