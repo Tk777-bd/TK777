@@ -1505,30 +1505,47 @@ async function ludoLeaveToHome(){
   ludoStopPolling();isPlayingGame=false;home();
 }
 function ludoTokenCell(playerId,index,pos,room,state,cellTokens){
+  const pid=String(playerId),players=Array.isArray(room.players)?room.players:[];
+  const player=players.find(p=>String(p.id)===pid);
+  const fallbackColor=pid===String(room.player1Id)?'red':pid==='BOT'?'yellow':'yellow';
+  const color=String(player&&player.color||({[String(room.player1Id)]:'red',[String(room.player2Id)]:'yellow'}[pid]||fallbackColor)).toLowerCase();
+  const starts={red:0,green:13,yellow:26,blue:39};
+  const homes={red:[[1,1],[4,1],[1,4],[4,4]],green:[[10,1],[13,1],[10,4],[13,4]],yellow:[[10,10],[13,10],[10,13],[13,13]],blue:[[1,10],[4,10],[1,13],[4,13]]};
+  const lanes={red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]};
   let xy;
-  if(pos<0){xy=String(playerId)===String(room.player1Id)?[[2,2],[4,2],[2,4],[4,4]][index]:[[10,10],[12,10],[10,12],[12,12]][index];}
-  else if(pos<52){const offset=String(playerId)===String(room.player1Id)?0:26;xy=LUDO_UI_TRACK[(offset+pos)%52];}
-  else{const lane=String(playerId)===String(room.player1Id)?[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]]:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]];xy=lane[Math.min(5,pos-52)];}
+  if(pos<0)xy=homes[color][index];
+  else if(pos<52)xy=LUDO_UI_TRACK[((starts[color]||0)+pos)%52];
+  else xy=lanes[color][Math.min(5,pos-52)];
   const key=xy[0]+','+xy[1];if(!cellTokens.has(key))cellTokens.set(key,[]);
-  const mine=String(playerId)===String(me.id),legal=mine&&String(state.turn)===String(me.id)&&state.phase==='move'&&(state.legalTokens||[]).includes(index);
-  cellTokens.get(key).push('<button class="ludo-token '+(String(playerId)===String(room.player1Id)?'red':'blue')+(legal?' is-legal':'')+'" '+(legal?'onclick="ludoMoveToken('+index+')"':'disabled')+' aria-label="গুটি '+(index+1)+'">'+(index+1)+'</button>');
+  const mine=pid===String(me.id),legal=mine&&String(state.turn)===String(me.id)&&state.phase==='move'&&(state.legalTokens||[]).includes(index);
+  cellTokens.get(key).push('<button class="ludo-token '+color+(legal?' is-legal':'')+'" '+(legal?'onclick="ludoMoveToken('+index+')"':'disabled')+' aria-label="'+color+' গুটি '+(index+1)+'">'+(index+1)+'</button>');
 }
 function ludoRenderBoard(room){
-  const state=room.state||{},p1=String(room.player1Id),p2=String(room.player2Id),tokens=state.tokens||{},cellTokens=new Map();
-  [p1,p2].forEach(pid=>(tokens[pid]||[-1,-1,-1,-1]).forEach((pos,i)=>ludoTokenCell(pid,i,Number(pos),room,state,cellTokens)));
+  const state=room.state||{},tokens=state.tokens||{},cellTokens=new Map();
+  Object.keys(tokens).forEach(pid=>(tokens[pid]||[]).forEach((pos,i)=>ludoTokenCell(pid,i,Number(pos),room,state,cellTokens)));
   const trackMap=new Map(LUDO_UI_TRACK.map((xy,i)=>[xy[0]+','+xy[1],i]));
+  const safe=new Set([0,8,13,21,26,34,39,47]);
+  const lanes={'red':new Set([[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]].map(x=>x.join(','))),'green':new Set([[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]].map(x=>x.join(','))),'yellow':new Set([[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]].map(x=>x.join(','))),'blue':new Set([[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]].map(x=>x.join(',')))};
   let cells='';
   for(let y=0;y<15;y++)for(let x=0;x<15;x++){
-    const key=y+','+x,trackIndex=trackMap.get(key),isRed=x<=5&&y<=5,isBlue=x>=9&&y>=9,isGreen=x>=9&&y<=5,isYellow=x<=5&&y>=9;
-    let cls='ludo-cell';
-    if(isRed)cls+=' ludo-home-red';else if(isBlue)cls+=' ludo-home-blue';else if(isGreen)cls+=' ludo-home-green';else if(isYellow)cls+=' ludo-home-yellow';
-    if(trackIndex!==undefined)cls+=' ludo-path';
-    if(trackIndex===0)cls+=' ludo-start-red';if(trackIndex===26)cls+=' ludo-start-blue';
-    if(x===7&&y===7)cls+=' ludo-center';
-    const content=cellTokens.has(key)?'<div class="ludo-token-stack">'+cellTokens.get(key).join('')+'</div>':(x===7&&y===7?'★':'');
+    const key=y+','+x,trackIndex=trackMap.get(key);
+    let cls='ludo-cell',content='';
+    const inRed=x<6&&y<6,inGreen=x>8&&y<6,inYellow=x>8&&y>8,inBlue=x<6&&y>8;
+    if(inRed)cls+=' ludo-home-red';else if(inGreen)cls+=' ludo-home-green';else if(inYellow)cls+=' ludo-home-yellow';else if(inBlue)cls+=' ludo-home-blue';
+    const inBase=(x>=1&&x<=4&&y>=1&&y<=4)||(x>=10&&x<=13&&y>=1&&y<=4)||(x>=10&&x<=13&&y>=10&&y<=13)||(x>=1&&x<=4&&y>=10&&y<=13);
+    if(inBase){cls+=' ludo-base-inner';}
+    if(trackIndex!==undefined){cls+=' ludo-path';if(safe.has(trackIndex))cls+=' ludo-safe';if(trackIndex===0)cls+=' ludo-start-red';if(trackIndex===13)cls+=' ludo-start-green';if(trackIndex===26)cls+=' ludo-start-yellow';if(trackIndex===39)cls+=' ludo-start-blue';}
+    if(lanes.red.has(key))cls+=' ludo-lane-red';
+    if(lanes.green.has(key))cls+=' ludo-lane-green';
+    if(lanes.yellow.has(key))cls+=' ludo-lane-yellow';
+    if(lanes.blue.has(key))cls+=' ludo-lane-blue';
+    if(x>=6&&x<=8&&y>=6&&y<=8)cls+=' ludo-center-cell';
+    if(cellTokens.has(key))content='<div class="ludo-token-stack">'+cellTokens.get(key).join('')+'</div>';
+    else if(trackIndex!==undefined&&safe.has(trackIndex))content='<span class="ludo-star">★</span>';
+    if(x===7&&y===7)content='<div class="ludo-center-mark"><span>TK</span><b>777</b></div>';
     cells+='<div class="'+cls+'">'+content+'</div>';
   }
-  return '<div class="ludo-board">'+cells+'</div>';
+  return '<div class="ludo-board-shell"><div class="ludo-board">'+cells+'</div></div>';
 }
 function ludoRenderGame(room){
   const state=room.state||{},mine=String(state.turn)===String(me.id),finished=room.status==='finished',winner=String(room.winnerId||state.winnerId||'');
