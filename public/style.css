@@ -2561,3 +2561,28 @@ body.withdraw-modal-open{overflow:hidden!important}
  .lk-player-card{min-height:43px}
 }
 
+
+/* Ludo player-side dice controls, animated dice and glossy pawn tokens */
+.lk-game-screen .lk-dice-button{display:none!important}
+.lk-game-screen .ludo-board-stage{position:relative;width:min(100%,620px);margin:0 auto;padding:clamp(22px,6.2vw,32px);box-sizing:border-box}
+.lk-game-screen .ludo-board-shell{width:100%;max-width:none;box-sizing:border-box}
+.lk-home-dice{position:absolute;z-index:12;width:clamp(38px,10vw,54px);height:clamp(38px,10vw,54px);padding:2px;border:2px solid #fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 3px 0 #0005,0 5px 10px #0018;transition:transform .18s,filter .18s;overflow:visible}
+.lk-home-dice span{font-size:clamp(20px,6vw,30px);line-height:1.05;color:#172b40;text-shadow:0 1px 1px #fff8}
+.lk-home-dice small{max-width:100%;font-size:7px;font-weight:900;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0009}
+.lk-home-dice.red{top:0;left:0;background:linear-gradient(145deg,#ff9aa0,#bd1d2d)}
+.lk-home-dice.green{top:0;right:0;background:linear-gradient(145deg,#7cf0b5,#087449)}
+.lk-home-dice.yellow{right:0;bottom:0;background:linear-gradient(145deg,#fff0a0,#c38b10)}
+.lk-home-dice.blue{left:0;bottom:0;background:linear-gradient(145deg,#9ed7ff,#15549a)}
+.lk-home-dice:disabled{opacity:.76;filter:saturate(.78)}
+.lk-home-dice.is-active{opacity:1;filter:saturate(1.15);outline:2px solid #ffe58a;box-shadow:0 0 0 3px #f5c34b,0 5px 12px #0019;animation:lkDiceReady 1.15s ease-in-out infinite}
+.lk-home-dice.is-rolling{animation:lkDiceTumble .95s cubic-bezier(.22,.75,.24,1) both!important;opacity:1}
+.lk-home-dice.is-rolling span{animation:lkDiceFace .13s linear infinite}
+.ludo-token{position:relative;border-radius:50% 50% 42% 42%;font-weight:1000;font-size:clamp(7px,1.8vw,12px);text-shadow:0 1px 1px #0004;cursor:pointer;transition:filter .12s}
+.ludo-token:before{content:"";position:absolute;left:18%;top:10%;width:38%;height:25%;border-radius:50%;background:#fff9;filter:blur(.5px);pointer-events:none}
+.ludo-token.red,.ludo-token.green,.ludo-token.yellow,.ludo-token.blue{transform:translateY(-1px);box-shadow:0 3px 0 #0005,inset 0 2px 3px #ffffffa0,inset 0 -3px 4px #0005}
+.ludo-token.is-legal{animation:ludoKingLegal 650ms ease-in-out infinite alternate,ludoTokenReady .7s ease-in-out infinite alternate}
+@keyframes lkDiceTumble{0%{transform:rotate(0) scale(1)}15%{transform:rotate(110deg) scale(1.14)}30%{transform:rotate(230deg) scale(.9)}48%{transform:rotate(390deg) scale(1.12)}65%{transform:rotate(540deg) scale(.94)}82%{transform:rotate(690deg) scale(1.08)}100%{transform:rotate(720deg) scale(1)}}
+@keyframes lkDiceFace{0%{transform:rotate(0) scale(.8)}50%{transform:rotate(90deg) scale(1.18)}100%{transform:rotate(180deg) scale(.8)}}
+@keyframes lkDiceReady{50%{transform:translateY(-2px)}}
+@keyframes ludoTokenReady{to{filter:brightness(1.25)}}
+@media(max-width:380px){.lk-game-screen .ludo-board-stage{padding:22px}.lk-home-dice{width:36px;height:36px;border-radius:9px}.lk-home-dice span{font-size:20px}.lk-home-dice small{font-size:6px}}
