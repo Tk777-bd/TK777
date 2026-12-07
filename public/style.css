@@ -2201,4 +2201,20 @@ body.withdraw-modal-open{overflow:hidden!important}
 .support-admin-thread-info{min-width:0;display:grid;gap:4px}.support-admin-thread-info b{font-size:11px}.support-admin-thread-info small{font-size:9px;color:#b5d9ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}.support-admin-thread-info em{font-size:8px;color:#8db9ad;font-style:normal}.support-admin-thread>i{font-style:normal;background:#e4b74e;color:#163f38;border-radius:20px;padding:2px 6px;font-size:9px}
 .support-admin-chat{display:flex;flex-direction:column;min-height:530px}.support-admin-chat-head{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#0b5149;border-bottom:1px solid #1d766b}.support-admin-chat-head div{display:grid;gap:4px}.support-admin-chat-head b{color:#ffe39a}.support-admin-chat-head small{font-size:9px;color:#b7d9cf}.support-status-pill{padding:4px 8px;border-radius:20px;background:#174d43;color:#9ef0c4;font-size:9px}
 .support-admin-compose{flex-wrap:wrap}.support-admin-compose button{white-space:nowrap}.support-admin-placeholder,.support-admin-empty,.support-admin-chat-loading{display:grid;place-content:center;justify-items:center;gap:10px;min-height:180px;color:#a8d5c9;text-align:center;padding:15px}.support-admin-placeholder span{font-size:38px;color:#e8c56d}.support-admin-placeholder small{font-size:10px}
-@media(max-width:520px){.support-admin-layout{grid-template-columns:1fr;min-height:0}.support-admin-list{max-height:245px;overflow:auto}.support-admin-chat{min-height:430px}.support-admin-thread-info small{max-width:230px}.support-admin-page{padding:0}.support-admin-float-button{padding:5px 9px}.support-admin-float-button small{font-size:9px}}
+@media(max-width:520px){
+.support-admin-layout{grid-template-columns:1fr;min-height:0}
+.support-admin-list{max-height:245px;overflow:auto}
+.support-admin-layout:has(.support-admin-thread.selected) .support-admin-list{display:none}
+.support-admin-chat{height:calc(100dvh - 190px);min-height:260px;max-height:calc(100dvh - 150px)}
+.support-admin-thread-info small{max-width:230px}
+.support-admin-page{padding:0}
+.support-admin-float-button{padding:5px 9px}
+.support-admin-float-button small{font-size:9px}
+.support-admin-compose{flex-wrap:nowrap;position:sticky;bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.support-admin-compose input{font-size:16px;min-height:44px}
+.support-admin-compose button{flex:0 0 auto}
+}
+@media(max-width:520px) and (max-height:520px){
+.support-admin-chat{height:calc(100dvh - 105px);min-height:190px;max-height:calc(100dvh - 90px)}
+.support-admin-message-list{min-height:0}
+}
