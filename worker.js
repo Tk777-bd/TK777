@@ -2657,7 +2657,7 @@ async function route(req, env) {
     if (p === "/api/admin/demo-deposits" && method === "GET") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
-      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.demo_reference,d.status,d.created_at,u.username,u.email FROM demo_deposits d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
+      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.demo_reference,d.status,d.created_at,u.username,u.email,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
       return json({ requests: rows.results || [] });
     }
 
@@ -2665,10 +2665,24 @@ async function route(req, env) {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       const body = await req.json();
       const status = String(body.status || "");
-      if (!["accepted", "cancelled"].includes(status)) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
-      const result = await env.DB.prepare("UPDATE demo_deposits SET status=? WHERE id=? AND status='pending'").bind(status, String(body.id || "")).run();
-      if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
-      return json({ ok: true, status });
+      const id = String(body.id || "");
+      if (!["accepted", "cancelled"].includes(status) || !id) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
+      if (status === "cancelled") {
+        const result = await env.DB.prepare("UPDATE demo_deposits SET status='cancelled' WHERE id=? AND status='pending'").bind(id).run();
+        if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
+        return json({ ok: true, status });
+      }
+      const txId = uid();
+      const results = await env.DB.batch([
+        env.DB.prepare("UPDATE demo_deposits SET status='accepted' WHERE id=? AND status='pending'").bind(id),
+        env.DB.prepare("UPDATE users SET balance=balance+(SELECT amount FROM demo_deposits WHERE id=?) WHERE id=(SELECT user_id FROM demo_deposits WHERE id=?) AND changes()=1").bind(id,id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,u.id,'deposit',d.amount,u.balance,'Admin approved deposit request' FROM users u JOIN demo_deposits d ON d.user_id=u.id WHERE d.id=? AND d.status='accepted' AND changes()=1").bind(txId,id)
+      ]);
+      if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
+      if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
+      const approved = await env.DB.prepare("SELECT user_id,amount FROM demo_deposits WHERE id=?").bind(id).first();
+      if (approved) await createInternalMessage(env, approved.user_id, "ডিপোজিট সফল হয়েছে", Number(approved.amount)+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
+      return json({ ok: true, status, credited: true });
     }
 
     if (p.startsWith("/api/admin/demo-deposits/") && method === "DELETE") {
