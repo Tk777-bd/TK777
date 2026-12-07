@@ -2224,3 +2224,39 @@ body.withdraw-modal-open{overflow:hidden!important}
 .support-admin-chat{height:calc(100dvh - 105px);min-height:190px;max-height:calc(100dvh - 90px)}
 .support-admin-message-list{min-height:0}
 }
+
+
+/* TK777 customer service chat refinements */
+.bank-account-page .bank-account-count{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin:0 0 14px;padding:7px 13px;border:1px solid rgba(244,215,126,.55);border-radius:20px;background:linear-gradient(120deg,#174f47,#0d3c38);color:#ffe49a;font-size:14px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.withdraw-reference-content #withdrawBoundTitle{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:1px solid rgba(244,215,126,.5);border-radius:18px;background:#10483f;color:#ffe49a;font-size:13px;font-weight:900}
+.support-chat-header{gap:10px!important;min-height:76px;box-sizing:border-box}
+.support-chat-header>button{align-self:flex-end!important;margin-bottom:2px!important}
+.support-chat-profile,.support-admin-chat-avatar{flex:0 0 48px;width:48px;height:48px;margin:0!important;border:2px solid rgba(255,231,164,.8);font-size:26px!important;background:linear-gradient(145deg,#ffe9c6,#e5a8a0)!important;color:#633b36!important;box-shadow:0 0 0 3px rgba(255,231,164,.16),0 4px 12px #0005}
+.support-chat-header>div{min-width:0}
+.support-chat-header b{font-size:14px}
+.support-admin-page{position:fixed!important;inset:0!important;z-index:9995!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important;padding:calc(env(safe-area-inset-top) + 12px) 12px env(safe-area-inset-bottom)!important;background:#052f30!important}
+.support-admin-heading{flex:0 0 auto}
+.support-admin-layout{height:calc(100% - 74px)!important;min-height:0!important;grid-template-columns:minmax(145px,.8fr) minmax(0,1.5fr)!important}
+.support-admin-list,.support-admin-chat{min-height:0!important;height:100%!important}
+.support-admin-list{overflow:auto!important}
+.support-admin-chat{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.support-admin-chat-head{flex:0 0 auto;gap:10px!important;min-height:68px;box-sizing:border-box}
+.support-admin-chat-head>div{flex:1;min-width:0}
+.support-admin-chat-avatar{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;font-size:24px!important}
+.support-admin-back{align-self:flex-end;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#ffffff20;color:#fff;font-size:25px;line-height:1}
+.support-admin-message-list{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+.support-admin-compose{flex:0 0 auto!important;display:flex!important;align-items:flex-end!important;flex-wrap:nowrap!important;padding:12px!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+.support-admin-compose textarea{display:block!important;flex:1 1 auto!important;min-width:0!important;min-height:76px!important;max-height:150px!important;resize:vertical!important;box-sizing:border-box!important;border:1px solid #287b70!important;border-radius:16px!important;padding:12px 14px!important;background:#fff!important;color:#172f2b!important;-webkit-text-fill-color:#172f2b!important;font-size:16px!important;line-height:1.4!important;outline:none!important}
+.support-admin-compose textarea::placeholder{color:#77827e!important;-webkit-text-fill-color:#77827e!important}
+.support-admin-compose button{flex:0 0 auto!important;min-height:44px;padding:0 13px!important;border-radius:22px!important}
+@media(max-width:520px){
+ .support-admin-page{padding-left:0!important;padding-right:0!important}
+ .support-admin-heading{margin:0 12px 10px!important}
+ .support-admin-layout{display:block!important;height:calc(100% - 72px)!important}
+ .support-admin-list{height:100%!important;max-height:none!important;border:0!important;border-radius:0!important}
+ .support-admin-layout:has(.support-admin-thread.selected) .support-admin-list{display:none!important}
+ .support-admin-chat{position:absolute!important;inset:0!important;height:100%!important;border:0!important;border-radius:0!important}
+ .support-admin-chat-head{padding-top:max(12px,env(safe-area-inset-top))!important}
+ .support-admin-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ .support-admin-compose textarea{min-height:82px!important}
+}
