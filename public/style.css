@@ -2259,3 +2259,10 @@ body.withdraw-modal-open{overflow:hidden!important}
  .support-admin-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
  .support-admin-compose textarea{min-height:82px!important}
 }
+
+
+/* Admin reply composer matches the user chat input exactly */
+.support-admin-compose{flex:0 0 auto!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;padding:10px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;background:#0a4843!important;border-top:1px solid #1c786c!important}
+.support-admin-compose input{display:block!important;flex:1 1 0!important;min-width:0!important;width:0!important;height:44px!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box!important;border:1px solid #d5ddd9!important;border-radius:24px!important;padding:12px 14px!important;background:#fff!important;color:#172f2b!important;-webkit-text-fill-color:#172f2b!important;font-size:16px!important;line-height:normal!important;outline:none!important}
+.support-admin-compose input::placeholder{color:#77827e!important;-webkit-text-fill-color:#77827e!important}
+.support-admin-compose button{display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#ffe99b,#d69a32)!important;color:#16443c!important;font-size:20px!important;font-weight:900!important;line-height:1!important;white-space:nowrap!important}
