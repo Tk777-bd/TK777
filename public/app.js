@@ -1348,8 +1348,8 @@ if (!window.tk777GameTilePopupBound) {
     const tile = event.target.closest('.games .game');
     if (!tile) return;
     const label = String(tile.getAttribute('aria-label') || tile.textContent || '').trim();
-    // Keep Super Ace and Aviator playable even when their names are outside <strong>.
-    if (/aviator/i.test(label) || /super\s*ace/i.test(label)) return;
+    // Keep Ludo, Super Ace and Aviator out of the generic deposit-popup rule.
+    if (/ludo/i.test(label) || /aviator/i.test(label) || /super\s*ace/i.test(label)) return;
     event.preventDefault();
     event.stopPropagation();
     if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
