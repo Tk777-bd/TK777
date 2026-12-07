@@ -101,7 +101,7 @@ const parseWithdrawContent = raw => {
       chooseMethodError: "বিকাশ, নগদ অথবা রকেট নির্বাচন করুন।",
       amountError: "সঠিক ব্যালেন্স পরিমাণ লিখুন।",
       balanceError: "আপনার ব্যালেন্সে পর্যাপ্ত টাকা নেই।",
-      successMessage: "Request জমা হয়েছে। নির্ধারিত কয়েন সঙ্গে সঙ্গে ব্যালেন্স থেকে কেটে Pending থাকবে; Admin বাতিল করলে কয়েন ফেরত আসবে।",
+      successMessage: "উইথড্র রিকুয়েষ্ট জমা দেয়া হয়েছে, সার্ভার গতি ঠিক থাকলে ২-৩ মিনিটের মধ্যেই পাবেন।",
       statusPending: "Pending",
       statusApproved: "Approved",
       statusRejected: "Rejected",
