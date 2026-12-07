@@ -1614,8 +1614,7 @@ async function ludoMoveToken(tokenIndex){
   if(!state||state.phase!=='move'||!(state.legalTokens||[]).includes(tokenIndex))return;
   ludoActionBusy=true;ludoMoveAnimating=true;if(ludoPollTimer){clearInterval(ludoPollTimer);ludoPollTimer=null;}
   const token=document.querySelector('.ludo-token[data-token-player="'+CSS.escape(pid)+'"][data-token-index="'+tokenIndex+'"]');
-  const player=(source.players||[]).find(p=>String(p.id)===pid);
-  const color=String(player&&player.color||(pid===String(source.player1Id)?'red':'yellow')).toLowerCase();
+  const color=pid===String(source.player1Id)?'red':'yellow';
   const old=Number(state.tokens[pid][tokenIndex]),dice=Number(state.dice||1);
   try{
     await ludoAnimatePawn(token,pid,tokenIndex,old,dice,color);
