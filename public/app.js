@@ -1446,7 +1446,8 @@ function openGame(id) {
 
 
 /* ONLINE MULTIPLAYER LUDO */
-let ludoPollTimer=null,ludoRoomId="",ludoCurrentStatus="",ludoPollBusy=false,ludoActionBusy=false,ludoCurrentRoom=null,ludoDiceAnimating=false,ludoMoveAnimating=false;
+let ludoPollTimer=null,ludoRoomId="",ludoCurrentStatus="",ludoPollBusy=false,ludoActionBusy=false,ludoCurrentRoom=null,ludoDiceAnimating=false,ludoMoveAnimating=false,ludoLastRenderedStateKey="";
+const ludoDieMarkup=value=>{const n=Math.max(1,Math.min(6,Number(value)||1)),spots={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n];return '<span class="lk-die-face" aria-label="ছক্কায় '+n+' উঠেছে">'+Array.from({length:9},(_,i)=>'<i class="'+(spots.includes(i+1)?'pip':'')+'"></i>').join('')+'</span>';};
 const LUDO_UI_TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
 function ludoStopPolling(){if(ludoPollTimer){clearInterval(ludoPollTimer);ludoPollTimer=null;}ludoPollBusy=false;}
 function ludoSetBalance(value){if(!me)return;me.balance=Number(value||0);const top=document.getElementById('topBalanceValue');if(top)top.textContent=money(me.balance);}
@@ -1485,9 +1486,11 @@ function ludoStartPolling(){ludoStopPolling();ludoLoadRoom();ludoPollTimer=setIn
 async function ludoLoadRoom(){
   if(!ludoRoomId||ludoPollBusy||ludoDiceAnimating||ludoMoveAnimating)return;ludoPollBusy=true;
   try{const d=await api('/ludo/room/'+encodeURIComponent(ludoRoomId));ludoSetBalance(d.balance);ludoCurrentStatus=d.room.status;
-    if(d.room.status==='waiting')ludoRenderWaiting(d.room);
-    else if(d.room.status==='playing'||d.room.status==='finished')ludoRenderGame(d.room);
-    else ludoShowLobby('ম্যাচটি আর সক্রিয় নেই।');
+    if(d.room.status==='waiting'){ludoLastRenderedStateKey='';ludoRenderWaiting(d.room);}
+    else if(d.room.status==='playing'||d.room.status==='finished'){
+      const key=JSON.stringify({status:d.room.status,state:d.room.state,players:d.room.players,winnerId:d.room.winnerId});
+      if(key!==ludoLastRenderedStateKey){ludoLastRenderedStateKey=key;ludoRenderGame(d.room);}
+    }else ludoShowLobby('ম্যাচটি আর সক্রিয় নেই।');
   }catch(e){if(!document.querySelector('.ludo-error'))toast(e.message||'ম্যাচ আপডেট হয়নি');}
   finally{ludoPollBusy=false;}
 }
@@ -1510,7 +1513,7 @@ async function ludoLeaveToHome(){
 function ludoTokenCell(playerId,index,pos,room,state,cellTokens){
   const pid=String(playerId),players=Array.isArray(room.players)?room.players:[];
   const player=players.find(p=>String(p.id)===pid);
-  const fallbackColor=pid===String(room.player1Id)?'red':pid===String(room.player2Id)?'blue':'yellow';
+  const fallbackColor=pid===String(room.player1Id)?'red':pid===String(room.player2Id)?'yellow':'green';
   const color=String(player&&player.color||({[String(room.player1Id)]:'red',[String(room.player2Id)]:'blue'}[pid]||fallbackColor)).toLowerCase();
   const starts={red:0,green:13,yellow:26,blue:39};
   const homes={red:[[1,1],[4,1],[1,4],[4,4]],green:[[10,1],[13,1],[10,4],[13,4]],yellow:[[10,10],[13,10],[10,13],[13,13]],blue:[[1,10],[4,10],[1,13],[4,13]]};
@@ -1521,7 +1524,7 @@ function ludoTokenCell(playerId,index,pos,room,state,cellTokens){
   else xy=lanes[color][Math.min(5,pos-52)];
   const key=xy[0]+','+xy[1];if(!cellTokens.has(key))cellTokens.set(key,[]);
   const mine=pid===String(me.id),legal=mine&&String(state.turn)===String(me.id)&&state.phase==='move'&&(state.legalTokens||[]).includes(index);
-  cellTokens.get(key).push('<button class="ludo-token '+color+(legal?' is-legal':'')+'" '+(legal?'onclick="ludoMoveToken('+index+')"':'disabled')+' aria-label="'+color+' গুটি '+(index+1)+'">'+(index+1)+'</button>');
+  cellTokens.get(key).push('<button class="ludo-token '+color+(legal?' is-legal':'')+'" data-token-player="'+esc(pid)+'" data-token-index="'+index+'" '+(legal?'onclick="ludoMoveToken('+index+')"':'disabled')+' aria-label="'+color+' গুটি '+(index+1)+'"></button>');
 }
 function ludoRenderBoard(room,players=[]){
   const state=room.state||{},tokens=state.tokens||{},cellTokens=new Map();
@@ -1539,12 +1542,12 @@ function ludoRenderBoard(room,players=[]){
     if(x>=6&&x<=8&&y>=6&&y<=8){cls+=' ludo-center-cell';if(x<=7&&y<=7)cls+=' ludo-center-red';if(x>=7&&y<=7)cls+=' ludo-center-green';if(x<=7&&y>=7)cls+=' ludo-center-blue';if(x>=7&&y>=7)cls+=' ludo-center-yellow';}
     if(cellTokens.has(key))content='<div class="ludo-token-stack">'+cellTokens.get(key).join('')+'</div>';else if(ti!==undefined&&safe.has(ti))content='<span class="ludo-star">★</span>';
     if(x===7&&y===7)content='<div class="ludo-center-mark"><span>TK</span><b>777</b></div>';
-    cells+='<div class="'+cls+'">'+content+'</div>';
+    cells+='<div class="'+cls+'" data-cell="'+key+'">'+content+'</div>';
   }
   const faces=['','⚀','⚁','⚂','⚃','⚄','⚅'];
   const docks=players.filter(p=>!p.empty).map(p=>{
     const color=String(p.color||'red'),mine=String(p.id)===String(me.id),active=mine&&String(state.turn)===String(me.id)&&state.phase==='roll'&&!ludoActionBusy&&!ludoDiceAnimating;
-    return '<button type="button" class="lk-home-dice '+color+(active?' is-active':'')+(mine?' is-mine':'')+'" '+(active?'onclick="ludoRollDice()"':'disabled')+' aria-label="ছক্কা চাল"><span>'+(ludoDiceAnimating&&mine?'🎲':state.lastDice?faces[Number(state.lastDice)]:'⚄')+'</span><small>'+(mine?'আপনি':esc(p.name||'খেলোয়াড়'))+'</small></button>';
+    return '<button type="button" class="lk-home-dice '+color+(active?' is-active':'')+(mine?' is-mine':'')+'" '+(active?'onclick="ludoRollDice()"':'disabled')+' aria-label="ছক্কা চাল">'+ludoDieMarkup(state.lastDice||1)+'<small>'+(mine?'আপনি':esc(p.name||'খেলোয়াড়'))+'</small></button>';
   }).join('');
   return '<div class="ludo-board-stage"><div class="ludo-board-shell"><div class="ludo-board">'+cells+'</div></div>'+docks+'</div>';
 }
@@ -1553,41 +1556,72 @@ function ludoRenderGame(room){
   if(!root)return;
   const roster=Array.isArray(room.players)&&room.players.length?room.players:[
     {id:String(room.player1Id),name:room.player1Name||'Player 1',color:'red'},
-    {id:String(room.player2Id),name:room.player2Name||(String(room.player2Id)==='BOT'?'কম্পিউটার':'Player 2'),color:'blue',bot:String(room.player2Id)==='BOT'||room.mode==='bot'}
+    {id:String(room.player2Id),name:room.player2Name||(String(room.player2Id)==='BOT'?'কম্পিউটার':'Player 2'),color:'yellow',bot:String(room.player2Id)==='BOT'||room.mode==='bot'}
   ];
-  const colors=['red','green','yellow','blue'];
-  const players=roster.slice(0,4).map((p,i)=>({...p,id:String(p.id),color:p.color||colors[i],name:p.name||('Player '+(i+1))}));
-  while(players.length<4)players.push({id:'empty-'+players.length,name:'খেলোয়াড়ের অপেক্ষায়',color:colors[players.length],empty:true});
+  const colors=roster.length===2?['red','yellow']:['red','green','yellow','blue'];
+  const players=roster.slice(0,4).map((p,i)=>({...p,id:String(p.id),color:roster.length===2?(i===0?'red':'yellow'):(p.color||colors[i]),name:p.name||('Player '+(i+1))}));
+  while(players.length<4)players.push({id:'empty-'+players.length,name:'খেলোয়াড়ের অপেক্ষায়',color:(['red','green','yellow','blue'][players.length]),empty:true});
+  const boardRoom={...room,players:players.filter(p=>!p.empty)};
   ludoCurrentRoom=room;
-  const board=ludoRenderBoard(room,players);
+  const board=ludoRenderBoard(boardRoom,players);
   const playerCards=players.map(p=>{
     const active=!p.empty&&String(state.turn)===String(p.id),isMe=String(p.id)===String(me.id),bot=!!p.bot||p.id==='BOT';
     return '<div class="lk-player-card '+p.color+(active?' active':'')+(p.empty?' empty':'')+'"><div class="lk-player-avatar">'+(p.empty?'＋':bot?'🤖':isMe?'🙂':'👤')+'</div><div class="lk-player-info"><b>'+esc(isMe?'আপনি':p.name)+'</b><small>'+(p.empty?'অপেক্ষায়':bot?'কম্পিউটার':isMe?'আপনার প্রোফাইল':'প্রতিপক্ষ')+'</small></div><span class="lk-player-status">'+(active?'চাল চলছে':p.empty?'OPEN':'READY')+'</span></div>';
   }).join('');
-  const diceFace=state.lastDice?['','⚀','⚁','⚂','⚃','⚄','⚅'][Number(state.lastDice)]:'🎲';
-  root.innerHTML='<div class="lk-game-screen"><header class="lk-game-header"><button class="lk-back" onclick="ludoLeaveToHome()">‹</button><div class="lk-brand"><span class="lk-crown">♛</span><b>TK777 <i>LUDO</i></b><small>CLASSIC MATCH</small></div><div class="lk-match-info"><small>বেট</small><b>'+ludoMoney(room.betAmount)+'</b></div></header><div class="lk-player-grid">'+playerCards+'</div>'+board+'<section class="lk-game-controls">'+(finished?'<div class="lk-winner-crown">♛</div><h2>'+(winner===String(me.id)?'অভিনন্দন! আপনি জিতেছেন':'ম্যাচ শেষ')+'</h2><p>'+(winner===String(me.id)?'বিজয়ীর টাকা আপনার ব্যালেন্সে যোগ হয়েছে।':(room.mode==='bot'?'কম্পিউটার এই ম্যাচে জিতেছে।':'প্রতিপক্ষ এই ম্যাচে জিতেছেন।'))+'</p><button class="lk-primary-action" onclick="ludoStopPolling();ludoRoomId=\'\';ludoShowLobby()">নতুন ম্যাচ খেলুন</button>':'<div class="lk-turn-status"><span class="'+(mine?'your-turn':'')+'"></span><b>'+(mine?'আপনার চাল':players.find(p=>!p.empty&&p.id===String(state.turn))?.name||'প্রতিপক্ষ')+'-এর চাল</b><small>'+esc(state.lastMove||'ডাইস রোল করুন')+'</small></div><button class="lk-dice-button" onclick="ludoRollDice()" '+(!mine||state.phase!=='roll'||ludoActionBusy?'disabled':'')+'><span>'+diceFace+'</span><small>'+(mine?'ডাইস রোল করুন':'অপেক্ষা করুন')+'</small></button>'+(state.phase==='move'&&mine?'<p class="lk-move-hint">✨ হলুদ আলো দেওয়া গুটিতে চাপ দিন</p>':'')+'<div class="lk-control-bottom"><span>🎲 ৬ পেলে আবার চাল</span><span>🏠 নিরাপদ ঘর</span><span>★ গুটি কাটলে অতিরিক্ত চাল</span></div>')+'</section><footer class="lk-footer">TK777 <span>•</span> PLAY FAIR • PLAY SMART</footer></div>';
+  root.innerHTML='<div class="lk-game-screen"><header class="lk-game-header"><button class="lk-back" onclick="ludoLeaveToHome()">‹</button><div class="lk-brand"><span class="lk-crown">♛</span><b>TK777 <i>LUDO</i></b><small>CLASSIC MATCH</small></div><div class="lk-match-info"><small>বেট</small><b>'+ludoMoney(room.betAmount)+'</b></div></header><div class="lk-player-grid">'+playerCards+'</div>'+board+'<section class="lk-game-controls">'+(finished?'<div class="lk-winner-crown">♛</div><h2>'+(winner===String(me.id)?'অভিনন্দন! আপনি জিতেছেন':'ম্যাচ শেষ')+'</h2><p>'+(winner===String(me.id)?'বিজয়ীর টাকা আপনার ব্যালেন্সে যোগ হয়েছে।':(room.mode==='bot'?'কম্পিউটার এই ম্যাচে জিতেছে।':'প্রতিপক্ষ এই ম্যাচে জিতেছেন।'))+'</p><button class="lk-primary-action" onclick="ludoStopPolling();ludoRoomId=\'\';ludoLastRenderedStateKey=\'\';ludoShowLobby()">নতুন ম্যাচ খেলুন</button>':'<div class="lk-turn-status"><span class="'+(mine?'your-turn':'')+'"></span><b>'+(mine?'আপনার চাল':players.find(p=>!p.empty&&p.id===String(state.turn))?.name||'প্রতিপক্ষ')+'-এর চাল</b><small>'+esc(state.lastMove||'ডাইস রোল করুন')+'</small></div>'+(state.phase==='move'&&mine?'<p class="lk-move-hint">✨ হলুদ আলো দেওয়া গুটিতে চাপ দিন</p>':'')+'<div class="lk-control-bottom"><span>🎲 ৬ পেলে আবার চাল</span><span>🏠 নিরাপদ ঘর</span><span>★ গুটি কাটলে অতিরিক্ত চাল</span></div>')+'</section><footer class="lk-footer">TK777 <span>•</span> PLAY FAIR • PLAY SMART</footer></div>';
 }
 const ludoWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function ludoRollDice(){
   if(!ludoRoomId||ludoActionBusy||ludoDiceAnimating)return;
   ludoActionBusy=true;ludoDiceAnimating=true;if(ludoPollTimer){clearInterval(ludoPollTimer);ludoPollTimer=null;}
-  document.querySelectorAll('.lk-home-dice.is-mine').forEach(b=>{b.classList.add('is-rolling');const f=b.querySelector('span');if(f)f.textContent='🎲';});
+  const dice=document.querySelector('.lk-home-dice.is-mine');
+  if(dice){dice.classList.add('is-rolling');dice.disabled=true;}
   try{await ludoWait(950);await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/roll',{});}
   catch(e){toast(e.message||'ডাইস রোল হয়নি');}
   finally{ludoDiceAnimating=false;ludoActionBusy=false;await ludoLoadRoom();if(ludoRoomId&&!ludoPollTimer)ludoPollTimer=setInterval(ludoLoadRoom,1700);}
+}
+function ludoPawnXY(color,pos,index){
+  const starts={red:0,green:13,yellow:26,blue:39};
+  const homes={red:[[1,1],[4,1],[1,4],[4,4]],green:[[10,1],[13,1],[10,4],[13,4]],yellow:[[10,10],[13,10],[10,13],[13,13]],blue:[[1,10],[4,10],[1,13],[4,13]]};
+  const lanes={red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],yellow:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]};
+  if(pos<0)return homes[color][index];
+  if(pos<52)return LUDO_UI_TRACK[((starts[color]||0)+pos)%52];
+  return lanes[color][Math.min(5,pos-52)];
+}
+async function ludoAnimatePawn(token,playerId,tokenIndex,oldPos,dice,color){
+  if(!token)return;
+  const board=document.querySelector('.ludo-board');if(!board)return;
+  const startRect=token.getBoundingClientRect(),ghost=token.cloneNode(true);
+  ghost.classList.remove('is-legal');ghost.removeAttribute('onclick');ghost.disabled=true;
+  Object.assign(ghost.style,{position:'fixed',left:startRect.left+'px',top:startRect.top+'px',width:startRect.width+'px',height:startRect.height+'px',margin:'0',zIndex:'9999',pointerEvents:'none',transform:'none'});
+  document.body.appendChild(ghost);token.style.visibility='hidden';
+  let currentX=0,currentY=0,pos=oldPos;
+  try{
+    const count=oldPos<0?1:dice;
+    for(let step=0;step<count;step++){
+      pos=oldPos<0?0:Math.min(57,pos+1);
+      const xy=ludoPawnXY(color,pos,tokenIndex),cell=board.querySelector('[data-cell="'+xy[0]+','+xy[1]+'"]');
+      if(!cell)continue;
+      const rect=cell.getBoundingClientRect(),nextX=rect.left+rect.width/2-startRect.left-startRect.width/2,nextY=rect.top+rect.height/2-startRect.top-startRect.height/2;
+      const animation=ghost.animate([{transform:'translate('+currentX+'px,'+currentY+'px) translateY(-2px)'},{transform:'translate('+nextX+'px,'+nextY+'px) translateY(-2px)'}],{duration:190,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
+      await animation.finished;currentX=nextX;currentY=nextY;
+    }
+  }finally{ghost.remove();token.style.visibility='';}
 }
 async function ludoMoveToken(tokenIndex){
   if(!ludoRoomId||ludoActionBusy||ludoMoveAnimating)return;
   const source=ludoCurrentRoom,pid=String(me.id),state=source&&source.state;
   if(!state||state.phase!=='move'||!(state.legalTokens||[]).includes(tokenIndex))return;
   ludoActionBusy=true;ludoMoveAnimating=true;if(ludoPollTimer){clearInterval(ludoPollTimer);ludoPollTimer=null;}
+  const token=document.querySelector('.ludo-token[data-token-player="'+CSS.escape(pid)+'"][data-token-index="'+tokenIndex+'"]');
+  const player=(source.players||[]).find(p=>String(p.id)===pid);
+  const color=String(player&&player.color||(pid===String(source.player1Id)?'red':'yellow')).toLowerCase();
+  const old=Number(state.tokens[pid][tokenIndex]),dice=Number(state.dice||1);
   try{
-    const visual=JSON.parse(JSON.stringify(source)),old=Number(visual.state.tokens[pid][tokenIndex]),dice=Number(visual.state.dice||1),steps=old<0?1:dice;
-    let pos=old;
-    for(let n=0;n<steps;n++){pos=Math.min(57,pos<0?0:pos+1);visual.state.tokens[pid][tokenIndex]=pos;const stage=document.querySelector('.ludo-board-stage');if(stage)stage.outerHTML=ludoRenderBoard(visual,visual.players||[]);await ludoWait(210);}
+    await ludoAnimatePawn(token,pid,tokenIndex,old,dice,color);
     await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/move',{tokenIndex});
   }catch(e){toast(e.message||'গুটি চাল দেওয়া যায়নি');}
-  finally{ludoMoveAnimating=false;ludoActionBusy=false;await ludoLoadRoom();if(ludoRoomId&&!ludoPollTimer)ludoPollTimer=setInterval(ludoLoadRoom,1700);}
+  finally{ludoMoveAnimating=false;ludoActionBusy=false;ludoLastRenderedStateKey='';await ludoLoadRoom();if(ludoRoomId&&!ludoPollTimer)ludoPollTimer=setInterval(ludoLoadRoom,1700);}
 }
 
 /* ==========================================
