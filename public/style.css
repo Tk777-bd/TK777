@@ -2470,3 +2470,94 @@ body.withdraw-modal-open{overflow:hidden!important}
 @keyframes lkBlink{50%{opacity:.25}}@keyframes lkProgress{to{width:88%}}@keyframes lkBoardFloat{50%{transform:translateY(-5px) rotate(2deg)}}
 @media(min-width:560px){.ludo-page.ludo-lobby-screen{max-width:620px;margin:0 auto;padding:18px 25px}.lk-game-screen{max-width:620px;margin:0 auto;padding:12px 20px 24px}.lk-welcome{padding:24px}.lk-mode-card{min-height:135px}}
 @media(max-width:380px){.ludo-page.ludo-lobby-screen{padding:8px}.lk-welcome{padding:15px 11px}.lk-mini-board{flex-basis:78px;width:78px;height:78px}.lk-player-card{gap:4px;padding:6px 4px}.lk-player-status{font-size:6px}}
+
+/* TK777 classic Ludo board polish: four inset home pads and tactile pieces */
+.ludo-board-shell{
+  padding:clamp(5px,1.6vw,9px);
+  border:1px solid #f8e8b5;
+  background:linear-gradient(135deg,#fff1c4 0%,#9e743d 22%,#f8e8b5 48%,#8b6333 76%,#fff0bf 100%);
+  box-shadow:0 14px 32px #001b38a8,inset 0 1px 3px #fff;
+}
+.ludo-board{
+  border:2px solid #f9f1db;
+  border-radius:3px;
+  background:#fff;
+  box-shadow:0 0 0 1px #5b492c,inset 0 0 0 1px #fff;
+}
+.ludo-cell{border:.5px solid #b9b8ae;background:#fffefa}
+.ludo-home-red{background:linear-gradient(145deg,#ed5b63,#c92f3d);border-color:#b52b38}
+.ludo-home-green{background:linear-gradient(145deg,#28bd7d,#0b8754);border-color:#08734a}
+.ludo-home-yellow{background:linear-gradient(145deg,#ffdc65,#e5ad22);border-color:#c58f15}
+.ludo-home-blue{background:linear-gradient(145deg,#5aa9ef,#246db7);border-color:#1b5b9e}
+.ludo-base-inner{
+  background:#fffdf5!important;
+  border:1px solid #d8cdb5!important;
+  box-shadow:inset 0 2px 6px #5b47251c!important;
+}
+.ludo-base-inner:after{
+  inset:8%!important;
+  border:1px solid currentColor!important;
+  border-radius:3px!important;
+  opacity:.16!important;
+}
+/* Four token parking circles in each colored home base */
+.ludo-board>.ludo-cell:nth-child(17):before,
+.ludo-board>.ludo-cell:nth-child(20):before,
+.ludo-board>.ludo-cell:nth-child(62):before,
+.ludo-board>.ludo-cell:nth-child(65):before,
+.ludo-board>.ludo-cell:nth-child(26):before,
+.ludo-board>.ludo-cell:nth-child(29):before,
+.ludo-board>.ludo-cell:nth-child(71):before,
+.ludo-board>.ludo-cell:nth-child(74):before,
+.ludo-board>.ludo-cell:nth-child(152):before,
+.ludo-board>.ludo-cell:nth-child(155):before,
+.ludo-board>.ludo-cell:nth-child(197):before,
+.ludo-board>.ludo-cell:nth-child(200):before,
+.ludo-board>.ludo-cell:nth-child(161):before,
+.ludo-board>.ludo-cell:nth-child(164):before,
+.ludo-board>.ludo-cell:nth-child(206):before,
+.ludo-board>.ludo-cell:nth-child(209):before{
+  content:"";
+  position:absolute;
+  width:72%;height:72%;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fff 0 5%,#f4f0e5 48%,#d7cbb5 100%);
+  border:1px solid #c8b99d;
+  box-shadow:inset 0 2px 5px #78684935,0 1px 1px #fff;
+  z-index:0;
+}
+.ludo-token-stack{position:relative;z-index:2}
+.ludo-token{
+  width:88%;height:88%;
+  border:2px solid #fff;
+  box-shadow:0 2px 3px #17202c55,inset 0 2px 3px #ffffff80,inset 0 -2px 3px #0003;
+  transform:translateZ(0);
+}
+.ludo-token.red{background:radial-gradient(circle at 32% 25%,#ffb5b8,#ef535e 42%,#b91e34 100%)}
+.ludo-token.green{background:radial-gradient(circle at 32% 25%,#b7ffd8,#39ce8b 42%,#087448 100%)}
+.ludo-token.yellow{background:radial-gradient(circle at 32% 25%,#fff5b7,#ffdc53 42%,#c18a08 100%);color:#654700}
+.ludo-token.blue{background:radial-gradient(circle at 32% 25%,#d4edff,#66b6fa 42%,#14539d 100%)}
+.ludo-token.is-legal{outline:2px solid #fff1a2;box-shadow:0 0 0 3px #f4bd3e,0 0 14px #ffe27c;animation:ludoKingLegal 650ms ease-in-out infinite alternate}
+.ludo-safe{background:#fff8df!important}
+.ludo-star{font-size:clamp(9px,2.6vw,18px);color:#b48b36;text-shadow:0 1px #fff,0 0 3px #e5c46f}
+.ludo-lane-red{background:#f5aeb2!important}
+.ludo-lane-green{background:#a8e4c7!important}
+.ludo-lane-yellow{background:#f8e7a7!important}
+.ludo-lane-blue{background:#acd4f7!important}
+.lk-player-card{position:relative;overflow:hidden}
+.lk-player-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#b8c5d1}
+.lk-player-card.red:before{background:#ef5360}
+.lk-player-card.green:before{background:#26c783}
+.lk-player-card.yellow:before{background:#f3c644}
+.lk-player-card.blue:before{background:#55adf2}
+.lk-dice-button{transition:transform .16s ease,filter .16s ease}
+.lk-dice-button:not(:disabled):active{transform:translateY(3px);filter:brightness(1.05);box-shadow:0 2px 0 #987b42,0 4px 8px #0018}
+.lk-dice-button:not(:disabled) span{filter:drop-shadow(0 2px 1px #0002)}
+.lk-turn-status b{letter-spacing:.2px}
+@keyframes ludoKingLegal{from{transform:scale(.91)}to{transform:scale(1.08)}}
+@media(max-width:380px){
+ .lk-game-screen .ludo-board-shell{width:98vw;padding:4px}
+ .lk-game-screen{padding-left:5px;padding-right:5px}
+ .lk-player-card{min-height:43px}
+}
+
