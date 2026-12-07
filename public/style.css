@@ -2227,8 +2227,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 
 /* TK777 customer service chat refinements */
-/* Counter uses the original simple 1/5 text style above. */
-.withdraw-reference-content #withdrawBoundTitle{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 12px;border:1px solid rgba(244,215,126,.5);border-radius:18px;background:#10483f;color:#ffe49a;font-size:13px;font-weight:900}
 .support-chat-header{gap:10px!important;min-height:76px;box-sizing:border-box}
 .support-chat-header>button{align-self:flex-end!important;margin-bottom:2px!important}
 .support-chat-profile,.support-admin-chat-avatar{flex:0 0 48px;width:48px;height:48px;margin:0!important;border:2px solid rgba(255,231,164,.8);font-size:26px!important;background:linear-gradient(145deg,#ffe9c6,#e5a8a0)!important;color:#633b36!important;box-shadow:0 0 0 3px rgba(255,231,164,.16),0 4px 12px #0005}
