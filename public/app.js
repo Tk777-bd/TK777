@@ -1482,7 +1482,7 @@ async function ludoFindBot(){
   catch(e){toast(e.message||'ম্যাচ শুরু করা যায়নি');buttons.forEach(b=>{b.disabled=false;});}
   finally{ludoActionBusy=false;}
 }
-function ludoStartPolling(){ludoStopPolling();ludoLoadRoom();ludoPollTimer=setInterval(ludoLoadRoom,1700);}
+function ludoStartPolling(){ludoStopPolling();ludoLastRenderedStateKey='';ludoLoadRoom();ludoPollTimer=setInterval(ludoLoadRoom,1700);}
 async function ludoLoadRoom(){
   if(!ludoRoomId||ludoPollBusy||ludoDiceAnimating||ludoMoveAnimating)return;ludoPollBusy=true;
   try{const d=await api('/ludo/room/'+encodeURIComponent(ludoRoomId));ludoSetBalance(d.balance);ludoCurrentStatus=d.room.status;
@@ -1578,7 +1578,7 @@ async function ludoRollDice(){
   if(dice){dice.classList.add('is-rolling');dice.disabled=true;}
   try{await ludoWait(950);await api('/ludo/room/'+encodeURIComponent(ludoRoomId)+'/roll',{});}
   catch(e){toast(e.message||'ডাইস রোল হয়নি');}
-  finally{ludoDiceAnimating=false;ludoActionBusy=false;await ludoLoadRoom();if(ludoRoomId&&!ludoPollTimer)ludoPollTimer=setInterval(ludoLoadRoom,1700);}
+  finally{ludoDiceAnimating=false;ludoActionBusy=false;ludoLastRenderedStateKey='';await ludoLoadRoom();if(ludoRoomId&&!ludoPollTimer)ludoPollTimer=setInterval(ludoLoadRoom,1700);}
 }
 function ludoPawnXY(color,pos,index){
   const starts={red:0,green:13,yellow:26,blue:39};
