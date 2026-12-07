@@ -832,10 +832,10 @@ async function route(req, env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_attempts INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_locked_until INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
       const passRow=await env.DB.prepare("SELECT withdraw_password_hash,withdraw_password_salt,withdraw_password_attempts,withdraw_password_locked_until FROM users WHERE id=?").bind(user.id).first();
-      if(!passRow?.withdraw_password_hash)return json({error:"আগে ৬ সংখ্যার উইথড্র পাসওয়ার্ড সেট করুন"},400);
+      if(!passRow?.withdraw_password_hash)return json({error:"আগে উইথড্র পাসওয়ার্ড সেট করুন"},400);
       if(Number(passRow.withdraw_password_locked_until||0)>Date.now())return json({error:"অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।"},429);
       const withdrawPassword=String(body.withdrawPassword||"");
-      if(!/^\d{6}$/.test(withdrawPassword))return json({error:"সঠিক ৬ সংখ্যার উইথড্র পাসওয়ার্ড দিন"},400);
+      if(!/^\d{6,50}$/.test(withdrawPassword))return json({error:"নিম্ন ৬ টি পাসওয়ার্ড দিন"},400);
       const candidateHash=await passHash(withdrawPassword,String(passRow.withdraw_password_salt||""));
       if(candidateHash!==String(passRow.withdraw_password_hash)){
         await env.DB.prepare("UPDATE users SET withdraw_password_attempts=withdraw_password_attempts+1,withdraw_password_locked_until=CASE WHEN withdraw_password_attempts+1>=5 THEN ? ELSE withdraw_password_locked_until END WHERE id=?").bind(Date.now()+15*60*1000,user.id).run();
@@ -926,9 +926,9 @@ async function route(req, env) {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
       const body=await req.json(),methodName=String(body.method||""),number=String(body.number||"").replace(/\D/g,"");
-      if(!["bKash","Nagad","Rocket"].includes(methodName)||!/^01[3-9]\d{8}$/.test(number))return json({error:"সঠিক পেমেন্ট পদ্ধতি ও ১১ সংখ্যার নম্বর দিন"},400);
-      const result=await env.DB.prepare("INSERT INTO bank_accounts(id,user_id,slot,method,number) SELECT ?,?,COALESCE(MAX(slot),0)+1,?,? FROM bank_accounts WHERE user_id=? HAVING COUNT(*)<5").bind(uid(),user.id,methodName,number,user.id).run();
-      if(!result.meta?.changes)return json({error:"সর্বোচ্চ ৫টি নম্বর যোগ করা যাবে"},409);
+      if(!["bKash","Nagad","Rocket"].includes(methodName)||!/^\d{10,13}$/.test(number))return json({error:"১০ থেকে ১৩ সংখ্যার নম্বর দিন (১১ সংখ্যাই)"},400);
+      const result=await env.DB.prepare("INSERT INTO bank_accounts(id,user_id,slot,method,number) SELECT ?,?,COALESCE(MAX(slot),0)+1,?,? FROM bank_accounts WHERE user_id=?").bind(uid(),user.id,methodName,number,user.id).run();
+      if(!result.meta?.changes)return json({error:"নম্বর সংরক্ষণ করা যায়নি"},500);
       const rows=await env.DB.prepare("SELECT method,number,slot,created_at FROM bank_accounts WHERE user_id=? ORDER BY slot ASC").bind(user.id).all();
       return json({ok:true,accounts:rows.results||[]});
     }
@@ -975,7 +975,7 @@ async function route(req, env) {
     }
     if (p === "/api/security/withdraw-password" && user && method === "POST") {
       for (const [c,d] of [["withdraw_password_hash","TEXT NOT NULL DEFAULT ''"],["withdraw_password_salt","TEXT NOT NULL DEFAULT ''"],["withdraw_password_attempts","INTEGER NOT NULL DEFAULT 0"],["withdraw_password_locked_until","INTEGER NOT NULL DEFAULT 0"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
-      const b=await req.json(),old=String(b.oldPassword||""),next=String(b.newPassword||"");if(!/^[0-9]{6}$/.test(old)||!/^[0-9]{6}$/.test(next))return json({error:"বর্তমান ও নতুন ৬ সংখ্যার পাসওয়ার্ড দিন"},400);
+      const b=await req.json(),old=String(b.oldPassword||""),next=String(b.newPassword||"");if(!/^[0-9]{6,50}$/.test(old)||!/^[0-9]{6,50}$/.test(next))return json({error:"নিম্ন ৬ টি পাসওয়ার্ড দিন"},400);
       const row=await env.DB.prepare("SELECT withdraw_password_hash,withdraw_password_salt,withdraw_password_locked_until FROM users WHERE id=?").bind(user.id).first();if(!row?.withdraw_password_hash)return json({error:"আগে Withdrawal পেজ থেকে একটি উইথড্র পাসওয়ার্ড সেট করুন"},400);
       if(Number(row.withdraw_password_locked_until||0)>Date.now())return json({error:"অনেকবার ভুল হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।"},429);
       if(await passHash(old,String(row.withdraw_password_salt||""))!==String(row.withdraw_password_hash)){await env.DB.prepare("UPDATE users SET withdraw_password_attempts=withdraw_password_attempts+1,withdraw_password_locked_until=CASE WHEN withdraw_password_attempts+1>=5 THEN ? ELSE withdraw_password_locked_until END WHERE id=?").bind(Date.now()+15*60*1000,user.id).run();return json({error:"বর্তমান উইথড্র পাসওয়ার্ড সঠিক নয়"},401);}
@@ -1008,7 +1008,7 @@ async function route(req, env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_attempts INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
       await env.DB.prepare("ALTER TABLE users ADD COLUMN withdraw_password_locked_until INTEGER NOT NULL DEFAULT 0").run().catch(() => {});
       const body=await req.json(),password=String(body.password||"");
-      if(!/^\d{6}$/.test(password))return json({error:"ঠিক ৬ সংখ্যার পাসওয়ার্ড দিন"},400);
+      if(!/^\d{6,50}$/.test(password))return json({error:"নিম্ন ৬ টি পাসওয়ার্ড দিন"},400);
       const existing=await env.DB.prepare("SELECT withdraw_password_hash FROM users WHERE id=?").bind(user.id).first();
       if(existing?.withdraw_password_hash)return json({error:"উইথড্র পাসওয়ার্ড আগে থেকেই সেট করা আছে।"},409);
       const salt=uid(),passwordHash=await passHash(password,salt);
