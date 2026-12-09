@@ -842,6 +842,13 @@ async function route(req, env) {
         if(end){clauses.push("date(c.claimed_at)<=date(?)");args.push(end);}
         const result=await env.DB.prepare("SELECT c.claimed_at AS created_at,'Milestone '||c.milestone AS username,c.amount FROM referral_milestone_claims c WHERE "+clauses.join(" AND ")+" ORDER BY c.claimed_at DESC LIMIT 200").bind(...args).all();
         rows=result.results||[];
+      } else if(type==="betting"){
+        await ensureSchemaOnce("rebate",ensureRebateSchema,env);
+        const clauses=["user_id=?"],args=[user.id];
+        if(start){clauses.push("date(created_at)>=date(?)");args.push(start);}
+        if(end){clauses.push("date(created_at)<=date(?)");args.push(end);}
+        const result=await env.DB.prepare("SELECT created_at,'Betting Rebate' AS username,amount_paisa/100.0 AS amount FROM rebate_claims WHERE "+clauses.join(" AND ")+" ORDER BY created_at DESC LIMIT 200").bind(...args).all();
+        rows=result.results||[];
       }
       return json({rows,total:rows.reduce((sum,row)=>sum+Number(row.amount||0),0)});
     }
