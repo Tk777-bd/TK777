@@ -822,6 +822,42 @@ async function route(req, env) {
       const milestones=Array.from({length:12},(_,i)=>({milestone:i+1,amount:108+i*200,claimed:claimedSet.has(i+1),available:qualified>=i+1}));
       return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||2000,bonus:values.referral_bonus||108,milestones});
     }
+    if (p === "/api/referral/records" && method === "GET") {
+      if (!user) return json({ error: "লগইন করুন" }, 401);
+      await ensureSchemaOnce('referral', ensureReferralSchema, env);
+      const type=String(url.searchParams.get("type")||"invitation").toLowerCase();
+      const start=String(url.searchParams.get("start")||"").slice(0,10);
+      const end=String(url.searchParams.get("end")||"").slice(0,10);
+      if ((start && !/^\d{4}-\d{2}-\d{2}$/.test(start)) || (end && !/^\d{4}-\d{2}-\d{2}$/.test(end))) return json({error:"সঠিক তারিখ নির্বাচন করুন"},400);
+      let rows=[];
+      if(type==="invitation"){
+        const clauses=["r.referrer_user_id=?","r.reward_paid=1"],args=[user.id];
+        if(start){clauses.push("date(r.created_at)>=date(?)");args.push(start);}
+        if(end){clauses.push("date(r.created_at)<=date(?)");args.push(end);}
+        const result=await env.DB.prepare("SELECT r.created_at,u.username,CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER) AS amount FROM referrals r JOIN users u ON u.id=r.referred_user_id WHERE "+clauses.join(" AND ")+" ORDER BY r.created_at DESC LIMIT 200").bind(...args).all();
+        rows=result.results||[];
+      } else if(type==="achievement"){
+        const clauses=["c.user_id=?"],args=[user.id];
+        if(start){clauses.push("date(c.claimed_at)>=date(?)");args.push(start);}
+        if(end){clauses.push("date(c.claimed_at)<=date(?)");args.push(end);}
+        const result=await env.DB.prepare("SELECT c.claimed_at AS created_at,'Milestone '||c.milestone AS username,c.amount FROM referral_milestone_claims c WHERE "+clauses.join(" AND ")+" ORDER BY c.claimed_at DESC LIMIT 200").bind(...args).all();
+        rows=result.results||[];
+      }
+      return json({rows,total:rows.reduce((sum,row)=>sum+Number(row.amount||0),0)});
+    }
+    if (p === "/api/referral/invited" && method === "GET") {
+      if (!user) return json({ error: "লগইন করুন" }, 401);
+      await ensureSchemaOnce('referral', ensureReferralSchema, env);
+      const status=String(url.searchParams.get("status")||"all").toLowerCase();
+      const start=String(url.searchParams.get("start")||"").slice(0,10),end=String(url.searchParams.get("end")||"").slice(0,10);
+      const clauses=["r.referrer_user_id=?"],args=[user.id];
+      if(status==="qualified")clauses.push("r.reward_paid=1");else if(status==="unqualified")clauses.push("r.reward_paid=0");
+      if(start){if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return json({error:"সঠিক তারিখ নির্বাচন করুন"},400);clauses.push("date(r.created_at)>=date(?)");args.push(start);}
+      if(end){if(!/^\d{4}-\d{2}-\d{2}$/.test(end))return json({error:"সঠিক তারিখ নির্বাচন করুন"},400);clauses.push("date(r.created_at)<=date(?)");args.push(end);}
+      const result=await env.DB.prepare("SELECT r.created_at,u.username,r.reward_paid,r.turnover FROM referrals r JOIN users u ON u.id=r.referred_user_id WHERE "+clauses.join(" AND ")+" ORDER BY r.created_at DESC LIMIT 200").bind(...args).all();
+      const month=await env.DB.prepare("SELECT COUNT(*) AS count FROM referrals WHERE referrer_user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')").bind(user.id).first();
+      return json({rows:result.results||[],currentMonth:Number(month?.count||0)});
+    }
     if (p === "/api/referral/claim" && method === "POST") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
