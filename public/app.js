@@ -954,6 +954,7 @@ function updateWithdrawSubmitState(){const amount=Number(document.getElementById
 async function loadWithdrawTurnover(){
  const section=document.getElementById('withdrawTurnoverSection'),rows=document.getElementById('withdrawTurnoverRows'),notice=document.getElementById('withdrawTurnoverNotice'),accounts=document.getElementById('withdrawEligibleAccounts'),form=document.getElementById('withdrawEligibleForm');
  if(!section||!rows)return;
+ section.hidden=true;
  if(accounts)accounts.hidden=true;if(form)form.hidden=true;
  rows.innerHTML='<tr><td colspan="2">লোড হচ্ছে...</td></tr>';
  if(notice)notice.hidden=true;
@@ -962,9 +963,11 @@ async function loadWithdrawTurnover(){
   const remaining=Math.max(0,Number(d.remaining||0));
   const complete=d.isComplete===true||remaining<=0.009;
   rows.innerHTML='<tr><td>'+esc(d.gameType||'General')+'</td><td class="'+(complete?'is-complete':'is-pending')+'">'+remaining.toFixed(2)+'</td></tr>';
+  section.hidden=complete;
   if(notice){notice.hidden=complete;notice.textContent='Please complete the required turnover for withdrawal.';}
   if(accounts)accounts.hidden=!complete;if(form)form.hidden=!complete;
  }catch(e){
+  section.hidden=false;
   rows.innerHTML='<tr><td colspan="2">'+esc(e.message||'টার্নওভার লোড করা যায়নি')+'</td></tr>';
   if(notice){notice.hidden=false;notice.textContent='টার্নওভার যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।';}
  }
