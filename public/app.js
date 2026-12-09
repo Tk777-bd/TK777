@@ -1518,10 +1518,51 @@ function openGame(id) {
     window.setTimeout(() => aviator(g), 1000);
   }
   else if (g.game_type === 'superace') superAce(g);
-  else if (g.game_type === 'minigame') miniGame(g);
+  else if (g.game_type === 'minigame') { if (String(g.id).startsWith('arcade-')) arcadeGame(g); else miniGame(g); }
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
 
+
+/* ==========================================
+   SERVER-WALLET ANIMATED ARCADE
+========================================== */
+function bindTk777ArcadeMessages() {
+  if (window.tk777ArcadeMessagesBound) return;
+  window.tk777ArcadeMessagesBound = true;
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin) return;
+    const frame = document.getElementById('tk777ArcadeFrame');
+    if (!frame || event.source !== frame.contentWindow) return;
+    const data = event.data || {};
+    if (data.type === 'tk777-arcade-ready') {
+      frame.contentWindow.postMessage({type:'tk777-arcade-init',balance:Number(me?.balance||0)},location.origin);
+    } else if (data.type === 'tk777-arcade-balance-update') {
+      const balance=Number(data.balance);
+      if (!Number.isFinite(balance)||balance<0) return;
+      if (me) me.balance=balance;
+      const amount=money(balance);
+      ['topBalanceValue','memberBalanceValue','gameBalance','arcadeBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=amount;});
+    } else if (data.type === 'tk777-arcade-back') {
+      home();
+    } else if (data.type === 'tk777-arcade-notify' && data.message) {
+      toast(String(data.message).slice(0,160));
+    }
+  });
+}
+function arcadeGame(g) {
+  stopCrashMonitor();
+  bindTk777ArcadeMessages();
+  shell(`
+    <div class="page arcade-page" style="min-height:100vh;display:flex;flex-direction:column;padding:0;background:#10081f;color:#fff">
+      <header style="height:48px;flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#1b1033;border-bottom:1px solid #c8881a">
+        <button class="secondary" onclick="home()" style="padding:6px 12px">‹ BACK</button>
+        <b style="flex:1;text-align:center;color:#ffcc33">${esc(g.name)}</b>
+        <span id="arcadeBalance" style="font-size:12px;font-weight:700">${money(me?.balance||0)}</span>
+      </header>
+      <iframe id="tk777ArcadeFrame" title="${esc(g.name)}" src="/arcade/index.html?gameId=${encodeURIComponent(g.id)}" style="display:block;width:100%;height:calc(100vh - 48px);border:0;background:#10081f"></iframe>
+    </div>
+  `);
+}
 
 /* ==========================================
    FREE VIRTUAL-COIN MINI GAMES
