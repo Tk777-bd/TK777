@@ -2443,3 +2443,18 @@ body.withdraw-modal-open{overflow:hidden!important}
 #inviteRecordRows:not(.invite-no-data) .invite-record-row span:first-child{font-size:8px!important;letter-spacing:-.25px!important}
 #inviteRecordRows:not(.invite-no-data) .invite-record-row span:nth-child(2){font-size:9px!important;letter-spacing:0!important}
 #inviteRecordRows:not(.invite-no-data) .invite-record-row b{font-size:9px!important}
+
+/* Server-authoritative withdrawal turnover panel */
+.withdraw-turnover-section{margin:28px 6.2% 22px;padding:0;background:#fff;color:#666;text-align:center}
+.withdraw-turnover-section h3{margin:0 0 16px;font-size:clamp(17px,4.3vw,22px);line-height:1.35;font-weight:500;color:#666}
+.withdraw-turnover-notice{margin:0 0 18px;color:#df6658;font-size:clamp(13px,3.7vw,16px);line-height:1.45;font-weight:700}
+.withdraw-turnover-notice[hidden]{display:none!important}
+.withdraw-turnover-table-wrap{width:100%;overflow:hidden;border:1px solid #e5e5e5}
+.withdraw-turnover-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(13px,3.8vw,17px);color:#777}
+.withdraw-turnover-table th{padding:10px 6px;background:#e8e8e8;color:#666;font-weight:500;border-right:1px solid #fff}
+.withdraw-turnover-table td{padding:11px 6px;background:#fff;border-top:1px solid #e5e5e5;border-right:1px solid #eee;overflow-wrap:anywhere}
+.withdraw-turnover-table th:last-child,.withdraw-turnover-table td:last-child{border-right:0}
+.withdraw-turnover-table .is-pending{color:#df6658;font-weight:600}
+.withdraw-turnover-table .is-complete{color:#169b69;font-weight:600}
+.withdraw-turnover-table td[colspan="2"]{color:#888;font-size:13px}
+@media(max-width:380px){.withdraw-turnover-section{margin-left:6%;margin-right:6%}.withdraw-turnover-table th,.withdraw-turnover-table td{padding:9px 4px}}
