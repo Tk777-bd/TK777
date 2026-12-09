@@ -748,7 +748,7 @@ function slotProviderPage(providerId = 'jili') {
   stopCrashMonitor();
   const list = provider.id === 'jili'
     ? games.filter(g => String(g.game_type || '').toLowerCase() === 'jili-demo')
-    : games.filter(g => String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
+    : games.filter(g => g.category_id === 'slot-' + provider.id || String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
   shell(`
     <div class="page slot-provider-page">
       <div class="section-head slot-provider-heading">
