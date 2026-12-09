@@ -865,7 +865,7 @@ async function route(req, env) {
       if(start){if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return json({error:"সঠিক তারিখ নির্বাচন করুন"},400);clauses.push("date(r.created_at)>=date(?)");args.push(start);}
       if(end){if(!/^\d{4}-\d{2}-\d{2}$/.test(end))return json({error:"সঠিক তারিখ নির্বাচন করুন"},400);clauses.push("date(r.created_at)<=date(?)");args.push(end);}
       const result=await env.DB.prepare("SELECT r.created_at,u.username,r.reward_paid,r.turnover FROM referrals r JOIN users u ON u.id=r.referred_user_id WHERE "+clauses.join(" AND ")+" ORDER BY r.created_at DESC LIMIT 200").bind(...args).all();
-      const month=await env.DB.prepare("SELECT COUNT(*) AS count FROM referrals WHERE referrer_user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')").bind(user.id).first();
+      const month=await env.DB.prepare("SELECT COUNT(*) AS count FROM referrals WHERE referrer_user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')").bind(user.id).first();
       return json({rows:result.results||[],currentMonth:Number(month?.count||0)});
     }
     if (p === "/api/referral/claim" && method === "POST") {
@@ -1082,8 +1082,8 @@ async function route(req, env) {
       const profile=await env.DB.prepare("SELECT username,display_name,gmail FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
-        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')),0) AS turnover").bind(user.id,user.id).first(),
-        env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS deposits FROM tk_transactions WHERE user_id=? AND type='deposit' AND status='completed' AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')").bind(user.id).first(),
+        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')),0) AS turnover").bind(user.id,user.id).first(),
+        env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS deposits FROM tk_transactions WHERE user_id=? AND type='deposit' AND status='completed' AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')").bind(user.id).first(),
         env.DB.prepare("SELECT value FROM settings WHERE key='vip_tiers'").first()
       ]);
       const defaults=[{level:1,name:"Silver",deposit:50000,turnover:0},{level:2,name:"Gold",deposit:150000,turnover:0},{level:3,name:"Platinum",deposit:500000,turnover:0},{level:4,name:"Diamond",deposit:2000000,turnover:0}];
