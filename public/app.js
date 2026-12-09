@@ -510,11 +510,36 @@ function openJiliDemo(gameId) {
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
   if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
 
-  // JILI blocks iframe embedding. Open its official demo directly instead.
-  // Try a new tab first; if the browser blocks it, navigate this tab.
-  const opened = window.open(target.href, '_blank');
-  if (opened) opened.opener = null;
-  else window.location.assign(target.href);
+  const match = target.pathname.match(/\/(?:PlusIntro|plusplayer\/PlusTrial)\/(\d+)/i);
+  if (!match) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
+  const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + match[1] + '/en-US';
+
+  closeJiliDemo();
+  const overlay = document.createElement('div');
+  overlay.id = 'jiliDemoOverlay';
+  overlay.dataset.previousOverflow = document.body.style.overflow;
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'height:48px;min-height:48px;background:#101010;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font:600 14px Arial,sans-serif;';
+  bar.innerHTML = '<span>JILI DEMO</span>';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '✕';
+  close.setAttribute('aria-label','Close demo');
+  close.style.cssText = 'border:0;border-radius:8px;background:#292929;color:#fff;font-size:22px;width:38px;height:36px;';
+  close.onclick = closeJiliDemo;
+  bar.appendChild(close);
+  const frame = document.createElement('iframe');
+  frame.src = trialUrl;
+  frame.title = String(game.name || 'JILI Demo');
+  frame.allow = 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.style.cssText = 'display:block;flex:1;width:100%;height:calc(100% - 48px);border:0;background:#000;';
+  overlay.append(bar,frame);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', closeJiliDemoOnEscape);
 }
 function closeJiliDemoOnEscape(event) {
   if (event.key === 'Escape') closeJiliDemo();
