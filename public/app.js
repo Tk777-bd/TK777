@@ -2028,6 +2028,8 @@ async function pollCrashState() {
 
       stopCrashVisualAnimation();
       crashVisualValue = 1;
+      crashVisualSegment = null;
+      crashVisualUpdatedAt = 0;
       crashVisualStartMs = null;
       crashVisualCrashMultiplier = null;
       const resetPlane = $('#planeWrap');
