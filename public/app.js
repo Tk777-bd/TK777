@@ -187,7 +187,7 @@ function memberCenter() {
             ${avatarImage(selectedAvatar(),'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ')}
           </button>
           <div class="member-identity">
-            <span class="member-level" id="memberVipBadge">VIP LEVEL —</span>
+            <span class="member-level" id="memberVipBadge" role="button" tabindex="0" onclick="page('vip')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();page('vip')}">VIP LEVEL —</span>
             <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
             <p id="memberProfilePhone">ইউজার নাম: ${esc(me.username || '')}</p>
             <p id="memberProfileGmail">Gmail: ***</p>
@@ -205,7 +205,6 @@ function memberCenter() {
       </section>
       <div class="member-section-title"><span>Member Center</span></div>
       <div class="member-menu-grid">
-        <button class="vip-level-menu" onclick="page('vip')"><i>♛</i><span>VIP Level</span></button>
         <button onclick="page('reward')"><i>🏆</i><span>My Rewards</span></button>
         <button onclick="page('history')"><i>✥</i><span>Bet History</span></button>
         <button onclick="page('profitloss')"><i>▤</i><span>Profit And Loss</span></button>
