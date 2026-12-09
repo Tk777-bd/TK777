@@ -1338,7 +1338,7 @@ async function route(req, env) {
       const miniGames = [
         ["arcade-slots", "Animated Slots", "slots", 4],
         ["arcade-blackjack", "Animated Blackjack", "poker", 5],
-        ["arcade-roulette", "European Roulette", "live", 6],
+        ["arcade-roulette", "European Roulette", "hot", 6],
         ["arcade-plinko", "Animated Plinko", "slots", 7]
       ];
       for (const [id, name, category, order, gameType] of miniGames) {
