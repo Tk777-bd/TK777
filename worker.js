@@ -1319,6 +1319,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/categories" && method === "GET") {
+      await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order,active) VALUES('jili-demo','Demo','',13,1)").run();
       const rows = await env.DB.prepare(`
         SELECT * FROM categories
         WHERE active=1
@@ -1362,6 +1363,27 @@ async function route(req, env) {
           (id,name,category_id,image_url,game_type,sort_order)
           VALUES(?,?,?,'',?,?)
         `).bind(id, name, category, gameType || "minigame", order).run();
+      }
+
+      // Official JILI free-demo pages. These open on JILI's own site and never use TK777 wallet APIs.
+      await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order,active) VALUES('jili-demo','Demo','',13,1)").run();
+      const jiliDemoGames = [
+        ["jili-fortune-gems","Fortune Gems","https://jiligames.com/PlusIntro/109?showGame=true",101],
+        ["jili-fortune-gems-2","Fortune Gems 2","https://jiligames.com/PlusIntro/223?showGame=true",102],
+        ["jili-fortune-gems-3","Fortune Gems 3","https://jiligames.com/PlusIntro/300?showGame=true",103],
+        ["jili-golden-empire","Golden Empire","https://jiligames.com/PlusIntro/103?showGame=true",104],
+        ["jili-golden-empire-2","Golden Empire 2","https://jiligames.com/PlusIntro/424?showGame=true",105],
+        ["jili-boxing-king","Boxing King","https://jiligames.com/PlusIntro/77?showGame=true",106],
+        ["jili-money-coming","Money Coming","https://jiligames.com/PlusIntro/51?showGame=true",107],
+        ["jili-money-coming-2","Money Coming 2","https://jiligames.com/PlusIntro/543?showGame=true",108]
+      ];
+      for (const [id,name,url,order] of jiliDemoGames) {
+        await env.DB.prepare(`
+          INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
+          VALUES(?,?, 'jili-demo','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id=excluded.category_id,
+            game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
+        `).bind(id,name,"jili-demo",url,order).run();
       }
 
       const rows = await env.DB.prepare(`
