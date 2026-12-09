@@ -2367,3 +2367,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 .invite-record-row b{text-align:right;color:#247fb0}
 .invite-invited-row{grid-template-columns:1fr auto;align-items:center}
 .invite-invited-row small{grid-column:1/-1;color:#81909a}
+
+/* Invite page uses the full available viewport without the shared page bottom gap */
+.shell.invite-shell{min-height:100dvh;padding-bottom:0}
+.shell.invite-shell .invite-page{max-height:none;min-height:calc(100dvh - 58px);height:auto;overflow-y:visible;padding:0 0 24px;box-sizing:border-box}
+.shell.invite-shell .invite-content{min-height:calc(100dvh - 170px)}
