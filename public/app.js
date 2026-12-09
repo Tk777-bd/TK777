@@ -510,7 +510,7 @@ function openJiliDemo(gameId) {
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
   if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
 
-  const match = target.pathname.match(/\\/(?:PlusIntro|plusplayer\\/PlusTrial)\\/(\\d+)/i);
+  const match = target.pathname.match(/\/(?:PlusIntro|plusplayer\/PlusTrial)\/(\d+)/i);
   if (!match) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
   const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + match[1] + '/en-US';
 
