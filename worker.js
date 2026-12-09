@@ -1081,12 +1081,12 @@ async function route(req, env) {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
       const profile=await env.DB.prepare("SELECT username,display_name,gmail FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
-        env.DB.prepare("SELECT COALESCE(SUM(bet_amount),0) AS turnover FROM game_rounds WHERE user_id=?").bind(user.id).first(),
-        env.DB.prepare("SELECT COALESCE(SUM(bet_amount),0) AS turnover FROM game_rounds WHERE user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')").bind(user.id).first(),
+        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
+        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')),0) AS turnover").bind(user.id,user.id).first(),
         env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS deposits FROM tk_transactions WHERE user_id=? AND type='deposit' AND status='completed' AND strftime('%Y-%m',created_at)=strftime('%Y-%m','now')").bind(user.id).first(),
         env.DB.prepare("SELECT value FROM settings WHERE key='vip_tiers'").first()
       ]);
-      const defaults=[{level:1,name:"Silver",deposit:50000,turnover:0,reward:0},{level:2,name:"Gold",deposit:150000,turnover:0,reward:0},{level:3,name:"Platinum",deposit:500000,turnover:0,reward:0},{level:4,name:"Diamond",deposit:2000000,turnover:0,reward:0}];
+      const defaults=[{level:1,name:"Silver",deposit:50000,turnover:0},{level:2,name:"Gold",deposit:150000,turnover:0},{level:3,name:"Platinum",deposit:500000,turnover:0},{level:4,name:"Diamond",deposit:2000000,turnover:0}];
       let tiers=defaults;try{const parsed=JSON.parse(String(rawVip?.value||""));if(Array.isArray(parsed)&&parsed.length===4)tiers=parsed;}catch{}
       const deposits=Number(depositTotals?.deposits||0),monthlyTurnover=Number(monthTotals?.turnover||0);
       let vipLevel=0;for(const tier of tiers){if(Number(tier.deposit)>0&&Number(tier.turnover)>0&&deposits>=Number(tier.deposit)&&monthlyTurnover>=Number(tier.turnover))vipLevel=Number(tier.level);}
@@ -2169,7 +2169,7 @@ async function route(req, env) {
     if (p === "/api/admin/vip-settings" && method === "GET") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       const row=await env.DB.prepare("SELECT value FROM settings WHERE key='vip_tiers'").first();
-      const defaults=[{level:1,name:"Silver",deposit:50000,turnover:0,reward:0},{level:2,name:"Gold",deposit:150000,turnover:0,reward:0},{level:3,name:"Platinum",deposit:500000,turnover:0,reward:0},{level:4,name:"Diamond",deposit:2000000,turnover:0,reward:0}];
+      const defaults=[{level:1,name:"Silver",deposit:50000,turnover:0},{level:2,name:"Gold",deposit:150000,turnover:0},{level:3,name:"Platinum",deposit:500000,turnover:0},{level:4,name:"Diamond",deposit:2000000,turnover:0}];
       let tiers=defaults;try{const parsed=JSON.parse(String(row?.value||""));if(Array.isArray(parsed)&&parsed.length===4)tiers=parsed;}catch{}
       return json({tiers});
     }
@@ -2178,9 +2178,10 @@ async function route(req, env) {
       const body=await req.json(),tiers=body.tiers;
       if(!Array.isArray(tiers)||tiers.length!==4)return json({error:"চারটি VIP লেভেলের তথ্য দিন"},400);
       const names=["Silver","Gold","Platinum","Diamond"],clean=[];
-      for(let i=0;i<4;i++){const item=tiers[i],deposit=Number(item?.deposit),turnover=Number(item?.turnover),reward=Number(item?.reward||0);
-        if(!Number.isSafeInteger(deposit)||deposit<1||deposit>1000000000||!Number.isSafeInteger(turnover)||turnover<1||turnover>10000000000||!Number.isSafeInteger(reward)||reward<0||reward>1000000000)return json({error:"প্রতিটি VIP লেভেলের Deposit, Turnover ও Reward সঠিক পূর্ণসংখ্যা হতে হবে"},400);
-        clean.push({level:i+1,name:names[i],deposit,turnover,reward});}
+      for(let i=0;i<4;i++){const item=tiers[i],deposit=Number(item?.deposit),turnover=Number(item?.turnover);
+        if(!Number.isSafeInteger(deposit)||deposit<1||deposit>1000000000||!Number.isSafeInteger(turnover)||turnover<1||turnover>10000000000)return json({error:"প্রতিটি VIP লেভেলের Deposit ও Turnover সঠিক পূর্ণসংখ্যা হতে হবে"},400);
+        clean.push({level:i+1,name:names[i],deposit,turnover});}
+      for(let i=1;i<clean.length;i++)if(clean[i].deposit<=clean[i-1].deposit||clean[i].turnover<=clean[i-1].turnover)return json({error:"উচ্চ VIP লেভেলের Deposit ও Turnover আগের লেভেলের চেয়ে বেশি হতে হবে"},400);
       await env.DB.prepare("INSERT INTO settings(key,value) VALUES('vip_tiers',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(clean)).run();
       return json({ok:true,tiers:clean});
     }
