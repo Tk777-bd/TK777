@@ -2349,3 +2349,5 @@ body.withdraw-modal-open{overflow:hidden!important}
 .invite-calculator input.invite-calculator-range::-moz-range-thumb{width:21px;height:21px;border:2px solid #7ee8f2;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8ffff,#28a9d5 72%);box-shadow:0 1px 5px #15236b88}
 .invite-calculator .invite-calculator-scale{display:flex;justify-content:space-between;margin-top:5px;color:#ffffffaa;font-size:9px}
 @media(max-width:380px){.invite-calculator{padding:18px 15px 22px}.invite-calculator .invite-calculator-icon{flex-basis:90px;width:90px;height:82px;font-size:54px}.invite-calculator h3{font-size:23px}}
+
+.invite-date-range{display:flex;align-items:center;gap:7px;margin-top:6px}.invite-date-range input{min-width:0;width:calc(50% - 12px);padding:9px 6px;border:1px solid #cbd8ed;border-radius:7px;background:#fff;color:#26344c;font-size:12px}.invite-date-range span{color:#71809a;font-weight:700}
