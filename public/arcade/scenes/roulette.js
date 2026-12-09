@@ -83,6 +83,7 @@ export function createRoulette(game) {
   let roundOver = false;
   let bannerTimer = 0;
   let denyFlash = 0;
+  let serverRound = null;
 
   const totalBet = () => Object.values(bets).reduce((a, b) => a + b, 0);
 
@@ -92,22 +93,27 @@ export function createRoulette(game) {
     bets[key] = (bets[key] || 0) + amt; audio.bet();
   }
 
-  function spin() {
+  async function spin() {
     const tb = totalBet();
-    if (tb <= 0 || !economy.canBet(tb)) { denyFlash = 0.5; audio.deny(); return; }
-    economy.bet(tb);
-    winNum = (Math.random() * 37) | 0;
-    const idx = EURO.indexOf(winNum);
-    ballAngleFinal = -Math.PI / 2;                            // шарик садится у верхнего маркера
-    wheelRotFinal = -Math.PI / 2 - (idx / 37) * Math.PI * 2;  // колесо доворачивает выигрышный карман наверх
-    state = 'spinning'; spinT = 0; roundOver = false; lastWin = 0; audio.spin();
+    if (state !== 'betting' || tb <= 0 || !economy.canBet(tb)) { denyFlash = 0.5; audio.deny(); return; }
+    state = 'requesting';
+    try {
+      serverRound = await game.playRound('arcade-roulette', tb, { bets });
+      economy.set(serverRound.balance);
+      winNum = Number(serverRound.number);
+      if (!Number.isInteger(winNum) || winNum < 0 || winNum > 36) throw new Error('সার্ভারের ফলাফল পাওয়া যায়নি');
+      const idx = EURO.indexOf(winNum);
+      ballAngleFinal = -Math.PI / 2;
+      wheelRotFinal = -Math.PI / 2 - (idx / 37) * Math.PI * 2;
+      state = 'spinning'; spinT = 0; roundOver = false; lastWin = 0; audio.spin();
+    } catch (e) { state = 'betting'; serverRound = null; denyFlash = 0.5; audio.deny(); game.notify(e.message); }
   }
 
   function resolve() {
-    let win = 0;
-    for (const key in bets) if (betWins(key, winNum)) win += bets[key] * (payMult(key) + 1);
-    if (win > 0) { economy.add(win); audio.win(win >= totalBet() * 5); } else audio.deny();
+    const win = Number(serverRound?.payout || 0);
+    if (win > 0) audio.win(win >= totalBet() * 5); else audio.deny();
     lastWin = win; roundOver = true; bannerTimer = 0; state = 'betting';
+    serverRound = null;
     history.unshift(winNum); if (history.length > 8) history.pop();
   }
 
@@ -120,9 +126,10 @@ export function createRoulette(game) {
       const growTarget = (state === 'spinning' || (roundOver && bannerTimer < 1.4)) ? 1 : 0;
       grow += (growTarget - grow) * Math.min(1, dt * 9);
 
-      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.scenes.go('lobby'); return; }
+      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.exit(); return; }
       if (input.clicked(MUTE.x, MUTE.y, MUTE.w, MUTE.h) || input.wasPressed('KeyM')) audio.toggleMute();
 
+      if (state === 'requesting') return;
       if (state === 'spinning') {
         spinT += dt;
         if (spinT >= SPIN_DUR) resolve();
