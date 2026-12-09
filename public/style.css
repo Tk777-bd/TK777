@@ -2499,3 +2499,22 @@ body.withdraw-modal-open{overflow:hidden!important}
   justify-content:center;background:#000;color:#fff;font-size:15px;
   pointer-events:none;
 }
+
+
+/* Slot provider selector: horizontal provider logos with provider-specific game list. */
+.slot-provider-page{padding-top:8px}
+.slot-provider-heading{display:flex;align-items:center;gap:10px}
+.slot-provider-heading>button{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:9px;background:#173d39;color:#fff;font-size:26px;line-height:1}
+.slot-provider-heading>span{flex:1}
+.slot-provider-strip{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;padding:12px 2px 15px;margin:0 -2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slot-provider-strip::-webkit-scrollbar{display:none}
+.slot-provider-item{flex:0 0 94px;min-width:94px;min-height:108px;padding:7px 6px 8px;border:1px solid #28584e;border-radius:12px;background:linear-gradient(155deg,#123b36,#0c2929);color:#d9e8df;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px}
+.slot-provider-item.active{border:2px solid #f0c45e;background:linear-gradient(155deg,#275d4d,#163b37);box-shadow:0 0 0 2px #f0c45e22}
+.slot-provider-logo{width:100%;height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slot-provider-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.slot-provider-logo b{font-size:12px;line-height:1.15;text-align:center;color:#f4d37a;font-weight:900;letter-spacing:.2px}
+.slot-provider-logo .slot-provider-wordmark{font-size:14px;padding:4px;overflow-wrap:anywhere}
+.slot-provider-item>small{font-size:9px;line-height:1.1;text-align:center;white-space:normal;font-weight:800;color:#e6eee9}
+.slot-provider-games-heading{margin-top:5px}
+.slot-provider-empty{grid-column:1/-1;text-align:center;padding:24px 8px}
+@media(max-width:390px){.slot-provider-item{flex-basis:86px;min-width:86px;min-height:102px}.slot-provider-logo{height:66px}}

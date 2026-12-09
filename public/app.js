@@ -727,11 +727,60 @@ function homeGamesWithSlots() {
   list.splice(insertAt, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
+
+const SLOT_GAME_PROVIDERS = [
+  {id:'jili',name:'JILI',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_JILI.webp?v=20260610030034'},
+  {id:'pg-soft',name:'PG SOFT',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_PGSS.webp?v=20260610030034'},
+  {id:'yealobet',name:'YEALOBET',logo:''},
+  {id:'amigo',name:'AMIGO',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_AMIGO.webp?v=20260610030034'},
+  {id:'jdb',name:'JDB',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_JDB.webp?v=20260610030034'},
+  {id:'pragmatic',name:'PRAGMATIC PLAY',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_PPDSO.webp?v=20260610030034'},
+  {id:'dstplay',name:'DSTPLAY',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_DSTPLAY.webp?v=20260610030034'},
+  {id:'habanero',name:'HABANERO',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_HBRDS.webp?v=20260610030034'},
+  {id:'hacksaw',name:'HACKSAW',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_HACKSAW.webp?v=20260610030034'},
+  {id:'smartsoft',name:'SMARTSOFT',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_SMARTS.webp?v=20260610030034'},
+  {id:'funky',name:'FUNKY GAMES',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_FKY.webp?v=20260610030034'},
+  {id:'mascot',name:'MASCOT GAMING',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_MASCOT.webp?v=20260610030034'}
+];
+function slotProviderPage(providerId = 'jili') {
+  const provider = SLOT_GAME_PROVIDERS.find(p => p.id === providerId) || SLOT_GAME_PROVIDERS[0];
+  isPlayingGame = false;
+  stopCrashMonitor();
+  const list = provider.id === 'jili'
+    ? games.filter(g => String(g.game_type || '').toLowerCase() === 'jili-demo')
+    : games.filter(g => g.category_id === 'slot-' + provider.id || String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
+  shell(`
+    <div class="page slot-provider-page">
+      <div class="section-head slot-provider-heading">
+        <button type="button" onclick="home()" aria-label="Back">‹</button>
+        <span>SLOT GAMES</span>
+        <small>${list.length} GAMES</small>
+      </div>
+      <div class="slot-provider-strip" aria-label="Game providers">
+        ${SLOT_GAME_PROVIDERS.map(p => `
+          <button type="button" class="slot-provider-item ${p.id === provider.id ? 'active' : ''}" onclick="slotProviderPage('${p.id}')" aria-pressed="${p.id === provider.id ? 'true' : 'false'}">
+            <span class="slot-provider-logo">${p.logo ? `<img src="${p.logo}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><b hidden>${esc(p.name)}</b>` : `<b class="slot-provider-wordmark">${esc(p.name)}</b>`}</span>
+            <small>${esc(p.name)}</small>
+          </button>
+        `).join('')}
+      </div>
+      <div class="section-head slot-provider-games-heading">
+        <span>${esc(provider.name)}</span>
+        <small>${list.length} GAMES</small>
+      </div>
+      <div class="games">
+        ${list.map(g => gameCard(g)).join('') || '<p class="muted slot-provider-empty">এই প্রোভাইডারের গেম এখনো যোগ করা হয়নি।</p>'}
+      </div>
+    </div>
+  `);
+}
+
 function filterGames(id) {
   isPlayingGame = false;
   const c = categories.find(x => x.id === id);
   const categoryName = String(c?.name || '');
   const isSlotsCategory = /slot/i.test(categoryName);
+  if (isSlotsCategory) return slotProviderPage('jili');
   const isLiveCategory = /live/i.test(categoryName);
   const categoryGames = games.filter(g => g.category_id === id);
   const list = id === 'favorites'

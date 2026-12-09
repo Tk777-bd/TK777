@@ -1319,7 +1319,8 @@ async function route(req, env) {
     }
 
     if (p === "/api/categories" && method === "GET") {
-      await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order,active) VALUES('jili-demo','Demo','',13,1)").run();
+      await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
+      await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
       const rows = await env.DB.prepare(`
         SELECT * FROM categories
         WHERE active=1
@@ -1365,8 +1366,9 @@ async function route(req, env) {
         `).bind(id, name, category, gameType || "minigame", order).run();
       }
 
-      // Official JILI free-demo pages. These open on JILI's own site and never use TK777 wallet APIs.
-      await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order,active) VALUES('jili-demo','Demo','',13,1)").run();
+      // Official JILI free-demo pages. These remain standalone demos and are grouped under Slot > JILI.
+      await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
+      await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
       const jiliDemoGames = [
         ["jili-fortune-gems","Fortune Gems","https://jiligames.com/PlusIntro/109?showGame=true",101],
         ["jili-fortune-gems-2","Fortune Gems 2","https://jiligames.com/PlusIntro/223?showGame=true",102],
@@ -1380,8 +1382,8 @@ async function route(req, env) {
       for (const [id,name,url,order] of jiliDemoGames) {
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'jili-demo','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id=excluded.category_id,
+          VALUES(?,?, 'slots','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
         `).bind(id,name,"jili-demo",url,order).run();
       }
