@@ -2410,3 +2410,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 .invite-record-row{min-height:25px!important;height:25px!important;padding:0 4px!important;gap:2px!important;font-size:8px!important;line-height:1.15!important;white-space:nowrap}
 .invite-record-row span,.invite-record-row b{font-size:8px!important;line-height:1.15!important;overflow:hidden;text-overflow:ellipsis}
 .invite-record-table footer{padding:11px 15%!important;font-size:10px!important}
+
+/* Fix populated records: remove empty-state centering and keep every field on one compact line */
+#inviteRecordRows:not(.invite-no-data){display:block!important;min-height:0!important;height:auto!important;padding:0!important;margin:0!important;text-align:left!important;overflow:hidden!important}
+#inviteRecordRows:not(.invite-no-data) .invite-record-row{display:grid!important;grid-template-columns:1.2fr 1fr .7fr!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;min-height:25px!important;height:25px!important;max-height:25px!important;padding:0 4px!important;margin:0!important;overflow:hidden!important;white-space:nowrap!important;font-size:8px!important;line-height:1!important}
+#inviteRecordRows:not(.invite-no-data) .invite-record-row span,#inviteRecordRows:not(.invite-no-data) .invite-record-row b{display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;font-size:8px!important;line-height:1!important;font-weight:400!important;text-align:center!important}
+.invite-filter-card .invite-date-range-button,.invite-filter-card label .invite-date-range-button{background:#fff!important;background-color:#fff!important;color:#168bd0!important;border:1px solid #168bd0!important;box-shadow:none!important;border-radius:7px!important}
+.invite-filter-card .invite-date-range-button:active{background:#fff!important}
