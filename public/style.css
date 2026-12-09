@@ -2417,3 +2417,18 @@ body.withdraw-modal-open{overflow:hidden!important}
 #inviteRecordRows:not(.invite-no-data) .invite-record-row span,#inviteRecordRows:not(.invite-no-data) .invite-record-row b{display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;font-size:8px!important;line-height:1!important;font-weight:400!important;text-align:center!important}
 .invite-filter-card .invite-date-range-button,.invite-filter-card label .invite-date-range-button{background:#fff!important;background-color:#fff!important;color:#168bd0!important;border:1px solid #168bd0!important;box-shadow:none!important;border-radius:7px!important}
 .invite-filter-card .invite-date-range-button:active{background:#fff!important}
+
+/* Rewards tab — match the reference video milestone cards */
+.invite-achievement-panel{padding:0!important;margin:0!important;background:#fff!important}
+.invite-achievement-panel .invite-reward-list{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px 0 18px!important}
+.invite-achievement-card{display:flex;align-items:center;gap:12px;min-height:112px;padding:12px 14px;border:0;border-radius:4px;background:linear-gradient(165deg,#f1f5fb 0%,#e4edf4 100%);box-sizing:border-box}
+.invite-achievement-icon{flex:0 0 76px;width:76px;height:82px;display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;filter:drop-shadow(0 2px 1px #52677a22)}
+.invite-achievement-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;color:#7b8491}
+.invite-achievement-copy b{font-size:13px;line-height:1.25;font-weight:700;color:#7b8491}
+.invite-achievement-copy small{font-size:14px;line-height:1.2;color:#8b929b;font-weight:600}
+.invite-achievement-action{flex:0 0 88px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.invite-achievement-action strong{font-size:25px;line-height:1;color:#77739a;font-weight:500;white-space:nowrap}
+.invite-achievement-action strong small{font-size:10px;color:#777;font-weight:500}
+.invite-achievement-action button{width:82px;height:31px;padding:0 4px;border:0;border-radius:8px;background:linear-gradient(105deg,#65c7ec,#a64be4);color:#fff;font-size:11px;font-weight:700}
+.invite-achievement-action button:disabled{opacity:1;filter:saturate(.9)}
+@media(max-width:390px){.invite-achievement-card{gap:8px;padding:10px 9px;min-height:104px}.invite-achievement-icon{flex-basis:66px;width:66px;font-size:49px}.invite-achievement-copy b{font-size:12px}.invite-achievement-copy small{font-size:13px}.invite-achievement-action{flex-basis:76px}.invite-achievement-action button{width:74px;height:29px;font-size:10px}}
