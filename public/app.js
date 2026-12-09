@@ -514,6 +514,21 @@ function openJiliDemo(gameId) {
   if (!match) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
   const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + match[1] + '/en-US';
 
+  // Warm up the JILI origin before requesting the game player.
+  if (!document.querySelector('link[data-jili-preconnect]')) {
+    const dns = document.createElement('link');
+    dns.rel = 'dns-prefetch';
+    dns.href = '//jiligames.com';
+    dns.dataset.jiliPreconnect = 'dns';
+    document.head.appendChild(dns);
+    const preconnect = document.createElement('link');
+    preconnect.rel = 'preconnect';
+    preconnect.href = 'https://jiligames.com';
+    preconnect.crossOrigin = 'anonymous';
+    preconnect.dataset.jiliPreconnect = 'true';
+    document.head.appendChild(preconnect);
+  }
+
   closeJiliDemo();
   const overlay = document.createElement('div');
   overlay.id = 'jiliDemoOverlay';
@@ -530,6 +545,8 @@ function openJiliDemo(gameId) {
   close.onclick = closeJiliDemo;
   bar.appendChild(close);
   const frame = document.createElement('iframe');
+  frame.loading = 'eager';
+  frame.fetchPriority = 'high';
   frame.src = trialUrl;
   frame.title = String(game.name || 'JILI Demo');
   frame.allow = 'autoplay; fullscreen; gamepad; clipboard-read; clipboard-write';
