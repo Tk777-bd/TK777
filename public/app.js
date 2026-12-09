@@ -967,7 +967,7 @@ async function loadWithdrawTurnover(){
   const remaining=Math.max(0,Number(d.remaining||0));
   const complete=d.isComplete===true||remaining<=0.009;
   rows.innerHTML='<tr><td>'+esc(d.gameType||'General')+'</td><td class="'+(complete?'is-complete':'is-pending')+'">'+remaining.toFixed(2)+'</td></tr>';
-  section.hidden=false;
+  section.hidden=complete;
   if(notice){notice.hidden=complete;notice.textContent='Please complete the required turnover for withdrawal.';}
   if(accounts)accounts.hidden=false;if(form)form.hidden=!complete;
  }catch(e){
