@@ -933,7 +933,7 @@ async function route(req, env) {
       const completed = Math.min(required, Math.max(0, Number(row?.completed_total || 0)));
       const remaining = Math.max(0, required - completed);
       return json({
-        gameType: "All Games",
+        gameType: "General",
         required: Number(required.toFixed(2)),
         completed: Number(completed.toFixed(2)),
         remaining: Number(remaining.toFixed(2)),
