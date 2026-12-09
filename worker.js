@@ -390,6 +390,12 @@ async function finishCrashSession(env, session) {
   ]);
 }
 
+// 1% house edge crash distribution; every multiplier from 1.00x up to 10000x remains possible.
+function generateCrashMultiplier() {
+  const raw = 0.99 / (1 - rand());
+  return Number(Math.min(10000, Math.max(1, raw)).toFixed(2));
+}
+
 async function getCrashSession(env, gameId) {
   let s = await env.DB.prepare(`
     SELECT *
@@ -435,9 +441,9 @@ async function getCrashSession(env, gameId) {
   `).first();
   const previewValue = Number(previewRow?.value);
   const generatedMultiplier =
-    Number.isFinite(previewValue) && previewValue >= 1.01 && previewValue <= 1000
+    Number.isFinite(previewValue) && previewValue >= 1.01 && previewValue <= 10000
       ? Number(previewValue.toFixed(2))
-      : Number((1.05 + Math.pow(rand(), 2.2) * 8.95).toFixed(2));
+      : generateCrashMultiplier();
 
   const fresh = {
     id: uid(),
@@ -463,9 +469,7 @@ async function getCrashSession(env, gameId) {
     ).run();
 
     if (inserted.meta.changes) {
-      const nextPreview = Number(
-        (1.05 + Math.pow(rand(), 2.2) * 8.95).toFixed(2)
-      );
+      const nextPreview = generateCrashMultiplier();
       await env.DB.prepare(`
         INSERT INTO settings(key,value)
         VALUES('aviator_next_crash_multiplier',?)
@@ -530,7 +534,6 @@ async function crashState(env, gameId) {
     status: phase,
     multiplier,
     countdownMs,
-    crashMultiplier: Number(s.crash_multiplier),
     startMs,
     serverNow: Date.now(),
     previous: history.results || []
@@ -2137,7 +2140,7 @@ async function route(req, env) {
         SELECT value FROM settings WHERE key='aviator_next_crash_multiplier'
       `).first();
 
-      if (!next || !Number.isFinite(Number(next.value)) || Number(next.value) < 1.01 || Number(next.value) > 1000) {
+      if (!next || !Number.isFinite(Number(next.value)) || Number(next.value) < 1.01 || Number(next.value) > 10000) {
         const value = Number((1.05 + Math.pow(rand(), 2.2) * 8.95).toFixed(2));
         await env.DB.prepare(`
           INSERT INTO settings(key,value)
@@ -2166,8 +2169,8 @@ async function route(req, env) {
       const { multiplier } = await req.json();
       const value = Number(multiplier);
 
-      if (!Number.isFinite(value) || value < 1.01 || value > 1000) {
-        return json({ error: "Multiplier 1.01x থেকে 1000.00x-এর মধ্যে দিন" }, 400);
+      if (!Number.isFinite(value) || value < 1.01 || value > 10000) {
+        return json({ error: "Multiplier 1.01x থেকে 10000.00x-এর মধ্যে দিন" }, 400);
       }
 
       const normalized = Number(value.toFixed(2));
