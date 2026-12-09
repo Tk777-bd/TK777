@@ -52,6 +52,7 @@ export function createBlackjack(game) {
   let lastWin = 0;
   let bannerTimer = 0;
   let denyFlash = 0;
+  let serverRound = null;
 
   function newShoe() {
     shoe = [];
@@ -67,23 +68,37 @@ export function createBlackjack(game) {
   }
   function revealHole() { holeDown = false; if (dealer[1]) dealer[1].faceDown = false; }
 
-  function startRound() {
-    if (!economy.canBet(bet) || bet <= 0) { denyFlash = 0.5; audio.deny(); return; }
-    economy.bet(bet);
-    if (shoe.length < 20) newShoe();
-    hands = [{ cards: [], bet, done: false, busted: false, result: null, doubled: false, blackjack: false, splitAces: false }];
-    dealer = []; holeDown = true; active = 0; roundOver = false; lastWin = 0;
-    state = 'dealing';
-    draw(hands[0].cards, false, 0);
-    draw(dealer, false, STAGGER);
-    draw(hands[0].cards, false, STAGGER * 2);
-    draw(dealer, true, STAGGER * 3);
-    dealEndsAt = time + STAGGER * 3 + DEAL_T + 0.05;
-    audio.nav();
+  async function startRound() {
+    if (state !== 'betting' || !economy.canBet(bet) || bet <= 0) { denyFlash = 0.5; audio.deny(); return; }
+    state = 'requesting';
+    try {
+      serverRound = await game.playRound('arcade-blackjack', bet);
+      economy.set(serverRound.balance);
+      if (!Array.isArray(serverRound.playerCards) || !Array.isArray(serverRound.dealerCards)) throw new Error('সার্ভারের কার্ড পাওয়া যায়নি');
+      newShoe();
+      const dealOrder = [serverRound.playerCards[0],serverRound.dealerCards[0],serverRound.playerCards[1],serverRound.dealerCards[1],...serverRound.dealerCards.slice(2)];
+      for (let i=0;i<dealOrder.length;i++) shoe[shoe.length-1-i]=dealOrder[i];
+      hands = [{ cards: [], bet, done: false, busted: false, result: null, doubled: false, blackjack: false, splitAces: false }];
+      dealer = []; holeDown = true; active = 0; roundOver = false; lastWin = 0;
+      state = 'dealing';
+      draw(hands[0].cards, false, 0);
+      draw(dealer, false, STAGGER);
+      draw(hands[0].cards, false, STAGGER * 2);
+      draw(dealer, true, STAGGER * 3);
+      dealEndsAt = time + STAGGER * 3 + DEAL_T + 0.05;
+      audio.nav();
+    } catch(e) { serverRound=null; state='betting'; denyFlash=0.5; audio.deny(); game.notify(e.message); }
   }
 
   function afterDeal() {
     hands[0].blackjack = handValue(hands[0].cards).total === 21;
+    if (serverRound) {
+      revealHole();
+      const extras = serverRound.dealerCards.slice(2);
+      extras.forEach((card,i)=>dealer.push({...card,bornAt:time,delay:(i+1)*0.45,faceDown:false}));
+      state = 'dealer'; dealerTimer = 0;
+      return;
+    }
     const dealerBJ = handValue(dealer).total === 21;
     if (hands[0].blackjack || dealerBJ) { revealHole(); settle(); }
     else state = 'player';
@@ -136,7 +151,7 @@ export function createBlackjack(game) {
 
   function settle() {
     const dv = handValue(dealer);
-    const dealerBJ = dealer.length === 2 && dv.total === 21;
+    const dealerBJ = serverRound ? serverRound.dealerTotal === 21 && dealer.length === 2 : dealer.length === 2 && dv.total === 21;
     const dbust = dv.total > 21;
     let win = 0;
     for (const h of hands) {
@@ -152,8 +167,9 @@ export function createBlackjack(game) {
       else if (hv < dv.total) { h.result = 'LOSE'; }
       else { h.result = 'PUSH'; win += h.bet; }
     }
-    if (win > 0) economy.add(win);
+    if (serverRound) win = Number(serverRound.payout || 0);
     lastWin = win; bannerTimer = 0; roundOver = true; state = 'betting';
+    serverRound = null;
     const anyWin = hands.some((h) => h.result === 'WIN' || h.result === 'BJ');
     if (anyWin) audio.win(hands.some((h) => h.result === 'BJ'));
     else audio.deny();
@@ -161,15 +177,16 @@ export function createBlackjack(game) {
 
   // ---- жизненный цикл ----
   return {
-    enter() { time = 0; state = 'betting'; hands = []; dealer = []; roundOver = false; lastWin = 0; if (!shoe.length) newShoe(); },
+    enter() { time = 0; state = 'betting'; hands = []; dealer = []; roundOver = false; lastWin = 0; serverRound = null; if (!shoe.length) newShoe(); },
 
     update(dt) {
       time += dt; bannerTimer += dt;
       if (denyFlash > 0) denyFlash -= dt;
 
-      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.scenes.go('lobby'); return; }
+      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.exit(); return; }
       if (input.clicked(MUTE.x, MUTE.y, MUTE.w, MUTE.h) || input.wasPressed('KeyM')) audio.toggleMute();
 
+      if (state === 'requesting') return;
       if (state === 'betting') {
         // выбор фишек
         for (let i = 0; i < CHIPS.length; i++) {
@@ -190,7 +207,10 @@ export function createBlackjack(game) {
         else if (input.clicked(B_SPLIT.x, B_SPLIT.y, B_SPLIT.w, B_SPLIT.h) || input.wasPressed('KeyP')) split();
       } else if (state === 'dealer') {
         dealerTimer += dt;
-        if (dealerTimer >= 0.45) {
+        if (serverRound) {
+          const extraCount = serverRound.dealerCards.length - 2;
+          if (dealerTimer >= Math.max(0.5, extraCount * 0.45 + 0.45)) settle();
+        } else if (dealerTimer >= 0.45) {
           dealerTimer = 0;
           if (handValue(dealer).total < 17) draw(dealer, false, 0);
           else settle();
