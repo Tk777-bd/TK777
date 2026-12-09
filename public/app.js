@@ -661,9 +661,10 @@ function filterGames(id) {
   const categoryName = String(c?.name || '');
   const isSlotsCategory = /slot/i.test(categoryName);
   const isLiveCategory = /live/i.test(categoryName);
-  const categoryGames = games.filter(g => g.category_id === id);
+  const isLudoGame = g => String(g?.id || '').toLowerCase() === 'ludo' || String(g?.game_type || '').toLowerCase() === 'ludo';
+  const categoryGames = games.filter(g => g.category_id === id && !isLudoGame(g));
   const list = id === 'favorites'
-    ? games.filter(g => favoriteIds().includes(g.id) && !isLiveGame(g))
+    ? games.filter(g => favoriteIds().includes(g.id) && !isLiveGame(g) && !isLudoGame(g))
     : [...categoryGames.filter(g => isLiveCategory ? isLiveGame(g) : !isLiveGame(g)), ...(isSlotsCategory ? displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)) : [])];
 
   stopCrashMonitor();
