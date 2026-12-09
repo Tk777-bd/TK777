@@ -1333,30 +1333,13 @@ async function route(req, env) {
         WHERE id='super-ace' AND sort_order=2
       `).run();
 
+      const legacyMiniGames = ["gold-mines","plinko","classic-dice","royal-coinflip","european-roulette","blackjack-21","baccarat","diamond-slots","fortune-wheel","royal-keno","live-roulette","live-blackjack","live-baccarat"];
+      await env.DB.batch(legacyMiniGames.map(id => env.DB.prepare("UPDATE games SET active=0 WHERE id=? AND game_type='minigame'").bind(id)));
       const miniGames = [
-        ["gold-mines", "Gold Mines", "slots", 4],
-        ["plinko", "Plinko", "slots", 5],
-        ["classic-dice", "Classic Dice", "hot", 6],
-        ["royal-coinflip", "Royal Coinflip", "hot", 7],
-        ["european-roulette", "European Roulette", "live", 8],
-        ["blackjack-21", "Blackjack 21", "poker", 9],
-        ["baccarat", "Baccarat", "live", 10],
-        ["diamond-slots", "Diamond Slots", "slots", 11],
-        ["fortune-wheel", "Fortune Wheel", "lottery", 12],
-        ["royal-keno", "Royal Keno", "lottery", 13],
-        ["live-roulette", "Live Roulette", "live", 14],
-        ["live-blackjack", "Live Blackjack", "live", 15],
-        ["live-baccarat", "Live Baccarat", "live", 16],
-        ["evo-crazy-time", "Crazy Time", "live", 17, "evolution-demo"],
-        ["evo-funky-time", "Funky Time", "live", 18, "evolution-demo"],
-        ["evo-disco-balls", "Disco Balls", "live", 19, "evolution-demo"],
-        ["evo-mega-ball", "Mega Ball", "live", 20, "evolution-demo"],
-        ["evo-dream-catcher", "Dream Catcher", "live", 21, "evolution-demo"],
-        ["evo-lightning-roulette", "Lightning Roulette", "live", 22, "evolution-demo"],
-        ["evo-monopoly-live", "MONOPOLY Live", "live", 23, "evolution-demo"],
-        ["evo-deal-or-no-deal", "Deal or No Deal Live", "live", 24, "evolution-demo"],
-        ["evo-crazy-coin-flip", "Crazy Coin Flip", "live", 25, "evolution-demo"],
-        ["evo-xxx-lightning", "XXXtreme Lightning Roulette", "live", 26, "evolution-demo"]
+        ["arcade-slots", "Animated Slots", "slots", 4],
+        ["arcade-blackjack", "Animated Blackjack", "poker", 5],
+        ["arcade-roulette", "European Roulette", "live", 6],
+        ["arcade-plinko", "Animated Plinko", "slots", 7]
       ];
       for (const [id, name, category, order, gameType] of miniGames) {
         await env.DB.prepare(`
@@ -1605,6 +1588,95 @@ async function route(req, env) {
       }catch(error){
         if(!isFreeSpin)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(stake-payout,user.id).run();
         await env.DB.prepare("DELETE FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();
+        throw error;
+      }
+    }
+
+    /* SERVER-AUTHORITATIVE ANIMATED ARCADE */
+    if (p === "/api/arcade-play" && method === "POST") {
+      const body = await req.json();
+      const gameId = String(body.gameId || "");
+      const bet = Number(body.betAmount);
+      const allowed = new Set(["arcade-slots","arcade-blackjack","arcade-roulette","arcade-plinko"]);
+      if (!allowed.has(gameId) || !Number.isSafeInteger(bet) || bet < 1 || bet > 1000000) {
+        return json({ error: "গেম বা বেটের পরিমাণ সঠিক নয়" }, 400);
+      }
+      const game = await env.DB.prepare("SELECT id,name,game_type FROM games WHERE id=? AND active=1").bind(gameId).first();
+      if (!game || game.game_type !== "minigame") return json({ error: "গেমটি পাওয়া যায়নি" }, 404);
+      const pick = a => a[Math.floor(rand() * a.length)];
+      let multiplier = 0, result = "", detail = "", visual = {};
+      if (gameId === "arcade-slots") {
+        const symbols = ["cherry","lemon","bell","bar","seven","diamond","wild"];
+        const weights = [5,5,4,3,2,2,1];
+        const draw = () => { let n=Math.floor(rand()*weights.reduce((a,b)=>a+b,0)); for(let i=0;i<symbols.length;i++){n-=weights[i];if(n<0)return symbols[i];}return symbols[0]; };
+        const reels = Array.from({length:3},()=>Array.from({length:3},draw));
+        const pay3={cherry:3,lemon:4,bell:6,bar:10,seven:18,diamond:26,wild:88};
+        const pay2={bell:1,bar:2,seven:3,diamond:5};
+        const lines=[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]];
+        const winningLines=[],winningCells=[];
+        for(let k=0;k<lines.length;k++){
+          const syms=lines[k].map((row,reel)=>reels[reel][row]);
+          const wilds=syms.filter(x=>x==="wild").length;
+          let best=0,bestSym=null;
+          if(wilds===3){best=88;bestSym="wild";}
+          else for(const sym of symbols){if(sym==="wild")continue;const count=syms.filter(x=>x===sym).length;if(!count)continue;const total=count+wilds;const m=total>=3?pay3[sym]||0:total===2?pay2[sym]||0:0;if(m>best){best=m;bestSym=sym;}}
+          if(best>0){multiplier+=best/5;winningLines.push(k);for(let r=0;r<3;r++)if(bestSym==="wild"||syms[r]===bestSym||syms[r]==="wild")winningCells.push({reel:r,row:lines[k][r]});}
+        }
+        multiplier=Math.round(multiplier*100)/100;
+        visual={reels,winningLines,winningCells};
+        result=multiplier>0?"SLOTS WIN":"NO WIN";
+        detail=winningLines.length+" winning line(s)";
+      } else if (gameId === "arcade-plinko") {
+        const directions=Array.from({length:8},()=>rand()<0.5?-1:1);
+        const sum=directions.reduce((a,b)=>a+b,0);
+        const bin=4+sum/2;
+        const multipliers=[10,3,1.5,0.6,0.4,0.6,1.5,3,10];
+        multiplier=multipliers[bin];
+        visual={directions,bin,multipliers};
+        result="PLINKO "+multiplier+"x";
+        detail="Ball landed in bin "+(bin+1);
+      } else if (gameId === "arcade-roulette") {
+        const bets=body.bets;
+        if(!bets||typeof bets!=="object"||Array.isArray(bets))return json({error:"রুলেটের বেট সঠিক নয়"},400);
+        const keys=Object.keys(bets);
+        const validKey=k=>/^(n([0-9]|[1-2][0-9]|3[0-6])|red|black|even|odd|low|high|d[1-3]|c[1-3])$/.test(k);
+        if(!keys.length||keys.length>50||keys.some(k=>!validKey(k)||!Number.isSafeInteger(Number(bets[k]))||Number(bets[k])<1))return json({error:"রুলেটের বেট সঠিক নয়"},400);
+        const total=keys.reduce((s,k)=>s+Number(bets[k]),0);
+        if(total!==bet||total>1000000)return json({error:"বেটের মোট পরিমাণ মেলেনি"},400);
+        const n=Math.floor(rand()*37);
+        const red=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+        const wins=k=>{if(k[0]==="n")return n===Number(k.slice(1));switch(k){case"red":return n!==0&&red.has(n);case"black":return n!==0&&!red.has(n);case"even":return n!==0&&n%2===0;case"odd":return n%2===1;case"low":return n>=1&&n<=18;case"high":return n>=19&&n<=36;case"d1":return n>=1&&n<=12;case"d2":return n>=13&&n<=24;case"d3":return n>=25&&n<=36;case"c1":return n!==0&&n%3===0;case"c2":return n!==0&&n%3===2;case"c3":return n!==0&&n%3===1;default:return false;}};
+        let payout=0;for(const k of keys)if(wins(k))payout+=Number(bets[k])*(k[0]==="n"?36:["d1","d2","d3","c1","c2","c3"].includes(k)?3:2);
+        multiplier=payout/bet;visual={number:n,color:n===0?"green":red.has(n)?"red":"black",bets};result="ROULETTE "+n;detail=visual.color.toUpperCase();
+      } else {
+        const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],suits=["spades","hearts","diamonds","clubs"];
+        const deck=[];for(const suit of suits)for(const rank of ranks)deck.push({rank,suit});
+        for(let i=deck.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+        const player=[deck.pop(),deck.pop()],dealer=[deck.pop(),deck.pop()];
+        const value=cards=>{let total=0,aces=0;for(const c of cards){total+=c.rank==="A"?11:["J","Q","K","10"].includes(c.rank)?10:Number(c.rank);if(c.rank==="A")aces++;}while(total>21&&aces){total-=10;aces--;}return total;};
+        while(value(dealer)<17)dealer.push(deck.pop());
+        const pv=value(player),dv=value(dealer),blackjack=pv===21&&player.length===2;
+        multiplier=blackjack?(dv===21?1:2.5):pv>21?0:dv>21||pv>dv?2:pv===dv?1:0;
+        visual={playerCards:player,dealerCards:dealer,playerTotal:pv,dealerTotal:dv,blackjack};
+        result=multiplier>1?"BLACKJACK WIN":multiplier===1?"PUSH":"BLACKJACK LOSE";
+        detail="PLAYER "+pv+" · DEALER "+dv;
+      }
+      const payout=Math.floor(bet*multiplier);
+      const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(bet,user.id,bet).run();
+      if(!debit.meta?.changes)return json({error:"পর্যাপ্ত ব্যালেন্স নেই"},400);
+      try{
+        if(payout)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payout,user.id).run();
+        const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
+        const roundId=uid();
+        await ensureSchemaOnce("rebate",ensureRebateSchema,env);
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)").bind(roundId,user.id,gameId,"minigame",bet,multiplier,payout),
+          env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-bet,Number(bal.balance)-payout,game.name+" বেট"),
+          ...(payout?[env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payout,bal.balance,game.name+" জয়")]:[])
+        ]);
+        return json({ok:true,gameId,multiplier,payout,balance:bal.balance,result,detail,roundId,bet,...visual});
+      }catch(error){
+        await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(bet-payout,user.id).run();
         throw error;
       }
     }
