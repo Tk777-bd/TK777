@@ -226,7 +226,9 @@ async function ensureRebateSchema(env){
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rebate_accounts (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,pending_paisa INTEGER NOT NULL DEFAULT 0)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rebate_claims (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,amount_paisa INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
-    env.DB.prepare("CREATE TRIGGER IF NOT EXISTS rebate_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) VALUES(NEW.user_id,0); UPDATE rebate_accounts SET pending_paisa=pending_paisa+CAST(ROUND(NEW.bet_amount) AS INTEGER) WHERE user_id=NEW.user_id; END")
+    env.DB.prepare("CREATE TRIGGER IF NOT EXISTS rebate_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) VALUES(NEW.user_id,0); UPDATE rebate_accounts SET pending_paisa=pending_paisa+CAST(ROUND(NEW.bet_amount) AS INTEGER) WHERE user_id=NEW.user_id; END"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS deposit_turnovers (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,required_total REAL NOT NULL DEFAULT 0,completed_total REAL NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    env.DB.prepare("CREATE TRIGGER IF NOT EXISTS deposit_turnover_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(NEW.user_id,0,0); UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+NEW.bet_amount),updated_at=CURRENT_TIMESTAMP WHERE user_id=NEW.user_id; END")
   ]);
   await env.DB.prepare("INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) SELECT user_id,CAST(ROUND(COALESCE(SUM(bet_amount),0)) AS INTEGER) FROM game_rounds GROUP BY user_id").run();
 }
@@ -967,6 +969,10 @@ async function route(req, env) {
       const legacyMinWithdrawSetting = await env.DB.prepare("SELECT value FROM settings WHERE key='minimum_withdraw_amount'").first();
       const minimumWithdrawAmount = Math.max(1,Math.min(10000000,Number(minWithdrawSetting?.value)||Number(legacyMinWithdrawSetting?.value)||100));
       if (amount < minimumWithdrawAmount) return json({error:"সর্বনিম্ন Withdrawal Amount "+minimumWithdrawAmount+" টাকা।"} ,400);
+      await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      const turnover=await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
+      const turnoverRemaining=Math.max(0,Number(turnover?.required_total||0)-Number(turnover?.completed_total||0));
+      if(turnoverRemaining>0.009)return json({error:"ডিপোজিট টার্নওভার সম্পন্ন হয়নি। বাকি "+turnoverRemaining.toFixed(2)+" টাকা।",turnoverRemaining},400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN coin_reserved INTEGER NOT NULL DEFAULT 0").run();
@@ -2462,13 +2468,18 @@ async function route(req, env) {
         if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
         return json({ ok: true, status });
       }
-      const pending = await env.DB.prepare("SELECT d.user_id,d.amount FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
+      const pending = await env.DB.prepare("SELECT d.user_id,d.amount,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
+      await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      const turnoverSetting=await env.DB.prepare("SELECT value FROM settings WHERE key='deposit_turnover_multiplier'").first();
+      const turnoverMultiplier=Math.max(0,Math.min(100,Number(turnoverSetting?.value)||1));
+      const turnoverTarget=Math.round(Number(pending.amount)*turnoverMultiplier*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE demo_deposits SET status='accepted' WHERE id=? AND status='pending'").bind(id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
-        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id)
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id),
+        env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total+excluded.required_total ELSE deposit_turnovers.required_total+excluded.required_total END,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0),Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
