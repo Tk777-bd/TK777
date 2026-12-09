@@ -2067,7 +2067,7 @@ async function pollCrashState() {
       // Cap local animation at the latest authoritative server multiplier snapshot.
       // The next poll advances this cap; it never exposes the future crash point.
       crashVisualCrashMultiplier = multiplier;
-      setCrashVisualTarget(multiplier,state.startMs);
+      setCrashVisualTarget(multiplier,state.startMs,state.serverNow);
       const flyingPlane = $('#planeWrap');
       if (flyingPlane) flyingPlane.classList.remove('plane-crashed');
 
@@ -2146,11 +2146,29 @@ function stopCrashVisualAnimation() {
   crashVisualSegment = null;
 }
 
-function setCrashVisualTarget(target,startMs) {
+function setCrashVisualTarget(target,startMs,serverNow) {
   if (Number.isFinite(Number(startMs))) crashVisualStartMs = Number(startMs);
   if (crashVisualStartMs === null) {
     crashVisualStartMs = Date.now()-Math.log(Math.max(1,Number(target)||1))*12000;
   }
+
+  // Smoothly animate between authoritative server snapshots instead of
+  // holding at one rounded value and jumping when the next poll arrives.
+  const nextValue = Math.max(1,Number(target)||1);
+  const now = Date.now();
+  const serverStamp = Number(serverNow);
+  const elapsed = crashVisualUpdatedAt && Number.isFinite(serverStamp)
+    ? Math.max(250,Math.min(1200,serverStamp-crashVisualUpdatedAt))
+    : 300;
+  const fromValue = Math.max(1,Number(crashVisualValue)||1);
+  crashVisualSegment = {
+    from: Math.min(fromValue,nextValue),
+    to: nextValue,
+    start: now,
+    duration: elapsed
+  };
+  if (Number.isFinite(serverStamp)) crashVisualUpdatedAt = serverStamp;
+
   if (crashVisualFrame === null) {
     crashVisualFrame = requestAnimationFrame(renderCrashVisual);
   }
@@ -2185,12 +2203,16 @@ function renderCrashVisual(now) {
     return;
   }
 
-  // Match the server's exponential flight curve continuously between polls.
-  const elapsed = Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs);
-  const rawValue = Math.max(1,Math.exp(elapsed/12000));
-  const value = crashVisualCrashMultiplier
-    ? Math.min(rawValue,crashVisualCrashMultiplier)
-    : rawValue;
+  // Interpolate each server-confirmed interval in small visible steps.
+  // The value never runs ahead of the latest authoritative server snapshot.
+  const segment = crashVisualSegment;
+  let value = Number(crashVisualValue)||1;
+  if (segment) {
+    const progress = Math.max(0,Math.min(1,(Date.now()-segment.start)/segment.duration));
+    value = segment.from+(segment.to-segment.from)*progress;
+    if (progress >= 1) crashVisualSegment = null;
+  }
+  if (crashVisualCrashMultiplier) value = Math.min(value,crashVisualCrashMultiplier);
   crashVisualValue = value;
   updateFlightGlow(value);
 
