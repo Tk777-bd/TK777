@@ -50,11 +50,11 @@ async function aviatorControl(){
     </div>
     <form id="aviatorNextForm" style="margin-top:18px">
       <label for="aviatorNextInput">পরবর্তী রাউন্ডের Crash Multiplier (x)</label>
-      <input class="field" id="aviatorNextInput" name="multiplier" type="number" min="1.01" max="1000" step="0.01" value="2.00" required>
+      <input class="field" id="aviatorNextInput" name="multiplier" type="number" min="1.01" max="10000" step="0.01" value="2.00" required>
       <button class="primary">পরবর্তী রাউন্ড সেট করুন</button>
       <button type="button" onclick="loadAviatorControl()">Refresh</button>
     </form>
-    <p class="muted">সীমা: 1.01x–1000.00x। সেটিংটি পরবর্তী তৈরি হওয়া রাউন্ডে কার্যকর হবে। সব ইউজার একই সার্ভার রাউন্ড পাবেন।</p>
+    <p class="muted">সীমা: 1.01x–10000.00x। সেটিংটি পরবর্তী তৈরি হওয়া রাউন্ডে কার্যকর হবে। সব ইউজার একই সার্ভার রাউন্ড পাবেন।</p>
     <div id="aviatorControlMsg" class="muted"></div>
   </div>`;
   $('#aviatorNextForm').onsubmit=async e=>{
