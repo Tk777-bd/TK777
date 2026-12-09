@@ -512,8 +512,9 @@ function openJiliDemo(gameId) {
 
   // JILI blocks iframe embedding. Open its official demo directly instead.
   // Try a new tab first; if the browser blocks it, navigate this tab.
-  const opened = window.open(target.href, '_blank', 'noopener,noreferrer');
-  if (!opened) window.location.assign(target.href);
+  const opened = window.open(target.href, '_blank');
+  if (opened) opened.opener = null;
+  else window.location.assign(target.href);
 }
 function closeJiliDemoOnEscape(event) {
   if (event.key === 'Escape') closeJiliDemo();
