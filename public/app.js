@@ -507,7 +507,7 @@ function gameCard(g) {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
-  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\\s*ace/i.test(name) || type === 'minigame';
+  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
   const cardClick = playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
@@ -653,8 +653,8 @@ function isLiveGame(g) {
 }
 
 function homeGamesWithSlots() {
-  const list = games.filter(g => !isLiveGame(g));
-  const superAceIndex = list.findIndex(g => /super\\s*ace/i.test(String(g.name || '')));
+  const list = games.filter(g => !isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame');
+  const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
   const miniGameEndIndex = list.reduce((last, g, i) => g.game_type === 'minigame' ? i : last, superAceIndex);
   const insertAt = miniGameEndIndex > superAceIndex ? miniGameEndIndex + 1 : (superAceIndex < 0 ? list.length : superAceIndex + 1);
   list.splice(insertAt, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
@@ -1475,7 +1475,7 @@ function openGame(id) {
   const gameName = String(g.name || '');
   const gameType = String(g.game_type || '').toLowerCase();
   const isAviator = gameType === 'aviator' || /aviator/i.test(gameName);
-  const isSuperAce = gameType === 'superace' || /super\\s*ace/i.test(gameName);
+  const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);
   const isMiniGame = gameType === 'minigame';
   if (!isAviator && !isSuperAce && !isMiniGame) {
     isPlayingGame = false;
