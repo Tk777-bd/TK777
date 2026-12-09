@@ -2404,3 +2404,9 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 .invite-record-empty svg{display:block;width:180px;height:180px;max-width:58vw}
 .invite-record-empty b{margin-top:-4px}
+
+/* Compact invite record rows: match the small list proportions in the reference */
+.invite-record-table>div:first-child{min-height:29px!important;padding:0 4px!important;font-size:8px!important;line-height:1.15!important}
+.invite-record-row{min-height:25px!important;height:25px!important;padding:0 4px!important;gap:2px!important;font-size:8px!important;line-height:1.15!important;white-space:nowrap}
+.invite-record-row span,.invite-record-row b{font-size:8px!important;line-height:1.15!important;overflow:hidden;text-overflow:ellipsis}
+.invite-record-table footer{padding:11px 15%!important;font-size:10px!important}
