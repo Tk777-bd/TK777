@@ -989,6 +989,7 @@ async function submitWithdrawRequest(){
 async function inviteFriendsPage(){
  if(!me)return showAuth();
  shell('<div class="page invite-page"><div class="member-subpage-heading invite-heading"><button onclick="page(\'member\')">‹</button><h2>Invite Friends</h2></div><nav class="invite-tabs"><button class="active" data-invite-tab="overview" onclick="inviteTab(\'overview\')">Overview</button><button data-invite-tab="rewards" onclick="inviteTab(\'rewards\')">Rewards</button><button data-invite-tab="earnings" onclick="inviteTab(\'earnings\')">Earnings</button><button data-invite-tab="records" onclick="inviteTab(\'records\')">Records</button><button data-invite-tab="invited" onclick="inviteTab(\'invited\')">Invited List</button></nav><div id="invitePageContent" class="invite-content">লোড হচ্ছে...</div></div>');
+ const inviteShell=document.querySelector('.shell');if(inviteShell)inviteShell.classList.add('invite-shell');
  const inviteBottomNav=document.querySelector('.bottom');if(inviteBottomNav)inviteBottomNav.remove();
  try{
   const d=await api('/referral'),link=location.origin+'/?ref='+encodeURIComponent(d.code),cash=n=>'৳ '+Number(n||0).toLocaleString('en-US');
