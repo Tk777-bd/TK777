@@ -228,9 +228,21 @@ async function ensureRebateSchema(env){
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rebate_claims (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,amount_paisa INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TRIGGER IF NOT EXISTS rebate_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) VALUES(NEW.user_id,0); UPDATE rebate_accounts SET pending_paisa=pending_paisa+CAST(ROUND(NEW.bet_amount) AS INTEGER) WHERE user_id=NEW.user_id; END"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS deposit_turnovers (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,required_total REAL NOT NULL DEFAULT 0,completed_total REAL NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
-    env.DB.prepare("CREATE TRIGGER IF NOT EXISTS deposit_turnover_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(NEW.user_id,0,0); UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+NEW.bet_amount),updated_at=CURRENT_TIMESTAMP WHERE user_id=NEW.user_id; END")
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS deposit_turnover_events (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,amount REAL NOT NULL,eligible_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',credited_at TEXT)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_turnover_events_due ON deposit_turnover_events(user_id,status,eligible_at)"),
+    env.DB.prepare("DROP TRIGGER IF EXISTS deposit_turnover_on_game_round"),
+    env.DB.prepare("CREATE TRIGGER deposit_turnover_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(NEW.user_id,0,0); INSERT INTO deposit_turnover_events(id,user_id,amount,eligible_at) VALUES(lower(hex(randomblob(16))),NEW.user_id,NEW.bet_amount,datetime('now','+1 minute')); END")
   ]);
   await env.DB.prepare("INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) SELECT user_id,CAST(ROUND(COALESCE(SUM(bet_amount),0)) AS INTEGER) FROM game_rounds GROUP BY user_id").run();
+}
+async function applyMaturedDepositTurnover(env,userId){
+  const due=await env.DB.prepare("SELECT id FROM deposit_turnover_events WHERE user_id=? AND status='pending' AND eligible_at<=CURRENT_TIMESTAMP ORDER BY eligible_at LIMIT 100").bind(userId).all();
+  for(const event of (due.results||[])){
+    await env.DB.batch([
+      env.DB.prepare("UPDATE deposit_turnover_events SET status='credited',credited_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending' AND eligible_at<=CURRENT_TIMESTAMP").bind(event.id),
+      env.DB.prepare("UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=?)),updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND changes()=1").bind(event.id,userId)
+    ]);
+  }
 }
 
 /* REFERRAL COINS */
@@ -928,6 +940,7 @@ async function route(req, env) {
     if (p === "/api/withdraw-turnover" && method === "GET") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      await applyMaturedDepositTurnover(env,user.id);
       const row = await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
       const required = Math.max(0, Number(row?.required_total || 0));
       const completed = Math.min(required, Math.max(0, Number(row?.completed_total || 0)));
@@ -986,6 +999,7 @@ async function route(req, env) {
       const minimumWithdrawAmount = Math.max(1,Math.min(10000000,Number(minWithdrawSetting?.value)||Number(legacyMinWithdrawSetting?.value)||100));
       if (amount < minimumWithdrawAmount) return json({error:"সর্বনিম্ন Withdrawal Amount "+minimumWithdrawAmount+" টাকা।"} ,400);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      await applyMaturedDepositTurnover(env,user.id);
       const turnover=await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
       const turnoverRemaining=Math.max(0,Number(turnover?.required_total||0)-Number(turnover?.completed_total||0));
       if(turnoverRemaining>0.009)return json({error:"ডিপোজিট টার্নওভার সম্পন্ন হয়নি। বাকি "+turnoverRemaining.toFixed(2)+" টাকা।",turnoverRemaining},400);
