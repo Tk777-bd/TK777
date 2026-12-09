@@ -2352,3 +2352,18 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 .invite-date-range{display:flex;align-items:center;gap:7px;margin-top:6px}.invite-date-range input{min-width:0;width:calc(50% - 12px);padding:9px 6px;border:1px solid #cbd8ed;border-radius:7px;background:#fff;color:#26344c;font-size:12px}.invite-date-range span{color:#71809a;font-weight:700}
 \n.invite-date-range-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:10px 12px;border:1px solid #168bd0;border-radius:7px;background:#fff;color:#168bd0;font-size:14px}.invite-date-popup{position:relative;margin:12px 0;padding:0;background:#fff;border:1px solid #dce3ed;border-radius:8px;box-shadow:0 5px 18px #0002;color:#333}.invite-date-popup[hidden]{display:none}.invite-date-popup-top{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee;color:#4385e8}.invite-date-popup-top button,.invite-date-month button{border:0;background:none;color:#4385e8;font-size:16px}.invite-date-month{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:17px}.invite-date-month button{font-size:28px;color:#555}.invite-date-week,.invite-date-calendar{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.invite-date-week span{padding:9px 0;color:#aaa;font-size:11px;font-weight:700}.invite-date-calendar button,.invite-date-calendar .empty{height:42px;border:0;background:#fff;color:#333;font-size:14px}.invite-date-calendar button.in-range{background:#e5efff;color:#3979dc}.invite-date-calendar button.selected{border-radius:10px;background:#4d83ed;color:#fff;font-weight:700}.invite-date-ok{width:100%;margin-top:10px;padding:14px;border:0;background:#4d83ed;color:#fff;font-size:16px}\n
+/* Invite date range calendar — reference bottom sheet */
+.invite-date-popup{position:fixed!important;z-index:10050;left:0;right:0;bottom:0;margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;border:0!important;border-radius:12px 12px 0 0!important;box-shadow:0 -8px 30px #0002!important;color:#444!important}
+.invite-date-popup:before{content:"";position:fixed;inset:0;background:#0006;z-index:-1}
+.invite-date-popup-top{height:36px;align-items:center;padding:0 16px!important;color:#4d83ed!important;font-weight:600}
+.invite-date-month{height:52px;padding:0 22px!important}
+.invite-date-month strong{font-size:16px}
+.invite-date-week span{padding:7px 0!important}
+.invite-date-calendar{padding:0 10px 8px}
+.invite-date-calendar button,.invite-date-calendar .empty{height:38px!important;font-size:14px!important}
+.invite-date-calendar button.selected{border-radius:9px!important}
+.invite-date-ok{margin:0!important;height:48px!important;padding:0!important}
+.invite-record-row,.invite-invited-row{display:grid;grid-template-columns:1.2fr 1fr .7fr;gap:5px;padding:9px 6px;border-top:1px solid #edf1f4;font-size:9px;color:#526a7a}
+.invite-record-row b{text-align:right;color:#247fb0}
+.invite-invited-row{grid-template-columns:1fr auto;align-items:center}
+.invite-invited-row small{grid-column:1/-1;color:#81909a}
