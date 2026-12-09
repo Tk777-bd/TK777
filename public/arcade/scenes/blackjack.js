@@ -336,6 +336,10 @@ export function createBlackjack(game) {
   }
 
   function drawControls(g) {
+    if (state === 'dealer' || state === 'dealing' || state === 'requesting') {
+      drawTextCentered(g, 'DEALER PLAYS', 160, 160, C.gold);
+      return;
+    }
     if (state === 'player') {
       const h = curHand();
       button(g, B_HIT, 'HIT', { enabled: true });
