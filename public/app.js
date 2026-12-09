@@ -2043,9 +2043,9 @@ async function pollCrashState() {
       stage.classList.remove('countdown','crashed');
       stage.classList.add('running');
 
-      crashVisualCrashMultiplier = Number(state.crashMultiplier) > 1
-        ? Number(state.crashMultiplier)
-        : null;
+      // Cap local animation at the latest authoritative server multiplier snapshot.
+      // The next poll advances this cap; it never exposes the future crash point.
+      crashVisualCrashMultiplier = multiplier;
       setCrashVisualTarget(multiplier,state.startMs);
       const flyingPlane = $('#planeWrap');
       if (flyingPlane) flyingPlane.classList.remove('plane-crashed');
