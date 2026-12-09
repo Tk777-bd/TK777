@@ -359,7 +359,11 @@ async function init() {
   displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
 
   updateBootProgress(100);
-  window.setTimeout(() => home(), 180);
+  window.setTimeout(() => {
+    const inviteCode = new URLSearchParams(window.location.search).get('ref');
+    if (inviteCode) { showAuth(); authMode('register'); }
+    else home();
+  }, 180);
 }
 
 
