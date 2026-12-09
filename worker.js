@@ -819,7 +819,8 @@ async function route(req, env) {
       const claimed=await env.DB.prepare("SELECT milestone FROM referral_milestone_claims WHERE user_id=?").bind(user.id).all();
       const claimedSet=new Set((claimed.results||[]).map(x=>Number(x.milestone)));
       const qualified=Number(stats?.qualified||0);
-      const milestones=Array.from({length:12},(_,i)=>({milestone:i+1,amount:108+i*200,claimed:claimedSet.has(i+1),available:qualified>=i+1}));
+      const milestoneTiers=[{milestone:20,amount:100},{milestone:50,amount:300},{milestone:100,amount:500},{milestone:200,amount:1000},{milestone:500,amount:3000},{milestone:1000,amount:5000}];
+      const milestones=milestoneTiers.map(x=>({...x,claimed:claimedSet.has(x.milestone),available:qualified>=x.milestone}));
       return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||2000,bonus:values.referral_bonus||108,milestones});
     }
     if (p === "/api/referral/records" && method === "GET") {
@@ -869,8 +870,9 @@ async function route(req, env) {
       if (!user) return json({ error: "লগইন করুন" }, 401);
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
       const body=await req.json(),milestone=Number(body.milestone);
-      if(!Number.isInteger(milestone)||milestone<1||milestone>12)return json({error:"সঠিক বোনাস ধাপ নির্বাচন করুন"},400);
-      const amount=108+(milestone-1)*200;
+      const milestoneAmounts={20:100,50:300,100:500,200:1000,500:3000,1000:5000};
+      if(!Object.prototype.hasOwnProperty.call(milestoneAmounts,String(milestone)))return json({error:"সঠিক বোনাস ধাপ নির্বাচন করুন"},400);
+      const amount=milestoneAmounts[milestone];
       const result=await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO referral_milestone_claims(user_id,milestone,amount) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM referrals WHERE referrer_user_id=? AND reward_paid=1)>=?").bind(user.id,milestone,amount,user.id,milestone),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(amount,user.id),
