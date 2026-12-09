@@ -2479,7 +2479,7 @@ async function route(req, env) {
         env.DB.prepare("UPDATE demo_deposits SET status='accepted' WHERE id=? AND status='pending'").bind(id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id),
-        env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total+excluded.required_total ELSE deposit_turnovers.required_total+excluded.required_total END,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0),Number(pending.balance||0))
+        env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE changes()=1 ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
