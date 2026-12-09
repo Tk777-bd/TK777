@@ -1017,7 +1017,7 @@ async function inviteFriendsPage(){
 let inviteRangeStart=null,inviteRangeEnd=null,inviteCalendarMonth=new Date(),inviteDateTarget='records',inviteAppliedStart=null,inviteAppliedEnd=null;
 function inviteDateFmt(d){return String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');}
 function inviteDateIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function openInviteDateRange(target='records'){inviteDateTarget=target;inviteRangeStart=inviteAppliedStart?new Date(inviteAppliedStart):null;inviteRangeEnd=inviteAppliedEnd?new Date(inviteAppliedEnd):null;const now=new Date(),base=inviteRangeStart||now;inviteCalendarMonth=new Date(base.getFullYear(),base.getMonth(),1);const p=document.getElementById('inviteDateRangePopup');if(p)p.hidden=false;renderInviteDateCalendar();}
+function openInviteDateRange(target='records'){inviteDateTarget=target;inviteRangeStart=inviteAppliedStart?new Date(inviteAppliedStart):null;inviteRangeEnd=inviteAppliedEnd?new Date(inviteAppliedEnd):null;const now=new Date(),base=inviteRangeStart||now;inviteCalendarMonth=new Date(base.getFullYear(),base.getMonth(),1);const p=document.getElementById('inviteDateRangePopup');if(p){if(p.parentElement!==document.body)document.body.appendChild(p);p.hidden=false;}renderInviteDateCalendar();}
 function closeInviteDateRange(){const p=document.getElementById('inviteDateRangePopup');if(p)p.hidden=true;}
 function clearInviteDateRange(){inviteRangeStart=null;inviteRangeEnd=null;renderInviteDateCalendar();}
 function changeInviteDateMonth(n){inviteCalendarMonth.setMonth(inviteCalendarMonth.getMonth()+n);renderInviteDateCalendar();}
