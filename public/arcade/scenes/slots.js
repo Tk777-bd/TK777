@@ -64,16 +64,22 @@ export function createSlots(game) {
   let particles = [];
   let stoppedCount = 0;
   let denyFlash = 0;
+  let serverRound = null;
 
   function reset() {
     reels = [buildReel(), buildReel(), buildReel()];
     state = 'idle'; lastWin = 0; winTimer = 0; winningCells = []; winningLines = []; particles = []; denyFlash = 0;
   }
 
-  function trySpin() {
+  async function trySpin() {
     const bet = BET_LEVELS[betIndex];
-    if (!economy.canBet(bet)) { denyFlash = 0.5; audio.deny(); return; }
-    economy.bet(bet);
+    if (!economy.canBet(bet) || state !== 'idle') { denyFlash = 0.5; audio.deny(); return; }
+    state = 'requesting';
+    try {
+      serverRound = await game.playRound('arcade-slots', bet);
+      economy.set(serverRound.balance);
+      if (serverRound.reels?.length !== 3) throw new Error('সার্ভারের ফলাফল পাওয়া যায়নি');
+    } catch (e) { state = 'idle'; denyFlash = 0.5; audio.deny(); game.notify(e.message); return; }
     lastWin = 0; winningCells = []; winningLines = []; particles = []; winTimer = 0; stoppedCount = 0;
     state = 'spinning'; audio.spin();
     reels.forEach((r, i) => {
@@ -103,29 +109,11 @@ export function createSlots(game) {
   function evaluate() {
     state = 'idle';
     const bet = BET_LEVELS[betIndex];
-    const share = bet / LINES.length;       // ставка делится на 5 линий
-    let total = 0;
-    winningCells = [];
-    winningLines = [];
-    for (let k = 0; k < LINES.length; k++) {
-      const def = LINES[k];
-      const syms = def.map((row, reel) => symbolAt(reels[reel], row));
-      const { mult, sym } = evalLine(syms);
-      if (mult > 0) {
-        total += mult * share;
-        winningLines.push(k);
-        for (let reel = 0; reel < REELS; reel++) {
-          if (sym === 'wild' || syms[reel] === sym || syms[reel] === 'wild') winningCells.push({ reel, row: def[reel] });
-        }
-      }
-    }
-    total = Math.round(total);
-    if (total > 0) {
-      economy.add(total);
-      lastWin = total; winTimer = 0;
-      spawnCoins();
-      audio.win(total >= bet * 8);
-    } else { lastWin = 0; }
+    winningLines = Array.isArray(serverRound?.winningLines) ? serverRound.winningLines : [];
+    winningCells = Array.isArray(serverRound?.winningCells) ? serverRound.winningCells : [];
+    lastWin = Number(serverRound?.payout || 0);
+    if (lastWin > 0) { winTimer = 0; spawnCoins(); audio.win(lastWin >= bet * 8); }
+    serverRound = null;
   }
 
   function spawnCoins() {
@@ -147,6 +135,8 @@ export function createSlots(game) {
         if (time >= r.stopAt) {
           const cur = r.offset;
           const targetInt = Math.ceil(cur + 2 + i) + randint(r.N);
+          const column = serverRound?.reels?.[i];
+          if (Array.isArray(column)) for (let row = 0; row < 3; row++) r.strip[((targetInt + row) % r.N + r.N) % r.N] = column[row];
           r.tween = { from: cur, to: targetInt, t: 0, dur: 0.55 + i * 0.07 };
           r.result = r.strip[((targetInt + 1) % r.N + r.N) % r.N];
           r.state = 'stop';
@@ -175,7 +165,7 @@ export function createSlots(game) {
 
       // глобальные кнопки
       if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) {
-        audio.nav(); game.scenes.go('lobby'); return;
+        audio.nav(); game.exit(); return;
       }
       if (input.clicked(MUTE.x, MUTE.y, MUTE.w, MUTE.h) || input.wasPressed('KeyM')) audio.toggleMute();
 
