@@ -2401,3 +2401,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 .invite-record-empty span{font-size:104px;line-height:1}
 .invite-record-empty b{font-size:25px;font-weight:400}
 .invite-record-table footer{margin-top:auto;display:flex;justify-content:space-between;padding:16px 15%!important;border-top:1px solid #e6e6e6;color:#666!important;font-size:12px!important;font-weight:600}
+
+.invite-record-empty svg{display:block;width:180px;height:180px;max-width:58vw}
+.invite-record-empty b{margin-top:-4px}
