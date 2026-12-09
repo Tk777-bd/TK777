@@ -650,11 +650,9 @@ function isLiveGame(g) {
 }
 
 function homeGamesWithSlots() {
-  const list = games.filter(g => !isLiveGame(g));
+  const list = games.filter(g => !isLiveGame(g) && String(g?.id || '').toLowerCase() !== 'ludo' && String(g?.game_type || '').toLowerCase() !== 'ludo');
   const at = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
-  list.splice(at < 0 ? list.length : at + 1, 0, {id:'ludo',name:'Ludo',game_type:'ludo',image_url:''});
-  const ludoAt = list.findIndex(g => g.id === 'ludo');
-  list.splice(ludoAt + 1, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
+  list.splice(at < 0 ? list.length : at + 1, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
 function filterGames(id) {
