@@ -1604,7 +1604,7 @@ async function route(req, env) {
       const game = await env.DB.prepare("SELECT id,name,game_type FROM games WHERE id=? AND active=1").bind(gameId).first();
       if (!game || game.game_type !== "minigame") return json({ error: "গেমটি পাওয়া যায়নি" }, 404);
       const pick = a => a[Math.floor(rand() * a.length)];
-      let multiplier = 0, result = "", detail = "", visual = {};
+      let multiplier = 0, payoutOverride = null, result = "", detail = "", visual = {};
       if (gameId === "arcade-slots") {
         const symbols = ["cherry","lemon","bell","bar","seven","diamond","wild"];
         const weights = [5,5,4,3,2,2,1];
@@ -1646,8 +1646,8 @@ async function route(req, env) {
         const n=Math.floor(rand()*37);
         const red=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
         const wins=k=>{if(k[0]==="n")return n===Number(k.slice(1));switch(k){case"red":return n!==0&&red.has(n);case"black":return n!==0&&!red.has(n);case"even":return n!==0&&n%2===0;case"odd":return n%2===1;case"low":return n>=1&&n<=18;case"high":return n>=19&&n<=36;case"d1":return n>=1&&n<=12;case"d2":return n>=13&&n<=24;case"d3":return n>=25&&n<=36;case"c1":return n!==0&&n%3===0;case"c2":return n!==0&&n%3===2;case"c3":return n!==0&&n%3===1;default:return false;}};
-        let payout=0;for(const k of keys)if(wins(k))payout+=Number(bets[k])*(k[0]==="n"?36:["d1","d2","d3","c1","c2","c3"].includes(k)?3:2);
-        multiplier=payout/bet;visual={number:n,color:n===0?"green":red.has(n)?"red":"black",bets};result="ROULETTE "+n;detail=visual.color.toUpperCase();
+        let roulettePayout=0;for(const k of keys)if(wins(k))roulettePayout+=Number(bets[k])*(k[0]==="n"?36:["d1","d2","d3","c1","c2","c3"].includes(k)?3:2);
+        payoutOverride=roulettePayout;multiplier=roulettePayout/bet;visual={number:n,color:n===0?"green":red.has(n)?"red":"black",bets};result="ROULETTE "+n;detail=visual.color.toUpperCase();
       } else {
         const ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"],suits=["spades","hearts","diamonds","clubs"];
         const deck=[];for(const suit of suits)for(const rank of ranks)deck.push({rank,suit});
@@ -1661,7 +1661,7 @@ async function route(req, env) {
         result=multiplier>1?"BLACKJACK WIN":multiplier===1?"PUSH":"BLACKJACK LOSE";
         detail="PLAYER "+pv+" · DEALER "+dv;
       }
-      const payout=Math.floor(bet*multiplier);
+      const payout=payoutOverride===null?Math.floor(bet*multiplier):payoutOverride;
       const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(bet,user.id,bet).run();
       if(!debit.meta?.changes)return json({error:"পর্যাপ্ত ব্যালেন্স নেই"},400);
       try{
