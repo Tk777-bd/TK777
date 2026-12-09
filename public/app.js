@@ -1418,23 +1418,41 @@ function logout() {
 
 let gameDepositPopupTimer = null;
 
-// Catch clicks on every game tile in the home/category grids before any legacy inline handler.
+// New users see the deposit prompt until their first deposit is successfully credited.
 if (!window.tk777GameTilePopupBound) {
   window.tk777GameTilePopupBound = true;
-  document.addEventListener('click', function(event) {
+  document.addEventListener('click', async function(event) {
     const tile = event.target.closest('.games .game');
     if (!tile) return;
     const label = String(tile.getAttribute('aria-label') || tile.textContent || '').trim();
-    // Keep Super Ace and Aviator out of the generic deposit-popup rule.
     if (/aviator/i.test(label) || /super\s*ace/i.test(label)) return;
     event.preventDefault();
     event.stopPropagation();
     if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+    try {
+      const data = await api('/me');
+      if (data?.user) {
+        me = data.user;
+        if (me.has_successful_deposit) {
+          if (typeof tile.onclick === 'function') tile.onclick.call(tile);
+          return;
+        }
+      }
+    } catch (_) {}
     showGameDepositPopup();
   }, true);
 }
 
-function showGameDepositPopup() {
+async function showGameDepositPopup() {
+  if (token) {
+    try {
+      const data = await api('/me');
+      if (data?.user) {
+        me = data.user;
+        if (me.has_successful_deposit) return;
+      }
+    } catch (_) {}
+  }
   const existing = document.getElementById('gameDepositPopup');
   if (existing) existing.remove();
   if (gameDepositPopupTimer) clearTimeout(gameDepositPopupTimer);
