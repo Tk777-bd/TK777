@@ -1661,7 +1661,7 @@ async function route(req, env) {
         result=multiplier>1?"BLACKJACK WIN":multiplier===1?"PUSH":"BLACKJACK LOSE";
         detail="PLAYER "+pv+" · DEALER "+dv;
       }
-      const payout=payoutOverride===null?Math.floor(bet*multiplier):payoutOverride;
+      const payout=payoutOverride===null?Math.round(bet*multiplier):payoutOverride;
       const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(bet,user.id,bet).run();
       if(!debit.meta?.changes)return json({error:"পর্যাপ্ত ব্যালেন্স নেই"},400);
       try{
