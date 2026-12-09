@@ -1007,8 +1007,20 @@ async function submitWithdrawRequest(){
  if(!/^\d{6,50}$/.test(password)){showWithdrawRequestPopup('নিম্ন ৬ টি পাসওয়ার্ড দিন।');return;}
  if(!Number.isSafeInteger(amount)||amount<withdrawMinimumAmount){showWithdrawRequestPopup('সর্বনিম্ন Withdrawal Amount '+withdrawMinimumAmount.toLocaleString('en-US')+' টাকা।');return;}
  if(amount>Number(me.balance||0)){showWithdrawRequestPopup(withdrawText('balanceError'));return;}
- try{await api('/withdraw-requests',{method:selectedWithdrawMethod,amount,withdrawPassword:password,walletNumber:selectedWithdrawAccount.number});const pass=document.getElementById('withdrawPassword');if(pass)pass.value='';await loadWithdrawRequests();await refreshBalance();showWithdrawRequestPopup(withdrawText('successMessage'));}
- catch(e){showWithdrawRequestPopup(e.message);}
+ try{
+  const result=await api('/withdraw-requests',{method:selectedWithdrawMethod,amount,withdrawPassword:password,walletNumber:selectedWithdrawAccount.number});
+  if(result&&result.balance!==undefined){
+   me.balance=Number(result.balance);
+   const shown=money(me.balance);
+   for(const id of ['topBalanceValue','memberBalanceValue','gameBalance']){const el=document.getElementById(id);if(el)el.textContent=shown;}
+   for(const id of ['withdrawMainWalletValue','withdrawAvailableAmountValue']){const el=document.getElementById(id);if(el)el.textContent=me.balance.toLocaleString('en-US');}
+  }else{
+   me.balance=Math.max(0,Number(me.balance||0)-amount);
+  }
+  const pass=document.getElementById('withdrawPassword');if(pass)pass.value='';
+  await loadWithdrawRequests();
+  showWithdrawRequestPopup(withdrawText('successMessage'));
+ }catch(e){showWithdrawRequestPopup(e.message);}
 }
 
 
