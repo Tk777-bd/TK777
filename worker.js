@@ -925,6 +925,22 @@ async function route(req, env) {
       return json({ ok: true });
     }
 
+    if (p === "/api/withdraw-turnover" && method === "GET") {
+      if (!user) return json({ error: "লগইন করুন" }, 401);
+      await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      const row = await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
+      const required = Math.max(0, Number(row?.required_total || 0));
+      const completed = Math.min(required, Math.max(0, Number(row?.completed_total || 0)));
+      const remaining = Math.max(0, required - completed);
+      return json({
+        gameType: "All Games",
+        required: Number(required.toFixed(2)),
+        completed: Number(completed.toFixed(2)),
+        remaining: Number(remaining.toFixed(2)),
+        isComplete: remaining <= 0.009
+      });
+    }
+
     if (p === "/api/withdraw-requests" && method === "GET" && user) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       try {
