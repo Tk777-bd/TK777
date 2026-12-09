@@ -2466,3 +2466,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-turnover-ok{display:block;width:100%;min-height:70px;margin:48px auto 16px;padding:12px 18px;border:0;border-radius:16px;background:linear-gradient(180deg,#ff263b 0%,#f50035 100%);color:#fff;font-size:28px;font-weight:500;box-shadow:0 8px 22px rgba(255,0,45,.28);cursor:pointer}
 .withdraw-turnover-ok:active{filter:brightness(.94)}
 @media(max-width:420px){.withdraw-turnover-ok{min-height:58px;margin-top:34px;border-radius:12px;font-size:24px}}
+
+/* Keep withdrawal turnover table fully inside narrow mobile screens */
+.withdraw-turnover-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;box-sizing:border-box!important}
+.withdraw-turnover-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;box-sizing:border-box!important}
+.withdraw-turnover-table th,.withdraw-turnover-table td{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;text-align:center!important;padding-left:4px!important;padding-right:4px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+.withdraw-turnover-table th:first-child,.withdraw-turnover-table td:first-child{width:42%!important}
+.withdraw-turnover-table th:last-child,.withdraw-turnover-table td:last-child{width:58%!important}
