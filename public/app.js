@@ -284,9 +284,9 @@ function openTelegramSupport() {
   window.open('https://t.me/' + username,'_blank','noopener');
 }
 
-function toast(t) {
+function toast(t, type = '') {
   let e = document.createElement('div');
-  e.className = 'toast';
+  e.className = 'toast' + (type ? ' toast-' + type : '');
   e.textContent = t;
   $('#app').prepend(e);
   setTimeout(() => e.remove(), 3000);
@@ -757,7 +757,7 @@ function authMode(m) {
     const confirmPassword = confirmInput.value;
     // Ignore accidental leading/trailing whitespace and equivalent Unicode forms.
     if (currentMode === 'register' && password !== confirmPassword) {
-      toast('পাসওয়ার্ড ও কনফার্ম পাসওয়ার্ড মিলছে না');
+      toast('পাসওয়ার্ড ও কনফার্ম পাসওয়ার্ড মিলছে না', 'error');
       confirmInput.focus();
       return;
     }
@@ -772,7 +772,7 @@ function authMode(m) {
       localStorage.setItem('tk777_token',token);
       me = r.user;
       home();
-    } catch (err) { toast(err.message); }
+    } catch (err) { toast(err.message, currentMode === 'register' ? 'error' : ''); }
   };
 }
 /* MEMBER AND PAGES */
