@@ -361,7 +361,7 @@ async function init() {
   updateBootProgress(100);
   window.setTimeout(() => {
     const inviteCode = new URLSearchParams(window.location.search).get('ref');
-    if (inviteCode) { showAuth(); authMode('register'); }
+    if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
   }, 180);
 }
