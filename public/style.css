@@ -2474,6 +2474,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 .withdraw-turnover-table th:first-child,.withdraw-turnover-table td:first-child{width:42%!important}
 .withdraw-turnover-table th:last-child,.withdraw-turnover-table td:last-child{width:58%!important}
 
-/* Match the turnover OK button proportions to the withdrawal reference */
-.withdraw-turnover-ok{height:76px!important;min-height:76px!important;max-height:76px!important;padding:0 16px!important;box-sizing:border-box!important;line-height:1!important;border-radius:15px!important;font-size:25px!important}
-@media(max-width:420px){.withdraw-turnover-ok{height:76px!important;min-height:76px!important;max-height:76px!important;padding:0 14px!important;font-size:25px!important;margin-top:34px!important}}
+/* Match the slim turnover OK button in the supplied screenshot */
+.withdraw-turnover-ok{height:46px!important;min-height:46px!important;max-height:46px!important;padding:0 14px!important;box-sizing:border-box!important;line-height:1!important;border-radius:10px!important;font-size:16px!important}
+@media(max-width:420px){.withdraw-turnover-ok{height:46px!important;min-height:46px!important;max-height:46px!important;padding:0 12px!important;font-size:16px!important;margin-top:24px!important;border-radius:10px!important}}
