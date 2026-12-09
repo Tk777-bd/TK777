@@ -1090,9 +1090,11 @@ async function route(req, env) {
     }
 
     if (p === "/api/me") {
-      return user
-        ? json({ user })
-        : json({ error: "লগইন করুন" }, 401);
+      if (!user) return json({ error: "লগইন করুন" }, 401);
+      const successfulDeposit = await env.DB.prepare(
+        "SELECT 1 AS found FROM tk_transactions WHERE user_id=? AND type='deposit' AND status='completed' LIMIT 1"
+      ).bind(user.id).first();
+      return json({ user: { ...user, has_successful_deposit: !!successfulDeposit } });
     }
     if (p === "/api/account/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
