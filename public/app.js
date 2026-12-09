@@ -503,12 +503,21 @@ const TK777_GAME_COVER_ART = {
   aviator: 'https://d204vpor8h38p3.cloudfront.net/Game_Image/287x200/Online-Casino-Instant-Game-CRAZY-Aviator.webp?v=1795234292',
   superace: 'https://slotcatalog.com/userfiles/image/games/Jili-Games/24610/Super-Ace-hot_cold.webp'
 };
+function openJiliDemo(gameId) {
+  const game = games.find(item => item.id === gameId && item.game_type === 'jili-demo');
+  if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
+  let target;
+  try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
+  if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
+  window.open(target.href, '_blank', 'noopener,noreferrer');
+}
+
 function gameCard(g) {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
   const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
-  const cardClick = playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
+  const cardClick = type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
     'baccarat': ['🃏', 'BACCARAT', 'live-cards'],
@@ -563,7 +572,7 @@ function gameCard(g) {
         ? `<img ${live ? 'class="live-game-logo"' : ''} src="${esc(cover)}" data-fallback="${esc(liveCoverArt[id] || '')}" alt="${esc(g.name)}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.display='none'}">`
         : placeholder}
       <strong>${esc(g.name)}</strong>
-      <small>${live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : 'ARCADE GAME'}</small>
+      <small>${type === 'jili-demo' ? 'OFFICIAL JILI DEMO' : live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : 'ARCADE GAME'}</small>
     </button>`;
 }
 
@@ -653,7 +662,7 @@ function isLiveGame(g) {
 }
 
 function homeGamesWithSlots() {
-  const list = games.filter(g => !isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame');
+  const list = games.filter(g => g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
   const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
   const miniGameEndIndex = list.reduce((last, g, i) => g.game_type === 'minigame' ? i : last, superAceIndex);
   const insertAt = miniGameEndIndex > superAceIndex ? miniGameEndIndex + 1 : (superAceIndex < 0 ? list.length : superAceIndex + 1);
