@@ -30,25 +30,28 @@ export function createPlinko(game) {
   let binFlash = new Array(BINS).fill(0);
   let lastWin = 0, winTimer = 99;
   let denyFlash = 0;
+  let pending = false;
 
-  function drop() {
+  async function drop() {
     const bet = BET_LEVELS[betIndex];
-    if (!economy.canBet(bet)) { denyFlash = 0.5; audio.deny(); return; }
-    economy.bet(bet);
-    const dirs = [];
-    let sum = 0;
-    for (let r = 0; r < ROWS; r++) { const d = Math.random() < 0.5 ? -1 : 1; dirs.push(d); sum += d; }
-    const prefix = [0];
-    for (let r = 0; r < ROWS; r++) prefix.push(prefix[r] + dirs[r]);
-    const bin = 4 + sum / 2;
-    balls.push({ x: CX + (Math.random() * 2 - 1), y: 18, vx: 0, vy: 0, seg: 0, prefix, bin, bet, trail: [], landed: false, landT: 0 });
-    audio.spin();
+    if (pending || !economy.canBet(bet)) { denyFlash = 0.5; audio.deny(); return; }
+    pending = true;
+    try {
+      const round = await game.playRound('arcade-plinko', bet);
+      economy.set(round.balance);
+      const dirs = round.directions;
+      if (!Array.isArray(dirs) || dirs.length !== ROWS) throw new Error('সার্ভারের ফলাফল পাওয়া যায়নি');
+      const prefix = [0];
+      for (const d of dirs) prefix.push(prefix[prefix.length - 1] + d);
+      balls.push({ x: CX + (Math.random() * 2 - 1), y: 18, vx: 0, vy: 0, seg: 0, prefix, bin: round.bin, bet, payout: round.payout, trail: [], landed: false, landT: 0 });
+      audio.spin();
+    } catch (e) { denyFlash = 0.5; audio.deny(); game.notify(e.message); }
+    finally { pending = false; }
   }
 
   function land(b) {
     const m = MULT[b.bin];
-    const win = Math.round(b.bet * m);
-    if (win > 0) economy.add(win);
+    const win = Number(b.payout || 0);
     binFlash[b.bin] = 0.6;
     lastWin = win - b.bet; winTimer = 0; // показываем чистый результат
     if (m >= 3) audio.win(m >= 10); else if (win >= b.bet) audio.coin(); else audio.reelStop();
@@ -63,11 +66,11 @@ export function createPlinko(game) {
       if (denyFlash > 0) denyFlash -= dt;
       for (let i = 0; i < BINS; i++) if (binFlash[i] > 0) binFlash[i] -= dt;
 
-      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.scenes.go('lobby'); return; }
+      if (input.clicked(BACK.x, BACK.y, BACK.w, BACK.h) || input.wasPressed('Escape')) { audio.nav(); game.exit(); return; }
       if (input.clicked(MUTE.x, MUTE.y, MUTE.w, MUTE.h) || input.wasPressed('KeyM')) audio.toggleMute();
       if (input.clicked(B_MINUS.x, B_MINUS.y, B_MINUS.w, B_MINUS.h)) { if (betIndex > 0) { betIndex--; audio.bet(); } }
       if (input.clicked(B_PLUS.x, B_PLUS.y, B_PLUS.w, B_PLUS.h)) { if (betIndex < BET_LEVELS.length - 1) { betIndex++; audio.bet(); } }
-      if (input.clicked(B_DROP.x, B_DROP.y, B_DROP.w, B_DROP.h) || input.wasPressed('Space')) drop();
+      if (!pending && (input.clicked(B_DROP.x, B_DROP.y, B_DROP.w, B_DROP.h) || input.wasPressed('Space'))) drop();
 
       const binFloorY = SLOT_Y + 11;
       for (const b of balls) {
