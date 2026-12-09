@@ -2582,3 +2582,106 @@ async function cashout(index) {
 /* ==========================================
    SUPER ACE
 ========================================== */
+
+function renderSuperAceCards(randomize = false) {
+  const faces = [
+    {rank:'A',symbol:'♠',kind:'ace'},
+    {rank:'K',symbol:'♛',kind:'king'},
+    {rank:'Q',symbol:'♛',kind:'queen'},
+    {rank:'J',symbol:'♞',kind:'jack'},
+    {rank:'',symbol:'♠',kind:'spade'}
+  ];
+  return Array.from({length:20},(_,i) => {
+    const item = randomize
+      ? {rank:['A','K','Q','J','10'][Math.floor(Math.random()*5)],symbol:['♠','♥','♦','♣'][Math.floor(Math.random()*4)],kind:'random'}
+      : faces[i%5];
+    return `<div class="sa-card sa-${item.kind}">
+      ${item.rank ? `<span class="sa-rank">${item.rank}</span>` : ''}
+      <span class="sa-art">${item.symbol}</span>
+    </div>`;
+  }).join('');
+}
+
+function superAce(g) {
+  stopCrashMonitor();
+  shell(`
+    <div class="superace-host">
+      <iframe id="superAceFrame" class="superace-frame" title="Super Ace" src="/superace.html?gameId=${encodeURIComponent(g.id)}"></iframe>
+    </div>
+  `);
+}
+/* MOBILE BROWSER BACK NAVIGATION */
+(function setupTk777BackNavigation() {
+  const originalHome = home;
+  const originalPage = page;
+  const originalOpenGame = openGame;
+  const originalShowAuth = showAuth;
+  let routes = [{type:'home'}];
+  let restoring = false;
+  let firstHomeRender = true;
+  let nestedNavigation = 0;
+
+  try {
+    history.replaceState({tk777App:true,tk777Index:0}, '', location.href);
+  } catch (_) {}
+
+  function pushRoute(route) {
+    if (restoring || nestedNavigation) return;
+    routes.push(route);
+    try {
+      history.pushState({tk777App:true,tk777Index:routes.length-1}, '', location.href);
+    } catch (_) {}
+  }
+
+  home = function() {
+    if (firstHomeRender) firstHomeRender = false;
+    else pushRoute({type:'home'});
+    nestedNavigation++;
+    try { return originalHome.apply(this, arguments); }
+    finally { nestedNavigation--; }
+  };
+
+  page = function(name) {
+    pushRoute({type:'page',name});
+    nestedNavigation++;
+    try { return originalPage.apply(this, arguments); }
+    finally { nestedNavigation--; }
+  };
+
+  openGame = function(id) {
+    const game = games.find(x => x.id === id);
+    if (!game) return;
+    pushRoute(me ? {type:'game',id} : {type:'auth'});
+    nestedNavigation++;
+    try { return originalOpenGame.apply(this, arguments); }
+    finally { nestedNavigation--; }
+  };
+
+  showAuth = function() {
+    pushRoute({type:'auth'});
+    nestedNavigation++;
+    try { return originalShowAuth.apply(this, arguments); }
+    finally { nestedNavigation--; }
+  };
+
+  window.addEventListener('popstate', async function(event) {
+    if (!routes.length) routes = [{type:'home'}];
+    const leavingRoute = routes.length > 1 ? routes.pop() : null;
+    const route = routes[routes.length-1] || {type:'home'};
+    restoring = true;
+    try {
+      if (route.type === 'page') originalPage(route.name);
+      else if (route.type === 'game') originalOpenGame(route.id);
+      else if (route.type === 'auth') originalShowAuth();
+      else originalHome();
+    } finally {
+      restoring = false;
+    }
+    if (!event.state || !event.state.tk777App) {
+      try { history.pushState({tk777App:true,tk777Index:routes.length-1}, '', location.href); } catch (_) {}
+    }
+  });
+})();
+ 
+/* START APPLICATION */
+init();
