@@ -187,7 +187,7 @@ function memberCenter() {
             ${avatarImage(selectedAvatar(),'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ')}
           </button>
           <div class="member-identity">
-            <span class="member-level" id="memberVipBadge" role="button" tabindex="0" onclick="page('vip')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();page('vip')}">VIP LEVEL —</span>
+            <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">VIP LEVEL —</button>
             <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
             <p id="memberProfilePhone">ইউজার নাম: ${esc(me.username || '')}</p>
             <p id="memberProfileGmail">Gmail: ***</p>
@@ -260,7 +260,7 @@ function shell(content) {
         <div class="brand"><span class="brand-word">TK777</span></div>
         <div class="top-actions">
           ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
-          ${me ? '<span class="top-vip-badge" id="topVipBadge" hidden>VIP LEVEL —</span><button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
+          ${me ? '<button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
         </div>
         ${me ? '<div class="avatar-picker" id="avatarPicker" hidden><b>Choose Profile</b><div class="avatar-choices">'+TK777_AVATARS.map((_,i)=>'<button class="avatar-choice '+(i===selectedAvatar()?'selected':'')+'" onclick="chooseAvatar('+i+')">'+avatarImage(i,'')+'</button>').join('')+'</div></div>' : ''}
       </header>
