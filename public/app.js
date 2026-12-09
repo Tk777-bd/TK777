@@ -554,7 +554,7 @@ function gameCard(g) {
     ? `<div class="placeholder live-game-cover ${live[2]}"><span>${live[0]}</span><small>${esc(live[1])}</small></div>`
     : `<div class="placeholder">${type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : '🎮'}</div>`;
   return `
-    <button class="game" onclick="${cardClick}">
+    <button class="game" data-game-id="${esc(g.id)}" onclick="${cardClick}">
       <span class="favorite-toggle"
         onclick="event.stopPropagation();toggleFavorite('${esc(g.id)}',this)">
         ${favoriteIds().includes(g.id) ? '♥' : '♡'}
@@ -1425,8 +1425,9 @@ if (!window.tk777GameTilePopupBound) {
     const tile = event.target.closest('.games .game');
     if (!tile) return;
     const label = String(tile.getAttribute('aria-label') || tile.textContent || '').trim();
-    // Keep Super Ace and Aviator out of the generic deposit-popup rule.
-    if (/aviator/i.test(label) || /super\s*ace/i.test(label)) return;
+    const gameId = String(tile.getAttribute('data-game-id') || '');
+    // Keep Aviator, Super Ace and the server-wallet animated arcade playable.
+    if (gameId.startsWith('arcade-') || /aviator/i.test(label) || /super\s*ace/i.test(label)) return;
     event.preventDefault();
     event.stopPropagation();
     if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
