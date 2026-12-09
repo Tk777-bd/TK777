@@ -1335,17 +1335,13 @@ async function route(req, env) {
         WHERE id='super-ace' AND sort_order=2
       `).run();
 
+      // Keep the ten games previously displayed immediately after Super Ace hidden.
+      // Their round/history records remain intact; Aviator and Super Ace are untouched.
+      await env.DB.prepare(
+        "UPDATE games SET active=0 WHERE id IN ('gold-mines','plinko','classic-dice','royal-coinflip','european-roulette','blackjack-21','baccarat','diamond-slots','fortune-wheel','royal-keno')"
+      ).run();
+
       const miniGames = [
-        ["gold-mines", "Gold Mines", "slots", 4],
-        ["plinko", "Plinko", "slots", 5],
-        ["classic-dice", "Classic Dice", "hot", 6],
-        ["royal-coinflip", "Royal Coinflip", "hot", 7],
-        ["european-roulette", "European Roulette", "live", 8],
-        ["blackjack-21", "Blackjack 21", "poker", 9],
-        ["baccarat", "Baccarat", "live", 10],
-        ["diamond-slots", "Diamond Slots", "slots", 11],
-        ["fortune-wheel", "Fortune Wheel", "lottery", 12],
-        ["royal-keno", "Royal Keno", "lottery", 13],
         ["live-roulette", "Live Roulette", "live", 14],
         ["live-blackjack", "Live Blackjack", "live", 15],
         ["live-baccarat", "Live Baccarat", "live", 16],
