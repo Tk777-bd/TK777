@@ -224,7 +224,7 @@ export function createBlackjack(game) {
       const backHover = input.inRect(BACK.x, BACK.y, BACK.w, BACK.h);
       triLeft(g, BACK.x + 8, BACK.y + 7, 3, backHover ? C.white : C.silver);
       drawText(g, 'LOBBY', BACK.x + 11, BACK.y + 4, backHover ? C.white : C.silver);
-      const cr = 'CREDITS ' + economy.credits;
+      const cr = 'BDT ' + economy.credits;
       drawText(g, cr, 296 - textWidth(cr), 5, denyFlash > 0 ? C.red : C.gold);
       drawMute(g, audio.muted);
 
