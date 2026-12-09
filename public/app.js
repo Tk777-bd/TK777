@@ -509,7 +509,38 @@ function openJiliDemo(gameId) {
   let target;
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
   if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
-  window.open(target.href, '_blank', 'noopener,noreferrer');
+
+  closeJiliDemo();
+  const overlay = document.createElement('div');
+  overlay.id = 'jiliDemoOverlay';
+  overlay.className = 'jili-demo-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', String(game.name || 'JILI Demo'));
+  overlay.dataset.previousOverflow = document.body.style.overflow;
+  overlay.innerHTML = `
+    <button class="jili-demo-close" type="button" aria-label="গেম বন্ধ করুন" onclick="closeJiliDemo()">×</button>
+    <div class="jili-demo-loading" id="jiliDemoLoading">গেম লোড হচ্ছে...</div>
+    <iframe class="jili-demo-frame" title="${esc(game.name || 'JILI Demo')}" allow="autoplay; fullscreen; encrypted-media; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  `;
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  const frame = overlay.querySelector('iframe');
+  frame.addEventListener('load', () => document.getElementById('jiliDemoLoading')?.remove(), { once: true });
+  frame.src = target.href;
+  document.addEventListener('keydown', closeJiliDemoOnEscape);
+}
+
+function closeJiliDemoOnEscape(event) {
+  if (event.key === 'Escape') closeJiliDemo();
+}
+
+function closeJiliDemo() {
+  const overlay = document.getElementById('jiliDemoOverlay');
+  if (!overlay) return;
+  document.body.style.overflow = overlay.dataset.previousOverflow || '';
+  overlay.remove();
+  document.removeEventListener('keydown', closeJiliDemoOnEscape);
 }
 
 function gameCard(g) {
