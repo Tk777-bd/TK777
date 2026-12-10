@@ -3,7 +3,7 @@ const api=async(path,body=null,method=null)=>{const r=await fetch('/api'+path,{m
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function frame(content){$('#admin').innerHTML=`<div class="admin-wrap"><header class="top" style="position:static;border-radius:10px"><div class="brand">TK777 <small>ADMIN PANEL</small></div><button onclick="location.href='/'">User Site ↗</button></header>${content}</div>`}
 function login(){frame(`<div class="card" style="max-width:480px;margin:40px auto"><h2>Admin Login</h2><p class="muted">Cloudflare ADMIN_EMAIL এবং ADMIN_PASSWORD secrets-এ সেট করা তথ্য দিয়ে প্রবেশ করুন।</p><form id="login"><input class="field" name="email" placeholder="Admin Email" type="email" required><input class="field" name="password" placeholder="Admin password" type="password" required><input class="field" name="username" placeholder="Admin display name"><button class="primary">Secure Login / Bootstrap</button></form><div id="msg"></div></div>`);$('#login').onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));const r=await api('/admin/bootstrap',d);token=r.token;localStorage.setItem('tk777_admin_token',token);admin=r.user;dashboard()}catch(err){$('#msg').textContent=err.message}}}
-async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><button class="support-admin-float-button" onclick="adminOpenSection('supportInbox')"><span>✉</span><small>Customer Service</small></button><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="adminOpenSection('userManagement')">ইউজার ম্যানেজমেন্ট</button><button onclick="adminOpenSection('users')">Users & Free Credits</button><button onclick="adminOpenSection('coinRequests')">Coin Requests</button><button onclick="adminOpenSection('referralSettings')">Referral System</button><button onclick="adminOpenSection('vipSettings')">VIP System</button><button onclick="adminOpenSection('demoDepositRequests')">Deposit Request NEW</button><button onclick="adminOpenSection('pageTextEditor')">Deposit & Withdrawal Page Editor</button><button onclick="adminOpenSection('withdrawRequests')">Demo Withdrawal Requests</button><button onclick="adminOpenSection('withdrawalSettings')">Withdrawal Settings</button><button onclick="adminOpenSection('cats')">Categories</button><button onclick="adminOpenSection('games')">Games</button><button onclick="adminOpenSection('gameNameEdit')">গেম নাম এডিট</button><button onclick="adminOpenSection('aviatorControl')">Aviator Control</button><button onclick="adminOpenSection('superAceControl')">Super Ace Control</button><button onclick="adminOpenSection('banners')">Home Banners</button><button onclick="adminOpenSection('promotionSettings')">Promotion</button><button onclick="adminOpenSection('settings')">Settings</button><button onclick="logout()">Logout</button></div><div class="card admin-control-intro"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
+async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><button class="support-admin-float-button" onclick="adminOpenSection('supportInbox')"><span>✉</span><small>Customer Service</small></button><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="adminOpenSection('userManagement')">ইউজার ম্যানেজমেন্ট</button><button onclick="adminOpenSection('users')">Users & Free Credits</button><button onclick="adminOpenSection('coinRequests')">Coin Requests</button><button onclick="adminOpenSection('referralSettings')">Referral System</button><button onclick="adminOpenSection('vipSettings')">VIP System</button><button onclick="adminOpenSection('demoDepositRequests')">Deposit Request NEW</button><button onclick="adminOpenSection('pageTextEditor')">Deposit & Withdrawal Page Editor</button><button onclick="adminOpenSection('withdrawRequests')">Demo Withdrawal Requests</button><button onclick="adminOpenSection('withdrawalSettings')">Withdrawal Settings</button><button onclick="adminOpenSection('cats')">Categories</button><button onclick="adminOpenSection('games')">Games</button><button onclick="adminOpenSection('gameImageLinks')">Game Image Links</button><button onclick="adminOpenSection('gameNameEdit')">গেম নাম এডিট</button><button onclick="adminOpenSection('aviatorControl')">Aviator Control</button><button onclick="adminOpenSection('superAceControl')">Super Ace Control</button><button onclick="adminOpenSection('banners')">Home Banners</button><button onclick="adminOpenSection('promotionSettings')">Promotion</button><button onclick="adminOpenSection('settings')">Settings</button><button onclick="logout()">Logout</button></div><div class="card admin-control-intro"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
 async function adminOpenSection(name){
  const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');
  if(nav)nav.hidden=true;if(intro)intro.hidden=true;
@@ -142,83 +142,7 @@ async function games(){
  <textarea class="field" id="htmlsource" name="html_content" placeholder="ফ্রি-প্লে HTML গেমের সোর্স (অথবা HTML ফাইল আপলোড করুন)"></textarea>
  <input class="field" name="sort_order" id="gameSort" type="number" placeholder="Sort order">
  <button class="primary">Save Game</button></form></div>
-  <div class="card"><h3>আগের গেমগুলো — Delete Control</h3><p class="muted">Delete করলে গেমটি ইউজার সাইট থেকে লুকানো হবে; পুরোনো রাউন্ড/হিস্ট্রি অক্ষত থাকবে।</p>${d.games.map(g=>`<div class="row" style="justify-content:space-between;margin:8px 0"><span>${esc(g.name)} · ${esc(g.game_type)} · ${g.active ? 'চালু' : 'মুছে রাখা'}</span><span>${g.active ? `<button type="button" onclick="editGame('${esc(g.id)}')">Edit</button> <button type="button" onclick="delGame('${esc(g.id)}')">Delete</button>` : 'Deleted'}</span></div>`).join('')}</div>`;
-
- // Universal image URL controls for every database game
- $('#view').insertAdjacentHTML('afterbegin',`<div class="card"><h3>সব গেমের Image URL নিয়ন্ত্রণ</h3>
- <p class="muted">Aviator, Super Ace, Live এবং Games তালিকার প্রতিটি গেমের ছবি এখানে পরিবর্তন করতে পারবেন। HTTPS Image URL দিন; খালি রাখলে ডিফল্ট ছবি থাকবে।</p>
- ${d.games.map(g=>`<div style="margin:12px 0;padding:8px;border-bottom:1px solid #ffffff22"><label>${esc(g.name)} · ${esc(g.game_type)} — Image URL</label><input class="field all-game-image-url" data-game-id="${esc(g.id)}" type="url" maxlength="1000" placeholder="https://example.com/game-image.jpg" value="${esc(g.image_url||'')}"></div>`).join('')}
- <button type="button" class="primary" id="saveAllGameImages">সব গেমের Image URL Save</button><div id="allGameImageMsg" class="muted"></div></div>`);
- $('#saveAllGameImages').onclick=async()=>{
-  const msg=$('#allGameImageMsg');msg.textContent='Saving…';
-  try{
-   for(const input of document.querySelectorAll('.all-game-image-url')){
-    const g=d.games.find(x=>x.id===input.dataset.gameId);
-    if(!g)continue;
-    const image_url=input.value.trim();
-    if(image_url&&!/^https:\/\//i.test(image_url))throw Error(g.name+': শুধু HTTPS Image URL দিন');
-    await api('/admin/games',{id:g.id,name:g.name,category_id:g.category_id||'',image_url,game_type:g.game_type,html_content:g.html_content||'',sort_order:g.sort_order||0});
-   }
-   msg.textContent='সব গেমের Image URL সংরক্ষণ হয়েছে। User Site রিফ্রেশ করুন।';
-  }catch(e){msg.textContent=e.message;}
- };
-
-
- const slotPosterItems=[
-  ['slot-display-super-elements','Super Elements'],['slot-display-azteca-legacy','Azteca Legacy'],['slot-display-flyx','FlyX'],
-  ['slot-display-magic-ace','Magic Ace'],['slot-display-circus-joker','Circus Joker'],['slot-display-fortune-gems-3','Fortune Gems 3'],
-  ['slot-display-super-ace-ii','Super Ace II'],['slot-display-boxing-king','Boxing King'],['slot-display-super-ace-deluxe','Super Ace Deluxe'],
-  ['slot-display-dragon-gems','Dragon Gems'],['slot-display-treasures-of-aztec','Treasures of Aztec'],['slot-display-anubis-wrath','Anubis Wrath'],
-  ['slot-display-golden-empire','Golden Empire'],
-  ['slot-display-money-coming','Money Coming'],
-  ['slot-display-fortune-gems','Fortune Gems'],
-  ['slot-display-fortune-gems-2','Fortune Gems 2'],
-  ['slot-display-devil-fire-2','Devil Fire 2'],
-  ['slot-display-zeus','Zeus'],
-  ['slot-display-wild-ace','Wild Ace'],
-  ['slot-display-golden-bank','Golden Bank'],
-  ['slot-display-party-night','Party Night'],
-  ['slot-display-lucky-goldbricks','Lucky Goldbricks'],
-  ['slot-display-mahjong-ways','Mahjong Ways'],
-  ['slot-display-mahjong-ways-2','Mahjong Ways 2'],
-  ['slot-display-fortune-tiger','Fortune Tiger'],
-  ['slot-display-fortune-ox','Fortune Ox'],
-  ['slot-display-fortune-rabbit','Fortune Rabbit'],
-  ['slot-display-lucky-neko','Lucky Neko'],
-  ['slot-display-dragon-hatch','Dragon Hatch'],
-  ['slot-display-ganesha-fortune','Ganesha Fortune'],
-  ['slot-display-wild-bandito','Wild Bandito'],
-  ['slot-display-ways-of-the-qilin','Ways of the Qilin']
- ];
- const settingData=await api('/admin/settings');
- const settingValues=Object.fromEntries((settingData.settings||[]).map(x=>[x.key,x.value]));
- let gameNameOverrides={};try{gameNameOverrides=JSON.parse(settingValues.game_name_overrides||'{}');if(!gameNameOverrides||typeof gameNameOverrides!=='object')gameNameOverrides={};}catch{gameNameOverrides={};}
- let hiddenSlotIds=[];try{hiddenSlotIds=JSON.parse(settingValues.slot_display_hidden||'[]');if(!Array.isArray(hiddenSlotIds))hiddenSlotIds=[];}catch{hiddenSlotIds=[];}
- $('#view').insertAdjacentHTML('afterbegin',`<div class="card"><h3>নতুন Slot গেমের ছবি (Image URL)</h3>
- <p class="muted">Super Ace-এর মতো প্রতিটি Slot গেমের জন্য সরাসরি HTTPS Image URL দিন। Save করলে ইউজার সাইটের গেম কার্ডে ছবিটি দেখা যাবে। খালি রাখলে নামসহ ডিফল্ট পোস্টার দেখাবে।</p>
- ${slotPosterItems.map(([id,name])=>'<div style="margin:12px 0;padding:8px;border-bottom:1px solid #ffffff22"><label>'+esc(name)+' — Image URL</label><input class="field slot-display-image-url" data-slot-id="'+id+'" type="url" maxlength="1000" placeholder="https://example.com/'+id+'.jpg" value="'+esc(settingValues['slot_display_image_'+id]||'')+'"><img class="slot-display-image-preview" data-preview-id="'+id+'" src="'+esc(settingValues['slot_display_image_'+id]||'')+'" alt="'+esc(name)+' preview" style="max-width:110px;max-height:145px;object-fit:cover;border-radius:8px;'+(settingValues['slot_display_image_'+id]?'':'display:none')+'"><button type="button" class="slot-display-toggle" data-slot-id="'+id+'">'+(hiddenSlotIds.includes(id)?'Restore to site':'Delete from site')+'</button></div>').join('')}}
- <button type="button" class="primary" id="saveSlotDisplayImages">Save Slot Images</button><div id="slotImageSaveMsg" class="muted"></div></div>`);
- document.querySelectorAll('.slot-display-toggle').forEach(button=>button.addEventListener('click',async()=>{
-   const id=button.dataset.slotId;
-   const next=hiddenSlotIds.includes(id)?hiddenSlotIds.filter(x=>x!==id):[...hiddenSlotIds,id];
-   if(!confirm(next.includes(id)?'এই গেমটি ইউজার সাইট থেকে মুছে ফেলবেন?':'এই গেমটি আবার ইউজার সাইটে দেখাবেন?'))return;
-   try{await api('/admin/settings',{key:'slot_display_hidden',value:JSON.stringify(next)});games();}
-   catch(err){alert(err.message);}
- }));
- document.querySelectorAll('.slot-display-image-url').forEach(input=>input.addEventListener('input',()=>{
-   const img=document.querySelector('[data-preview-id="'+input.dataset.slotId+'"]');
-   img.src=input.value;img.style.display=input.value?'block':'none';
- }));
- $('#saveSlotDisplayImages').onclick=async()=>{
-   const msg=$('#slotImageSaveMsg');msg.textContent='Saving…';
-   try{
-     for(const input of document.querySelectorAll('.slot-display-image-url')){
-       const value=input.value.trim();
-       if(value&&!/^https:\/\//i.test(value))throw Error( input.dataset.slotId+': HTTPS Image URL দিন');
-       await api('/admin/settings',{key:'slot_display_image_'+input.dataset.slotId,value});
-     }
-     msg.textContent='সব Slot ছবির URL সংরক্ষণ হয়েছে। User Site রিফ্রেশ করলে ছবি দেখা যাবে।';
-   }catch(err){msg.textContent=err.message;}
+  <div class="card"><h3>আগের গেমগুলো — Delete Control</h3><p class="muted">Delete করলে গেমটি ইউজার সাইট থেকে লুকানো হবে; পুরোনো রাউন্ড/হিস্ট্রি অক্ষত থাকবে।</p>${d.games.map(g=>`<div class="row" style="justify-content:space-between;margin:8px 0"><span>${esc(g.name)} · ${esc(g.game_type)} · ${g.active ? 'চালু' : 'মুছে রাখা'}</span><span>${g.active ? `<button type="button" onclick="editGame('${esc(g.id)}')">Edit</button> <button type="button" onclick="delGame('${e }catch(err){msg.textContent=err.message;}
  };
  window.adminGameRows=d.games;
  const preview=()=>{const url=$('#gameImageUrl').value.trim(),box=$('#gameImagePreview');box.innerHTML=url?`<img src="${esc(url)}" alt="Image preview" style="max-width:100%;max-height:150px;border-radius:8px" onerror="this.outerHTML='<span class=\\'muted\\'>ছবিটি লোড করা যায়নি। URL পরীক্ষা করুন।</span>'">`:'ছবির লিংক দিলে এখানে প্রিভিউ দেখা যাবে।';};
@@ -229,6 +153,50 @@ async function games(){
 }
 function editGame(id){const s=$('#existingGame');if(s){s.value=id;s.dispatchEvent(new Event('change'));window.scrollTo({top:0,behavior:'smooth'});}}
 
+
+
+const TK777_SLOT_IMAGE_ITEMS=[
+ ['slot-display-super-elements','Super Elements'],['slot-display-azteca-legacy','Azteca Legacy'],['slot-display-flyx','FlyX'],
+ ['slot-display-magic-ace','Magic Ace'],['slot-display-circus-joker','Circus Joker'],['slot-display-fortune-gems-3','Fortune Gems 3'],
+ ['slot-display-super-ace-ii','Super Ace II'],['slot-display-boxing-king','Boxing King'],['slot-display-super-ace-deluxe','Super Ace Deluxe'],
+ ['slot-display-dragon-gems','Dragon Gems'],['slot-display-treasures-of-aztec','Treasures of Aztec'],['slot-display-anubis-wrath','Anubis Wrath'],
+ ['slot-display-golden-empire','Golden Empire'],['slot-display-money-coming','Money Coming'],['slot-display-fortune-gems','Fortune Gems'],
+ ['slot-display-fortune-gems-2','Fortune Gems 2'],['slot-display-devil-fire-2','Devil Fire 2'],['slot-display-zeus','Zeus'],
+ ['slot-display-wild-ace','Wild Ace'],['slot-display-golden-bank','Golden Bank'],['slot-display-party-night','Party Night'],
+ ['slot-display-lucky-goldbricks','Lucky Goldbricks'],['slot-display-mahjong-ways','Mahjong Ways'],['slot-display-mahjong-ways-2','Mahjong Ways 2'],
+ ['slot-display-fortune-tiger','Fortune Tiger'],['slot-display-fortune-ox','Fortune Ox'],['slot-display-fortune-rabbit','Fortune Rabbit'],
+ ['slot-display-lucky-neko','Lucky Neko'],['slot-display-dragon-hatch','Dragon Hatch'],['slot-display-ganesha-fortune','Ganesha Fortune'],
+ ['slot-display-wild-bandito','Wild Bandito'],['slot-display-ways-of-the-qilin','Ways of the Qilin']
+];
+async function gameImageLinks(){
+ const [gameData,settingData]=await Promise.all([api('/admin/games'),api('/admin/settings')]);
+ const gamesList=gameData.games||[];
+ const values=Object.fromEntries((settingData.settings||[]).map(x=>[x.key,x.value]));
+ let nameOverrides={};try{nameOverrides=JSON.parse(values.game_name_overrides||'{}');if(!nameOverrides||typeof nameOverrides!=='object')nameOverrides={};}catch{nameOverrides={};}
+ const gameRows=gamesList.map(g=>({id:g.id,name:g.name,kind:'database',type:g.game_type||'',value:g.image_url||'',active:g.active}));
+ const slotRows=TK777_SLOT_IMAGE_ITEMS.map(([id,name])=>({id,name:nameOverrides[id]||name,kind:'slot',type:'Slot',value:values['slot_display_image_'+id]||''}));
+ const rowHtml=g=>'<div class="card" style="margin:10px 0;padding:12px"><label>'+esc(g.name)+' · '+esc(g.type)+' — Image URL</label><input class="field game-image-link-input" data-image-kind="'+g.kind+'" data-image-id="'+esc(g.id)+'" type="url" maxlength="1000" placeholder="https://example.com/game-image.webp" value="'+esc(g.value)+'"><img class="game-image-link-preview" data-preview-id="'+esc(g.kind+'-'+g.id)+'" src="'+esc(g.value)+'" alt="'+esc(g.name)+' preview" style="display:'+(g.value?'block':'none')+';max-width:130px;max-height:150px;object-fit:contain;margin:8px 0;border-radius:8px" onerror="this.style.display=\'none\'"><small class="muted">'+(g.active===0?'বর্তমানে সাইটে লুকানো':'')+'</small></div>';
+ $('#view').innerHTML='<div class="card"><h3>Game Image Links</h3><p class="muted">প্রতিটি গেমের জন্য HTTPS ছবির সরাসরি লিংক দিন। Preview দেখে সবশেষে Save চাপুন। খালি রাখলে ওই গেমের নিজস্ব ডিফল্ট ছবি থাকলে সেটি দেখা যাবে।</p><h4>সাইটের ডাটাবেসের সব গেম ('+gameRows.length+')</h4>'+gameRows.map(rowHtml).join('')+'<h4>অতিরিক্ত Slot গেম ('+slotRows.length+')</h4>'+slotRows.map(rowHtml).join('')+'<button type="button" class="primary" id="saveAllGameImageLinks">সব গেমের Image URL সংরক্ষণ করুন</button><div id="gameImageLinksMsg" class="muted"></div></div>';
+ document.querySelectorAll('.game-image-link-input').forEach(input=>input.addEventListener('input',()=>{
+  const preview=document.querySelector('[data-preview-id="'+input.dataset.imageKind+'-'+input.dataset.imageId+'"]');
+  if(preview){preview.src=input.value.trim();preview.style.display=input.value.trim()?'block':'none';}
+ }));
+ $('#saveAllGameImageLinks').onclick=async()=>{
+  const button=$('#saveAllGameImageLinks'),msg=$('#gameImageLinksMsg');
+  button.disabled=true;msg.textContent='ছবির লিংক সংরক্ষণ হচ্ছে…';
+  try{
+   const inputs=[...document.querySelectorAll('.game-image-link-input')];
+   for(const input of inputs){
+    const value=input.value.trim(),id=input.dataset.imageId,kind=input.dataset.imageKind;
+    if(value&&!/^https:\/\//i.test(value))throw Error(id+': HTTPS Image URL দিন');
+    if(kind==='database')await api('/admin/game-image',{id,image_url:value});
+    else await api('/admin/settings',{key:'slot_display_image_'+id,value});
+   }
+   msg.textContent='সব '+inputs.length+'টি গেমের Image URL সংরক্ষণ হয়েছে। User Site রিফ্রেশ করলে আপডেট দেখা যাবে।';
+  }catch(e){msg.textContent=e.message||'ছবির লিংক সংরক্ষণ করা যায়নি।';}
+  finally{button.disabled=false;}
+ };
+}
 
 async function gameNameEdit(){
  const [d,s]=await Promise.all([api('/admin/games'),api('/admin/settings')]);
