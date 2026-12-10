@@ -743,6 +743,7 @@ const SLOT_GAME_PROVIDERS = [
   {id:'mascot',name:'MASCOT GAMING',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_MASCOT.webp?v=20260610030034'}
 ];
 function slotProviderPage(providerId = 'jili') {
+  const previousProviderScroll = document.querySelector('.slot-provider-strip')?.scrollLeft || 0;
   const provider = SLOT_GAME_PROVIDERS.find(p => p.id === providerId) || SLOT_GAME_PROVIDERS[0];
   isPlayingGame = false;
   stopCrashMonitor();
@@ -773,6 +774,10 @@ function slotProviderPage(providerId = 'jili') {
       </div>
     </div>
   `);
+  requestAnimationFrame(() => {
+    const strip = document.querySelector('.slot-provider-strip');
+    if (strip) strip.scrollLeft = previousProviderScroll;
+  });
 }
 
 function filterGames(id) {
