@@ -935,10 +935,12 @@ async function route(req, env) {
       if (!["bKash", "Nagad", "Rocket", "Nagad Send Money", "Nagad VIP Cash Out", "bKash VIP Cash Out", "bKash Send Money", "USDT-TRC20"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !/^[A-Za-z0-9_-]{3,80}$/.test(ref)) {
         return json({ error: "সঠিক ডিপজিট তথ্য দিন" }, 400);
       }
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
+      const channel = String(body.channel || "").slice(0,100);
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
-      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference) VALUES(?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref).run();
+      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,payment_channel) VALUES(?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, channel).run();
       return json({ ok: true });
     }
 
