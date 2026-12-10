@@ -509,8 +509,9 @@ function openJiliDemo(gameId) {
   let target;
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
   if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
-  const match = target.pathname.match(/\\/(?:PlusIntro|plusplayer\\/PlusTrial)\\/(\\d+)/i);
-  if (!match) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
+  const pathParts = target.pathname.split('/').filter(Boolean);
+  const gameNumber = pathParts[0] === 'PlusIntro' ? pathParts[1] : pathParts[0] === 'plusplayer' && pathParts[1] === 'PlusTrial' ? pathParts[2] : '';
+  if (!/^\d+$/.test(gameNumber)) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
 
   closeJiliDemo();
   const overlay = document.createElement('div');
@@ -568,9 +569,10 @@ function startJiliFreeTrial(gameId) {
   if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
   let target;
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
-  const match = target.pathname.match(/\\/(?:PlusIntro|plusplayer\\/PlusTrial)\\/(\\d+)/i);
-  if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com' || !match) return toast('JILI ডেমো লিংক সঠিক নয়');
-  const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + match[1] + '/en-US';
+  const pathParts = target.pathname.split('/').filter(Boolean);
+  const gameNumber = pathParts[0] === 'PlusIntro' ? pathParts[1] : pathParts[0] === 'plusplayer' && pathParts[1] === 'PlusTrial' ? pathParts[2] : '';
+  if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com' || !/^\d+$/.test(gameNumber)) return toast('JILI ডেমো লিংক সঠিক নয়');
+  const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + gameNumber + '/en-US';
 
   if (!document.querySelector('link[data-jili-preconnect]')) {
     const dns = document.createElement('link');
