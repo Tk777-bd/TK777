@@ -260,7 +260,7 @@ function shell(content, options = {}) {
       ${fullScreen ? '' : `<header class="top">
         <div class="brand"><span class="brand-word">TK777</span></div>
         <div class="top-actions">
-          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\\'register\\')">Register</button></div>'}
+          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
           ${me ? '<button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
         </div>
         ${me ? '<div class="avatar-picker" id="avatarPicker" hidden><b>Choose Profile</b><div class="avatar-choices">'+TK777_AVATARS.map((_,i)=>'<button class="avatar-choice '+(i===selectedAvatar()?'selected':'')+'" onclick="chooseAvatar('+i+')">'+avatarImage(i,'')+'</button>').join('')+'</div></div>' : ''}
