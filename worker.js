@@ -3036,7 +3036,7 @@ async function route(req, env) {
     url.searchParams.has("v")
   ) {
     const headers = new Headers(assetResponse.headers);
-    headers.set("Cache-Control", "public, max-age=300, s-maxage=300");
+    headers.set("Cache-Control", "public, max-age=60, s-maxage=60");
     return new Response(assetResponse.body, {
       status: assetResponse.status,
       statusText: assetResponse.statusText,
