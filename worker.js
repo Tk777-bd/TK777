@@ -1395,7 +1395,9 @@ async function route(req, env) {
       };
       const jiliDemoArtwork = (gameId) => {
         const slug = gameId === "jili-feng-shen" ? "fengshen" : gameId.replace(/^jili-/, "");
-        return `https://demojoy.com/jili-demo/${slug}.png`;
+        const webpArtwork = new Set(["jili-jackpot-fishing-2"]);
+        const extension = webpArtwork.has(gameId) ? "webp" : "png";
+        return `https://demojoy.com/jili-demo/${slug}.${extension}`;
       };
 
       const jiliDemoGames = [
@@ -1426,7 +1428,22 @@ async function route(req, env) {
         ["jili-feng-shen","Fengshen","https://jiligames.com/PlusIntro/38?showGame=true",125],
         ["jili-lucky-doggy","Lucky Doggy","https://jiligames.com/PlusIntro/374?showGame=true",126],
         ["jili-bone-fortune","Bone Fortune","https://jiligames.com/PlusIntro/126?showGame=true",127],
-        ["jili-lucky-coming","Lucky Coming","https://jiligames.com/PlusIntro/91?showGame=true",128]
+        ["jili-lucky-coming","Lucky Coming","https://jiligames.com/PlusIntro/91?showGame=true",128],
+        ["jili-super-ace-2","Super Ace 2","https://jiligames.com/PlusIntro/542?showGame=true",129],
+        ["jili-fortune-coins-2","Fortune Coins 2","https://jiligames.com/PlusIntro/573?showGame=true",130],
+        ["jili-circus-joker-4096","Circus Joker 4096","https://jiligames.com/PlusIntro/518?showGame=true",131],
+        ["jili-pirate-queen-2","Pirate Queen 2","https://jiligames.com/PlusIntro/461?showGame=true",132],
+        ["jili-3-coin-treasures","3 Coin Treasures","https://jiligames.com/PlusIntro/399?showGame=true",133],
+        ["jili-3-coin-treasures-2","3 Coin Treasures 2","https://jiligames.com/PlusIntro/472?showGame=true",134],
+        ["jili-jackpot-fishing","Jackpot Fishing","https://jiligames.com/PlusIntro/32?showGame=true",135],
+        ["jili-jackpot-fishing-2","Jackpot Fishing 2","https://jiligames.com/PlusIntro/736?showGame=true",136],
+        ["jili-crazy-hunter","Crazy Hunter","https://jiligames.com/PlusIntro/92?showGame=true",137],
+        ["jili-crazy-hunter-2","Crazy Hunter 2","https://jiligames.com/PlusIntro/420?showGame=true",138],
+        ["jili-devil-fire-2","Devil Fire 2","https://jiligames.com/PlusIntro/258?showGame=true",139],
+        ["jili-roma-x-10000","ROMA X 10000","https://jiligames.com/PlusIntro/637?showGame=true",140],
+        ["jili-fortune-zombie","FORTUNE ZOMBIE","https://jiligames.com/PlusIntro/531?showGame=true",141],
+        ["jili-money-pot-deluxe","Money Pot DELUXE","https://jiligames.com/PlusIntro/541?showGame=true",142],
+        ["jili-fortune-garuda-500","Fortune Garuda 500","https://jiligames.com/PlusIntro/696?showGame=true",143]
       ];
       for (const [id,name,url,order] of jiliDemoGames) {
         const imageUrl = jiliDemoArtwork(id);
