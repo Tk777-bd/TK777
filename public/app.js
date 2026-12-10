@@ -795,7 +795,7 @@ function slotProviderPage(providerId = 'jili') {
   const provider = SLOT_GAME_PROVIDERS.find(p => p.id === providerId) || SLOT_GAME_PROVIDERS[0];
   isPlayingGame = false;
   stopCrashMonitor();
-  const providerDemoPrefix = ({'pg-soft':'pg-','pragmatic':'pp-','yellow-bat':'yb-','habanero':'hb-','jdb':'jdb-'})[provider.id] || '';
+  const providerDemoPrefix = ({'pg-soft':'pg-','pragmatic':'pp-','yellow-bat':'yb-','habanero':'hb-','jdb':'jdb-','hacksaw':'hsw-'})[provider.id] || '';
   const list = provider.id === 'jili'
     ? games.filter(g => String(g.game_type || '').toLowerCase() === 'jili-demo')
     : games.filter(g => (providerDemoPrefix && String(g.game_type || '').toLowerCase() === 'provider-demo' && String(g.id || '').startsWith(providerDemoPrefix)) || g.category_id === 'slot-' + provider.id || String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
