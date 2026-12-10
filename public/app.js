@@ -729,16 +729,16 @@ function homeGamesWithSlots() {
 }
 
 const SLOT_GAME_PROVIDERS = [
-  {id:'jili',name:'JILI',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_JILI.webp?v=20260610030034'},
-  {id:'pg-soft',name:'PG SOFT',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_PGSS.webp?v=20260610030034'},
+  {id:'jili',name:'JILI',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/JILI/footer_default_JILI.webp?v=20261124101028'},
+  {id:'pg-soft',name:'PG SOFT',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/PGSS/footer_default_PGSS.webp?v=20261124101028'},
   {id:'yealobet',name:'YEALOBET',logo:''},
-  {id:'amigo',name:'AMIGO',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_AMIGO.webp?v=20260610030034'},
-  {id:'jdb',name:'JDB',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_JDB.webp?v=20260610030034'},
-  {id:'pragmatic',name:'PRAGMATIC PLAY',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_PPDSO.webp?v=20260610030034'},
-  {id:'dstplay',name:'DSTPLAY',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_DSTPLAY.webp?v=20260610030034'},
-  {id:'habanero',name:'HABANERO',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_HBRDS.webp?v=20260610030034'},
-  {id:'hacksaw',name:'HACKSAW',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_HACKSAW.webp?v=20260610030034'},
-  {id:'smartsoft',name:'SMARTSOFT',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_SMARTS.webp?v=20260610030034'},
+  {id:'amigo',name:'AMIGO',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/AMIGO/footer_default_AMIGO.webp?v=20261124101028'},
+  {id:'jdb',name:'JDB',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/JDB/footer_default_JDB.webp?v=20261124101028'},
+  {id:'pragmatic',name:'PRAGMATIC PLAY',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/PPDSO/footer_default_PPDSO.webp?v=20261124101028'},
+  {id:'dstplay',name:'DSTPLAY',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/DSTPLAY/footer_default_DSTPLAY.webp?v=20261124101028'},
+  {id:'habanero',name:'HABANERO',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/HBRDS/footer_default_HBRDS.webp?v=20261124101028'},
+  {id:'hacksaw',name:'HACKSAW',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/HACKSAW/footer_default_HACKSAW.webp?v=20261124101028'},
+  {id:'smartsoft',name:'SMARTSOFT',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/SMARTS/footer_default_SMARTS.webp?v=20261124101028'},
   {id:'funky',name:'FUNKY GAMES',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_FKY.webp?v=20260610030034'},
   {id:'mascot',name:'MASCOT GAMING',logo:'https://resourceshub.cc/images/public/cpwl/companyProvider/JILI77_NPR/SLOT/provider_MASCOT.webp?v=20260610030034'}
 ];
