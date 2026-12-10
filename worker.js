@@ -936,6 +936,8 @@ async function route(req, env) {
         return json({ error: "সঠিক ডিপজিট তথ্য দিন" }, 400);
       }
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
+      if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
       await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference) VALUES(?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref).run();
       return json({ ok: true });
     }
