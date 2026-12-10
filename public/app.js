@@ -558,6 +558,54 @@ function openJiliDemo(gameId) {
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', closeJiliDemoOnEscape);
 }
+function openProviderDemo(gameId) {
+  const game = games.find(item => item.id === gameId && item.game_type === 'provider-demo');
+  if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
+  let target;
+  try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
+  if (target.protocol !== 'https:' || target.hostname !== 'demojoy.com' || !target.pathname.startsWith('/en/games/')) {
+    return toast('শুধু যাচাইকৃত ডেমো পেজ অনুমোদিত');
+  }
+  closeProviderDemo();
+  const overlay = document.createElement('div');
+  overlay.id = 'providerDemoOverlay';
+  overlay.dataset.previousOverflow = document.body.style.overflow;
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;flex-direction:column;';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'height:48px;min-height:48px;background:#101010;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font:600 14px Arial,sans-serif;';
+  const label = document.createElement('span');
+  label.textContent = String(game.name || 'DEMO GAME');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '✕';
+  close.setAttribute('aria-label','Close demo');
+  close.style.cssText = 'border:0;border-radius:8px;background:#292929;color:#fff;font-size:22px;width:38px;height:36px;';
+  close.onclick = closeProviderDemo;
+  bar.append(label,close);
+  const frame = document.createElement('iframe');
+  frame.loading = 'eager';
+  frame.src = target.href;
+  frame.title = String(game.name || 'Provider Demo');
+  frame.allow = 'autoplay; fullscreen; gamepad';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.style.cssText = 'display:block;flex:1;width:100%;height:calc(100% - 48px);border:0;background:#000;';
+  overlay.append(bar,frame);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', closeProviderDemoOnEscape);
+}
+function closeProviderDemoOnEscape(event) {
+  if (event.key === 'Escape') closeProviderDemo();
+}
+function closeProviderDemo() {
+  const overlay = document.getElementById('providerDemoOverlay');
+  if (!overlay) return;
+  document.body.style.overflow = overlay.dataset.previousOverflow || '';
+  overlay.remove();
+  document.removeEventListener('keydown', closeProviderDemoOnEscape);
+}
+
 function closeJiliDemoOnEscape(event) {
   if (event.key === 'Escape') closeJiliDemo();
 }
@@ -575,7 +623,7 @@ function gameCard(g) {
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
   const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
-  const cardClick = type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
+  const cardClick = type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
     'baccarat': ['🃏', 'BACCARAT', 'live-cards'],
