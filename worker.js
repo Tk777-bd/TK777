@@ -1491,6 +1491,29 @@ async function route(req, env) {
         `).bind(id,name,"provider-demo",url,270+n).run();
       }
 
+
+      // Verified Funky Games demo pages.
+      const funkyDemoGames = [
+        ["fg-plinko-supernova","Plinko Supernova","https://demojoy.com/en/games/funkygames/plinko-supernova/"],
+        ["fg-3-combo-mahjong","3 Combo Mahjong","https://demojoy.com/en/games/funkygames/3-combo-mahjong/"],
+        ["fg-777-blazing-4-blitz","777 Blazing 4 Blitz","https://demojoy.com/en/games/funkygames/777-blazing-4-blitz/"],
+        ["fg-777-blazing-3-golden","777 Blazing 3 Golden","https://demojoy.com/en/games/funkygames/777-blazing-3-golden/"],
+        ["fg-clover-coin-combo","Clover Coin Combo","https://demojoy.com/en/games/funkygames/clover-coin-combo/"],
+        ["fg-3-combo-lucky-crackers","3 Combo Lucky Crackers","https://demojoy.com/en/games/funkygames/3-combo-lucky-crackers/"],
+        ["fg-3-combo-mega-bass","3 Combo Mega Bass","https://demojoy.com/en/games/funkygames/3-combo-mega-bass/"],
+        ["fg-golden-sun-aztec","Golden Sun Aztec","https://demojoy.com/en/games/funkygames/golden-sun-aztec/"],
+        ["fg-fortune-tiger-deluxe","Fortune Tiger Deluxe","https://demojoy.com/en/games/funkygames/fortune-tiger-deluxe/"]
+      ];
+      for (let n = 0; n < funkyDemoGames.length; n++) {
+        const [id,name,url] = funkyDemoGames[n];
+        await env.DB.prepare(`
+          INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
+          VALUES(?,?, 'slots','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+            game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
+        `).bind(id,name,"provider-demo",url,300+n).run();
+      }
+
       const rows = await env.DB.prepare(`
         SELECT id,name,category_id,image_url,game_type,
                html_content,active,sort_order
