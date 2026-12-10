@@ -470,9 +470,9 @@ function home() {
     <div class="section">
       <div class="section-head">
         <span>🔥 HOT GAMES</span>
-        <small>${games.filter(g => !isLiveGame(g)).length + displaySlotGames.length} GAMES</small>
+        <small>${homeGamesWithSlots().length} GAMES</small>
       </div>
-      <div class="games">${homeGamesWithSlots().map(g => g.id.startsWith('slot-display-') ? displaySlotCard(g) : gameCard(g)).join('')}</div>
+      <div class="games">${homeGamesWithSlots().map(g => g.__tkSlotProviderName ? gameCard(g, true, g.__tkSlotProviderName) : g.id.startsWith('slot-display-') ? displaySlotCard(g) : gameCard(g)).join('')}</div>
     </div>
 
     <div class="section">
@@ -544,7 +544,7 @@ function openSlotGameOptions(gameId, providerName = '') {
   const trial = document.createElement('button');
   trial.type = 'button';
   trial.textContent = 'Free Trial';
-  trial.style.cssText = 'width:100%;height:42px;border:2px solid #168fe5;border-radius:12px;background:#fff;color:#168fe5;font-size:24px;font-weight:700;';
+  trial.style.cssText = 'width:100%;height:42px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;border:2px solid #168fe5;border-radius:12px;background:#fff;color:#168fe5;font-size:16px;font-weight:700;';
   trial.onclick = () => startSlotFreeTrial(game.id);
   buttons.append(play,trial);
   sheet.append(info,buttons);
@@ -943,12 +943,23 @@ function isLiveGame(g) {
   return type === 'live' || type === 'evolution-demo' || id.startsWith('evo-') || id.startsWith('live-');
 }
 
+function slotProviderGameList(provider) {
+  const providerDemoPrefix = ({'pg-soft':'pg-','pragmatic':'pp-','yellow-bat':'yb-','habanero':'hb-','jdb':'jdb-','hacksaw':'hsw-','funky':'fg-'})[provider.id] || '';
+  return provider.id === 'jili'
+    ? games.filter(g => String(g.game_type || '').toLowerCase() === 'jili-demo')
+    : games.filter(g => (providerDemoPrefix && String(g.game_type || '').toLowerCase() === 'provider-demo' && String(g.id || '').startsWith(providerDemoPrefix)) || g.category_id === 'slot-' + provider.id || String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
+}
+
 function homeGamesWithSlots() {
-  const list = games.filter(g => g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
+  const providerLists = SLOT_GAME_PROVIDERS.map(provider => ({provider, games: slotProviderGameList(provider)}));
+  const providerGameIds = new Set(providerLists.flatMap(item => item.games.map(g => g.id)));
+  const homeProviderCopies = providerLists.flatMap(({provider, games: providerGames}) =>
+    providerGames.slice(0, Math.ceil(providerGames.length / 2)).map(g => ({...g, __tkSlotProviderName: provider.name}))
+  );
+  const list = games.filter(g => !providerGameIds.has(g.id) && g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
   const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
-  const miniGameEndIndex = list.reduce((last, g, i) => g.game_type === 'minigame' ? i : last, superAceIndex);
-  const insertAt = miniGameEndIndex > superAceIndex ? miniGameEndIndex + 1 : (superAceIndex < 0 ? list.length : superAceIndex + 1);
-  list.splice(insertAt, 0, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
+  const insertAt = superAceIndex < 0 ? list.length : superAceIndex + 1;
+  list.splice(insertAt, 0, ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
 
@@ -971,10 +982,7 @@ function slotProviderPage(providerId = 'jili') {
   const provider = SLOT_GAME_PROVIDERS.find(p => p.id === providerId) || SLOT_GAME_PROVIDERS[0];
   isPlayingGame = false;
   stopCrashMonitor();
-  const providerDemoPrefix = ({'pg-soft':'pg-','pragmatic':'pp-','yellow-bat':'yb-','habanero':'hb-','jdb':'jdb-','hacksaw':'hsw-','funky':'fg-'})[provider.id] || '';
-  const list = provider.id === 'jili'
-    ? games.filter(g => String(g.game_type || '').toLowerCase() === 'jili-demo')
-    : games.filter(g => (providerDemoPrefix && String(g.game_type || '').toLowerCase() === 'provider-demo' && String(g.id || '').startsWith(providerDemoPrefix)) || g.category_id === 'slot-' + provider.id || String(g.provider_id || g.provider || g.game_provider || '').toLowerCase() === provider.id);
+  const list = slotProviderGameList(provider);
   shell(`
     <div class="page slot-provider-page">
       <div class="section-head slot-provider-heading">
