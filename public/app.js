@@ -503,6 +503,80 @@ const TK777_GAME_COVER_ART = {
   aviator: 'https://d204vpor8h38p3.cloudfront.net/Game_Image/287x200/Online-Casino-Instant-Game-CRAZY-Aviator.webp?v=1795234292',
   superace: 'https://slotcatalog.com/userfiles/image/games/Jili-Games/24610/Super-Ace-hot_cold.webp'
 };
+function openSlotGameOptions(gameId, providerName = '') {
+  const game = games.find(item => item.id === gameId);
+  if (!game) return toast('গেমটি পাওয়া যায়নি');
+  closeSlotGameOptions();
+  const overlay = document.createElement('div');
+  overlay.id = 'slotGameOptionsOverlay';
+  overlay.dataset.previousOverflow = document.body.style.overflow;
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;font-family:Arial,sans-serif;';
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:82vh;min-height:420px;background:#fff;color:#222;border-radius:26px 26px 0 0;padding:0 22px calc(28px + env(safe-area-inset-bottom));';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label','বন্ধ করুন');
+  close.style.cssText = 'position:absolute;right:24px;top:-48px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#222;font-size:32px;line-height:38px;box-shadow:0 2px 8px #0003;';
+  close.onclick = closeSlotGameOptions;
+  const info = document.createElement('div');
+  info.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:205px;padding-top:0;';
+  const cover = document.createElement('img');
+  cover.src = String(game.image_url || '');
+  cover.alt = String(game.name || 'Game');
+  cover.style.cssText = 'width:min(36vw,228px);height:min(36vw,228px);max-width:228px;max-height:228px;min-width:132px;min-height:132px;object-fit:cover;border-radius:22px;flex:0 0 auto;margin-top:-48px;background:#eee;';
+  cover.onerror = () => { cover.style.visibility = 'hidden'; };
+  const labels = document.createElement('div');
+  labels.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:8px;font-size:17px;font-weight:700;overflow-wrap:anywhere;';
+  const provider = document.createElement('span');
+  provider.textContent = String(providerName || (String(game.game_type || '').toLowerCase() === 'jili-demo' ? 'Jili' : 'Slot'));
+  const title = document.createElement('span');
+  title.textContent = String(game.name || '');
+  labels.append(provider,title);
+  info.append(cover,labels);
+  const buttons = document.createElement('div');
+  buttons.style.cssText = 'display:flex;flex-direction:column;gap:14px;margin-top:22px;';
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.textContent = 'Play Now';
+  play.style.cssText = 'width:100%;height:74px;border:0;border-radius:20px;background:#168fe5;color:#fff;font-size:24px;font-weight:700;';
+  play.onclick = () => { closeSlotGameOptions(); jiliPlayNow(game.id); };
+  const trial = document.createElement('button');
+  trial.type = 'button';
+  trial.textContent = 'Free Trial';
+  trial.style.cssText = 'width:100%;height:74px;border:2px solid #168fe5;border-radius:20px;background:#fff;color:#168fe5;font-size:24px;font-weight:700;';
+  trial.onclick = () => startSlotFreeTrial(game.id);
+  buttons.append(play,trial);
+  sheet.append(info,buttons);
+  overlay.append(sheet,close);
+  overlay.addEventListener('click', event => { if (event.target === overlay) closeSlotGameOptions(); });
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', closeSlotGameOptionsOnEscape);
+}
+function startSlotFreeTrial(gameId) {
+  const game = games.find(item => item.id === gameId);
+  if (!game) return toast('গেমটি পাওয়া যায়নি');
+  const type = String(game.game_type || '').toLowerCase();
+  closeSlotGameOptions();
+  if (type === 'jili-demo') return startJiliFreeTrial(gameId);
+  if (type === 'provider-demo') return openProviderDemo(gameId);
+  const name = String(game.name || '');
+  if (type === 'aviator' || type === 'superace' || type === 'minigame' || /aviator|super\s*ace/i.test(name)) return openGame(gameId);
+  if (type === 'html' && game.html_content) return openGame(gameId);
+  return toast('এই গেমের Free Trial লিংক এখনো যোগ করা হয়নি');
+}
+function closeSlotGameOptionsOnEscape(event) {
+  if (event.key === 'Escape') closeSlotGameOptions();
+}
+function closeSlotGameOptions() {
+  const overlay = document.getElementById('slotGameOptionsOverlay');
+  if (!overlay) return;
+  document.body.style.overflow = overlay.dataset.previousOverflow || '';
+  overlay.remove();
+  document.removeEventListener('keydown', closeSlotGameOptionsOnEscape);
+}
+
 function openJiliDemo(gameId) {
   const game = games.find(item => item.id === gameId && item.game_type === 'jili-demo');
   if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
@@ -720,12 +794,12 @@ function closeJiliDemo() {
   document.removeEventListener('keydown', closeJiliDemoOnEscape);
 }
 
-function gameCard(g) {
+function gameCard(g, slotOptions = false, slotProviderName = '') {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
   const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
-  const cardClick = type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
+  const cardClick = slotOptions ? `openSlotGameOptions('${esc(g.id)}','${esc(slotProviderName)}')` : type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
     'baccarat': ['🃏', 'BACCARAT', 'live-cards'],
@@ -921,7 +995,7 @@ function slotProviderPage(providerId = 'jili') {
         <small>${list.length} GAMES</small>
       </div>
       <div class="games">
-        ${list.map(g => gameCard(g)).join('') || '<p class="muted slot-provider-empty">এই প্রোভাইডারের গেম এখনো যোগ করা হয়নি।</p>'}
+        ${list.map(g => gameCard(g, true, provider.name)).join('') || '<p class="muted slot-provider-empty">এই প্রোভাইডারের গেম এখনো যোগ করা হয়নি।</p>'}
       </div>
     </div>
   `);
