@@ -342,7 +342,7 @@ async function init() {
       bootProgress = Math.min(99, bootProgress + 1);
       updateBootProgress(bootProgress);
     }
-  }, 150);
+  }, 20);
 
   // Load the first home banner together with the essential home data.
   const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
