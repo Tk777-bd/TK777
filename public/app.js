@@ -1752,7 +1752,7 @@ async function confirmDepositRequest(){
   const wrap=document.createElement('div');wrap.className='tk-deposit-submitted';
   wrap.innerHTML='<input type="text" readonly value="'+esc(ref)+'"><button type="button">✎ পরিবর্তন করুন</button>';
   input.replaceWith(wrap);
-  wrap.querySelector('button').onclick=()=>{const edit=document.createElement('input');edit.id='tkDepositTrx';edit.className='tk-payment-trx';edit.maxLength=80;edit.value=ref;wrap.replaceWith(edit);};
+  wrap.querySelector('button').onclick=()=>{const edit=document.createElement('input');edit.id='tkDepositTrx';edit.className='tk-payment-trx';edit.maxLength=80;edit.value=ref;wrap.replaceWith(edit);const note=document.querySelector('.tk-deposit-submitted-note');if(note)note.remove();const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=false;};
   const note=document.createElement('p');note.className='tk-deposit-submitted-note';note.textContent='আপনার TrxID সফলভাবে জমা হয়েছে।';wrap.after(note);
   const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=true;
  }catch(e){toast(e.message||'Request জমা দেওয়া যায়নি');}
