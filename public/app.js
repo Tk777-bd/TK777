@@ -334,17 +334,23 @@ function applySlotDisplaySettings(data) {
 
 async function init() {
   updateBootProgress(8);
-  const essentialTasks = [
+  const [
+    meData,
+    categoriesData,
+    gamesData,
+    homeBannerData,
+    promotionBannerData,
+    supportData,
+    slotDisplayData
+  ] = await Promise.all([
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
-    api('/games').catch(() => null)
-  ];
-  let completedEssentialTasks = 0;
-  const essentialResults = await Promise.all(essentialTasks.map(task => task.finally(() => {
-    completedEssentialTasks += 1;
-    updateBootProgress(8 + completedEssentialTasks / essentialTasks.length * 88);
-  })));
-  const [meData, categoriesData, gamesData] = essentialResults;
+    api('/games').catch(() => null),
+    api('/home-banners').catch(() => null),
+    api('/promotion-banners').catch(() => null),
+    api('/support-settings').catch(() => null),
+    api('/slot-display-images').catch(() => null)
+  ]);
 
   if (token) {
     if (meData?.user) me = meData.user;
@@ -356,6 +362,10 @@ async function init() {
 
   categories = categoriesData?.categories || [];
   games = gamesData?.games || [];
+  homeBanners = homeBannerData?.banners || [];
+  promotionBanners = promotionBannerData?.banners || [];
+  applySupportSettings(supportData);
+  applySlotDisplaySettings(slotDisplayData);
 
   updateBootProgress(100);
   window.setTimeout(() => {
@@ -363,21 +373,6 @@ async function init() {
     if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
   }, 180);
-
-  // Nonessential display/configuration data is fetched after the first page is shown.
-  tk777BackgroundSettingsPromise = Promise.all([
-    api('/home-banners').catch(() => null),
-    api('/promotion-banners').catch(() => null),
-    api('/support-settings').catch(() => null),
-    api('/slot-display-images').catch(() => null)
-  ]).then(([homeBannerData, promotionBannerData, supportData, slotDisplayData]) => {
-    homeBanners = homeBannerData?.banners || [];
-    promotionBanners = promotionBannerData?.banners || [];
-    applySupportSettings(supportData);
-    applySlotDisplaySettings(slotDisplayData);
-  }).catch(error => {
-    console.warn('Background settings could not be loaded', error);
-  });
 }
 
 function renderHomeBanners() {
