@@ -1423,6 +1423,50 @@ async function route(req, env) {
         `).bind(id,name,"provider-demo",url,200+n).run();
       }
 
+
+      // Additional verified Yellow Bat, Habanero and JDB demo pages.
+      const moreProviderDemoGames = [
+        ["yb-dragon-gems-wilds","Dragon Gems Wilds","yellow-bat","https://demojoy.com/en/games/yellowbat/dragon-gems-wilds/"],
+        ["yb-super-tiger","Super Tiger","yellow-bat","https://demojoy.com/en/games/yellowbat/super-tiger/"],
+        ["yb-dragon-gems-500","Dragon Gems 500","yellow-bat","https://demojoy.com/en/games/yellowbat/dragon-gems-500/"],
+        ["yb-calavera-fiesta","Calavera Fiesta","yellow-bat","https://demojoy.com/en/games/yellowbat/calavera-fiesta/"],
+        ["yb-happy-dragon","Happy Dragon","yellow-bat","https://demojoy.com/en/games/yellowbat/happy-dragon/"],
+        ["yb-sugar-crush-1000","Sugar Crush 1000","yellow-bat","https://demojoy.com/en/games/yellowbat/sugar-crush-1000/"],
+        ["yb-sexy-joker-deluxe","Sexy Joker Deluxe","yellow-bat","https://demojoy.com/en/games/yellowbat/sexy-joker-deluxe/"],
+        ["yb-goldliner","Goldliner","yellow-bat","https://demojoy.com/en/games/yellowbat/goldliner/"],
+        ["yb-sugar-chef","Sugar Chef","yellow-bat","https://demojoy.com/en/games/yellowbat/sugar-chef/"],
+        ["yb-tiger-boom","Tiger Boom","yellow-bat","https://demojoy.com/en/games/yellowbat/tiger-boom/"],
+        ["hb-cirque-du-habanero","Cirque Du Habanero","habanero","https://demojoy.com/en/games/habanero/cirque-du-habanero/"],
+        ["hb-king-frog-feast","King Frog Feast","habanero","https://demojoy.com/en/games/habanero/king-frog-feast/"],
+        ["hb-battle-the-beast","Battle The Beast","habanero","https://demojoy.com/en/games/habanero/battle-the-beast/"],
+        ["hb-battleship-strike","Battleship Strike","habanero","https://demojoy.com/en/games/habanero/battleship-strike/"],
+        ["hb-rhythm-nights","Rhythm Nights","habanero","https://demojoy.com/en/games/habanero/rhythm-nights/"],
+        ["hb-galaxy-babies","Galaxy Babies","habanero","https://demojoy.com/en/games/habanero/galaxy-babies/"],
+        ["hb-happy-hatchlings","Happy Hatchlings","habanero","https://demojoy.com/en/games/habanero/happy-hatchlings/"],
+        ["hb-nuwa-deluxe","Nuwa Deluxe","habanero","https://demojoy.com/en/games/habanero/nuwa-deluxe/"],
+        ["hb-steampunk-plinko","Steampunk Plinko","habanero","https://demojoy.com/en/games/habanero/steampunk-plinko/"],
+        ["hb-raiden-shogun","Raiden Shogun","habanero","https://demojoy.com/en/games/habanero/raiden-shogun/"],
+        ["jdb-cyber-bounty-wild-lock","Cyber Bounty WILD LOCK","jdb","https://demojoy.com/en/games/jdb/cyber-bounty-wild-lock/"],
+        ["jdb-cai-shen-fishing-jackpot","Cai Shen Fishing Jackpot","jdb","https://demojoy.com/en/games/jdb/cai-shen-fishing-jackpot/"],
+        ["jdb-running-chicken","Running Chicken","jdb","https://demojoy.com/en/games/jdb/running-chicken/"],
+        ["jdb-treasure-bowl-x-huge","Treasure Bowl X-Huge","jdb","https://demojoy.com/en/games/jdb/treasure-bowl-x-huge/"],
+        ["jdb-voyage-of-blast-raider","Voyage of Blast Raider X-Lock","jdb","https://demojoy.com/en/games/jdb/voyage-of-blast-raider-x-lock/"],
+        ["jdb-golden-markhor","The Golden Markhor","jdb","https://demojoy.com/en/games/jdb/the-golden-markhor/"],
+        ["jdb-voyage-of-daring-queen","Voyage of Daring Queen X-Lock","jdb","https://demojoy.com/en/games/jdb/voyage-of-daring-queen-x-lock/"],
+        ["jdb-voyage-of-cryo-gunner","Voyage of Cryo Gunner X-Lock","jdb","https://demojoy.com/en/games/jdb/voyage-of-cryo-gunner-x-lock/"],
+        ["jdb-bastet","Bastet","jdb","https://demojoy.com/en/games/jdb/bastet/"],
+        ["jdb-cyber-bounty-4096","Cyber Bounty 4096","jdb","https://demojoy.com/en/games/jdb/cyber-bounty-4096/"]
+      ];
+      for (let n = 0; n < moreProviderDemoGames.length; n++) {
+        const [id,name,providerId,url] = moreProviderDemoGames[n];
+        await env.DB.prepare(`
+          INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
+          VALUES(?,?, 'slots','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+            game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
+        `).bind(id,name,"provider-demo",url,230+n).run();
+      }
+
       const rows = await env.DB.prepare(`
         SELECT id,name,category_id,image_url,game_type,
                html_content,active,sort_order
