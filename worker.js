@@ -1378,8 +1378,27 @@ async function route(req, env) {
         ["jili-boxing-king","Boxing King","https://jiligames.com/PlusIntro/77?showGame=true",106],
         ["jili-money-coming","Money Coming","https://jiligames.com/PlusIntro/51?showGame=true",107],
         ["jili-money-coming-2","Money Coming 2","https://jiligames.com/PlusIntro/543?showGame=true",108]
-      ];
-      for (const [id,name,url,order] of jiliDemoGames) {
+        ["jili-chin-shi-huang","Chin Shi Huang","https://jiligames.com/PlusIntro/2?showGame=true",109],
+        ["jili-fortune-tree","Fortune Tree","https://jiligames.com/PlusIntro/6?showGame=true",110],
+        ["jili-hot-chilli","Hot Chilli","https://jiligames.com/PlusIntro/5?showGame=true",111],
+        ["jili-lucky-ball","Lucky Ball","https://jiligames.com/PlusIntro/13?showGame=true",112],
+        ["jili-jungle-king","Jungle King","https://jiligames.com/PlusIntro/16?showGame=true",113],
+        ["jili-fa-fa-fa","Fa Fa Fa","https://jiligames.com/PlusIntro/21?showGame=true",114],
+        ["jili-candy-baby","Candy Baby","https://jiligames.com/PlusIntro/23?showGame=true",115],
+        ["jili-happy-taxi","Happy Taxi","https://jiligames.com/PlusIntro/116?showGame=true",116],
+        ["jili-agent-ace","Agent Ace","https://jiligames.com/PlusIntro/115?showGame=true",117],
+        ["jili-ali-baba","Ali Baba","https://jiligames.com/PlusIntro/110?showGame=true",118],
+        ["jili-book-of-gold","Book of Gold","https://jiligames.com/PlusIntro/87?showGame=true",119],
+        ["jili-golden-queen","Golden Queen","https://jiligames.com/PlusIntro/58?showGame=true",120],
+        ["jili-golden-temple","Golden Temple","https://jiligames.com/PlusIntro/191?showGame=true",121],
+        ["jili-devil-fire","Devil Fire","https://jiligames.com/PlusIntro/193?showGame=true",122],
+        ["jili-gold-rush","Gold Rush","https://jiligames.com/PlusIntro/137?showGame=true",123],
+        ["jili-bonus-hunter","Bonus Hunter","https://jiligames.com/PlusIntro/142?showGame=true",124],
+        ["jili-feng-shen","Fengshen","https://jiligames.com/PlusIntro/38?showGame=true",125],
+        ["jili-lucky-doggy","Lucky Doggy","https://jiligames.com/PlusIntro/374?showGame=true",126],
+        ["jili-bone-fortune","Bone Fortune","https://jiligames.com/PlusIntro/126?showGame=true",127],
+        ["jili-lucky-coming","Lucky Coming","https://jiligames.com/PlusIntro/91?showGame=true",128]
+      ];      for (const [id,name,url,order] of jiliDemoGames) {
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
           VALUES(?,?, 'slots','',?, ?,1,?)
