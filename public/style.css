@@ -2585,3 +2585,14 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-deposit-success h3{margin:0 0 10px;font-size:18px}.tk-deposit-success p{font-size:13px}
 .tk-deposit-success button{margin-top:10px;background:#087b59;color:#fff;border:0;border-radius:5px;padding:9px 32px}
 @media(max-width:390px){.tk-deposit-method-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tk-deposit-method{min-height:76px}.tk-deposit-channel b{font-size:8px}.tk-deposit-amount-grid{gap:4px}.tk-deposit-amount{font-size:9px}}
+
+/* Deposit confirmation and submitted TrxID states from the reference flow */
+.tk-complete-deposit{border-radius:0;text-align:left;padding:22px 20px}
+.tk-complete-deposit h3{font-size:17px;font-weight:500;color:#222}
+.tk-complete-deposit p{font-size:13px;line-height:1.5;color:#222;margin:8px 0 20px}
+.tk-complete-deposit button{display:block;margin:0 auto;background:#fff;color:#1686c4;text-decoration:underline;padding:5px 10px;font-weight:500}
+.tk-deposit-submitted{display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;border:1px solid #198b4b;border-radius:3px;background:#fff;padding:4px 7px;margin:8px 0}
+.tk-deposit-submitted input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;color:#222!important;font-size:13px;padding:5px 2px}
+.tk-deposit-submitted button{white-space:nowrap;border:1px solid #168b4a;border-radius:14px;background:#fff;color:#168b4a;font-size:10px;padding:5px 8px}
+.tk-deposit-submitted-note{color:#168b4a;font-size:11px;margin:5px 0}
+.tk-payment-confirm:disabled{opacity:.45;pointer-events:none}
