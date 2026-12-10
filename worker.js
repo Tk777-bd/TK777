@@ -1443,7 +1443,9 @@ async function route(req, env) {
         ["jili-roma-x-10000","ROMA X 10000","https://jiligames.com/PlusIntro/637?showGame=true",140],
         ["jili-fortune-zombie","FORTUNE ZOMBIE","https://jiligames.com/PlusIntro/531?showGame=true",141],
         ["jili-money-pot-deluxe","Money Pot DELUXE","https://jiligames.com/PlusIntro/541?showGame=true",142],
-        ["jili-fortune-garuda-500","Fortune Garuda 500","https://jiligames.com/PlusIntro/696?showGame=true",143]
+        ["jili-fortune-garuda-500","Fortune Garuda 500","https://jiligames.com/PlusIntro/696?showGame=true",143],
+        ["jili-super-ace","Super Ace","https://jiligames.com/PlusIntro/49?showGame=true",144],
+        ["jili-super-ace-deluxe","Super Ace Deluxe","https://jiligames.com/PlusIntro/403?showGame=true",145]
       ];
       for (const [id,name,url,order] of jiliDemoGames) {
         const imageUrl = jiliDemoArtwork(id);
