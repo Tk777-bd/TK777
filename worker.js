@@ -1388,6 +1388,41 @@ async function route(req, env) {
         `).bind(id,name,"jili-demo",url,order).run();
       }
 
+
+      // Verified standalone demo pages from DemoJoy for PG Soft and Pragmatic Play.
+      // These demos use external virtual credits and do not connect to TK777 wallet or turnover.
+      const providerDemoGames = [
+        ["pg-eureka-legends","Eureka Legends","pg-soft","https://demojoy.com/en/games/pg-soft/eureka-legends/"],
+        ["pg-azteca-legacy","Azteca Legacy","pg-soft","https://demojoy.com/en/games/pg-soft/azteca-legacy/"],
+        ["pg-thunder-reckoning","Thunder Reckoning","pg-soft","https://demojoy.com/en/games/pg-soft/thunder-reckon/"],
+        ["pg-grimms-bounty","Grimms' Bounty: Princess & the Frog","pg-soft","https://demojoy.com/en/games/pg-soft/princess-frog/"],
+        ["pg-lucky-mischief","Lucky Mischief","pg-soft","https://demojoy.com/en/games/pg-soft/lucky-mischief/"],
+        ["pg-touchdown-wins","Touchdown Wins","pg-soft","https://demojoy.com/en/games/pg-soft/touchdown-wins/"],
+        ["pg-farmstead-fortune","Farmstead Fortune","pg-soft","https://demojoy.com/en/games/pg-soft/farmstead-fort/"],
+        ["pg-tornado-rampage","Tornado Rampage","pg-soft","https://demojoy.com/en/games/pg-soft/tornado-rampg/"],
+        ["pg-monkeys-wild-party","Monkeys Wild Party","pg-soft","https://demojoy.com/en/games/pg-soft/monkey-wild-pty/"],
+        ["pg-zombie-blasters","Zombie Blasters","pg-soft","https://demojoy.com/en/games/pg-soft/zombie-blaster/"],
+        ["pp-double-mummys-jewels-1000","Double Mummy's Jewels 1000","pragmatic","https://demojoy.com/en/games/pragmatic-play/double-mummys-jewels-1000/"],
+        ["pp-sugar-megarush","Sugar Megarush","pragmatic","https://demojoy.com/en/games/pragmatic-play/sugar-megarush/"],
+        ["pp-zeus-vs-hades-pop","Zeus vs Hades POP","pragmatic","https://demojoy.com/en/games/pragmatic-play/zeus-vs-hades-pop/"],
+        ["pp-big-bass-christmas-blast-1000","Big Bass Christmas Blast 1000","pragmatic","https://demojoy.com/en/games/pragmatic-play/big-bass-christmas-blast-1000/"],
+        ["pp-jewels-of-ra","Jewels of Ra","pragmatic","https://demojoy.com/en/games/pragmatic-play/jewels-of-ra/"],
+        ["pp-super-golden-spins","Super Golden Spins","pragmatic","https://demojoy.com/en/games/pragmatic-play/super-golden-spins/"],
+        ["pp-chronos-sands-of-eternity","Chronos – Sands of Eternity","pragmatic","https://demojoy.com/en/games/pragmatic-play/chronos-sands-of-eternity/"],
+        ["pp-killer-night","Killer Night","pragmatic","https://demojoy.com/en/games/pragmatic-play/killer-night/"],
+        ["pp-sweet-loot","Sweet Loot","pragmatic","https://demojoy.com/en/games/pragmatic-play/sweet-loot/"],
+        ["pp-rat-royale","Rat Royale","pragmatic","https://demojoy.com/en/games/pragmatic-play/rat-royale/"]
+      ];
+      for (let n = 0; n < providerDemoGames.length; n++) {
+        const [id,name,providerId,url] = providerDemoGames[n];
+        await env.DB.prepare(`
+          INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
+          VALUES(?,?, 'slots','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+            game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
+        `).bind(id,name,"provider-demo",url,200+n).run();
+      }
+
       const rows = await env.DB.prepare(`
         SELECT id,name,category_id,image_url,game_type,
                html_content,active,sort_order
