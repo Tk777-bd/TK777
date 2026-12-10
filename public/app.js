@@ -342,9 +342,9 @@ async function init() {
     if (bootProgress >= 99) return;
     bootProgress = Math.min(99, bootProgress + 1);
     updateBootProgress(bootProgress);
-    bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 8 : 20);
+    bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 40 : 20);
   };
-  bootProgressTimer = window.setTimeout(advanceBootProgress, 8);
+  bootProgressTimer = window.setTimeout(advanceBootProgress, 40);
 
   // Load the first home banner together with the essential home data.
   const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
