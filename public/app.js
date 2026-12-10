@@ -335,20 +335,21 @@ function applySlotDisplaySettings(data) {
 async function init() {
   updateBootProgress(8);
 
-  // Advance the boot indicator as each essential request finishes.
-  let completedBootRequests = 0;
-  const trackBootRequest = promise => promise.then(data => {
-    completedBootRequests += 1;
-    updateBootProgress(8 + completedBootRequests * 18);
-    return data;
-  });
+  // Keep the loading indicator moving while essential API requests are pending.
+  let bootProgress = 8;
+  const bootProgressTimer = window.setInterval(() => {
+    if (bootProgress < 92) {
+      bootProgress = Math.min(92, bootProgress + 1);
+      updateBootProgress(bootProgress);
+    }
+  }, 450);
 
   // Load the first home banner together with the essential home data.
   const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
-    trackBootRequest(token ? api('/me').catch(() => null) : Promise.resolve(null)),
-    trackBootRequest(api('/categories').catch(() => null)),
-    trackBootRequest(api('/games').catch(() => null)),
-    trackBootRequest(api('/home-banners').catch(() => null))
+    token ? api('/me').catch(() => null) : Promise.resolve(null),
+    api('/categories').catch(() => null),
+    api('/games').catch(() => null),
+    api('/home-banners').catch(() => null)
   ]);
 
   if (token) {
@@ -378,6 +379,7 @@ async function init() {
     ]);
   }
 
+  window.clearInterval(bootProgressTimer);
   updateBootProgress(96);
   window.setTimeout(() => {
     const inviteCode = new URLSearchParams(window.location.search).get('ref');
