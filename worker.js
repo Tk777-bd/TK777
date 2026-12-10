@@ -932,7 +932,7 @@ async function route(req, env) {
       const methodName = String(body.method || "");
       const amount = Number(body.amount);
       const ref = String(body.demo_reference || "");
-      if (!["bKash", "Nagad", "Rocket"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !/^[A-Za-z0-9_-]{3,80}$/.test(ref)) {
+      if (!["bKash", "Nagad", "Rocket", "Nagad Send Money", "Nagad VIP Cash Out", "bKash VIP Cash Out", "bKash Send Money", "USDT-TRC20"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !/^[A-Za-z0-9_-]{3,80}$/.test(ref)) {
         return json({ error: "সঠিক ডিপজিট তথ্য দিন" }, 400);
       }
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
