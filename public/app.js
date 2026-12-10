@@ -338,11 +338,14 @@ async function init() {
   // Keep counting upward continuously until all essential startup data is ready.
   let bootProgress = 1;
   let bootProgressTimer;
+  let resolveBootProgress;
+  const bootProgressComplete = new Promise(resolve => { resolveBootProgress = resolve; });
   const advanceBootProgress = () => {
     if (bootProgress >= 100) return;
     bootProgress = Math.min(100, bootProgress + 1);
     updateBootProgress(bootProgress);
     if (bootProgress < 100) bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 60 : 200);
+    else resolveBootProgress();
   };
   bootProgressTimer = window.setTimeout(advanceBootProgress, 60);
 
@@ -381,6 +384,7 @@ async function init() {
     ]);
   }
 
+  await bootProgressComplete;
   window.clearTimeout(bootProgressTimer);
   updateBootProgress(100);
   window.setTimeout(() => {
