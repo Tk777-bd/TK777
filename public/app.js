@@ -509,12 +509,71 @@ function openJiliDemo(gameId) {
   let target;
   try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
   if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com') return toast('শুধু JILI-এর অফিসিয়াল ডেমো লিংক অনুমোদিত');
+  const pathParts = target.pathname.split('/').filter(Boolean);
+  const gameNumber = pathParts[0] === 'PlusIntro' ? pathParts[1] : pathParts[0] === 'plusplayer' && pathParts[1] === 'PlusTrial' ? pathParts[2] : '';
+  if (!/^\d+$/.test(gameNumber)) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
 
-  const match = target.pathname.match(/\/(?:PlusIntro|plusplayer\/PlusTrial)\/(\d+)/i);
-  if (!match) return toast('এই JILI ডেমোটি এমবেড করার উপযোগী লিংক নয়');
-  const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + match[1] + '/en-US';
+  closeJiliDemo();
+  const overlay = document.createElement('div');
+  overlay.id = 'jiliDemoOverlay';
+  overlay.dataset.previousOverflow = document.body.style.overflow;
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;font-family:Arial,sans-serif;';
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:82vh;min-height:420px;background:#fff;color:#222;border-radius:26px 26px 0 0;padding:0 22px calc(28px + env(safe-area-inset-bottom));';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label','বন্ধ করুন');
+  close.style.cssText = 'position:absolute;right:24px;top:-48px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#222;font-size:32px;line-height:38px;box-shadow:0 2px 8px #0003;';
+  close.onclick = closeJiliDemo;
 
-  // Warm up the JILI origin before requesting the game player.
+  const info = document.createElement('div');
+  info.style.cssText = 'display:flex;align-items:center;gap:14px;min-height:205px;padding-top:0;';
+  const cover = document.createElement('img');
+  cover.src = String(game.image_url || '');
+  cover.alt = String(game.name || 'JILI game');
+  cover.style.cssText = 'width:min(36vw,228px);height:min(36vw,228px);max-width:228px;max-height:228px;min-width:132px;min-height:132px;object-fit:cover;border-radius:22px;flex:0 0 auto;margin-top:-48px;background:#eee;';
+  cover.onerror = () => { cover.style.visibility = 'hidden'; };
+  const labels = document.createElement('div');
+  labels.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:8px;font-size:17px;font-weight:700;overflow-wrap:anywhere;';
+  const provider = document.createElement('span');
+  provider.textContent = 'Jili';
+  const title = document.createElement('span');
+  title.textContent = String(game.name || '');
+  labels.append(provider,title);
+  info.append(cover,labels);
+
+  const buttons = document.createElement('div');
+  buttons.style.cssText = 'display:flex;flex-direction:column;gap:14px;margin-top:22px;';
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.textContent = 'Play Now';
+  play.style.cssText = 'width:100%;height:74px;border:0;border-radius:20px;background:#168fe5;color:#fff;font-size:24px;font-weight:700;';
+  play.onclick = () => jiliPlayNow(game.id);
+  const trial = document.createElement('button');
+  trial.type = 'button';
+  trial.textContent = 'Free Trial';
+  trial.style.cssText = 'width:100%;height:74px;border:2px solid #168fe5;border-radius:20px;background:#fff;color:#168fe5;font-size:24px;font-weight:700;';
+  trial.onclick = () => startJiliFreeTrial(game.id);
+  buttons.append(play,trial);
+  sheet.append(info,buttons);
+  overlay.append(sheet,close);
+  overlay.addEventListener('click', event => { if (event.target === overlay) closeJiliDemo(); });
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', closeJiliDemoOnEscape);
+}
+
+function startJiliFreeTrial(gameId) {
+  const game = games.find(item => item.id === gameId && item.game_type === 'jili-demo');
+  if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
+  let target;
+  try { target = new URL(String(game.html_content || '')); } catch { return toast('ডেমো লিংক সঠিক নয়'); }
+  const pathParts = target.pathname.split('/').filter(Boolean);
+  const gameNumber = pathParts[0] === 'PlusIntro' ? pathParts[1] : pathParts[0] === 'plusplayer' && pathParts[1] === 'PlusTrial' ? pathParts[2] : '';
+  if (target.protocol !== 'https:' || target.hostname !== 'jiligames.com' || !/^\d+$/.test(gameNumber)) return toast('JILI ডেমো লিংক সঠিক নয়');
+  const trialUrl = 'https://jiligames.com/plusplayer/PlusTrial/' + gameNumber + '/en-US';
+
   if (!document.querySelector('link[data-jili-preconnect]')) {
     const dns = document.createElement('link');
     dns.rel = 'dns-prefetch';
@@ -558,6 +617,49 @@ function openJiliDemo(gameId) {
   document.body.style.overflow = 'hidden';
   document.addEventListener('keydown', closeJiliDemoOnEscape);
 }
+
+async function jiliPlayNow(gameId) {
+  if (!token) {
+    closeJiliDemo();
+    showAuth();
+    toast('Play Now ব্যবহার করতে Login করুন');
+    return;
+  }
+  let hasSuccessfulDeposit = false;
+  try {
+    const data = await api('/me');
+    if (data?.user) {
+      me = data.user;
+      hasSuccessfulDeposit = !!data.user.has_successful_deposit;
+    }
+  } catch (_) {
+    return toast('তথ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।');
+  }
+  closeJiliDemo();
+  const existing = document.getElementById('gameDepositPopup');
+  if (existing) existing.remove();
+  if (gameDepositPopupTimer) clearTimeout(gameDepositPopupTimer);
+  const popup = document.createElement('div');
+  popup.id = 'gameDepositPopup';
+  popup.className = 'game-deposit-overlay';
+  popup.innerHTML = hasSuccessfulDeposit ? `
+    <div class="game-deposit-modal" role="dialog" aria-modal="true" aria-labelledby="gameDepositTitle">
+      <button class="game-deposit-close" type="button" aria-label="বন্ধ করুন" onclick="closeGameDepositPopup()">×</button>
+      <div class="game-deposit-icon">৳</div>
+      <h3 id="gameDepositTitle">সর্বনিম্ন ডিপোজিট ২০০ টাকা</h3>
+      <p>এই গেম খেলতে সর্ব নিম্ন ২০০ টাকা ডিপোজিট করতে হবে।</p>
+      <button class="game-deposit-button" type="button" onclick="closeGameDepositPopup();page('deposit')">ডিপোজিট</button>
+    </div>` : `
+    <div class="game-deposit-modal" role="dialog" aria-modal="true" aria-labelledby="gameDepositTitle">
+      <button class="game-deposit-close" type="button" aria-label="বন্ধ করুন" onclick="closeGameDepositPopup()">×</button>
+      <div class="game-deposit-icon">＋</div>
+      <h3 id="gameDepositTitle">আগে ডিপোজিট করুন</h3>
+      <p>এই গেমটি খেলতে আগে ডিপোজিট করে অনুমোদন নিতে হবে।</p>
+      <button class="game-deposit-button" type="button" onclick="closeGameDepositPopup();page('deposit')">ডিপোজিট</button>
+    </div>`;
+  document.body.appendChild(popup);
+}
+
 function openProviderDemo(gameId) {
   const game = games.find(item => item.id === gameId && item.game_type === 'provider-demo');
   if (!game) return toast('ডেমো গেমটি পাওয়া যায়নি');
