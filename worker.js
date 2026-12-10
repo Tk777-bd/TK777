@@ -1467,6 +1467,30 @@ async function route(req, env) {
         `).bind(id,name,"provider-demo",url,230+n).run();
       }
 
+
+      // Verified Hacksaw Gaming demo pages.
+      const hacksawDemoGames = [
+        ["hsw-hellmageddon","Hellmageddon","https://demojoy.com/en/games/hacksaw/hellmageddon/"],
+        ["hsw-le-gift-grabber","Le Gift Grabber","https://demojoy.com/en/games/hacksaw/le-gift-grabber/"],
+        ["hsw-croco-clover","Croco Clover","https://demojoy.com/en/games/hacksaw/croco-clover/"],
+        ["hsw-ghost-vision","Ghost Vision","https://demojoy.com/en/games/hacksaw/ghost-vision/"],
+        ["hsw-buried-by-night","Buried by Night","https://demojoy.com/en/games/hacksaw/buried-by-night/"],
+        ["hsw-le-clubber","Le Clubber","https://demojoy.com/en/games/hacksaw/le-clubber/"],
+        ["hsw-epic-sixsixsix","Epic SixSixSix","https://demojoy.com/en/games/hacksaw/epic-sixsixsix/"],
+        ["hsw-coffee-dealer","Coffee Dealer","https://demojoy.com/en/games/hacksaw/coffee-dealer/"],
+        ["hsw-the-jade-path","The Jade Path Hold & Win","https://demojoy.com/en/games/hacksaw/the-jade-path-hold-win/"],
+        ["hsw-wicked-grin","Wicked Grin","https://demojoy.com/en/games/hacksaw/wicked-grin/"]
+      ];
+      for (let n = 0; n < hacksawDemoGames.length; n++) {
+        const [id,name,url] = hacksawDemoGames[n];
+        await env.DB.prepare(`
+          INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
+          VALUES(?,?, 'slots','',?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+            game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
+        `).bind(id,name,"provider-demo",url,270+n).run();
+      }
+
       const rows = await env.DB.prepare(`
         SELECT id,name,category_id,image_url,game_type,
                html_content,active,sort_order
