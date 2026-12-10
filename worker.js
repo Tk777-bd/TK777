@@ -1083,12 +1083,12 @@ async function route(req, env) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
       const body=await req.json(),methodName=String(body.method||""),number=String(body.number||"").replace(/\D/g,"");
       if(!["bKash","Nagad","Rocket"].includes(methodName)||!/^01[3-9]\d{8}$/.test(number))return json({error:"সঠিক ১১ সংখ্যার বাংলাদেশি নম্বর দিন"},400);
-      const duplicateWallet=await env.DB.prepare("SELECT 1 AS found FROM bank_accounts WHERE number=? AND user_id<>? LIMIT 1").bind(number,user.id).first();
-      if(duplicateWallet)return json({error:"এই ওয়ালেট নাম্বার টি অন্য একটি একাউন্ট এ আগে থেকেই যুক্ত আছে"},409);
-      const result=await env.DB.prepare("INSERT INTO bank_accounts(id,user_id,slot,method,number) SELECT ?,?,COALESCE(MAX(slot),0)+1,?,? FROM bank_accounts WHERE user_id=? AND NOT EXISTS (SELECT 1 FROM bank_accounts WHERE number=? AND user_id<>?) HAVING COUNT(*)<5").bind(uid(),user.id,methodName,number,user.id,number,user.id).run();
+      const duplicateWallet=await env.DB.prepare("SELECT 1 AS found FROM bank_accounts WHERE number=? AND method=? LIMIT 1").bind(number,methodName).first();
+      if(duplicateWallet)return json({error:"এই নাম্বারটি এই ওয়ালেটে আগে থেকেই যুক্ত আছে। অন্য ওয়ালেট পদ্ধতি ব্যবহার করুন।"},409);
+      const result=await env.DB.prepare("INSERT INTO bank_accounts(id,user_id,slot,method,number) SELECT ?,?,COALESCE(MAX(slot),0)+1,?,? FROM bank_accounts WHERE user_id=? AND NOT EXISTS (SELECT 1 FROM bank_accounts WHERE number=? AND method=?) HAVING COUNT(*)<5").bind(uid(),user.id,methodName,number,user.id,number,methodName).run();
       if(!result.meta?.changes){
-        const duplicateAfterCheck=await env.DB.prepare("SELECT 1 AS found FROM bank_accounts WHERE number=? AND user_id<>? LIMIT 1").bind(number,user.id).first();
-        if(duplicateAfterCheck)return json({error:"এই ওয়ালেট নাম্বার টি অন্য একটি একাউন্ট এ আগে থেকেই যুক্ত আছে"},409);
+        const duplicateAfterCheck=await env.DB.prepare("SELECT 1 AS found FROM bank_accounts WHERE number=? AND method=? LIMIT 1").bind(number,methodName).first();
+        if(duplicateAfterCheck)return json({error:"এই নাম্বারটি এই ওয়ালেটে আগে থেকেই যুক্ত আছে। অন্য ওয়ালেট পদ্ধতি ব্যবহার করুন।"},409);
         return json({error:"সর্বোচ্চ ৫টি নাম্বার যোগ করা যাবে। নতুন নাম্বার যোগ করতে একটি পুরোনো নাম্বার ডিলিট করুন।"},400);
       }
       const rows=await env.DB.prepare("SELECT method,number,slot,created_at FROM bank_accounts WHERE user_id=? ORDER BY slot ASC").bind(user.id).all();
