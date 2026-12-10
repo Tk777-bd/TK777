@@ -1395,7 +1395,9 @@ async function route(req, env) {
       };
       const jiliDemoArtwork = (gameId) => {
         const slug = gameId === "jili-feng-shen" ? "fengshen" : gameId.replace(/^jili-/, "");
-        return `https://demojoy.com/jili-demo/${slug}.png`;
+        const webpArtwork = new Set(["jili-jackpot-fishing-2"]);
+        const extension = webpArtwork.has(gameId) ? "webp" : "png";
+        return `https://demojoy.com/jili-demo/${slug}.${extension}`;
       };
 
       const jiliDemoGames = [
