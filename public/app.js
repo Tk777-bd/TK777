@@ -470,7 +470,7 @@ function home() {
     <div class="section">
       <div class="section-head">
         <span>🔥 HOT GAMES</span>
-        <small>${games.filter(g => !isLiveGame(g)).length + displaySlotGames.length} GAMES</small>
+        <small>${homeGamesWithSlots().length} GAMES</small>
       </div>
       <div class="games">${homeGamesWithSlots().map(g => g.__tkSlotProviderName ? gameCard(g, true, g.__tkSlotProviderName) : g.id.startsWith('slot-display-') ? displaySlotCard(g) : gameCard(g)).join('')}</div>
     </div>
@@ -957,7 +957,7 @@ function homeGamesWithSlots() {
     providerGames.slice(0, Math.ceil(providerGames.length / 2)).map(g => ({...g, __tkSlotProviderName: provider.name}))
   );
   const list = games.filter(g => !providerGameIds.has(g.id) && g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
-  const superAceIndex = list.findIndex(g => /super\\s*ace/i.test(String(g.name || '')));
+  const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
   const insertAt = superAceIndex < 0 ? list.length : superAceIndex + 1;
   list.splice(insertAt, 0, ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
