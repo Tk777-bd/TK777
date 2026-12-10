@@ -1369,6 +1369,35 @@ async function route(req, env) {
       // Official JILI free-demo pages. These remain standalone demos and are grouped under Slot > JILI.
       await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
       await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
+      // Official game artwork thumbnails linked from each game's DemoJoy detail page.
+      // The game cards already render games.image_url, so no UI redesign is needed.
+      const providerDemoArtwork = (providerId, gamePageUrl) => {
+        const folders = {
+          "pg-soft": "pg-demo",
+          "pragmatic": "pp-demo",
+          "yellow-bat": "yellowbat-demo",
+          "habanero": "habanero-demo",
+          "jdb": "jdb-demo",
+          "hacksaw": "hacksaw-demo",
+          "funky": "funkygames-demo"
+        };
+        const folder = folders[providerId];
+        if (!folder) return "";
+        try {
+          const parts = new URL(gamePageUrl).pathname.split("/").filter(Boolean);
+          const slug = parts[parts.length - 1];
+          if (!slug) return "";
+          const extension = providerId === "pg-soft" ? "png" : "webp";
+          return `https://demojoy.com/${folder}/${slug}.${extension}`;
+        } catch {
+          return "";
+        }
+      };
+      const jiliDemoArtwork = (gameId) => {
+        const slug = gameId === "jili-feng-shen" ? "fengshen" : gameId.replace(/^jili-/, "");
+        return `https://demojoy.com/jili-demo/${slug}.png`;
+      };
+
       const jiliDemoGames = [
         ["jili-fortune-gems","Fortune Gems","https://jiligames.com/PlusIntro/109?showGame=true",101],
         ["jili-fortune-gems-2","Fortune Gems 2","https://jiligames.com/PlusIntro/223?showGame=true",102],
@@ -1400,12 +1429,13 @@ async function route(req, env) {
         ["jili-lucky-coming","Lucky Coming","https://jiligames.com/PlusIntro/91?showGame=true",128]
       ];
       for (const [id,name,url,order] of jiliDemoGames) {
+        const imageUrl = jiliDemoArtwork(id);
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'slots','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+          VALUES(?,?, 'slots',?,?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
-        `).bind(id,name,"jili-demo",url,order).run();
+        `).bind(id,name,imageUrl,"jili-demo",url,order).run();
       }
 
 
@@ -1435,12 +1465,13 @@ async function route(req, env) {
       ];
       for (let n = 0; n < providerDemoGames.length; n++) {
         const [id,name,providerId,url] = providerDemoGames[n];
+        const imageUrl = providerDemoArtwork(providerId,url);
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'slots','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+          VALUES(?,?, 'slots',?,?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
-        `).bind(id,name,"provider-demo",url,200+n).run();
+        `).bind(id,name,imageUrl,"provider-demo",url,200+n).run();
       }
 
 
@@ -1479,12 +1510,13 @@ async function route(req, env) {
       ];
       for (let n = 0; n < moreProviderDemoGames.length; n++) {
         const [id,name,providerId,url] = moreProviderDemoGames[n];
+        const imageUrl = providerDemoArtwork(providerId,url);
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'slots','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+          VALUES(?,?, 'slots',?,?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
-        `).bind(id,name,"provider-demo",url,230+n).run();
+        `).bind(id,name,imageUrl,"provider-demo",url,230+n).run();
       }
 
 
@@ -1503,12 +1535,13 @@ async function route(req, env) {
       ];
       for (let n = 0; n < hacksawDemoGames.length; n++) {
         const [id,name,url] = hacksawDemoGames[n];
+        const imageUrl = providerDemoArtwork("hacksaw",url);
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'slots','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+          VALUES(?,?, 'slots',?,?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
-        `).bind(id,name,"provider-demo",url,270+n).run();
+        `).bind(id,name,imageUrl,"provider-demo",url,270+n).run();
       }
 
 
@@ -1526,12 +1559,13 @@ async function route(req, env) {
       ];
       for (let n = 0; n < funkyDemoGames.length; n++) {
         const [id,name,url] = funkyDemoGames[n];
+        const imageUrl = providerDemoArtwork("funky",url);
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
-          VALUES(?,?, 'slots','',?, ?,1,?)
-          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',
+          VALUES(?,?, 'slots',?,?, ?,1,?)
+          ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
-        `).bind(id,name,"provider-demo",url,300+n).run();
+        `).bind(id,name,imageUrl,"provider-demo",url,300+n).run();
       }
 
       const rows = await env.DB.prepare(`
