@@ -297,7 +297,7 @@ function updateBootProgress(percent) {
   const bar = document.getElementById('tk777BootProgress');
   const label = document.getElementById('tk777BootPercent');
   if (bar) bar.style.width = Math.min(99, value) + '%';
-  if (label) label.textContent = Math.min(99, value) + '%';
+  if (label) label.textContent = value + '%';
 }
 
 let tk777BackgroundSettingsPromise = Promise.resolve();
