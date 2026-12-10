@@ -253,28 +253,29 @@ async function profitLossPage() {
   } catch(e) { toast(e.message); }
 }
 
-function shell(content) {
+function shell(content, options = {}) {
+  const fullScreen = !!options.fullScreen;
   $('#app').innerHTML = `
-    <div class="shell">
-      <header class="top">
+    <div class="shell${fullScreen ? ' tk-shell-fullscreen' : ''}">
+      ${fullScreen ? '' : `<header class="top">
         <div class="brand"><span class="brand-word">TK777</span></div>
         <div class="top-actions">
-          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
+          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\\'register\\')">Register</button></div>'}
           ${me ? '<button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
         </div>
         ${me ? '<div class="avatar-picker" id="avatarPicker" hidden><b>Choose Profile</b><div class="avatar-choices">'+TK777_AVATARS.map((_,i)=>'<button class="avatar-choice '+(i===selectedAvatar()?'selected':'')+'" onclick="chooseAvatar('+i+')">'+avatarImage(i,'')+'</button>').join('')+'</div></div>' : ''}
-      </header>
+      </header>`}
 
       ${content}
 
-      <nav class="bottom">
+      ${fullScreen ? '' : `<nav class="bottom">
         <button onclick="home()"><b>⌂</b>Home</button>
         <button onclick="page('promotion')"><b>🎁</b>Promotion</button>
         <button onclick="page('invite')"><b>♧</b>Invite</button>
         <button onclick="page('reward')"><b>★</b>Reward</button>
         <button onclick="page('member')"><b>♙</b>Member</button>
-      </nav>
-      ${!isPlayingGame ? `<button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
+      </nav>`}
+      ${!fullScreen && !isPlayingGame ? `<button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
     </div>`;
 }
 
@@ -1733,7 +1734,7 @@ function renderDepositMethodStep(){
  const amounts=[100,300,500,1000,2000,3000,5000,10000,15000,20000,30000,50000];
  const am=amounts.map(n=>'<button type="button" class="tk-deposit-amount '+(selectedDepositAmount===n?'selected':'')+'" onclick="selectDepositAmount('+n+')">'+n.toLocaleString('en-US')+'</button>').join('');
  const channelSection=m?'<h3 class="tk-deposit-section-title"><i></i>Payment Channel</h3><div class="tk-deposit-channel-list">'+ch+'</div><h3 class="tk-deposit-section-title"><i></i>Deposit Amounts</h3><div class="tk-deposit-amount-grid">'+am+'</div><input id="tkDepositAmount" class="tk-deposit-custom-input" type="number" inputmode="numeric" min="1" max="1000000" placeholder="100 - 50,000" value="'+(selectedDepositAmount||'')+'" oninput="syncDepositAmount(this.value)"><small class="tk-deposit-limit">Deposit Info: 24/24</small>':'';
- shell('<div class="tk-deposit-page"><div class="tk-deposit-heading"><button onclick="page(\'member\')">‹</button><h2>Deposit</h2><button class="tk-deposit-record" onclick="page(\'depositRecord\')">▤</button></div><h3 class="tk-deposit-section-title"><i></i>Deposit Method</h3><div class="tk-deposit-method-grid">'+cards+'</div>'+guide+channelSection+'<button class="tk-deposit-next '+(m&&selectedDepositChannel&&selectedDepositAmount>0?'ready':'')+'" onclick="openDepositPaymentPage()">Next</button></div>');
+ shell('<div class="tk-deposit-page"><div class="tk-deposit-heading"><button onclick="page(\'member\')">‹</button><h2>Deposit</h2><button class="tk-deposit-record" onclick="page(\'depositRecord\')">▤</button></div><h3 class="tk-deposit-section-title"><i></i>Deposit Method</h3><div class="tk-deposit-method-grid">'+cards+'</div>'+guide+channelSection+'<button class="tk-deposit-next '+(m&&selectedDepositChannel&&selectedDepositAmount>0?'ready':'')+'" onclick="openDepositPaymentPage()">Next</button></div>', {fullScreen:true});
 }
 function chooseDepositMethod(m){
  if(!DEPOSIT_METHODS.some(x=>x.id===m))return;
@@ -1765,7 +1766,7 @@ function renderDepositExternalPage(amount,m,kind,wallet,img){
  const brand=kind==='bkash'?'BKASH Deposit':kind==='nagad'?'NAGAD Deposit':'USDT Deposit';
  const warning=selectedDepositLanguage==='bn'?'আপনি যদি টাকার পরিমাণ পরিবর্তন করেন (BDT '+amount.toLocaleString('en-US')+'), আপনি ক্রেডিট পেতে সক্ষম হবেন না।':'If you change the amount (BDT '+amount.toLocaleString('en-US')+'), you will not be able to receive credit.';
  const notes=selectedDepositLanguage==='bn'?'লেনদেন আইডি সঠিকভাবে পূরণ করতে হবে, অন্যথায় স্কোর ব্যর্থ হবে!!':'Transaction ID must be entered correctly, otherwise the order will fail.';
- shell('<div class="tk-payment-page"><div class="tk-payment-top"><div><b>BDT '+amount.toLocaleString('en-US')+'</b><small>কম বা বেশি ক্যাশআউট করবেন না</small></div><div><strong>PAY SERVICE</strong><button class="tk-payment-lang" onclick="toggleDepositLanguage()">'+(selectedDepositLanguage==='bn'?'EN　বাংলা':'বাংলা　EN')+'</button></div></div><p class="tk-payment-warning">'+warning+'</p><div class="tk-payment-brand">'+(img?'<img src="'+esc(img)+'" alt="'+esc(m.short)+'">':'<b>'+esc(brand)+'</b>')+'<strong>'+esc(brand)+'</strong></div><label>Wallet No<span>*</span></label><p>এই '+esc(m.short)+' নাম্বারে '+(kind==='usdt'?'USDT পাঠান':'শুধুমাত্র ক্যাশআউট গ্রহণ করা হয়')+'</p><div class="tk-payment-wallet"><strong>'+esc(wallet||'Payment address সেট করা হয়নি')+'</strong><button onclick="copyDepositWallet(this)">▤</button></div><label>ক্যাশআউটের TrxID নাম্বারটি লিখুন <em>(প্রয়োজন)</em></label><input id="tkDepositTrx" class="tk-payment-trx" type="text" maxlength="80" placeholder="TrxID অবশ্যই পূরণ করতে হবে!"><button class="tk-payment-confirm" onclick="confirmDepositRequest()">নিশ্চিত</button><div class="tk-payment-notes"><b>সতর্কতা:</b><strong>'+notes+'</strong><p>অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি '+esc(m.short)+' deposit ওয়ালেটে সঠিকভাবে লেনদেন সম্পন্ন করেছেন। ভুল Transaction ID দিলে Deposit Request বাতিল হতে পারে।</p></div></div>');
+ shell('<div class="tk-payment-page"><div class="tk-payment-top"><div><b>BDT '+amount.toLocaleString('en-US')+'</b><small>কম বা বেশি ক্যাশআউট করবেন না</small></div><div><strong>PAY SERVICE</strong><button class="tk-payment-lang" onclick="toggleDepositLanguage()">'+(selectedDepositLanguage==='bn'?'EN　বাংলা':'বাংলা　EN')+'</button></div></div><p class="tk-payment-warning">'+warning+'</p><div class="tk-payment-brand">'+(img?'<img src="'+esc(img)+'" alt="'+esc(m.short)+'">':'<b>'+esc(brand)+'</b>')+'<strong>'+esc(brand)+'</strong></div><label>Wallet No<span>*</span></label><p>এই '+esc(m.short)+' নাম্বারে '+(kind==='usdt'?'USDT পাঠান':'শুধুমাত্র ক্যাশআউট গ্রহণ করা হয়')+'</p><div class="tk-payment-wallet"><strong>'+esc(wallet||'Payment address সেট করা হয়নি')+'</strong><button onclick="copyDepositWallet(this)">▤</button></div><label>ক্যাশআউটের TrxID নাম্বারটি লিখুন <em>(প্রয়োজন)</em></label><input id="tkDepositTrx" class="tk-payment-trx" type="text" maxlength="80" placeholder="TrxID অবশ্যই পূরণ করতে হবে!"><button class="tk-payment-confirm" onclick="confirmDepositRequest()">নিশ্চিত</button><div class="tk-payment-notes"><b>সতর্কতা:</b><strong>'+notes+'</strong><p>অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি '+esc(m.short)+' deposit ওয়ালেটে সঠিকভাবে লেনদেন সম্পন্ন করেছেন। ভুল Transaction ID দিলে Deposit Request বাতিল হতে পারে।</p></div></div</div></div>', {fullScreen:true});
 }
 function toggleDepositLanguage(){selectedDepositLanguage=selectedDepositLanguage==='bn'?'en':'bn';const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod);const kind=m.kind;const wallet=kind==='usdt'?String(supportSettings.usdt_trc20_address||''):String((supportSettings.numbers||{})[kind]||'');const img=kind==='usdt'?'':String((supportSettings.payment_images||{})[kind]||'');renderDepositExternalPage(selectedDepositAmount,m,kind,wallet,img);}
 function copyDepositWallet(btn){
