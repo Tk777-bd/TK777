@@ -293,10 +293,10 @@ function toast(t, type = '') {
 }
 
 function updateBootProgress(percent) {
-  const value = Math.max(0, Math.round(percent));
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
   const bar = document.getElementById('tk777BootProgress');
   const label = document.getElementById('tk777BootPercent');
-  if (bar) bar.style.width = Math.min(99, value) + '%';
+  if (bar) bar.style.width = value + '%';
   if (label) label.textContent = value + '%';
 }
 
@@ -338,9 +338,11 @@ async function init() {
   // Keep counting upward continuously until all essential startup data is ready.
   let bootProgress = 1;
   const bootProgressTimer = window.setInterval(() => {
-    bootProgress += 1;
-    updateBootProgress(bootProgress);
-  }, 450);
+    if (bootProgress < 99) {
+      bootProgress = Math.min(99, bootProgress + 1);
+      updateBootProgress(bootProgress);
+    }
+  }, 150);
 
   // Load the first home banner together with the essential home data.
   const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
