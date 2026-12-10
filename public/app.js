@@ -731,7 +731,7 @@ function homeGamesWithSlots() {
 const SLOT_GAME_PROVIDERS = [
   {id:'jili',name:'JILI',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/JILI/footer_default_JILI.webp?v=20261124101028'},
   {id:'pg-soft',name:'PG SOFT',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/PGSS/footer_default_PGSS.webp?v=20261124101028'},
-  {id:'yellow-bat',name:'YELLOW BAT',logo:''},
+  {id:'yellow-bat',name:'YELLOW BAT',logo:'https://www.yellowbat.com/icons/brand/logo-header.webp'},
   {id:'amigo',name:'AMIGO',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/AMIGO/footer_default_AMIGO.webp?v=20261124101028'},
   {id:'jdb',name:'JDB',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/JDB/footer_default_JDB.webp?v=20261124101028'},
   {id:'pragmatic',name:'PRAGMATIC PLAY',logo:'https://img.capalangresource.com/images/public/cpwl/footer/SLOT/PPDSO/footer_default_PPDSO.webp?v=20261124101028'},
