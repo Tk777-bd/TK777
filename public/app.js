@@ -335,11 +335,11 @@ function applySlotDisplaySettings(data) {
 async function init() {
   updateBootProgress(8);
 
-  // Keep the loading indicator moving while essential API requests are pending.
+  // Keep the loading indicator moving continuously while essential API requests are pending.
   let bootProgress = 8;
   const bootProgressTimer = window.setInterval(() => {
-    if (bootProgress < 92) {
-      bootProgress = Math.min(92, bootProgress + 1);
+    if (bootProgress < 99) {
+      bootProgress = Math.min(99, bootProgress + 1);
       updateBootProgress(bootProgress);
     }
   }, 450);
