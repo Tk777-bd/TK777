@@ -2691,4 +2691,3 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-wallet .tk-wallet-copy.copied{background:linear-gradient(180deg,#239b55,#14753d);border-color:#14753d}
 @media(max-width:390px){.tk-payment-wallet .tk-wallet-copy{min-width:76px;height:36px;padding:0 10px;font-size:12px}.tk-payment-wallet .tk-wallet-copy svg{width:16px;height:16px}}
 
-.tk-deposit-method{min-height:118px;padding:10px 4px 8px;gap:6px;border-radius:8px}.tk-deposit-method img,.tk-deposit-logo{height:48px;min-width:48px;width:58px}.tk-deposit-method strong{font-size:11px;line-height:1.18}.tk-deposit-guide{margin:12px 0 18px;min-height:0}.tk-deposit-guide img{width:100%;max-height:330px;object-fit:contain}.tk-deposit-channel{min-height:76px;padding:7px 5px}.tk-deposit-channel b{font-size:12px}.tk-deposit-amount{padding:7px 2px}.tk-deposit-next{height:68px}
