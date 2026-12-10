@@ -335,11 +335,12 @@ function applySlotDisplaySettings(data) {
 async function init() {
   updateBootProgress(8);
 
-  // Wait only for the data needed to build the first home screen.
-  const [meData, categoriesData, gamesData] = await Promise.all([
+  // Load the first home banner together with the essential home data.
+  const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
-    api('/games').catch(() => null)
+    api('/games').catch(() => null),
+    api('/home-banners').catch(() => null)
   ]);
 
   if (token) {
@@ -352,6 +353,22 @@ async function init() {
 
   categories = categoriesData?.categories || [];
   games = gamesData?.games || [];
+  homeBanners = homeBannerData?.banners || [];
+
+  // Give the first visible banner a chance to finish loading before showing home.
+  const firstBannerUrl = homeBanners[0];
+  if (firstBannerUrl) {
+    await Promise.race([
+      new Promise(resolve => {
+        const image = new Image();
+        image.onload = resolve;
+        image.onerror = resolve;
+        image.src = firstBannerUrl;
+        if (image.complete) resolve();
+      }),
+      new Promise(resolve => window.setTimeout(resolve, 1200))
+    ]);
+  }
 
   updateBootProgress(100);
   window.setTimeout(() => {
@@ -359,24 +376,15 @@ async function init() {
     if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
 
-    // Load secondary content after the home page is already visible.
+    // Load remaining secondary content after the home page is visible.
     Promise.all([
-      api('/home-banners').catch(() => null),
       api('/promotion-banners').catch(() => null),
       api('/support-settings').catch(() => null),
       api('/slot-display-images').catch(() => null)
-    ]).then(([homeBannerData, promotionBannerData, supportData, slotDisplayData]) => {
-      homeBanners = homeBannerData?.banners || [];
+    ]).then(([promotionBannerData, supportData, slotDisplayData]) => {
       promotionBanners = promotionBannerData?.banners || [];
       applySupportSettings(supportData);
       applySlotDisplaySettings(slotDisplayData);
-
-      // Update the home banner in place without resetting the page or scroll.
-      const banner = document.querySelector('#app .hero, #app .home-banner-wrap');
-      if (banner && !isPlayingGame) {
-        banner.outerHTML = renderHomeBanners();
-        setupHomeBanners();
-      }
     });
   }, 80);
 }
