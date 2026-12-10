@@ -1241,7 +1241,7 @@ async function route(req, env) {
 
     if (p === "/api/support-settings" && method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket')"
+        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket','deposit_page_settings')"
       ).all();
       const values = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
       const image = String(values.support_telegram_image_url || "");
@@ -1292,6 +1292,7 @@ async function route(req, env) {
           rocket: parseRefIds(values.withdraw_demo_ids_rocket || values.withdraw_ids_rocket, "DEMO-ROCKET-01")
         },
         deposit_content: parseDepositContent(values.deposit_content),
+        deposit_page_settings: (()=>{try{const x=JSON.parse(String(values.deposit_page_settings||'{}'));return x&&typeof x==='object'?x:null;}catch{return null;}})(),
         withdraw_content: parseWithdrawContent(values.withdraw_content),
         minimum_withdraw_amount: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount)||100)),
         withdrawal_limits: {
@@ -3026,7 +3027,7 @@ async function route(req, env) {
         return json({ error: "Key প্রয়োজন" }, 400);
       }
 
-      const maxSettingLength = ["deposit_content", "withdraw_content"].includes(key) ? 16000 : 1000;
+      const maxSettingLength = ["deposit_content", "withdraw_content"].includes(key) ? 16000 : key === "deposit_page_settings" ? 24000 : 1000;
       if (String(value).length > maxSettingLength) {
         return json({ error: "Setting text limit অতিক্রম করেছে" }, 400);
       }
