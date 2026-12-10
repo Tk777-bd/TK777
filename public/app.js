@@ -338,13 +338,16 @@ async function init() {
   // Keep counting upward continuously until all essential startup data is ready.
   let bootProgress = 1;
   let bootProgressTimer;
+  let resolveBootProgress;
+  const bootProgressComplete = new Promise(resolve => { resolveBootProgress = resolve; });
   const advanceBootProgress = () => {
-    if (bootProgress >= 99) return;
-    bootProgress = Math.min(99, bootProgress + 1);
+    if (bootProgress >= 100) return;
+    bootProgress = Math.min(100, bootProgress + 1);
     updateBootProgress(bootProgress);
-    bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 100 : 180);
+    if (bootProgress < 100) bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 60 : 200);
+    else resolveBootProgress();
   };
-  bootProgressTimer = window.setTimeout(advanceBootProgress, 100);
+  bootProgressTimer = window.setTimeout(advanceBootProgress, 60);
 
   // Load the first home banner together with the essential home data.
   const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
@@ -381,13 +384,14 @@ async function init() {
     ]);
   }
 
-  window.clearInterval(bootProgressTimer);
+  await bootProgressComplete;
+  window.clearTimeout(bootProgressTimer);
+  updateBootProgress(100);
   window.setTimeout(() => {
     const inviteCode = new URLSearchParams(window.location.search).get('ref');
     if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
 
-    updateBootProgress(100);
 
     // Load remaining secondary content after the home page is visible.
     Promise.all([
