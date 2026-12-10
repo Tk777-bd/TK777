@@ -2683,3 +2683,10 @@ body.withdraw-modal-open{overflow:hidden!important}
   min-height:100dvh;
   padding-bottom:30px;
 }
+
+/* Deposit wallet copy control */
+.tk-payment-wallet .tk-wallet-copy{flex:0 0 auto;min-width:86px;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-left:12px;padding:0 13px;border:1px solid #087b61;border-radius:7px;background:linear-gradient(180deg,#0a9b78 0%,#08765f 100%);color:#fff;font-size:13px;font-weight:800;letter-spacing:.2px;box-shadow:0 2px 5px #006b4b30,inset 0 1px #ffffff35;white-space:nowrap}
+.tk-payment-wallet .tk-wallet-copy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk-payment-wallet .tk-wallet-copy:active{transform:translateY(1px);filter:brightness(.94)}
+.tk-payment-wallet .tk-wallet-copy.copied{background:linear-gradient(180deg,#239b55,#14753d);border-color:#14753d}
+@media(max-width:390px){.tk-payment-wallet .tk-wallet-copy{min-width:76px;height:36px;padding:0 10px;font-size:12px}.tk-payment-wallet .tk-wallet-copy svg{width:16px;height:16px}}
