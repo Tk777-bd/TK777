@@ -1693,69 +1693,101 @@ async function depositRecordPage(){
 let selectedDepositMethod='';
 let selectedDepositChannel='';
 let selectedDepositAmount=0;
+let selectedDepositLanguage='bn';
 const DEPOSIT_METHODS=[
-{id:'Nagad Send Money',title:'NAGAD',sub:'SEND MONEY',kind:'nagad'},
-{id:'Nagad VIP Cash Out',title:'NAGAD',sub:'VIP CASH OUT',kind:'nagad'},
-{id:'bKash VIP Cash Out',title:'BKASH',sub:'VIP CASH OUT',kind:'bkash'},
-{id:'bKash Send Money',title:'BKASH',sub:'SEND MONEY',kind:'bkash'},
-{id:'USDT-TRC20',title:'USDT',sub:'TRC20',kind:'usdt'}
+ {id:'Nagad Send Money',title:'NAGAD SEND MONEY',short:'NAGAD',sub:'SEND MONEY',kind:'nagad'},
+ {id:'Nagad VIP Cash Out',title:'NAGAD VIP CASH OUT',short:'NAGAD',sub:'VIP CASH OUT',kind:'nagad'},
+ {id:'bKash VIP Cash Out',title:'BKASH VIP CASH OUT',short:'BKASH',sub:'VIP CASH OUT',kind:'bkash'},
+ {id:'bKash Send Money',title:'BKASH SEND MONEY',short:'BKASH',sub:'SEND MONEY',kind:'bkash'},
+ {id:'USDT-TRC20',title:'USDT-TRC20',short:'USDT',sub:'TRC20',kind:'usdt'}
 ];
-function depositPage(){if(!me)return showAuth();selectedDepositMethod='';selectedDepositChannel='';selectedDepositAmount=0;renderDepositMethodStep();}
+function depositPage(){
+ if(!me)return showAuth();
+ selectedDepositMethod='';selectedDepositChannel='';selectedDepositAmount=0;selectedDepositLanguage='bn';
+ renderDepositMethodStep();
+}
 function depositMethodLogo(m){
  const url=m.kind==='usdt'?'':String((supportSettings.payment_images||{})[m.kind]||'');
- return url?'<img src="'+esc(url)+'" alt="'+esc(m.title)+'">':'<span class="tk-deposit-logo '+m.kind+'">'+(m.kind==='bkash'?'bK':m.kind==='nagad'?'নগদ':'₮')+'</span>';
+ return url?'<img src="'+esc(url)+'" alt="'+esc(m.short)+'">':'<span class="tk-deposit-logo '+m.kind+'">'+(m.kind==='bkash'?'bK':m.kind==='nagad'?'নগদ':'₮')+'</span>';
+}
+function depositChannelsFor(m){
+ if(m.id==='Nagad VIP Cash Out')return ['G CASH OUT - নগদ পেমেন্ট চ্যানেল','SR CASH OUT - নগদ পেমেন্ট চ্যানেল'];
+ if(m.id==='bKash VIP Cash Out')return ['G CASH OUT - বিকাশ পেমেন্ট চ্যানেল'];
+ if(m.id==='bKash Send Money')return ['M SEND MONEY - বিকাশ পেমেন্ট চ্যানেল','A9 SEND MONEY- নগদ পেমেন্ট চ্যানেল','TF SEND MONEY- নগদ পেমেন্ট চ্যানেল'];
+ if(m.id==='Nagad Send Money')return ['M SEND MONEY - নগদ পেমেন্ট চ্যানেল','A9 SEND MONEY- নগদ পেমেন্ট চ্যানেল','TF SEND MONEY- নগদ পেমেন্ট চ্যানেল'];
+ return ['USDT TRC20 - CHANNEL 01'];
+}
+function depositGuideMarkup(m){
+ const guides=supportSettings.payment_guides||{};
+ const src=String(guides[m.id]||guides[m.kind]||'');
+ if(src)return '<div class="tk-deposit-guide"><img src="'+esc(src)+'" alt="'+esc(m.title)+' payment process"></div>';
+ const steps=m.kind==='usdt'?['Wallet খুলুন','TRC20 নির্বাচন করুন','ঠিকানা যাচাই করুন','পরিমাণ পাঠান','Transaction ID নিন','নিচে জমা দিন']:m.id.includes('VIP')?['অ্যাপে লগইন করুন','Cash Out নির্বাচন করুন','প্রদত্ত নম্বর দিন','পরিমাণ লিখুন','PIN দিয়ে নিশ্চিত করুন','TrxID সংগ্রহ করুন']:['অ্যাপে লগইন করুন','Send Money নির্বাচন করুন','প্রদত্ত নম্বর দিন','পরিমাণ লিখুন','PIN দিয়ে নিশ্চিত করুন','TrxID সংগ্রহ করুন'];
+ return '<div class="tk-deposit-guide tk-deposit-guide-fallback"><strong>'+esc(m.title)+' প্রক্রিয়া</strong><div>'+steps.map((x,i)=>'<span><b>'+(i+1)+'</b>'+esc(x)+'</span>').join('')+'</div></div>';
 }
 function renderDepositMethodStep(){
- const cards=DEPOSIT_METHODS.map(m=>'<button type="button" class="tk-deposit-method" onclick="chooseDepositMethod('+JSON.stringify(m.id).replace(/"/g,'&quot;')+')">'+depositMethodLogo(m)+'<strong>'+esc(m.title)+'</strong><small>'+esc(m.sub)+'</small></button>').join('');
- shell('<div class="tk-deposit-page"><div class="tk-deposit-heading"><button onclick="page(\'member\')">‹</button><h2>Deposit</h2><span>▣</span></div><div class="tk-deposit-method-grid">'+cards+'</div><p class="tk-deposit-footnote">পেমেন্ট পদ্ধতি নির্বাচন করুন</p></div>');
-}
-function chooseDepositMethod(m){if(!DEPOSIT_METHODS.some(x=>x.id===m))return;selectedDepositMethod=m;selectedDepositChannel='';selectedDepositAmount=0;renderDepositChannelStep();}
-function renderDepositChannelStep(){
- const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod);if(!m)return renderDepositMethodStep();
- const channels=m.kind==='usdt'?['USDT TRC20 - CHANNEL 01']:m.kind==='nagad'?['NAGAD SEND MONEY - 01','NAGAD SEND MONEY - 02']:['BKASH SEND MONEY - 01','BKASH SEND MONEY - 02'];
- const amounts=[100,300,500,1000,2000,3000,5000,10000,20000,50000];
- const ch=channels.map(n=>'<button type="button" class="tk-deposit-channel '+(selectedDepositChannel===n?'selected':'')+'" onclick="selectDepositChannel('+JSON.stringify(n).replace(/"/g,'&quot;')+')"><span class="tk-channel-mark">'+(m.kind==='bkash'?'bK':m.kind==='nagad'?'ন':'₮')+'</span><span><b>'+esc(n)+'</b><small>Payment Channel</small></span><i>'+(selectedDepositChannel===n?'✓':'○')+'</i></button>').join('');
+ const cards=DEPOSIT_METHODS.map(m=>'<button type="button" class="tk-deposit-method '+(selectedDepositMethod===m.id?'selected':'')+'" onclick="chooseDepositMethod('+JSON.stringify(m.id).replace(/"/g,'&quot;')+')"><i>👍</i>'+depositMethodLogo(m)+'<strong>'+esc(m.title)+'</strong>'+(m.kind==='usdt'?'<small>+1.5%</small>':'')+(selectedDepositMethod===m.id?'<em>✓</em>':'')+'</button>').join('');
+ const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod);
+ const guide=m?depositGuideMarkup(m):'<div class="tk-deposit-guide-placeholder">পেমেন্ট পদ্ধতি নির্বাচন করুন</div>';
+ const channels=m?depositChannelsFor(m):[];
+ const ch=channels.map((n,i)=>'<button type="button" class="tk-deposit-channel '+(selectedDepositChannel===n?'selected':'')+'" onclick="selectDepositChannel('+JSON.stringify(n).replace(/"/g,'&quot;')+')"><i>👍</i><b>'+esc(n)+'</b>'+(selectedDepositChannel===n?'<em>✓</em>':'')+'</button>').join('');
+ const amounts=[100,300,500,1000,2000,3000,5000,10000,15000,20000,30000,50000];
  const am=amounts.map(n=>'<button type="button" class="tk-deposit-amount '+(selectedDepositAmount===n?'selected':'')+'" onclick="selectDepositAmount('+n+')">'+n.toLocaleString('en-US')+'</button>').join('');
- shell('<div class="tk-deposit-page tk-deposit-step"><div class="tk-deposit-heading"><button onclick="renderDepositMethodStep()">‹</button><h2>Deposit</h2><span>▣</span></div><div class="tk-deposit-selected">'+depositMethodLogo(m)+'<b>'+esc(m.title+' '+m.sub)+'</b></div><h4>Payment Channel</h4><div class="tk-deposit-channel-list">'+ch+'</div><h4>Deposit Amounts</h4><div class="tk-deposit-amount-grid">'+am+'</div><input id="tkDepositAmount" class="field" type="number" min="1" max="1000000" placeholder="100 - 50,000" value="'+(selectedDepositAmount||'')+'" oninput="syncDepositAmount(this.value)"><small class="tk-deposit-limit">Deposit Info: 24/24</small><button class="tk-deposit-next" onclick="openDepositPaymentPage()">Next</button></div>');
+ const channelSection=m?'<h3 class="tk-deposit-section-title"><i></i>Payment Channel</h3><div class="tk-deposit-channel-list">'+ch+'</div><h3 class="tk-deposit-section-title"><i></i>Deposit Amounts</h3><div class="tk-deposit-amount-grid">'+am+'</div><input id="tkDepositAmount" class="tk-deposit-custom-input" type="number" inputmode="numeric" min="1" max="1000000" placeholder="100 - 50,000" value="'+(selectedDepositAmount||'')+'" oninput="syncDepositAmount(this.value)"><small class="tk-deposit-limit">Deposit Info: 24/24</small>':'';
+ shell('<div class="tk-deposit-page"><div class="tk-deposit-heading"><button onclick="page(\'member\')">‹</button><h2>Deposit</h2><button class="tk-deposit-record" onclick="page(\'depositRecord\')">▤</button></div><h3 class="tk-deposit-section-title"><i></i>Deposit Method</h3><div class="tk-deposit-method-grid">'+cards+'</div>'+guide+channelSection+'<button class="tk-deposit-next '+(m&&selectedDepositChannel&&selectedDepositAmount>0?'ready':'')+'" onclick="openDepositPaymentPage()">Next</button></div>');
 }
-function selectDepositChannel(n){selectedDepositChannel=n;renderDepositChannelStep();}
-function selectDepositAmount(n){selectedDepositAmount=n;renderDepositChannelStep();}
-function syncDepositAmount(v){selectedDepositAmount=Number(v)||0;document.querySelectorAll('.tk-deposit-amount').forEach(x=>x.classList.toggle('selected',Number(x.textContent.replace(/,/g,''))===selectedDepositAmount));}
+function chooseDepositMethod(m){
+ if(!DEPOSIT_METHODS.some(x=>x.id===m))return;
+ selectedDepositMethod=m;selectedDepositChannel='';selectedDepositAmount=0;renderDepositMethodStep();
+}
+function selectDepositChannel(n){selectedDepositChannel=n;renderDepositMethodStep();}
+function selectDepositAmount(n){selectedDepositAmount=n;renderDepositMethodStep();}
+function syncDepositAmount(v){
+ selectedDepositAmount=Number(v)||0;
+ document.querySelectorAll('.tk-deposit-amount').forEach(x=>x.classList.toggle('selected',Number(x.textContent.replace(/,/g,''))===selectedDepositAmount));
+ const next=document.querySelector('.tk-deposit-next');
+ if(next)next.classList.toggle('ready',!!selectedDepositChannel&&Number.isSafeInteger(selectedDepositAmount)&&selectedDepositAmount>0);
+}
 function openDepositPaymentPage(){
  const amount=Number(document.getElementById('tkDepositAmount')?.value||selectedDepositAmount);
- if(!selectedDepositChannel)return toast('আগে একটি Payment Channel নির্বাচন করুন');
+ if(!selectedDepositMethod)return toast('Deposit Method নির্বাচন করুন');
+ if(!selectedDepositChannel)return toast('Payment Channel নির্বাচন করুন');
  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)return toast('সঠিক Deposit Amount লিখুন');
  selectedDepositAmount=amount;
- const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod), kind=m.kind;
+ const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod),kind=m.kind;
  const wallet=kind==='usdt'?String(supportSettings.usdt_trc20_address||''):String((supportSettings.numbers||{})[kind]||'');
  const img=kind==='usdt'?'':String((supportSettings.payment_images||{})[kind]||'');
- const p=document.createElement('div');p.className='tk-deposit-success-overlay';p.innerHTML='<div class="tk-deposit-success tk-complete-deposit"><h3>Complete Deposit</h3><p>Go to the deposit page and complete the payment to finish the deposit.</p><button type="button">Go to Deposit Page</button></div>';
- p.querySelector('button').onclick=()=>{p.remove();renderDepositExternalPage(amount,m,kind,wallet,img);};document.body.appendChild(p);
+ const p=document.createElement('div');p.className='tk-deposit-success-overlay';
+ p.innerHTML='<div class="tk-deposit-success tk-complete-deposit"><h3>Complete Deposit</h3><p>Go to the deposit page and complete the payment to finish the deposit.</p><button type="button">Go to Deposit Page</button></div>';
+ p.querySelector('button').onclick=()=>{p.remove();renderDepositExternalPage(amount,m,kind,wallet,img);};
+ document.body.appendChild(p);
 }
 function renderDepositExternalPage(amount,m,kind,wallet,img){
- const brand=m.kind==='bkash'?'BKASH Deposit':m.kind==='nagad'?'NAGAD Deposit':'USDT Deposit';
- shell('<div class="tk-payment-page"><div class="tk-payment-top"><b>BDT '+amount.toLocaleString('en-US')+'</b><span>PAY SERVICE</span></div><p class="tk-payment-warning">আপনি '+m.title+' এর মাধ্যমে পেমেন্ট করতে যাচ্ছেন (BDT '+amount.toLocaleString('en-US')+'), আপনি নিচের পেমেন্টটি সম্পন্ন করুন।</p><div class="tk-payment-brand">'+(img?'<img src="'+esc(img)+'" alt="'+esc(m.title)+'">':'<b>'+esc(brand)+'</b>')+'</div><label>Wallet No*</label><p>এই '+esc(m.title)+' নাম্বারে টাকা পাঠান</p><div class="tk-payment-wallet"><strong>'+esc(wallet||'Payment address সেট করা হয়নি')+'</strong><button onclick="copyDepositWallet(this)">▣</button></div><label>কনফার্মেশনের TrxID নাম্বারটি লিখুন (প্রয়োজনীয়)</label><input id="tkDepositTrx" class="tk-payment-trx" type="text" maxlength="80" placeholder="TrxID এখানে লিখুন"><button class="tk-payment-confirm" onclick="confirmDepositRequest()">নিশ্চিত করুন</button><p class="tk-payment-notes">সতর্কতা: সঠিক TrxID প্রদান করুন।</p></div>');
+ const brand=kind==='bkash'?'BKASH Deposit':kind==='nagad'?'NAGAD Deposit':'USDT Deposit';
+ const warning=selectedDepositLanguage==='bn'?'আপনি যদি টাকার পরিমাণ পরিবর্তন করেন (BDT '+amount.toLocaleString('en-US')+'), আপনি ক্রেডিট পেতে সক্ষম হবেন না।':'If you change the amount (BDT '+amount.toLocaleString('en-US')+'), you will not be able to receive credit.';
+ const notes=selectedDepositLanguage==='bn'?'লেনদেন আইডি সঠিকভাবে পূরণ করতে হবে, অন্যথায় স্কোর ব্যর্থ হবে!!':'Transaction ID must be entered correctly, otherwise the order will fail.';
+ shell('<div class="tk-payment-page"><div class="tk-payment-top"><div><b>BDT '+amount.toLocaleString('en-US')+'</b><small>কম বা বেশি ক্যাশআউট করবেন না</small></div><div><strong>PAY SERVICE</strong><button class="tk-payment-lang" onclick="toggleDepositLanguage()">'+(selectedDepositLanguage==='bn'?'EN　বাংলা':'বাংলা　EN')+'</button></div></div><p class="tk-payment-warning">'+warning+'</p><div class="tk-payment-brand">'+(img?'<img src="'+esc(img)+'" alt="'+esc(m.short)+'">':'<b>'+esc(brand)+'</b>')+'<strong>'+esc(brand)+'</strong></div><label>Wallet No<span>*</span></label><p>এই '+esc(m.short)+' নাম্বারে '+(kind==='usdt'?'USDT পাঠান':'শুধুমাত্র ক্যাশআউট গ্রহণ করা হয়')+'</p><div class="tk-payment-wallet"><strong>'+esc(wallet||'Payment address সেট করা হয়নি')+'</strong><button onclick="copyDepositWallet(this)">▤</button></div><label>ক্যাশআউটের TrxID নাম্বারটি লিখুন <em>(প্রয়োজন)</em></label><input id="tkDepositTrx" class="tk-payment-trx" type="text" maxlength="80" placeholder="TrxID অবশ্যই পূরণ করতে হবে!"><button class="tk-payment-confirm" onclick="confirmDepositRequest()">নিশ্চিত</button><div class="tk-payment-notes"><b>সতর্কতা:</b><strong>'+notes+'</strong><p>অনুগ্রহ করে নিশ্চিত হয়ে নিন যে আপনি '+esc(m.short)+' deposit ওয়ালেটে সঠিকভাবে লেনদেন সম্পন্ন করেছেন। ভুল Transaction ID দিলে Deposit Request বাতিল হতে পারে।</p></div></div>');
 }
+function toggleDepositLanguage(){selectedDepositLanguage=selectedDepositLanguage==='bn'?'en':'bn';const m=DEPOSIT_METHODS.find(x=>x.id===selectedDepositMethod);const kind=m.kind;const wallet=kind==='usdt'?String(supportSettings.usdt_trc20_address||''):String((supportSettings.numbers||{})[kind]||'');const img=kind==='usdt'?'':String((supportSettings.payment_images||{})[kind]||'');renderDepositExternalPage(selectedDepositAmount,m,kind,wallet,img);}
 function copyDepositWallet(btn){
- const v=document.querySelector('.tk-payment-wallet strong')?.textContent||'';if(!v||/সেট করা হয়নি/.test(v))return toast('Wallet number সেট করা হয়নি');
- const done=()=>{btn.textContent='✓';toast('কপি হয়েছে');setTimeout(()=>{if(btn.isConnected)btn.textContent='▣';},1500);};
+ const v=document.querySelector('.tk-payment-wallet strong')?.textContent||'';
+ if(!v||/সেট করা হয়নি/.test(v))return toast('Wallet number সেট করা হয়নি');
+ const done=()=>{btn.textContent='✓';toast('কপি হয়েছে');setTimeout(()=>{if(btn.isConnected)btn.textContent='▤';},1500);};
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(done).catch(()=>fallbackCopyDemoNumber(v,done));else fallbackCopyDemoNumber(v,done);
 }
 async function confirmDepositRequest(){
- const input=document.getElementById('tkDepositTrx');
- const ref=String(input?.value||'').trim();
+ const input=document.getElementById('tkDepositTrx'),ref=String(input?.value||'').trim();
  if(!ref)return toast('TrxID লিখুন');
  if(!/^[A-Za-z0-9_-]{3,80}$/.test(ref))return toast('সঠিক TrxID লিখুন');
  if(!window.confirm('This order can only be submitted once, please confirm your Transaction ID: '+ref+' is correct!'))return;
+ const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=true;
  try{
   await api('/demo-deposits',{method:selectedDepositMethod,channel:selectedDepositChannel,amount:selectedDepositAmount,demo_reference:ref});
   const wrap=document.createElement('div');wrap.className='tk-deposit-submitted';
   wrap.innerHTML='<input type="text" readonly value="'+esc(ref)+'"><button type="button">✎ পরিবর্তন করুন</button>';
   input.replaceWith(wrap);
-  wrap.querySelector('button').onclick=()=>{const edit=document.createElement('input');edit.id='tkDepositTrx';edit.className='tk-payment-trx';edit.maxLength=80;edit.value=ref;wrap.replaceWith(edit);const note=document.querySelector('.tk-deposit-submitted-note');if(note)note.remove();const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=false;};
+  wrap.querySelector('button').onclick=()=>{const edit=document.createElement('input');edit.id='tkDepositTrx';edit.className='tk-payment-trx';edit.maxLength=80;edit.value=ref;wrap.replaceWith(edit);const note=document.querySelector('.tk-deposit-submitted-note');if(note)note.remove();if(submit)submit.disabled=false;};
   const note=document.createElement('p');note.className='tk-deposit-submitted-note';note.textContent='আপনার TrxID সফলভাবে জমা হয়েছে।';wrap.after(note);
-  const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=true;
- }catch(e){toast(e.message||'Request জমা দেওয়া যায়নি');}
+ }catch(e){if(submit)submit.disabled=false;toast(e.message||'Request জমা দেওয়া যায়নি');}
 }
 function copyDemoNumber(button){
   const number=document.getElementById('demoDisplayNumber')?.textContent.trim()||'01790365006';
