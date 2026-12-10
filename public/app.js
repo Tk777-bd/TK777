@@ -300,23 +300,51 @@ function updateBootProgress(percent) {
   if (label) label.textContent = value + '%';
 }
 
+let tk777BackgroundSettingsPromise = Promise.resolve();
+
+function applySupportSettings(data) {
+  if (data) supportSettings = data;
+  demoPaymentImages = supportSettings.demo_payment_images || {bkash:'',nagad:'',rocket:''};
+  withdrawButtonImages = supportSettings.withdraw_button_images || {bkash:'',nagad:'',rocket:''};
+  demoMethodNumbers = supportSettings.demo_numbers || demoMethodNumbers;
+  withdrawDemoIds = supportSettings.withdraw_demo_ids || withdrawDemoIds;
+  depositContent = supportSettings.deposit_content || DEFAULT_DEPOSIT_CONTENT;
+  withdrawContent = supportSettings.withdraw_content || DEFAULT_WITHDRAW_CONTENT;
+}
+
+function applySlotDisplaySettings(data) {
+  slotDisplayImages = {...(data?.images || {})};
+  const originalPgLogos = {
+    'slot-display-fortune-rabbit': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg-soft/fortune-rabbit-logo.png',
+    'slot-display-fortune-ox': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg-soft/fortune-ox-logo.png',
+    'slot-display-treasures-of-aztec': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg/treasures-of-aztec-logo.png'
+  };
+  const previousPgArtwork = {
+    'slot-display-fortune-rabbit': 'https://apostas.gazetaesportiva.com/static/wp/imagem-destaque-fortune-rabbit-2.webp',
+    'slot-display-fortune-ox': 'https://es-mx.fortune-ox.online/image/fortune-ox-logo-poster.webp',
+    'slot-display-treasures-of-aztec': 'https://www.casinoplus.com.ph/cp-games/game/pg/treasures-of-aztec/icon.png'
+  };
+  Object.entries(originalPgLogos).forEach(([id, url]) => {
+    if (!slotDisplayImages[id] || slotDisplayImages[id] === previousPgArtwork[id]) slotDisplayImages[id] = url;
+  });
+  slotDisplayHidden = Array.isArray(data?.hiddenIds) ? data.hiddenIds : [];
+  const slotNameOverrides = data?.nameOverrides || {};
+  displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
+}
+
 async function init() {
   updateBootProgress(8);
-  const bootTasks = [
+  const essentialTasks = [
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
-    api('/games').catch(() => null),
-    api('/home-banners').catch(() => null),
-    api('/promotion-banners').catch(() => null),
-    api('/support-settings').catch(() => null),
-    api('/slot-display-images').catch(() => null)
+    api('/games').catch(() => null)
   ];
-  let completedBootTasks = 0;
-  const bootResults = await Promise.all(bootTasks.map(task => task.finally(() => {
-    completedBootTasks += 1;
-    updateBootProgress(8 + completedBootTasks / bootTasks.length * 88);
+  let completedEssentialTasks = 0;
+  const essentialResults = await Promise.all(essentialTasks.map(task => task.finally(() => {
+    completedEssentialTasks += 1;
+    updateBootProgress(8 + completedEssentialTasks / essentialTasks.length * 88);
   })));
-  const [meData, categoriesData, gamesData, homeBannerData, promotionBannerData, supportData, slotDisplayData] = bootResults;
+  const [meData, categoriesData, gamesData] = essentialResults;
 
   if (token) {
     if (meData?.user) me = meData.user;
@@ -328,35 +356,6 @@ async function init() {
 
   categories = categoriesData?.categories || [];
   games = gamesData?.games || [];
-  homeBanners = homeBannerData?.banners || [];
-  promotionBanners = promotionBannerData?.banners || [];
-
-  if (supportData) supportSettings = supportData;
-  demoPaymentImages = supportSettings.demo_payment_images || {bkash:'',nagad:'',rocket:''};
-  withdrawButtonImages = supportSettings.withdraw_button_images || {bkash:'',nagad:'',rocket:''};
-  demoMethodNumbers = supportSettings.demo_numbers || demoMethodNumbers;
-  withdrawDemoIds = supportSettings.withdraw_demo_ids || withdrawDemoIds;
-  depositContent = supportSettings.deposit_content || DEFAULT_DEPOSIT_CONTENT;
-  withdrawContent = supportSettings.withdraw_content || DEFAULT_WITHDRAW_CONTENT;
-
-  slotDisplayImages = {...(slotDisplayData?.images || {})};
-  // Use the original PG Soft title logos unless the admin has supplied a custom URL.
-  const originalPgLogos = {
-    'slot-display-fortune-rabbit': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg-soft/fortune-rabbit-logo.png',
-    'slot-display-fortune-ox': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg-soft/fortune-ox-logo.png',
-    'slot-display-treasures-of-aztec': 'https://res.cloudinary.com/dqwcjnzgz/image/upload/f_auto/spacecas/games/pg-soft/treasures-of-aztec-logo.png'
-  };
-  const previousPgArtwork = {
-    'slot-display-fortune-rabbit': 'https://apostas.gazetaesportiva.com/static/wp/imagem-destaque-fortune-rabbit-2.webp',
-    'slot-display-fortune-ox': 'https://es-mx.fortune-ox.online/image/fortune-ox-logo-poster.webp',
-    'slot-display-treasures-of-aztec': 'https://www.casinoplus.com.ph/cp-games/game/pg/treasures-of-aztec/icon.png'
-  };
-  Object.entries(originalPgLogos).forEach(([id, url]) => {
-    if (!slotDisplayImages[id] || slotDisplayImages[id] === previousPgArtwork[id]) slotDisplayImages[id] = url;
-  });
-  slotDisplayHidden = Array.isArray(slotDisplayData?.hiddenIds) ? slotDisplayData.hiddenIds : [];
-  const slotNameOverrides = slotDisplayData?.nameOverrides || {};
-  displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
 
   updateBootProgress(100);
   window.setTimeout(() => {
@@ -364,8 +363,22 @@ async function init() {
     if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
   }, 180);
-}
 
+  // Nonessential display/configuration data is fetched after the first page is shown.
+  tk777BackgroundSettingsPromise = Promise.all([
+    api('/home-banners').catch(() => null),
+    api('/promotion-banners').catch(() => null),
+    api('/support-settings').catch(() => null),
+    api('/slot-display-images').catch(() => null)
+  ]).then(([homeBannerData, promotionBannerData, supportData, slotDisplayData]) => {
+    homeBanners = homeBannerData?.banners || [];
+    promotionBanners = promotionBannerData?.banners || [];
+    applySupportSettings(supportData);
+    applySlotDisplaySettings(slotDisplayData);
+  }).catch(error => {
+    console.warn('Background settings could not be loaded', error);
+  });
+}
 
 function renderHomeBanners() {
   if (!homeBanners.length) return '<div class="hero"><div class="hero-copy"><span class="hero-tag">WELCOME TO</span><h2>TK777</h2><p>PLAY • EXPLORE • ENJOY</p><small>Free-play arcade experience</small></div><div class="hero-mark">777</div></div>';
@@ -1294,7 +1307,8 @@ async function loadWithdrawBankAccounts(){
  }catch(e){if(hint)hint.textContent=e.message||'নম্বর লোড করা যায়নি';}
 }
 async function withdrawPage(){
- if(!me)return showAuth();selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];withdrawActiveMethod='Nagad';withdrawActiveCard=0;
+ if(!me)return showAuth();
+ await tk777BackgroundSettingsPromise;selectedWithdrawMethod='';selectedWithdrawAccount=null;withdrawBankAccounts=[];withdrawActiveMethod='Nagad';withdrawActiveCard=0;
  shell(`<div class="page member-subpage withdraw-reference-page"><header class="withdraw-reference-header"><button type="button" onclick="page('member')" aria-label="ফিরে যান">‹</button><h2>${esc(withdrawText('pageTitle'))}</h2><button type="button" class="withdraw-history-shortcut" onclick="page('withdrawRecord')" aria-label="উইথড্র হিস্ট্রি">▤</button></header>
  <main class="withdraw-reference-content"><section id="withdrawPasswordGate" class="withdraw-password-setup" hidden><h3>Set Withdrawal Password</h3><div class="withdraw-input-row"><label for="withdrawPasswordSet">Transaction<br>Password</label><input id="withdrawPasswordSet" class="field" type="password" inputmode="numeric" autocomplete="new-password" maxlength="50" placeholder="নিম্ন ৬ টি পাসওয়ার্ড দিন"><button type="button" class="withdraw-eye" onclick="toggleWithdrawPassword('withdrawPasswordSet',this)" aria-label="পাসওয়ার্ড দেখান">${withdrawEyeIcon(false)}</button></div><button id="saveWithdrawPasswordBtn" type="button" class="withdraw-save-password" onclick="saveWithdrawPassword()">Save Password</button><small id="withdrawPasswordMsg" class="muted"></small></section><div id="withdrawMainContent" hidden>
  <div id="withdrawEligibleAccounts" hidden><section class="withdraw-bank-selector"><div id="withdrawMethodTabs" class="withdraw-method-tabs"></div><h3 id="withdrawBoundTitle" class="withdraw-bound-title">Bound accounts</h3><div id="withdrawCardTrack" class="withdraw-card-track" onscroll="handleWithdrawCardScroll()"><div class="withdraw-empty-card">নম্বর লোড হচ্ছে...</div></div><div id="withdrawCardDots" class="withdraw-card-dots"></div><button type="button" class="withdraw-add-account-fab" onclick="openWithdrawAddModal()" aria-label="নতুন নম্বর যোগ করুন">+</button><small id="withdrawAccountHint" class="muted">Bank Account-এ সংরক্ষিত নম্বরগুলো এখানে দেখা যাবে।</small></section>
@@ -1643,6 +1657,7 @@ async function depositRecordPage(){
 
 async function depositPage(){
   if(!me) return showAuth();
+  await tk777BackgroundSettingsPromise;
   const t=depositText;
   shell(`<div class="page member-subpage">
     <div class="member-subpage-heading"><button onclick="page('member')">‹</button><h2>${esc(t('pageTitle'))}</h2></div>
