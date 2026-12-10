@@ -1377,7 +1377,7 @@ async function route(req, env) {
         ["jili-golden-empire-2","Golden Empire 2","https://jiligames.com/PlusIntro/424?showGame=true",105],
         ["jili-boxing-king","Boxing King","https://jiligames.com/PlusIntro/77?showGame=true",106],
         ["jili-money-coming","Money Coming","https://jiligames.com/PlusIntro/51?showGame=true",107],
-        ["jili-money-coming-2","Money Coming 2","https://jiligames.com/PlusIntro/543?showGame=true",108]
+        ["jili-money-coming-2","Money Coming 2","https://jiligames.com/PlusIntro/543?showGame=true",108],
         ["jili-chin-shi-huang","Chin Shi Huang","https://jiligames.com/PlusIntro/2?showGame=true",109],
         ["jili-fortune-tree","Fortune Tree","https://jiligames.com/PlusIntro/6?showGame=true",110],
         ["jili-hot-chilli","Hot Chilli","https://jiligames.com/PlusIntro/5?showGame=true",111],
@@ -1398,7 +1398,8 @@ async function route(req, env) {
         ["jili-lucky-doggy","Lucky Doggy","https://jiligames.com/PlusIntro/374?showGame=true",126],
         ["jili-bone-fortune","Bone Fortune","https://jiligames.com/PlusIntro/126?showGame=true",127],
         ["jili-lucky-coming","Lucky Coming","https://jiligames.com/PlusIntro/91?showGame=true",128]
-      ];      for (const [id,name,url,order] of jiliDemoGames) {
+      ];
+      for (const [id,name,url,order] of jiliDemoGames) {
         await env.DB.prepare(`
           INSERT INTO games(id,name,category_id,image_url,game_type,html_content,active,sort_order)
           VALUES(?,?, 'slots','',?, ?,1,?)
