@@ -342,7 +342,7 @@ async function init() {
     if (bootProgress >= 99) return;
     bootProgress = Math.min(99, bootProgress + 1);
     updateBootProgress(bootProgress);
-    bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 100 : 20);
+    bootProgressTimer = window.setTimeout(advanceBootProgress, bootProgress < 80 ? 100 : 150);
   };
   bootProgressTimer = window.setTimeout(advanceBootProgress, 100);
 
