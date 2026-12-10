@@ -2701,6 +2701,20 @@ async function route(req, env) {
       return json({ ok: true });
     }
 
+    if (p === "/api/admin/game-image" && method === "POST") {
+      if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
+      const { id, image_url } = await req.json();
+      const gameId = String(id || "").trim();
+      const imageUrl = String(image_url || "").trim();
+      if (!gameId || gameId.length > 80) return json({ error: "সঠিক Game ID দিন" }, 400);
+      if (imageUrl.length > 1000 || (imageUrl && !/^https:\/\//i.test(imageUrl))) {
+        return json({ error: "Image URL অবশ্যই HTTPS হতে হবে এবং ১০০০ অক্ষরের মধ্যে রাখতে হবে" }, 400);
+      }
+      const result = await env.DB.prepare("UPDATE games SET image_url=? WHERE id=?").bind(imageUrl, gameId).run();
+      if (!result.meta?.changes) return json({ error: "গেম পাওয়া যায়নি" }, 404);
+      return json({ ok: true });
+    }
+
     if (p === "/api/admin/game-name" && method === "POST") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       const { id, name } = await req.json();
