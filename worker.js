@@ -3025,7 +3025,26 @@ async function route(req, env) {
     return json({ error: "API route পাওয়া যায়নি" }, 404);
   }
 
-  return env.ASSETS.fetch(req);
+  const assetResponse = await env.ASSETS.fetch(req);
+
+  // Cache only versioned core assets; never cache HTML or API responses.
+  // The short TTL keeps repeat visits fast without making future updates stale for long.
+  if (
+    method === "GET" &&
+    assetResponse.ok &&
+    (p === "/app.js" || p === "/style.css") &&
+    url.searchParams.has("v")
+  ) {
+    const headers = new Headers(assetResponse.headers);
+    headers.set("Cache-Control", "public, max-age=300, s-maxage=300");
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers
+    });
+  }
+
+  return assetResponse;
 }
 
 async function loginUser(id, env) {
