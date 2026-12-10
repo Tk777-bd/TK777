@@ -334,22 +334,12 @@ function applySlotDisplaySettings(data) {
 
 async function init() {
   updateBootProgress(8);
-  const [
-    meData,
-    categoriesData,
-    gamesData,
-    homeBannerData,
-    promotionBannerData,
-    supportData,
-    slotDisplayData
-  ] = await Promise.all([
+
+  // Wait only for the data needed to build the first home screen.
+  const [meData, categoriesData, gamesData] = await Promise.all([
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
-    api('/games').catch(() => null),
-    api('/home-banners').catch(() => null),
-    api('/promotion-banners').catch(() => null),
-    api('/support-settings').catch(() => null),
-    api('/slot-display-images').catch(() => null)
+    api('/games').catch(() => null)
   ]);
 
   if (token) {
@@ -362,17 +352,33 @@ async function init() {
 
   categories = categoriesData?.categories || [];
   games = gamesData?.games || [];
-  homeBanners = homeBannerData?.banners || [];
-  promotionBanners = promotionBannerData?.banners || [];
-  applySupportSettings(supportData);
-  applySlotDisplaySettings(slotDisplayData);
 
   updateBootProgress(100);
   window.setTimeout(() => {
     const inviteCode = new URLSearchParams(window.location.search).get('ref');
     if (inviteCode && !me) { showAuth(); authMode('register'); }
     else home();
-  }, 180);
+
+    // Load secondary content after the home page is already visible.
+    Promise.all([
+      api('/home-banners').catch(() => null),
+      api('/promotion-banners').catch(() => null),
+      api('/support-settings').catch(() => null),
+      api('/slot-display-images').catch(() => null)
+    ]).then(([homeBannerData, promotionBannerData, supportData, slotDisplayData]) => {
+      homeBanners = homeBannerData?.banners || [];
+      promotionBanners = promotionBannerData?.banners || [];
+      applySupportSettings(supportData);
+      applySlotDisplaySettings(slotDisplayData);
+
+      // Update the home banner in place without resetting the page or scroll.
+      const banner = document.querySelector('#app .hero, #app .home-banner-wrap');
+      if (banner && !isPlayingGame) {
+        banner.outerHTML = renderHomeBanners();
+        setupHomeBanners();
+      }
+    });
+  }, 80);
 }
 
 function renderHomeBanners() {
