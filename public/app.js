@@ -1319,6 +1319,8 @@ async function saveWithdrawAddedAccount(){
   const errorText=String(error?.message||'');
   if(/আগে থেকেই|যুক্ত আছে|already|duplicate/i.test(errorText)){
    const popup=document.getElementById('withdrawDuplicateWalletPopup');
+   const duplicateNumberTitle=popup?.querySelector('.withdraw-duplicate-dialog h3');
+   if(duplicateNumberTitle)duplicateNumberTitle.textContent=number;
    if(popup)popup.hidden=false;
   }else if(message)message.textContent=errorText||'নম্বর যোগ করা যায়নি';
  }
