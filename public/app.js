@@ -293,10 +293,10 @@ function toast(t, type = '') {
 }
 
 function updateBootProgress(percent) {
-  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  const value = Math.max(0, Math.round(percent));
   const bar = document.getElementById('tk777BootProgress');
   const label = document.getElementById('tk777BootPercent');
-  if (bar) bar.style.width = value + '%';
+  if (bar) bar.style.width = Math.min(99, value) + '%';
   if (label) label.textContent = value + '%';
 }
 
@@ -333,15 +333,13 @@ function applySlotDisplaySettings(data) {
 }
 
 async function init() {
-  updateBootProgress(8);
+  updateBootProgress(1);
 
-  // Keep the loading indicator moving continuously while essential API requests are pending.
-  let bootProgress = 8;
+  // Keep counting upward continuously until all essential startup data is ready.
+  let bootProgress = 1;
   const bootProgressTimer = window.setInterval(() => {
-    if (bootProgress < 99) {
-      bootProgress = Math.min(99, bootProgress + 1);
-      updateBootProgress(bootProgress);
-    }
+    bootProgress += 1;
+    updateBootProgress(bootProgress);
   }, 450);
 
   // Load the first home banner together with the essential home data.
@@ -380,7 +378,6 @@ async function init() {
   }
 
   window.clearInterval(bootProgressTimer);
-  updateBootProgress(96);
   window.setTimeout(() => {
     const inviteCode = new URLSearchParams(window.location.search).get('ref');
     if (inviteCode && !me) { showAuth(); authMode('register'); }
