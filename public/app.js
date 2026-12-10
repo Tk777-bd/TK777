@@ -562,7 +562,7 @@ function startSlotFreeTrial(gameId) {
   if (type === 'jili-demo') return startJiliFreeTrial(gameId);
   if (type === 'provider-demo') return openProviderDemo(gameId);
   const name = String(game.name || '');
-  if (type === 'aviator' || type === 'superace' || type === 'minigame' || /aviator|super\\s*ace/i.test(name)) return openGame(gameId);
+  if (type === 'aviator' || type === 'superace' || type === 'minigame' || /aviator|super\s*ace/i.test(name)) return openGame(gameId);
   if (type === 'html' && game.html_content) return openGame(gameId);
   return toast('এই গেমের Free Trial লিংক এখনো যোগ করা হয়নি');
 }
