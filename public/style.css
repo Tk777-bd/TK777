@@ -2518,3 +2518,15 @@ body.withdraw-modal-open{overflow:hidden!important}
 .slot-provider-games-heading{margin-top:5px}
 .slot-provider-empty{grid-column:1/-1;text-align:center;padding:24px 8px}
 @media(max-width:390px){.slot-provider-item{flex-basis:86px;min-width:86px;min-height:102px}.slot-provider-logo{height:66px}}
+
+
+/* Centered duplicate wallet number alert */
+.withdraw-duplicate-popup[hidden]{display:none!important}
+.withdraw-duplicate-popup{position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.withdraw-duplicate-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:rgba(8,18,30,.68);backdrop-filter:blur(4px)}
+.withdraw-duplicate-dialog{position:relative;z-index:1;width:min(100%,340px);box-sizing:border-box;padding:27px 22px 22px;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:linear-gradient(155deg,#172b3b 0%,#101c2a 100%);color:#fff;text-align:center;box-shadow:0 22px 65px rgba(0,0,0,.42);animation:withdrawRefreshPop .22s ease-out}
+.withdraw-duplicate-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 14px;border:2px solid rgba(255,190,90,.45);border-radius:50%;background:rgba(255,170,60,.13);color:#ffc36b;font-size:31px;font-weight:800;line-height:1}
+.withdraw-duplicate-dialog h3{margin:0 0 10px;color:#ffd28e;font-size:18px;font-weight:800}
+.withdraw-duplicate-dialog p{margin:0 0 22px;color:#f1f5f9;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.withdraw-duplicate-dialog>button{width:100%;height:44px;border:0;border-radius:12px;background:linear-gradient(90deg,#e5a744,#f4c66d);color:#17202a;font-size:15px;font-weight:800;box-shadow:0 5px 16px rgba(229,167,68,.2)}
+.withdraw-duplicate-dialog>button:active{transform:scale(.98)}
