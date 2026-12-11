@@ -2826,3 +2826,15 @@ body.withdraw-modal-open{overflow:hidden!important}
   -webkit-appearance:none;
   appearance:none;
 }
+
+/* Deposit and withdrawal history: white full-screen pages without member shell navigation. */
+.shell.tk-shell-fullscreen:has(.deposit-record-page),
+.shell.tk-shell-fullscreen:has(.withdraw-record-page){background:#fff!important;min-height:100dvh}
+.shell.tk-shell-fullscreen>.deposit-record-page,
+.shell.tk-shell-fullscreen>.withdraw-record-page{background:#fff!important;color:#222!important;min-height:100dvh;box-sizing:border-box;padding-bottom:24px}
+.shell.tk-shell-fullscreen .deposit-record-page .card,
+.shell.tk-shell-fullscreen .withdraw-record-page .card{background:#fff!important;color:#222!important}
+.shell.tk-shell-fullscreen .deposit-record-page .history-row,
+.shell.tk-shell-fullscreen .withdraw-record-page .history-row{color:#222!important;border-bottom-color:#e5e5e5!important}
+.shell.tk-shell-fullscreen .deposit-record-page .history-row small,
+.shell.tk-shell-fullscreen .withdraw-record-page .history-row small{color:#777!important}
