@@ -3,7 +3,7 @@ const api=async(path,body=null,method=null)=>{const r=await fetch('/api'+path,{m
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function frame(content){$('#admin').innerHTML=`<div class="admin-wrap"><header class="top" style="position:static;border-radius:10px"><div class="brand">TK777 <small>ADMIN PANEL</small></div><button onclick="location.href='/'">User Site ↗</button></header>${content}</div>`}
 function login(){frame(`<div class="card" style="max-width:480px;margin:40px auto"><h2>Admin Login</h2><p class="muted">Cloudflare ADMIN_EMAIL এবং ADMIN_PASSWORD secrets-এ সেট করা তথ্য দিয়ে প্রবেশ করুন।</p><form id="login"><input class="field" name="email" placeholder="Admin Email" type="email" required><input class="field" name="password" placeholder="Admin password" type="password" required><input class="field" name="username" placeholder="Admin display name"><button class="primary">Secure Login / Bootstrap</button></form><div id="msg"></div></div>`);$('#login').onsubmit=async e=>{e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));const r=await api('/admin/bootstrap',d);token=r.token;localStorage.setItem('tk777_admin_token',token);admin=r.user;dashboard()}catch(err){$('#msg').textContent=err.message}}}
-async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><button class="support-admin-float-button" onclick="adminOpenSection('supportInbox')"><span>✉</span><small>Customer Service</small></button><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="adminOpenSection('userManagement')">ইউজার ম্যানেজমেন্ট</button><button onclick="adminOpenSection('users')">Users & Free Credits</button><button onclick="adminOpenSection('coinRequests')">Coin Requests</button><button onclick="adminOpenSection('referralSettings')">Referral System</button><button onclick="adminOpenSection('vipSettings')">VIP System</button><button onclick="adminOpenSection('demoDepositRequests')">Deposit Request NEW</button><button onclick="adminOpenSection('pageTextEditor')">Deposit & Withdrawal Page Editor</button><button onclick="adminOpenSection('depositSettingsNew')">ডিপজিট সেটিং নতুন</button><button onclick="adminOpenSection('depositBannerSettings')">Deposit Banner Image URL</button><button onclick="adminOpenSection('withdrawRequests')">Demo Withdrawal Requests</button><button onclick="adminOpenSection('withdrawalSettings')">Withdrawal Settings</button><button onclick="adminOpenSection('cats')">Categories</button><button onclick="adminOpenSection('games')">Games</button><button onclick="adminOpenSection('gameImageLinks')">Game Image Links</button><button onclick="adminOpenSection('gameNameEdit')">গেম নাম এডিট</button><button onclick="adminOpenSection('aviatorControl')">Aviator Control</button><button onclick="adminOpenSection('superAceControl')">Super Ace Control</button><button onclick="adminOpenSection('banners')">Home Banners</button><button onclick="adminOpenSection('promotionSettings')">Promotion</button><button onclick="adminOpenSection('settings')">Settings</button><button onclick="logout()">Logout</button></div><div class="card admin-control-intro"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
+async function dashboard(){try{admin=(await api('/me')).user;if(admin.role!=='admin')throw Error('Admin permission নেই');const d=await api('/admin/overview');frame(`<h2>Dashboard</h2><button class="support-admin-float-button" onclick="adminOpenSection('supportInbox')"><span>✉</span><small>Customer Service</small></button><div class="admin-grid"><div class="stat">Users<b>${d.users}</b></div><div class="stat">Games<b>${d.games}</b></div><div class="stat">Categories<b>${d.categories}</b></div><div class="stat">Rounds<b>${d.rounds}</b></div></div><div class="admin-nav admin-nav-list"><button onclick="adminOpenSection('userManagement')">ইউজার ম্যানেজমেন্ট</button><button onclick="adminOpenSection('users')">Users & Free Credits</button><button onclick="adminOpenSection('coinRequests')">Coin Requests</button><button onclick="adminOpenSection('referralSettings')">Referral System</button><button onclick="adminOpenSection('vipSettings')">VIP System</button><button onclick="adminOpenSection('demoDepositRequests')">Deposit Request NEW</button><button onclick="adminOpenSection('pageTextEditor')">Deposit & Withdrawal Page Editor</button><button onclick="adminOpenSection('depositSettingsNew')">ডিপজিট সেটিং নতুন</button><button onclick="adminOpenSection('depositBannerSettings')">Deposit Banner Image URL</button><button onclick="adminOpenSection('depositMethodImageSettings')">Deposit Method Image URLs</button><button onclick="adminOpenSection('withdrawRequests')">Demo Withdrawal Requests</button><button onclick="adminOpenSection('withdrawalSettings')">Withdrawal Settings</button><button onclick="adminOpenSection('cats')">Categories</button><button onclick="adminOpenSection('games')">Games</button><button onclick="adminOpenSection('gameImageLinks')">Game Image Links</button><button onclick="adminOpenSection('gameNameEdit')">গেম নাম এডিট</button><button onclick="adminOpenSection('aviatorControl')">Aviator Control</button><button onclick="adminOpenSection('superAceControl')">Super Ace Control</button><button onclick="adminOpenSection('banners')">Home Banners</button><button onclick="adminOpenSection('promotionSettings')">Promotion</button><button onclick="adminOpenSection('settings')">Settings</button><button onclick="logout()">Logout</button></div><div class="card admin-control-intro"><h3>Admin Control Center</h3><p>সাইটের ক্যাটাগরি, গেম, ছবি, HTML গেম ফাইল এবং ইউজার অ্যাকাউন্ট এখান থেকে নিয়ন্ত্রণ করুন।</p></div><div id="view"></div>`)}catch(e){login()}}
 async function adminOpenSection(name){
  const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');
  if(nav)nav.hidden=true;if(intro)intro.hidden=true;
@@ -315,6 +315,45 @@ async function saveDepositBannerSettings(){
   await api('/admin/settings',{key:'deposit_page_settings',value:JSON.stringify(cfg)});
   window.depositBannerDraft=cfg;
   msg.textContent=url?'Deposit Banner সংরক্ষণ হয়েছে।':'Deposit Banner সরানো হয়েছে।';
+ }catch(e){msg.textContent=e.message||'সংরক্ষণ করা যায়নি।';}
+}
+
+
+async function depositMethodImageSettings(){
+ const data=await api('/admin/settings');
+ const row=(data.settings||[]).find(x=>x.key==='deposit_page_settings');
+ let cfg={};try{cfg=JSON.parse(String(row?.value||'{}'));}catch{}
+ const methods=Array.isArray(cfg.methods)?cfg.methods:[];
+ if(!methods.length)throw Error('Deposit Method তালিকা পাওয়া যায়নি।');
+ const escAttr=v=>esc(String(v||''));
+ const cards=methods.map((m,i)=>{
+  const url=String(m.logoUrl||'');
+  return '<div class="card" style="margin:10px 0"><b>'+esc(m.title||m.id||('Method '+(i+1)))+'</b><label>Image URL</label><input class="field deposit-method-image-url" data-index="'+i+'" type="url" value="'+escAttr(url)+'" placeholder="https://example.com/logo.png" oninput="previewDepositMethodImage('+i+',this.value)"><div id="depositMethodImagePreviewWrap'+i+'" style="margin-top:8px;'+(url?'':'display:none;')+'"><img id="depositMethodImagePreview'+i+'" src="'+escAttr(url)+'" alt="Payment method logo preview" style="width:76px;height:56px;object-fit:contain;border:1px solid #ddd;border-radius:8px;padding:4px"></div></div>';
+ }).join('');
+ $('#view').innerHTML='<div class="card"><h3>Deposit Method Image URLs</h3><p class="muted">প্রতিটি বিকাশ, নগদ, রকেট ও USDT পেমেন্ট মেথডের লোগো/ছবি আলাদাভাবে Image URL দিয়ে সেট করুন। খালি রাখলে আগের ডিফল্ট লোগো দেখাবে।</p>'+cards+'<button type="button" class="primary" onclick="saveDepositMethodImageSettings()">সব Image URL সংরক্ষণ করুন</button><div id="depositMethodImageMsg" class="muted"></div></div>';
+ window.depositMethodImageDraft=cfg;
+}
+function previewDepositMethodImage(index,value){
+ const url=String(value||'').trim(),wrap=document.getElementById('depositMethodImagePreviewWrap'+index),img=document.getElementById('depositMethodImagePreview'+index);
+ if(!wrap||!img)return;
+ if(url){img.src=url;wrap.style.display='block';}else{img.removeAttribute('src');wrap.style.display='none';}
+}
+async function saveDepositMethodImageSettings(){
+ const msg=$('#depositMethodImageMsg');
+ try{
+  const data=await api('/admin/settings');
+  const row=(data.settings||[]).find(x=>x.key==='deposit_page_settings');
+  let cfg={};try{cfg=JSON.parse(String(row?.value||'{}'));}catch{}
+  if(!Array.isArray(cfg.methods)||!cfg.methods.length)throw Error('Deposit Method তালিকা পাওয়া যায়নি।');
+  document.querySelectorAll('.deposit-method-image-url').forEach(input=>{
+   const i=Number(input.dataset.index),url=String(input.value||'').trim();
+   if(url&&!/^https:\/\//i.test(url))throw Error('প্রতিটি ছবির জন্য সঠিক HTTPS Image URL দিন।');
+   if(!Number.isInteger(i)||!cfg.methods[i])throw Error('পেমেন্ট মেথডের তথ্য পাওয়া যায়নি।');
+   cfg.methods[i].logoUrl=url;
+  });
+  await api('/admin/settings',{key:'deposit_page_settings',value:JSON.stringify(cfg)});
+  window.depositMethodImageDraft=cfg;
+  msg.textContent='সব Deposit Method-এর Image URL সংরক্ষণ হয়েছে।';
  }catch(e){msg.textContent=e.message||'সংরক্ষণ করা যায়নি।';}
 }
 
