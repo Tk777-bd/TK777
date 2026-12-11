@@ -922,6 +922,7 @@ async function route(req, env) {
 
     if (p === "/api/demo-deposits" && method === "GET" && user) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const rows = await env.DB.prepare("SELECT id,method,amount,demo_reference,payment_channel,status,created_at,received_amount,handling_fee,bonus_amount,received_time,promotions,remarks FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
@@ -2763,6 +2764,7 @@ async function route(req, env) {
     if (p === "/api/admin/demo-deposits" && method === "GET") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.demo_reference,d.status,d.created_at,d.received_amount,d.handling_fee,d.bonus_amount,d.received_time,d.promotions,d.remarks,u.username,u.email,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
       return json({ requests: rows.results || [] });
