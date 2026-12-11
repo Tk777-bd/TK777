@@ -2812,3 +2812,17 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-page select{
   font-family:'Hind Siliguri',sans-serif!important;
 }
+
+/* Keep the TrxID field's red rounded border unchanged while typing. */
+.tk-payment-page .tk-payment-trx,
+.tk-payment-page .tk-payment-trx:hover,
+.tk-payment-page .tk-payment-trx:focus,
+.tk-payment-page .tk-payment-trx:focus-visible,
+.tk-payment-page .tk-payment-trx:active{
+  border:2px solid #ef3b3b!important;
+  border-radius:7px!important;
+  outline:none!important;
+  box-shadow:none!important;
+  -webkit-appearance:none;
+  appearance:none;
+}
