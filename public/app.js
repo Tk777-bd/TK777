@@ -1402,7 +1402,7 @@ async function loadWithdrawRequests(){
 }
 async function withdrawRecordPage(){
  if(!me)return showAuth();
- shell('<div class="page member-subpage withdraw-record-page"><div class="member-subpage-heading"><button type="button" onclick="page(\'withdraw\')" aria-label="উইথড্র পেজে ফিরে যান">‹</button><h2>Withdrawal History</h2></div><div id="withdrawRecordList" class="card">'+esc(withdrawText('loadingText'))+'</div></div>');
+ shell('<div class="page member-subpage withdraw-record-page"><div class="member-subpage-heading"><button type="button" onclick="page(\'withdraw\')" aria-label="উইথড্র পেজে ফিরে যান">‹</button><h2>Withdrawal History</h2></div><div id="withdrawRecordList" class="card">'+esc(withdrawText('loadingText'))+'</div></div>',{fullScreen:true});
  const box=document.getElementById('withdrawRecordList');
  try{const d=await api('/withdraw-requests');box.innerHTML=(d.requests||[]).map(x=>'<div class="history-row"><span>'+esc(x.method)+' · '+Number(x.amount)+' '+'টাকা'+'<small>'+esc(x.created_at)+'</small></span><b>'+esc(x.status==='approved'?withdrawText('statusApproved'):x.status==='rejected'?withdrawText('statusRejected'):withdrawText('statusPending'))+'</b></div>').join('')||esc(withdrawText('emptyRecord'));}catch(e){box.textContent=e.message;}
 }
@@ -1678,11 +1678,11 @@ function syncDemoAmountInput(){
 }
 async function depositRecordPage(){
   if(!me) return showAuth();
-  shell(`<div class="page member-subpage">
+  shell(`<div class="page member-subpage deposit-record-page">
     <div class="member-subpage-heading"><button onclick="page('member')">‹</button><h2>Deposit Record</h2></div>
     <div id="memberDepositHistory" class="card">লোড হচ্ছে…</div>
     <button class="secondary" onclick="page('member')">Member Center</button>
-  </div>`);
+  </div>`,{fullScreen:true});
   try {
     const d=await api('/demo-deposits');
     const box=document.getElementById('memberDepositHistory');
