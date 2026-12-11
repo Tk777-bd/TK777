@@ -1758,7 +1758,7 @@ function openDepositPaymentPage(){
  window.tkSelectedDepositWallet=wallet;window.tkSelectedDepositTransferType=transferType||'sendMoney';
  const p=document.createElement('div');p.className='tk-deposit-success-overlay';
  p.innerHTML='<div class="tk-deposit-success tk-complete-deposit"><h3>Complete Deposit</h3><p>Go to the deposit page and complete the payment to finish the deposit.</p><button type="button">Go to Deposit Page</button></div>';
- p.querySelector('button').onclick=()=>{p.remove();renderDepositExternalPage(amount,m,kind,wallet,img);};
+ p.querySelector('button').onclick=()=>{p.remove();const loading=document.createElement('div');loading.className='tk-deposit-page-loading';loading.innerHTML='<div style="background:#fff;border-radius:12px;padding:22px 28px;min-width:130px;text-align:center;box-shadow:0 4px 20px #0002"><div style="width:30px;height:30px;border:3px solid #ddd;border-top-color:#08745a;border-radius:50%;margin:0 auto 10px;animation:tkDepositSpin .7s linear infinite"></div><b style="font-size:14px;color:#333">Loading...</b></div>';loading.style.cssText='position:fixed;inset:0;z-index:99999;background:#ffffffeb;display:flex;align-items:center;justify-content:center';if(!document.getElementById('tk-deposit-spin-style')){const style=document.createElement('style');style.id='tk-deposit-spin-style';style.textContent='@keyframes tkDepositSpin{to{transform:rotate(360deg)}}';document.head.appendChild(style);}document.body.appendChild(loading);setTimeout(()=>{loading.remove();renderDepositExternalPage(amount,m,kind,wallet,img);},1000);};
  document.body.appendChild(p);
 }
 function renderDepositExternalPage(amount,m,kind,wallet,img){
