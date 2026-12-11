@@ -2701,7 +2701,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-deposit-admin-banner img{width:100%;height:auto;display:block;object-fit:contain;}
 
 
-/* Deposit method buttons: match the compact, equal-sized cards in the supplied screenshot. */
+/* Deposit method buttons: four equal, shorter cards. */
 .tk-deposit-method-grid{
   grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:stretch;
@@ -2710,58 +2710,58 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-deposit-method{
   box-sizing:border-box;
   width:100%;
-  height:100px;
-  min-height:100px;
-  padding:9px 3px 8px;
-  gap:6px;
+  height:78px;
+  min-height:78px;
+  padding:6px 3px;
+  gap:4px;
   border:2px solid #e5e5e5;
   border-radius:8px;
-  justify-content:flex-start;
+  justify-content:center;
 }
 .tk-deposit-method img,
 .tk-deposit-method .tk-deposit-logo{
   width:auto;
-  height:32px;
-  min-width:32px;
+  height:26px;
+  min-width:26px;
   max-width:90%;
-  flex:0 0 32px;
+  flex:0 0 26px;
   object-fit:contain;
 }
 .tk-deposit-method .tk-deposit-logo{
-  width:32px;
-  min-width:32px;
-  border-radius:8px;
-  font-size:15px;
+  width:26px;
+  min-width:26px;
+  border-radius:7px;
+  font-size:13px;
 }
 .tk-deposit-method .tk-deposit-logo.usdt{border-radius:50%}
 .tk-deposit-method strong{
   display:block;
   width:100%;
   font-size:10px;
-  line-height:1.15;
+  line-height:1.1;
   text-align:center;
   overflow-wrap:anywhere;
 }
-.tk-deposit-method small{font-size:10px;line-height:1}
+.tk-deposit-method small{font-size:9px;line-height:1}
 .tk-deposit-method>i{
-  top:3px;
+  top:2px;
   left:2px;
-  font-size:10px;
+  font-size:9px;
   padding:1px 2px;
 }
 .tk-deposit-method>em{
   right:0;
   bottom:0;
-  padding:2px 5px;
-  font-size:11px;
+  padding:1px 4px;
+  font-size:10px;
   border-radius:6px 0 5px 0;
 }
 .tk-deposit-method.selected{border:2px solid #d92c35!important}
 @media(max-width:390px){
   .tk-deposit-method-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  .tk-deposit-method{height:100px;min-height:100px;padding:9px 2px 7px;gap:6px}
+  .tk-deposit-method{height:78px;min-height:78px;padding:6px 2px;gap:4px}
   .tk-deposit-method img,
-  .tk-deposit-method .tk-deposit-logo{height:30px;min-width:30px;flex-basis:30px}
-  .tk-deposit-method .tk-deposit-logo{width:30px;font-size:14px}
+  .tk-deposit-method .tk-deposit-logo{height:24px;min-width:24px;flex-basis:24px}
+  .tk-deposit-method .tk-deposit-logo{width:24px;font-size:12px}
   .tk-deposit-method strong{font-size:9px}
 }
