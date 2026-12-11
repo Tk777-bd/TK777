@@ -2652,7 +2652,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-brand.tk-payment-brand-nagad{background:#f15a24}
 .tk-payment-brand.tk-payment-brand-rocket{background:#8c3494}
 .tk-payment-brand.tk-payment-brand-usdt{background:#26a17b}
-.tk-payment-brand img{width:58px;height:58px;min-width:58px;max-width:58px;max-height:58px;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#fff;border:2px solid #08745a;border-radius:50%;padding:0;box-sizing:border-box;flex:0 0 58px;overflow:hidden}
+.tk-payment-brand img{width:58px;height:58px;min-width:58px;max-width:58px;max-height:58px;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#fff;border:2px solid #08745a;border-radius:50%;padding:3px;box-sizing:border-box;flex:0 0 58px;overflow:hidden}
 .tk-payment-brand strong{font-size:20px}
 .tk-payment-page label{display:block;font-size:18px;font-weight:900;margin:12px 0 5px}
 .tk-payment-page label span,.tk-payment-page label em{color:#e34a40;font-style:normal}
