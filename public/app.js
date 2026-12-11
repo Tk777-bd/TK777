@@ -1733,7 +1733,9 @@ function renderDepositMethodStep(){
  shell('<div class="tk-deposit-page"><div class="tk-deposit-heading"><button onclick="page(\'member\')">‹</button><h2>'+esc(depositPageSettings.pageTitle||'Deposit')+'</h2><button class="tk-deposit-record" onclick="page(\'depositRecord\')">▤</button></div><h3 class="tk-deposit-section-title"><i></i>'+esc(depositPageSettings.methodTitle||'Deposit Method')+'</h3><div class="tk-deposit-method-grid">'+cards+'</div>'+guide+channelSection+'<button class="tk-deposit-next '+(m&&selectedDepositChannel&&selectedDepositAmount>0?'ready':'')+'" onclick="openDepositPaymentPage()">'+esc(depositPageSettings.nextLabel||'Next')+'</button></div>', {fullScreen:true});
 }
 function chooseDepositMethod(m){
- if(!depositMethods().some(x=>x.id===m))return;
+ const target=depositMethods().find(x=>x.id===m);
+ if(!target)return;
+ if(target.kind==='usdt'||String(target.id).toUpperCase().includes('TRC')){toast('এটি পেমেন্ট বন্ধ আছে');return;}
  selectedDepositMethod=m;localStorage.setItem('tk777_deposit_method',m);selectedDepositChannel=depositChannelsFor(depositMethods().find(x=>x.id===m))[0]||'';selectedDepositAmount=0;renderDepositMethodStep();
 }
 function selectDepositChannel(n){selectedDepositChannel=n;renderDepositMethodStep();}
