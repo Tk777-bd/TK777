@@ -1721,6 +1721,8 @@ function renderDepositMethodStep(){
  const methods=depositMethods();
  const cards=methods.map(m=>'<button type="button" class="tk-deposit-method '+(selectedDepositMethod===m.id?'selected':'')+'" onclick="chooseDepositMethod('+JSON.stringify(m.id).replace(/"/g,'&quot;')+')"><i>👍</i>'+depositMethodLogo(m)+'<strong>'+esc(m.title)+'</strong>'+(m.kind==='usdt'?'<small>+1.5%</small>':'')+(selectedDepositMethod===m.id?'<em>✓</em>':'')+'</button>').join('');
  const m=methods.find(x=>x.id===selectedDepositMethod);
+ const availableChannels=m?depositChannelsFor(m):[];
+ if(m&&(!availableChannels.includes(selectedDepositChannel)))selectedDepositChannel=availableChannels[0]||'';
  const bannerUrl=String(depositPageSettings.bannerImageUrl||'').trim();
  const guide=bannerUrl?'<div class="tk-deposit-guide tk-deposit-admin-banner"><img src="'+esc(bannerUrl)+'" alt="Deposit payment process banner"></div>':(m?depositGuideMarkup(m):'<div class="tk-deposit-guide-placeholder">পেমেন্ট পদ্ধতি নির্বাচন করুন</div>');
  const channels=m?depositChannelsFor(m):[];
@@ -1732,7 +1734,7 @@ function renderDepositMethodStep(){
 }
 function chooseDepositMethod(m){
  if(!depositMethods().some(x=>x.id===m))return;
- selectedDepositMethod=m;localStorage.setItem('tk777_deposit_method',m);selectedDepositChannel='';selectedDepositAmount=0;renderDepositMethodStep();
+ selectedDepositMethod=m;localStorage.setItem('tk777_deposit_method',m);selectedDepositChannel=depositChannelsFor(depositMethods().find(x=>x.id===m))[0]||'';selectedDepositAmount=0;renderDepositMethodStep();
 }
 function selectDepositChannel(n){selectedDepositChannel=n;renderDepositMethodStep();}
 function selectDepositAmount(n){selectedDepositAmount=n;renderDepositMethodStep();}
