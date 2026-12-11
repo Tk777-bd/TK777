@@ -2667,6 +2667,34 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-notes b{display:block;font-size:17px;margin-bottom:4px}
 .tk-payment-notes strong{display:block;color:#d54a43}
 .tk-payment-notes p{color:#888;font-size:13px}
+
+/* Compact payment page sizing to match the supplied reference */
+.tk-payment-top{height:80px;padding:6px 22px}
+.tk-payment-top b{font-size:17px}
+.tk-payment-top small{font-size:14px;max-width:220px}
+.tk-payment-top strong{font-size:15px}
+.tk-payment-warning{font-size:14px;line-height:1.5;margin:16px 0}
+.tk-payment-brand{min-height:64px;padding:6px 9px;gap:9px;margin:10px 0}
+.tk-payment-brand img{width:46px;height:46px;min-width:46px;max-width:46px;max-height:46px;flex-basis:46px}
+.tk-payment-brand strong{font-size:16px}
+.tk-payment-page label{font-size:15px;margin:10px 0 4px}
+.tk-payment-page p{font-size:14px;line-height:1.45;margin:6px 0}
+.tk-payment-wallet{padding:10px 12px;margin:6px 0 14px;min-height:42px}
+.tk-payment-wallet strong{font-size:15px}
+.tk-payment-wallet .tk-wallet-copy{min-width:76px;height:36px;font-size:12px}
+.tk-payment-trx{height:52px;padding:0 11px;font-size:15px}
+.tk-payment-confirm{min-width:125px;margin:12px auto 16px;padding:9px 25px;font-size:15px;border-radius:10px}
+.tk-payment-notes{font-size:12px!important;line-height:1.45}
+.tk-payment-notes b{font-size:15px;margin-bottom:3px}
+.tk-payment-notes p{font-size:11px}
+@media(max-width:390px){
+ .tk-payment-page{padding-left:18px;padding-right:18px}
+ .tk-payment-top{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
+ .tk-payment-warning{font-size:13px}
+ .tk-payment-brand strong{font-size:15px}
+ .tk-payment-page label{font-size:14px}
+ .tk-payment-page p{font-size:13px}
+}
 @media(max-width:390px){.tk-deposit-page{padding-left:12px;padding-right:12px}.tk-deposit-heading{margin-left:-12px;margin-right:-12px}.tk-deposit-method-grid{gap:5px}.tk-deposit-method{min-height:154px;padding:12px 3px 8px}.tk-deposit-method img,.tk-deposit-logo{height:48px;min-width:48px;width:48px}.tk-deposit-method strong{font-size:10px}.tk-deposit-channel{min-height:88px}.tk-deposit-channel b{font-size:11px}.tk-payment-page{padding-left:28px;padding-right:28px}.tk-payment-top{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px}.tk-payment-warning{font-size:15px}.tk-payment-brand strong{font-size:17px}.tk-payment-page label{font-size:16px}.tk-payment-page p{font-size:14px}}
 
 
