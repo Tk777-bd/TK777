@@ -2691,3 +2691,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-wallet .tk-wallet-copy.copied{background:linear-gradient(180deg,#239b55,#14753d);border-color:#14753d}
 @media(max-width:390px){.tk-payment-wallet .tk-wallet-copy{min-width:76px;height:36px;padding:0 10px;font-size:12px}.tk-payment-wallet .tk-wallet-copy svg{width:16px;height:16px}}
 
+
+
+/* Deposit method selection stays clearly marked after page rerenders. */
+.tk-deposit-method.selected{border:2px solid #d92c35!important;background:#fff7f7;box-shadow:inset 0 0 0 1px #ffffff;}
+.tk-deposit-method.selected em{position:absolute;right:0;bottom:0;min-width:18px;height:18px;display:grid;place-items:center;background:#d92c35;color:#fff;font-size:12px;font-style:normal;font-weight:900;border-radius:5px 0 0 0;}
+.tk-deposit-method{position:relative;}
+.tk-deposit-admin-banner{display:block;overflow:hidden;}
+.tk-deposit-admin-banner img{width:100%;height:auto;display:block;object-fit:contain;}
