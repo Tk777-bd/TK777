@@ -2645,7 +2645,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-top small{font-size:16px;font-weight:700;max-width:260px}
 .tk-payment-top>div:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tk-payment-top strong{font-size:17px}
-.tk-payment-lang{display:inline-flex;align-items:center;justify-content:center;gap:0;border:0;border-radius:6px;overflow:hidden;background:#aaa;color:#222;padding:0;font-size:12px;font-weight:700;box-shadow:0 2px 4px #0003;min-width:110px;height:32px}.tk-payment-lang span{display:flex;align-items:center;justify-content:center;min-width:55px;height:100%;padding:0 9px;background:#aaa;color:#222}.tk-payment-lang span.is-active{background:#fff;color:#111}
+.tk-payment-lang{border:0;border-radius:4px;background:#ddd;color:#222;padding:5px 10px;font-size:12px}
 .tk-payment-warning{font-size:17px;font-weight:700;color:#d94c43;line-height:1.55;margin:24px 0}
 .tk-payment-brand{min-height:76px;background:#f15a24;color:#fff;border-radius:7px;display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:900;margin:14px 0}
 .tk-payment-brand.tk-payment-brand-bkash{background:#e2136e}
@@ -2796,29 +2796,4 @@ body.withdraw-modal-open{overflow:hidden!important}
   .tk-deposit-method .tk-deposit-logo{height:24px;min-width:24px;flex-basis:24px}
   .tk-deposit-method .tk-deposit-logo{width:24px;font-size:12px}
   .tk-deposit-method strong{font-size:9px}
-}
-
-/* Stable payment header and reference-style language switch */
-.tk-payment-top{height:80px!important;min-height:80px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 18px!important;overflow:visible}
-.tk-payment-top-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px}
-.tk-payment-top-info b{font-size:17px;line-height:1.15;white-space:nowrap}
-.tk-payment-top-info small{font-size:14px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
-.tk-payment-top-actions{flex:0 0 auto;width:132px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px}
-.tk-pay-service{display:flex;align-items:center;justify-content:flex-end;gap:7px;height:27px;white-space:nowrap;color:#fff}
-.tk-pay-service span{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#006847;border-radius:4px;padding:2px 7px;font-size:16px;font-weight:900;line-height:1.2}
-.tk-pay-service b{font-size:15px;letter-spacing:3px;font-weight:500;line-height:1}
-.tk-payment-lang{width:110px!important;min-width:110px!important;height:32px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:0!important;border:1px solid #999!important;border-radius:6px!important;overflow:hidden!important;background:#aaa!important;box-shadow:0 2px 4px #0003!important}
-.tk-payment-lang span{width:100%;min-width:0!important;height:100%!important;display:flex;align-items:center;justify-content:center;padding:0!important;margin:0!important;background:#aaa!important;color:#222!important;font-size:13px!important;font-weight:700!important;line-height:1!important}
-.tk-payment-lang span.is-active{background:#fff!important;color:#111!important}
-.tk-payment-warning{min-height:66px;box-sizing:border-box;overflow-wrap:anywhere}
-.tk-payment-page>p:not(.tk-payment-warning){min-height:38px;box-sizing:border-box;overflow-wrap:anywhere}
-.tk-payment-page label{line-height:1.35;overflow-wrap:anywhere}
-.tk-payment-trx{width:100%;max-width:100%;box-sizing:border-box}
-@media(max-width:390px){
- .tk-payment-page{padding-left:18px!important;padding-right:18px!important}
- .tk-payment-top{margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important}
- .tk-payment-top-actions{width:126px}
- .tk-payment-top-info{max-width:calc(100% - 136px)}
- .tk-pay-service b{letter-spacing:2px;font-size:14px}
- .tk-payment-top-info small{font-size:13px}
 }
