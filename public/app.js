@@ -1671,7 +1671,6 @@ function syncDemoAmountInput(){
     el.setAttribute('aria-pressed',selected?'true':'false');
   });
 }
-async 
 let tkHistoryData={deposit:[],withdraw:[]};
 let tkHistoryState={deposit:{preset:'today',start:'',end:'',type:'All'},withdraw:{preset:'today',start:'',end:''}};
 let tkHistoryCalendar={kind:'deposit',month:new Date(),first:'',second:''};
