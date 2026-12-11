@@ -1776,24 +1776,24 @@ function renderDepositExternalPage(amount,m,kind,wallet,img){
 function toggleDepositLanguage(){selectedDepositLanguage=selectedDepositLanguage==='bn'?'en':'bn';const m=depositMethods().find(x=>x.id===selectedDepositMethod);const kind=m.kind;const wallet=kind==='usdt'?String(supportSettings.usdt_trc20_address||''):String(window.tkSelectedDepositWallet||(supportSettings.numbers||{})[kind]||'');const img=String(m.paymentPageLogoUrl||'')||(kind==='usdt'?'':String((supportSettings.payment_images||{})[kind]||''));renderDepositExternalPage(selectedDepositAmount,m,kind,wallet,img);}
 function copyDepositWallet(btn){
  const v=document.querySelector('.tk-payment-wallet strong')?.textContent||'';
- if(!v||/সেট করা হয়নি/.test(v))return toast('Wallet number সেট করা হয়নি');
- const original='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span>';const done=()=>{btn.classList.add('copied');btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg><span>Copied</span>';toast('কপি হয়েছে');setTimeout(()=>{if(btn.isConnected){btn.classList.remove('copied');btn.innerHTML=original;}},1500);};
+ if(!v||/সেট করা হয়নি|not set/i.test(v))return toast(selectedDepositLanguage==='en'?'Wallet number is not set':'Wallet number সেট করা হয়নি');
+ const original='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span>Copy</span>';const done=()=>{btn.classList.add('copied');btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg><span>Copied</span>';toast(selectedDepositLanguage==='en'?'Copied successfully':'কপি হয়েছে');setTimeout(()=>{if(btn.isConnected){btn.classList.remove('copied');btn.innerHTML=original;}},1500);};
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(done).catch(()=>fallbackCopyDemoNumber(v,done));else fallbackCopyDemoNumber(v,done);
 }
 async function confirmDepositRequest(){
  const input=document.getElementById('tkDepositTrx'),ref=String(input?.value||'').trim();
- if(!ref)return toast('TrxID লিখুন');
- if(!/^[A-Za-z0-9_-]{3,80}$/.test(ref))return toast('সঠিক TrxID লিখুন');
+ if(!ref)return toast(selectedDepositLanguage==='en'?'Enter the TrxID':'TrxID লিখুন');
+ if(!/^[A-Za-z0-9_-]{3,80}$/.test(ref))return toast(selectedDepositLanguage==='en'?'Enter a valid TrxID':'সঠিক TrxID লিখুন');
  if(!window.confirm('This order can only be submitted once, please confirm your Transaction ID: '+ref+' is correct!'))return;
  const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=true;
  try{
   await api('/demo-deposits',{method:selectedDepositMethod,channel:selectedDepositChannel,amount:selectedDepositAmount,demo_reference:ref});
   const wrap=document.createElement('div');wrap.className='tk-deposit-submitted';
-  wrap.innerHTML='<input type="text" readonly value="'+esc(ref)+'"><button type="button">✎ পরিবর্তন করুন</button>';
+  wrap.innerHTML='<input type="text" readonly value="'+esc(ref)+'"><button type="button">✎ '+(selectedDepositLanguage==='en'?'Edit':'পরিবর্তন করুন')+'</button>';
   input.replaceWith(wrap);
   wrap.querySelector('button').onclick=()=>{const edit=document.createElement('input');edit.id='tkDepositTrx';edit.className='tk-payment-trx';edit.maxLength=80;edit.value=ref;wrap.replaceWith(edit);const note=document.querySelector('.tk-deposit-submitted-note');if(note)note.remove();if(submit)submit.disabled=false;};
-  const note=document.createElement('p');note.className='tk-deposit-submitted-note';note.textContent='আপনার TrxID সফলভাবে জমা হয়েছে।';wrap.after(note);
- }catch(e){if(submit)submit.disabled=false;toast(e.message||'Request জমা দেওয়া যায়নি');}
+  const note=document.createElement('p');note.className='tk-deposit-submitted-note';note.textContent=selectedDepositLanguage==='en'?'Your TrxID has been submitted successfully.':'আপনার TrxID সফলভাবে জমা হয়েছে।';wrap.after(note);
+ }catch(e){if(submit)submit.disabled=false;toast(e.message||(selectedDepositLanguage==='en'?'Could not submit the request':'Request জমা দেওয়া যায়নি'));}
 }
 function copyDemoNumber(button){
   const number=document.getElementById('demoDisplayNumber')?.textContent.trim()||'01790365006';
