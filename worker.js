@@ -922,7 +922,8 @@ async function route(req, env) {
 
     if (p === "/api/demo-deposits" && method === "GET" && user) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
-      const rows = await env.DB.prepare("SELECT id,method,amount,demo_reference,payment_channel,status,created_at FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      const rows = await env.DB.prepare("SELECT id,method,amount,demo_reference,payment_channel,status,created_at,received_amount,handling_fee,bonus_amount,received_time,promotions,remarks FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
     }
 
@@ -937,6 +938,7 @@ async function route(req, env) {
       }
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const channel = String(body.channel || "").slice(0,100);
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
@@ -2761,7 +2763,8 @@ async function route(req, env) {
     if (p === "/api/admin/demo-deposits" && method === "GET") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
-      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.demo_reference,d.status,d.created_at,u.username,u.email,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.demo_reference,d.status,d.created_at,d.received_amount,d.handling_fee,d.bonus_amount,d.received_time,d.promotions,d.remarks,u.username,u.email,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
       return json({ requests: rows.results || [] });
     }
 
@@ -2771,6 +2774,7 @@ async function route(req, env) {
       const status = String(body.status || "");
       const id = String(body.id || "");
       if (!["accepted", "cancelled"].includes(status) || !id) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       if (status === "cancelled") {
         const result = await env.DB.prepare("UPDATE demo_deposits SET status='cancelled' WHERE id=? AND status='pending'").bind(id).run();
         if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
@@ -2784,7 +2788,7 @@ async function route(req, env) {
       const turnoverTarget=Math.round(Number(pending.amount)*turnoverMultiplier*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE demo_deposits SET status='accepted' WHERE id=? AND status='pending'").bind(id),
+        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=amount,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE changes()=1 ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0))
