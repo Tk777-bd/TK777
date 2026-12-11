@@ -2647,7 +2647,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-payment-top strong{font-size:17px}
 .tk-payment-lang{border:0;border-radius:4px;background:#ddd;color:#222;padding:5px 10px;font-size:12px}
 .tk-payment-warning{font-size:17px;font-weight:700;color:#d94c43;line-height:1.55;margin:24px 0}
-.tk-payment-brand{min-height:76px;background:#f44e3f;color:#fff;border-radius:7px;display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:900;margin:14px 0}
+.tk-payment-brand{min-height:76px;background:#f15a24;color:#fff;border-radius:7px;display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:900;margin:14px 0}
+.tk-payment-brand.tk-payment-brand-bkash{background:#e2136e}
+.tk-payment-brand.tk-payment-brand-nagad{background:#f15a24}
+.tk-payment-brand.tk-payment-brand-rocket{background:#8c3494}
+.tk-payment-brand.tk-payment-brand-usdt{background:#26a17b}
 .tk-payment-brand img{width:58px;height:58px;min-width:58px;max-width:58px;max-height:58px;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#fff;border:2px solid #08745a;border-radius:50%;padding:0;box-sizing:border-box;flex:0 0 58px;overflow:hidden}
 .tk-payment-brand strong{font-size:20px}
 .tk-payment-page label{display:block;font-size:18px;font-weight:900;margin:12px 0 5px}
