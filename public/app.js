@@ -1583,19 +1583,22 @@ async function sendSupportMessage(e){e.preventDefault();const input=document.get
 async function newPlayerRewardPage(){
   if(!me)return showAuth();
   isPlayingGame=false;
-  shell('<div class="tk999-reward-page"><header class="tk999-reward-header"><button type="button" onclick="home()" aria-label="Back">‹</button><div><b>REWARD CENTER</b><small>TK777 MEMBER REWARDS</small></div><span>🎁</span></header><div class="tk999-reward-banner"><div class="tk999-reward-banner-copy"><small>EXCLUSIVE MEMBER BENEFITS</small><h1>উপহার ও বোনাস</h1><p>আপনার জন্য উপলব্ধ পুরস্কার সংগ্রহ করুন</p></div><div class="tk999-reward-banner-art">🎁</div></div><div class="tk999-reward-tabs"><span class="active">ALL REWARDS</span><span>NEW PLAYER</span></div><div class="tk999-reward-summary"><span>AVAILABLE REWARDS</span><b>৳১৪ পর্যন্ত বোনাস</b></div><div id="tkNewPlayerRewardCards" class="tk999-reward-list"><div class="tk-reward-loading">আপনার বোনাস প্রস্তুত হচ্ছে...</div></div><p class="tk999-reward-footnote">TK777 · REWARD CENTER</p></div>',{fullScreen:true});
+  const playerName=esc(me.name||me.username||'Player');
+  const balance=Number(me.balance||0).toFixed(2);
+  const initial=esc(String(me.name||me.username||'P').trim().charAt(0).toUpperCase());
+  shell('<div class="tk999-bonus-page"><header class="tk999-bonus-head"><button type="button" onclick="home()" aria-label="Back">‹</button><b>Bonus</b><span class="tk999-bonus-ticket">▣</span></header><section class="tk999-bonus-profile"><div class="tk999-bonus-avatar">'+initial+'</div><div class="tk999-bonus-player"><b>'+playerName+'</b><strong>৳ '+balance+'</strong></div></section><div id="tkNewPlayerRewardCards" class="tk999-bonus-offers"><div class="tk-reward-loading">লোড হচ্ছে...</div></div></div>',{fullScreen:true});
   await loadNewPlayerRewards();
 }
 function renderNewPlayerRewardCards(claimed=[]){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
   const cards=[
-    {key:'welcome-2',amount:2,name:'Welcome Bonus',subtitle:'নতুন সদস্যদের জন্য বিশেষ স্বাগত বোনাস',icon:'🎁',tag:'NEW MEMBER',tone:'red'},
-    {key:'vip-5',amount:5,name:'VIP Privilege Bonus',subtitle:'VIP সদস্যদের জন্য বিশেষ পুরস্কার',icon:'👑',tag:'VIP REWARD',tone:'gold'},
-    {key:'special-7',amount:7,name:'Special Gift Bonus',subtitle:'TK777-এর এক্সক্লুসিভ বিশেষ উপহার',icon:'🧧',tag:'SPECIAL GIFT',tone:'purple'}
+    {key:'welcome-2',amount:2,name:'নতুন সদস্যদের জন্য স্বাগত বোনাস',subtitle:'নতুন প্লেয়ার বোনাস',voucher:'WELCOME BONUS',voucherName:'Welcome Gift',date:'৳ 2.00',tone:'sky'},
+    {key:'vip-5',amount:5,name:'VIP সদস্যদের বিশেষ পুরস্কার',subtitle:'VIP Privilege Bonus',voucher:'REWARD VOUCHER',voucherName:'VIP Bonus',date:'৳ 5.00',tone:'rose'},
+    {key:'special-7',amount:7,name:'TK777-এর বিশেষ উপহার',subtitle:'Special Gift Bonus',voucher:'REWARD VOUCHER',voucherName:'Special Gift',date:'৳ 7.00',tone:'lime'}
   ];
   const available=cards.filter(card=>!claimed.includes(card.key));
-  if(!available.length){host.innerHTML='<div class="tk999-reward-complete"><span>🏆</span><b>সব পুরস্কার সংগ্রহ সম্পন্ন!</b><strong>আপনি মোট ৳১৪ বোনাস সংগ্রহ করেছেন।</strong><small>ধন্যবাদ TK777-এর সঙ্গে থাকার জন্য।</small></div>';return;}
-  host.innerHTML=available.map(card=>'<article class="tk999-reward-item '+card.tone+'"><div class="tk999-reward-icon">'+card.icon+'</div><div class="tk999-reward-info"><small>'+card.tag+'</small><b>'+card.name+'</b><span>'+card.subtitle+'</span><strong>৳'+card.amount+'</strong></div><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')">CLAIM <i>›</i></button></article>').join('');
+  if(!available.length){host.innerHTML='<div class="tk999-bonus-complete"><b>অভিনন্দন!</b><span>আপনি সব বোনাস সংগ্রহ করেছেন।</span><strong>মোট ৳১৪.০০</strong></div>';return;}
+  host.innerHTML=available.map(card=>'<article class="tk999-bonus-offer '+card.tone+'"><div class="tk999-bonus-voucher"><span>'+card.voucher+'</span><b>'+card.voucherName+'</b><small>'+card.date+'</small></div><div class="tk999-bonus-detail"><b>'+card.name+'</b><span>Reward : ৳ '+card.amount.toFixed(2)+'</span><small>Description ⓘ</small></div><div class="tk999-bonus-action"><span>Due Date</span><b class="tk999-bonus-ready">Ready</b><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')">Claim</button></div></article>').join('');
 }
 async function loadNewPlayerRewards(){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
@@ -1604,7 +1607,7 @@ async function loadNewPlayerRewards(){
 }
 async function claimNewPlayerReward(cardKey){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
-  const button=host.querySelector('button[onclick*="'+cardKey+'"]');if(button){button.disabled=true;button.textContent='CLAIMING...';}
+  const button=host.querySelector('button[onclick*="'+cardKey+'"]');if(button){button.disabled=true;button.textContent='...';}
   try{
     const data=await api('/new-player-reward/claim',{cardKey});
     if(me)me.balance=Number(data.balance||me.balance||0);
