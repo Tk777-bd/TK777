@@ -2019,7 +2019,7 @@ async function showGameDepositPopup() {
     <div class="game-deposit-modal" role="dialog" aria-modal="true" aria-labelledby="gameDepositTitle">
       <button class="game-deposit-close" type="button" aria-label="বন্ধ করুন" onclick="closeGameDepositPopup()">×</button>
       <div class="game-deposit-icon">＋</div>
-      <h3 id="gameDepositTitle">এই গেম টা খেলতে ব্যালেন্স যোগ করুন</h3>
+      <h3 id="gameDepositTitle">স্লট গেম খেলতে প্রথমে একবার ডিপোজিট সম্পূর্ণ করুন। ধন্যবাদ।</h3>
       <p>ডিপোজিট পেজে গিয়ে টাকা জমা ও ব্যালেন্স যোগ করার তথ্য দেখুন।</p>
       <button class="game-deposit-button" type="button" onclick="closeGameDepositPopup();page('deposit')">ডিপোজিট</button>
     </div>`;
