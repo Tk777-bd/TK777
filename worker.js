@@ -811,7 +811,8 @@ async function route(req, env) {
       if(!user)return json({error:"লগইন করুন"},401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS new_player_reward_claims(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,card_key TEXT NOT NULL,claim_id TEXT NOT NULL UNIQUE,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,card_key))").run();
       const rows=await env.DB.prepare("SELECT card_key FROM new_player_reward_claims WHERE user_id=?").bind(user.id).all();
-      return json({claimed:(rows.results||[]).map(x=>x.card_key)});
+      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+7 days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
+      return json({claimed:(rows.results||[]).map(x=>x.card_key),expiresAt:Number(expiry?.expires_at||0)});
     }
     if(p==="/api/new-player-reward/claim"&&method==="POST"){
       if(!user)return json({error:"লগইন করুন"},401);
@@ -819,6 +820,9 @@ async function route(req, env) {
       const body=await req.json(),cardKey=String(body.cardKey||"");
       const cards={"welcome-2":2,"vip-5":5,"special-7":7};
       if(!Object.prototype.hasOwnProperty.call(cards,cardKey))return json({error:"সঠিক বোনাস কার্ড নির্বাচন করুন"},400);
+      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+7 days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
+      if(!expiry?.expires_at)return json({error:"এই বোনাসের রেজিস্ট্রেশন সময় পাওয়া যায়নি"},400);
+      if(Number(expiry.expires_at)<=Math.floor(Date.now()/1000))return json({error:"রেজিস্ট্রেশনের ৭ দিনের বোনাস সময় শেষ হয়েছে"},410);
       const amount=cards[cardKey],claimId=uid();
       await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO new_player_reward_claims(user_id,card_key,claim_id,amount) VALUES(?,?,?,?)").bind(user.id,cardKey,claimId,amount),
