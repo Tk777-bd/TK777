@@ -9,10 +9,18 @@ async function adminOpenSection(name){
  if(nav)nav.hidden=true;if(intro)intro.hidden=true;
  const view=$('#view');if(!view)return;
  view.innerHTML='<div class="card">লোড হচ্ছে…</div>';
- try{const fn=window[name];if(typeof fn!=='function')throw Error('এই বিভাগটি পাওয়া যায়নি');await fn();if(!view.querySelector('.admin-back-button')){const back=document.createElement('button');back.type='button';back.className='admin-back-button';back.textContent='‹ Back to Dashboard';back.onclick=adminBackToDashboard;view.prepend(back);}}
- catch(e){view.innerHTML='<button type="button" class="admin-back-button" onclick="adminBackToDashboard()">‹ Back to Dashboard</button><div class="card">'+esc(e.message)+'</div>';}
+ let back=document.getElementById('adminGlobalBack');
+ if(!back){back=document.createElement('button');back.id='adminGlobalBack';back.type='button';back.className='admin-back-button';back.textContent='‹ Back to Dashboard';back.onclick=adminBackToDashboard;view.parentNode.insertBefore(back,view);}
+ back.hidden=false;
+ try{
+  const fn=window[name];if(typeof fn!=='function')throw Error('এই বিভাগটি পাওয়া যায়নি');
+  await fn();
+  view.querySelectorAll('.admin-back-button').forEach(button=>button.remove());
+ }catch(e){
+  view.innerHTML='<div class="card">'+esc(e.message)+'</div>';
+ }
 }
-function adminBackToDashboard(){stopSupportAdminRefresh();const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');if(nav)nav.hidden=false;if(intro)intro.hidden=false;if($('#view'))$('#view').innerHTML='';if(aviatorRefreshTimer){clearInterval(aviatorRefreshTimer);aviatorRefreshTimer=null;}}
+function adminBackToDashboard(){stopSupportAdminRefresh();const nav=document.querySelector('.admin-nav-list'),intro=document.querySelector('.admin-control-intro');if(nav)nav.hidden=false;if(intro)intro.hidden=false;document.getElementById('adminGlobalBack')?.remove();if($('#view'))$('#view').innerHTML='';if(aviatorRefreshTimer){clearInterval(aviatorRefreshTimer);aviatorRefreshTimer=null;}}
 let supportAdminRefreshTimer=null,supportAdminSelectedThread='';
 function stopSupportAdminRefresh(){if(supportAdminRefreshTimer){clearInterval(supportAdminRefreshTimer);supportAdminRefreshTimer=null;}}
 async function supportInbox(){stopSupportAdminRefresh();$('#view').innerHTML='<section class="support-admin-page"><button type="button" class="admin-back-button" onclick="adminBackToDashboard()">‹ Back to Dashboard</button><div class="support-admin-heading"><div class="support-admin-heading-icon">✦</div><div><h2>Customer Service Inbox</h2><p>ইউজারদের মেসেজ দেখুন এবং সরাসরি রিপ্লাই দিন</p></div></div><div class="support-admin-layout"><aside class="support-admin-list"><div class="support-admin-list-title">সকল কথোপকথন <button onclick="loadSupportAdminThreads()">↻</button></div><div id="supportAdminThreads">লোড হচ্ছে…</div></aside><section class="support-admin-chat" id="supportAdminChat"><div class="support-admin-placeholder"><span>✉</span><b>একটি Chat নির্বাচন করুন</b><small>বাম পাশ থেকে ইউজারের মেসেজ খুলুন</small></div></section></div></section>';await loadSupportAdminThreads();supportAdminRefreshTimer=setInterval(()=>{loadSupportAdminThreads(true);if(supportAdminSelectedThread)loadSupportAdminChat();},3000);}
