@@ -852,11 +852,11 @@ async function route(req, env) {
     if(p==="/api/messages"&&method==="GET"){
       if(!user)return json({error:"লগইন করুন"},401);
       await ensureSchemaOnce('internal_messages', ensureInternalMessageSchema, env);
-      const tx=await env.DB.prepare("SELECT id,type,amount,note FROM tk_transactions WHERE user_id=? AND type IN ('coin_bonus','referral_bonus','referral_milestone_bonus','admin_adjustment','admin_balance_set','bonus','new_user_bonus','mission_bonus','withdrawal_refund') ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+      const tx=await env.DB.prepare("SELECT id,type,amount,note FROM tk_transactions WHERE user_id=? AND type IN ('coin_bonus','signup_bonus','referral_bonus','referral_milestone_bonus','admin_adjustment','admin_balance_set','bonus','new_user_bonus','mission_bonus','withdrawal_refund') ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
       for(const t of(tx.results||[])){
         const n=Number(t.amount||0),reason=String(t.note||"");let title="অ্যাকাউন্ট আপডেট",body=reason||"আপনার অ্যাকাউন্টে পরিবর্তন হয়েছে।",type="info";
         if(["referral_bonus","referral_milestone_bonus"].includes(t.type)){title="রেফারেল বোনাস";body=n+" টাকা বোনাস যোগ হয়েছে। "+reason;type="bonus";}
-        else if(["coin_bonus","bonus","new_user_bonus","mission_bonus"].includes(t.type)){title="বোনাস পেয়েছেন";body=n+" টাকা বোনাস যোগ হয়েছে। "+reason;type="bonus";}
+        else if(["coin_bonus","signup_bonus","bonus","new_user_bonus","mission_bonus"].includes(t.type)){title=t.type==="signup_bonus"?"প্রথম রেজিস্ট্রেশন বোনাস":"বোনাস পেয়েছেন";body=t.type==="signup_bonus"?"অভিনন্দন! আপনি প্রথম রেজিস্ট্রেশন বোনাস হিসেবে "+n+" টাকা পেয়েছেন।":n+" টাকা বোনাস যোগ হয়েছে। "+reason;type="bonus";}
         else if(["admin_adjustment","admin_balance_set"].includes(t.type)){title="অ্যাডমিন ব্যালেন্স আপডেট";body=(n>=0?"+":"")+n+" টাকা ব্যালেন্স পরিবর্তন হয়েছে। কারণ: "+reason;type="balance";}
         else if(t.type==="withdrawal_refund"){title="উইথড্র রিফান্ড";body=n+" টাকা ব্যালেন্সে ফেরত দেওয়া হয়েছে।";type="balance";}
         await createInternalMessage(env,user.id,title,body,type,"transaction-"+t.id);
