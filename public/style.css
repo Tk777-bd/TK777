@@ -3104,3 +3104,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk999-bonus-complete b{font-size:20px;color:#15585a}
 .tk999-bonus-complete strong{font-size:25px;color:#20b900}
 @media(max-width:390px){.tk999-bonus-profile{height:270px;padding-left:8%;gap:12px}.tk999-bonus-avatar{width:98px;height:98px;flex-basis:98px;border-width:7px}.tk999-bonus-player b{font-size:15px}.tk999-bonus-player strong{font-size:30px}.tk999-bonus-offer{min-height:218px;grid-template-columns:31% minmax(0,1fr) 24%}.tk999-bonus-voucher{min-height:156px;margin-left:10px;border-radius:15px}.tk999-bonus-voucher b{font-size:13px}.tk999-bonus-detail{padding:22px 7px 12px;gap:8px}.tk999-bonus-detail>b{font-size:15px}.tk999-bonus-detail>span{font-size:12px}.tk999-bonus-detail>small{font-size:11px}.tk999-bonus-action{padding:16px 5px 12px}.tk999-bonus-action>span{font-size:11px}.tk999-bonus-ready{font-size:17px}.tk999-bonus-action button{font-size:14px;min-height:38px}}
+
+/* Keep the history switch button visible and clickable on both record pages. */
+.tk-history-head .tk-history-switch{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;background:transparent;color:inherit;font-size:25px;line-height:1;cursor:pointer;flex:0 0 42px;}
+.tk-history-head .tk-history-switch:active{transform:scale(.94);}
