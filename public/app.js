@@ -476,6 +476,38 @@ function openHomeWithdraw() {
   }, 1000);
 }
 
+function showSignupBonusPopup() {
+  const old = document.getElementById('tk777SignupBonusPopup');
+  if (old) old.remove();
+  if (!document.getElementById('tk777SignupBonusPopupStyle')) {
+    const style = document.createElement('style');
+    style.id = 'tk777SignupBonusPopupStyle';
+    style.textContent = `
+      @keyframes tk777BonusFade{from{opacity:0}to{opacity:1}}
+      @keyframes tk777BonusEnter{0%{opacity:0;transform:translateY(22px) scale(.82)}65%{opacity:1;transform:translateY(-3px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes tk777BonusShine{0%{transform:translateX(-150%) rotate(18deg)}100%{transform:translateX(150%) rotate(18deg)}}
+      #tk777SignupBonusPopup{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(5,8,18,.78);backdrop-filter:blur(5px);animation:tk777BonusFade .25s ease}
+      #tk777SignupBonusPopup .bonus-card{position:relative;overflow:hidden;box-sizing:border-box;width:min(100%,370px);padding:28px 22px 24px;border:2px solid #d7ad55;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#4b347c 0%,#17132d 48%,#090d1c 100%);box-shadow:0 0 0 4px rgba(215,173,85,.13),0 18px 55px rgba(0,0,0,.55),inset 0 0 28px rgba(255,208,105,.12);color:#fff;text-align:center;animation:tk777BonusEnter .55s cubic-bezier(.2,.85,.25,1)}
+      #tk777SignupBonusPopup .bonus-card:before{content:"";position:absolute;top:-50%;left:-30%;width:35%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:tk777BonusShine 2.4s ease-in-out .2s}
+      #tk777SignupBonusPopup .bonus-close{position:absolute;right:10px;top:9px;width:30px;height:30px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:22px;line-height:1;z-index:2}
+      #tk777SignupBonusPopup .bonus-crown{font-size:36px;line-height:1.2;filter:drop-shadow(0 3px 8px rgba(255,196,74,.55))}
+      #tk777SignupBonusPopup .bonus-label{margin:8px 0 4px;color:#f5d78d;font-size:13px;font-weight:800;letter-spacing:2px}
+      #tk777SignupBonusPopup .bonus-amount{margin:7px 0 10px;color:#ffe49a;font-size:42px;font-weight:900;line-height:1.15;text-shadow:0 2px 0 #8a5a1c,0 0 20px rgba(255,205,91,.35)}
+      #tk777SignupBonusPopup .bonus-message{position:relative;margin:0 auto 20px;max-width:280px;color:#fff;font-size:17px;font-weight:700;line-height:1.65}
+      #tk777SignupBonusPopup .bonus-ok{position:relative;min-width:150px;padding:12px 28px;border:1px solid #fff0b9;border-radius:999px;background:linear-gradient(180deg,#ffe9a7,#d9a33e);color:#39240b;font-size:15px;font-weight:900;box-shadow:0 5px 16px rgba(0,0,0,.28)}
+    `;
+    document.head.appendChild(style);
+  }
+  const popup = document.createElement('div');
+  popup.id = 'tk777SignupBonusPopup';
+  popup.innerHTML = '<section class="bonus-card" role="dialog" aria-modal="true" aria-label="নতুন প্লেয়ার বোনাস"><button type="button" class="bonus-close" aria-label="বন্ধ করুন">×</button><div class="bonus-crown">👑</div><div class="bonus-label">VIP NEW PLAYER REWARD</div><div class="bonus-amount">৳ ১০৯</div><p class="bonus-message">নতুন প্লেয়ার বোনাস ১০৯ টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।</p><button type="button" class="bonus-ok">ধন্যবাদ</button></section>';
+  const close = () => popup.remove();
+  popup.querySelector('.bonus-close').addEventListener('click', close);
+  popup.querySelector('.bonus-ok').addEventListener('click', close);
+  popup.querySelector('.bonus-card').addEventListener('click', event => event.stopPropagation());
+  document.body.appendChild(popup);
+}
+
 function home() {
   isPlayingGame = false;
   stopCrashMonitor();
@@ -1175,6 +1207,7 @@ function authMode(m) {
       localStorage.setItem('tk777_token',token);
       me = r.user;
       home();
+      if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup();
     } catch (err) { toast(err.message, currentMode === 'register' ? 'error' : ''); }
   };
 }
