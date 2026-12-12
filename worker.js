@@ -2888,7 +2888,9 @@ async function route(req, env) {
       const body = await req.json();
       const status = String(body.status || "");
       const id = String(body.id || "");
+      const receivedAmount = Number(body.received_amount);
       if (!["accepted", "cancelled"].includes(status) || !id) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
+      if (status === "accepted" && (!Number.isFinite(receivedAmount) || receivedAmount < 0 || receivedAmount > 1000000000)) return json({ error: "সঠিক Received Amount দিন" }, 400);
       for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       if (status === "cancelled") {
         const result = await env.DB.prepare("UPDATE demo_deposits SET status='cancelled' WHERE id=? AND status='pending'").bind(id).run();
@@ -2903,7 +2905,7 @@ async function route(req, env) {
       const turnoverTarget=Math.round(Number(pending.amount)*turnoverMultiplier*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=amount,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(id),
+        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE changes()=1 ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0))
