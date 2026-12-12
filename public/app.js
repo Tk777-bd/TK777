@@ -1583,19 +1583,19 @@ async function sendSupportMessage(e){e.preventDefault();const input=document.get
 async function newPlayerRewardPage(){
   if(!me)return showAuth();
   isPlayingGame=false;
-  shell('<div class="tk-reward-page"><header class="tk-reward-header"><button type="button" onclick="home()" aria-label="Back">‹</button><div><b>TK777</b><small>REWARD CENTER</small></div><span>✦ VIP CLUB</span></header><section class="tk-reward-hero"><div class="tk-reward-hero-orbit"></div><div class="tk-reward-hero-crown">♛</div><div class="tk-reward-hero-kicker">EXCLUSIVE NEW PLAYER GIFT</div><h1>WELCOME TO <b>TK777</b></h1><p>আপনার জন্য সাজানো বিশেষ বোনাস উপহার</p><div class="tk-reward-total"><small>TOTAL REWARD VALUE</small><strong>৳১৪</strong><span>3 PREMIUM BONUS CARDS</span></div></section><div class="tk-reward-section-title"><span>YOUR BONUS CARDS</span><i>একবার করে ক্লেইম করুন</i></div><div id="tkNewPlayerRewardCards" class="tk-reward-cards"><div class="tk-reward-loading">আপনার বোনাস কার্ড প্রস্তুত হচ্ছে...</div></div><p class="tk-reward-footnote">TK777 • PLAY MORE, ENJOY MORE</p></div>',{fullScreen:true});
+  shell('<div class="tk999-reward-page"><header class="tk999-reward-header"><button type="button" onclick="home()" aria-label="Back">‹</button><div><b>REWARD CENTER</b><small>TK777 MEMBER REWARDS</small></div><span>🎁</span></header><div class="tk999-reward-banner"><div class="tk999-reward-banner-copy"><small>EXCLUSIVE MEMBER BENEFITS</small><h1>উপহার ও বোনাস</h1><p>আপনার জন্য উপলব্ধ পুরস্কার সংগ্রহ করুন</p></div><div class="tk999-reward-banner-art">🎁</div></div><div class="tk999-reward-tabs"><span class="active">ALL REWARDS</span><span>NEW PLAYER</span></div><div class="tk999-reward-summary"><span>AVAILABLE REWARDS</span><b>৳১৪ পর্যন্ত বোনাস</b></div><div id="tkNewPlayerRewardCards" class="tk999-reward-list"><div class="tk-reward-loading">আপনার বোনাস প্রস্তুত হচ্ছে...</div></div><p class="tk999-reward-footnote">TK777 · REWARD CENTER</p></div>',{fullScreen:true});
   await loadNewPlayerRewards();
 }
 function renderNewPlayerRewardCards(claimed=[]){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
   const cards=[
-    {key:'welcome-2',amount:2,name:'WELCOME BONUS',subtitle:'TK777 NEW PLAYER GIFT',icon:'🎁',className:'gold'},
-    {key:'vip-5',amount:5,name:'VIP BONUS',subtitle:'TK777 VIP PRIVILEGE',icon:'👑',className:'purple'},
-    {key:'special-7',amount:7,name:'SPECIAL BONUS',subtitle:'TK777 EXCLUSIVE REWARD',icon:'💎',className:'blue'}
+    {key:'welcome-2',amount:2,name:'Welcome Bonus',subtitle:'নতুন সদস্যদের জন্য বিশেষ স্বাগত বোনাস',icon:'🎁',tag:'NEW MEMBER',tone:'red'},
+    {key:'vip-5',amount:5,name:'VIP Privilege Bonus',subtitle:'VIP সদস্যদের জন্য বিশেষ পুরস্কার',icon:'👑',tag:'VIP REWARD',tone:'gold'},
+    {key:'special-7',amount:7,name:'Special Gift Bonus',subtitle:'TK777-এর এক্সক্লুসিভ বিশেষ উপহার',icon:'🧧',tag:'SPECIAL GIFT',tone:'purple'}
   ];
   const available=cards.filter(card=>!claimed.includes(card.key));
-  if(!available.length){host.innerHTML='<div class="tk-reward-complete"><span>🏆</span><b>অভিনন্দন!</b><strong>আপনি TK777-এর সব বোনাস কার্ড ক্লেইম করেছেন।</strong><small>আপনার মোট ৳১৪ বোনাস ব্যালেন্সে যোগ হয়েছে।</small></div>';return;}
-  host.innerHTML=available.map((card,index)=>'<article class="tk-reward-card '+card.className+'"><div class="tk-reward-card-top"><span class="tk-reward-brand-mark">TK<span>777</span></span><small>✦ '+(index===0?'NEW PLAYER':index===1?'VIP EXCLUSIVE':'SPECIAL GIFT')+'</small></div><div class="tk-reward-card-art"><i>'+card.icon+'</i><span>✦</span></div><div class="tk-reward-card-copy"><small>'+card.subtitle+'</small><b>'+card.name+'</b><strong>৳'+card.amount+'</strong><em>BDT CASH BONUS</em></div><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')"><span>CLAIM REWARD</span><b>›</b></button><div class="tk-reward-card-watermark">TK777</div><div class="tk-reward-card-shine"></div></article>').join('');
+  if(!available.length){host.innerHTML='<div class="tk999-reward-complete"><span>🏆</span><b>সব পুরস্কার সংগ্রহ সম্পন্ন!</b><strong>আপনি মোট ৳১৪ বোনাস সংগ্রহ করেছেন।</strong><small>ধন্যবাদ TK777-এর সঙ্গে থাকার জন্য।</small></div>';return;}
+  host.innerHTML=available.map(card=>'<article class="tk999-reward-item '+card.tone+'"><div class="tk999-reward-icon">'+card.icon+'</div><div class="tk999-reward-info"><small>'+card.tag+'</small><b>'+card.name+'</b><span>'+card.subtitle+'</span><strong>৳'+card.amount+'</strong></div><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')">CLAIM <i>›</i></button></article>').join('');
 }
 async function loadNewPlayerRewards(){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
