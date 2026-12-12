@@ -3154,3 +3154,53 @@ body.withdraw-modal-open{overflow:hidden!important}
  .tk999-bonus-ready{font-size:15px}
  .tk999-bonus-action button{min-height:30px;font-size:12px}
 }
+
+
+/* Reference color and background texture correction for TK999-style Bonus page. */
+.tk999-bonus-profile{
+ background:
+  radial-gradient(ellipse 38px 30px at 28% 13%,#8cecff66 0 45%,transparent 48%),
+  radial-gradient(ellipse 46px 38px at 94% 32%,#a4f1ff55 0 48%,transparent 52%),
+  radial-gradient(ellipse 34px 26px at 64% 10%,#b1f5ff55 0 48%,transparent 52%),
+  radial-gradient(ellipse 130px 42px at 74% 78%,#66c8f4aa 0 55%,transparent 58%),
+  linear-gradient(165deg,#22c4e8 0%,#08a6e8 48%,#0065df 100%);
+}
+.tk999-bonus-profile:before{
+ width:76%;height:110px;left:-5%;bottom:12px;border-radius:48% 54% 45% 40%;
+ background:#75d5f6aa;filter:none;transform:rotate(-7deg);
+ box-shadow:170px 20px 0 -18px #58bdf0aa,320px -8px 0 -35px #7dd8f7aa;
+}
+.tk999-bonus-profile:after{
+ width:76px;height:54px;right:18%;top:58%;border-radius:48% 52% 48% 52%;
+ background:#65c4f0aa;filter:none;box-shadow:-235px -20px 0 12px #64c9f0aa;
+}
+.tk999-bonus-offer{
+ background-color:#f8fbfd;
+ background-image:
+  radial-gradient(ellipse 28px 38px at 9% 16%,#8de7f455 0 45%,transparent 49%),
+  radial-gradient(ellipse 20px 30px at 91% 13%,#9cecff55 0 44%,transparent 49%),
+  radial-gradient(ellipse 25px 33px at 87% 85%,#83e5f455 0 45%,transparent 50%),
+  radial-gradient(ellipse 14px 22px at 49% 95%,#a8eafa66 0 45%,transparent 50%),
+  linear-gradient(105deg,#eafaff 0%,#ffffff 52%,#f5fcff 100%);
+}
+.tk999-bonus-offer.rose{
+ background-image:
+  radial-gradient(ellipse 28px 38px at 9% 16%,#ffbba866 0 45%,transparent 49%),
+  radial-gradient(ellipse 20px 30px at 91% 13%,#ffd1c466 0 44%,transparent 49%),
+  radial-gradient(ellipse 25px 33px at 87% 85%,#ffb7a866 0 45%,transparent 50%),
+  radial-gradient(ellipse 14px 22px at 49% 95%,#ffddd466 0 45%,transparent 50%),
+  linear-gradient(105deg,#fff0eb 0%,#fff 52%,#fff8f5 100%);
+}
+.tk999-bonus-offer.lime{
+ background-image:
+  radial-gradient(ellipse 28px 38px at 9% 16%,#a8ff8b77 0 45%,transparent 49%),
+  radial-gradient(ellipse 20px 30px at 91% 13%,#b8ff9a77 0 44%,transparent 49%),
+  radial-gradient(ellipse 25px 33px at 87% 85%,#a0f47a77 0 45%,transparent 50%),
+  radial-gradient(ellipse 14px 22px at 49% 95%,#c7ffad77 0 45%,transparent 50%),
+  linear-gradient(105deg,#efffe8 0%,#fff 52%,#f7fff3 100%);
+}
+.tk999-bonus-offer:before{opacity:.85}
+.tk999-bonus-voucher{box-shadow:0 6px 16px #00a9e866,inset 0 1px #ffffff55}
+.tk999-bonus-offer.rose .tk999-bonus-voucher{box-shadow:0 6px 16px #f34b6670,inset 0 1px #ffffff55}
+.tk999-bonus-offer.lime .tk999-bonus-voucher{box-shadow:0 6px 16px #62cf0070,inset 0 1px #ffffff55}
+.tk999-bonus-action button{background:#20c900;box-shadow:0 4px 9px #20c90055}
