@@ -3204,3 +3204,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk999-bonus-offer.rose .tk999-bonus-voucher{box-shadow:0 6px 16px #f34b6670,inset 0 1px #ffffff55}
 .tk999-bonus-offer.lime .tk999-bonus-voucher{box-shadow:0 6px 16px #62cf0070,inset 0 1px #ffffff55}
 .tk999-bonus-action button{background:#20c900;box-shadow:0 4px 9px #20c90055}
+
+/* Signup bonus popup close control: move it closer to the top edge. */
+#tk777SignupBonusPopup .bonus-close{top:2px;right:2px;width:28px;height:28px}
