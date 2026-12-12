@@ -81,7 +81,7 @@ async function depositWithdrawalControl(){
   {title:'Withdrawal Control',items:[
    ['Withdrawal Methods, Numbers & Limits','withdrawalSettings'],
    ['Withdrawal Button Images','settings'],
-   ['Withdrawal Page Text','pageTextEditor'],
+   ['Withdrawal Page Text','withdrawTextSettings'],
    ['Withdrawal Requests','withdrawRequests']
   ]}
  ];
