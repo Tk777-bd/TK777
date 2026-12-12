@@ -1934,6 +1934,13 @@ async function showGameDepositPopup() {
       <p>ডিপোজিট পেজে গিয়ে টাকা জমা ও ব্যালেন্স যোগ করার তথ্য দেখুন।</p>
       <button class="game-deposit-button" type="button" onclick="closeGameDepositPopup();page('deposit')">ডিপোজিট</button>
     </div>`;
+  // Keep popup clicks isolated: only the explicit Deposit and close buttons act.
+  popup.addEventListener('click', function(event) {
+    event.stopPropagation();
+    if (!event.target.closest('.game-deposit-button, .game-deposit-close')) {
+      event.preventDefault();
+    }
+  });
   document.body.appendChild(popup);
   gameDepositPopupTimer = setTimeout(closeGameDepositPopup, 4000);
 }
