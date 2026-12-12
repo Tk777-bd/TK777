@@ -584,22 +584,27 @@ async function route(req, env) {
         referrer = await env.DB.prepare("SELECT user_id FROM referral_codes WHERE code=?").bind(referralCode).first();
         if (!referrer) return json({ error: "Referral Link সঠিক নয়" }, 400);
       }
+      const signupCfgRow=await env.DB.prepare("SELECT value FROM settings WHERE key='signup_bonus_config'").first();
+      let signupCfg={amount:109,popupMessage:"নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।"};
+      try{const parsed=JSON.parse(String(signupCfgRow?.value||""));if(parsed&&typeof parsed==="object")signupCfg={...signupCfg,...parsed};}catch{}
+      const signupBonusAmount=Math.max(0,Math.min(100000,Math.round(Number(signupCfg.amount)||0)));
+      const signupPopupMessage=String(signupCfg.popupMessage||"নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।").slice(0,300).replace(/\\{amount\\}/g,String(signupBonusAmount));
       const userInfo = await env.DB.prepare("PRAGMA table_info(users)").all();
       const idColumn = (userInfo.results || []).find(column => column.name === "id");
       let id;
       if (String(idColumn?.type || "").toUpperCase().includes("INT")) {
-        const inserted = await env.DB.prepare("INSERT INTO users (username,password,email,password_hash,password_salt,balance,role) VALUES(?,'',?,?,?,109,'user')").bind(phone, phone, ph, salt).run();
+        const inserted = await env.DB.prepare("INSERT INTO users (username,password,email,password_hash,password_salt,balance,role) VALUES(?,'',?,?,?,?, 'user')").bind(phone, phone, ph, salt, signupBonusAmount).run();
         id = Number(inserted.meta?.last_row_id);
       } else {
         id = uid();
-        await env.DB.prepare("INSERT INTO users (id,username,password,email,password_hash,password_salt,balance,role) VALUES(?,?,'',?,?,?,109,'user')").bind(id, phone, phone, ph, salt).run();
+        await env.DB.prepare("INSERT INTO users (id,username,password,email,password_hash,password_salt,balance,role) VALUES(?,?,'',?,?,?,?, 'user')").bind(id, phone, phone, ph, salt, signupBonusAmount).run();
       }
       if (id === undefined || id === null || id === "" || (typeof id === "number" && (!Number.isSafeInteger(id) || id <= 0))) throw new Error("নতুন User ID পাওয়া যায়নি");
       await makeReferralCode(env,id);
-      await env.DB.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,109,327,0)").bind(id).run();
-      await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),id,"signup_bonus",109,109,"New player registration bonus").run();
+      await env.DB.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)").bind(id,signupBonusAmount,signupBonusAmount*3).run();
+      await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),id,"signup_bonus",signupBonusAmount,signupBonusAmount,"New player registration bonus").run();
       if(referrer && Number(referrer.user_id)!==id) await env.DB.prepare("INSERT OR IGNORE INTO referrals(referred_user_id,referrer_user_id) VALUES(?,?)").bind(id,referrer.user_id).run();
-      return await loginUser(id, env, { signupBonusAwarded: true });
+      return await loginUser(id, env, { signupBonusAwarded: true, signupBonusAmount, signupBonusMessage: signupPopupMessage });
     } catch (e) {
       const message = String(e?.message || e || "");
       console.error("TK777 registration failed", { message });
