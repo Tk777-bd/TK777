@@ -1043,7 +1043,7 @@ async function route(req, env) {
       const completed = depositCompleted + bonusCompleted;
       const remaining = Math.max(0, required - completed);
       return json({
-        gameType: bonusRequired > 0 ? "Signup Bonus + Deposit" : "General",
+        gameType: "General",
         required: Number(required.toFixed(2)),
         completed: Number(completed.toFixed(2)),
         remaining: Number(remaining.toFixed(2)),
