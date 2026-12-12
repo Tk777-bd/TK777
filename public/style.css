@@ -3108,3 +3108,49 @@ body.withdraw-modal-open{overflow:hidden!important}
 /* Keep the history switch button visible and clickable on both record pages. */
 .tk-history-head .tk-history-switch{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;background:transparent;color:inherit;font-size:25px;line-height:1;cursor:pointer;flex:0 0 42px;}
 .tk-history-head .tk-history-switch:active{transform:scale(.94);}
+
+/* Fine sizing pass against the supplied TK999 reference screenshot. */
+.tk999-bonus-head{height:54px;padding:0 38px}
+.tk999-bonus-head button{font-size:38px}
+.tk999-bonus-head>b{font-size:19px}
+.tk999-bonus-ticket{font-size:23px}
+.tk999-bonus-profile{height:180px;padding:14px 8.5%;gap:16px}
+.tk999-bonus-avatar-wrap{position:relative;z-index:1;width:82px;height:82px;flex:0 0 82px;border:5px solid #a9d8f7;border-radius:50%;overflow:hidden;box-sizing:border-box;background:#8ccdf5;box-shadow:0 2px 8px #0062a955}
+.tk999-bonus-avatar-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tk999-bonus-player{gap:12px;padding-top:3px}
+.tk999-bonus-player b{font-size:14px}
+.tk999-bonus-player strong{font-size:24px}
+.tk999-bonus-offers{gap:8px;padding-top:10px}
+.tk999-bonus-offer{min-height:138px;height:138px;grid-template-columns:34.4% 41.2% 24.4%;border-bottom-width:6px}
+.tk999-bonus-voucher{height:102px;min-height:102px;margin:7px 0 7px 16px;padding:6px 3px;border-radius:11px}
+.tk999-bonus-voucher span{font-size:9px}
+.tk999-bonus-voucher b{font-size:13px;margin:3px 0}
+.tk999-bonus-voucher small{font-size:11px}
+.tk999-bonus-detail{padding:14px 7px 8px;gap:6px}
+.tk999-bonus-detail>b{font-size:14px;line-height:1.35}
+.tk999-bonus-detail>span{font-size:12px}
+.tk999-bonus-detail>small{font-size:10px}
+.tk999-bonus-action{padding:10px 4px 8px}
+.tk999-bonus-action>span{font-size:11px}
+.tk999-bonus-ready{font-size:17px}
+.tk999-bonus-action button{min-height:33px;font-size:13px}
+@media(max-width:430px){
+ .tk999-bonus-head{height:54px;padding:0 20px}
+ .tk999-bonus-profile{height:180px;padding:14px 8.5%;gap:12px}
+ .tk999-bonus-avatar-wrap{width:82px;height:82px;flex-basis:82px}
+ .tk999-bonus-player b{font-size:14px}
+ .tk999-bonus-player strong{font-size:24px}
+ .tk999-bonus-offer{height:138px;min-height:138px;grid-template-columns:34.4% 41.2% 24.4%}
+ .tk999-bonus-voucher{height:102px;min-height:102px;margin-left:10px;border-radius:10px}
+ .tk999-bonus-voucher b{font-size:11px}
+ .tk999-bonus-voucher span{font-size:8px}
+ .tk999-bonus-voucher small{font-size:10px}
+ .tk999-bonus-detail{padding:12px 5px 7px;gap:5px}
+ .tk999-bonus-detail>b{font-size:12px}
+ .tk999-bonus-detail>span{font-size:10px}
+ .tk999-bonus-detail>small{font-size:9px}
+ .tk999-bonus-action{padding:9px 3px 7px}
+ .tk999-bonus-action>span{font-size:10px}
+ .tk999-bonus-ready{font-size:15px}
+ .tk999-bonus-action button{min-height:30px;font-size:12px}
+}
