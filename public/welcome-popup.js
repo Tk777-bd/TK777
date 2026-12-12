@@ -24,6 +24,8 @@
         overlay.setAttribute('aria-modal','true');
         overlay.setAttribute('aria-label','TK777 Welcome Bonus');
         overlay.innerHTML = '<div id="tk777WelcomeFrame"><button id="tk777WelcomeClose" type="button" aria-label="Close">×</button><img id="tk777WelcomeImage" alt="TK777 Welcome Bonus" /><button id="tk777WelcomeDepositHotspot" type="button" aria-label="Deposit"></button></div>';
+        document.body.appendChild(overlay);
+
         const frame = document.getElementById('tk777WelcomeFrame');
         frame.addEventListener('click', event => {
           if (!event.target.closest('#tk777WelcomeDepositHotspot, #tk777WelcomeClose')) {
@@ -35,8 +37,6 @@
           event.preventDefault();
           event.stopPropagation();
         });
-
-        document.body.appendChild(overlay);
 
         const image = document.getElementById('tk777WelcomeImage');
         image.src = '/file_00000000f2fc81f490d89f7a43bc5221.png';
@@ -64,4 +64,6 @@
       return result;
     };
   });
+
+  showTk777WelcomePopup();
 })();
