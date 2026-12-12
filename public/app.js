@@ -1580,6 +1580,40 @@ async function createSupportChat(e){e.preventDefault();const username=String(doc
 async function openSupportChat(id){if(!me)return showAuth();stopSupportChatPolling();activeSupportChatId=String(id||'');shell('<div class="page support-chat-page"><div class="support-chat-header"><button type="button" aria-label="Back" onclick="page(\'service\')">‹</button><span class="support-avatar support-chat-profile" role="img" aria-label="Customer Care profile">👩🏻‍💼</span><div><b>TK777 Customer Care</b><small>Chat ID: '+esc(activeSupportChatId)+'</small></div><span class="support-online-dot"></span></div><div class="support-chat-topic" id="supportChatTopic">লোড হচ্ছে…</div><div class="support-chat-messages" id="supportChatMessages">লোড হচ্ছে…</div><form class="support-chat-compose" onsubmit="sendSupportMessage(event)"><input id="supportMessageInput" autocomplete="off" maxlength="2000" placeholder="আপনার মেসেজ লিখুন…" required><button type="submit">➤</button></form></div>');await loadSupportChat();supportChatPollTimer=setInterval(()=>loadSupportChat(true),3000);}
 async function loadSupportChat(silent=false){const id=activeSupportChatId,box=document.getElementById('supportChatMessages');if(!id||!box)return;try{const d=await api('/support/threads/'+encodeURIComponent(id)),rows=d.messages||[],bottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;const topic=document.getElementById('supportChatTopic');if(topic)topic.textContent=(d.thread?.category||'Customer Service')+' · '+(d.thread?.status==='closed'?'Closed':'Support is here to help');box.innerHTML=rows.map(m=>'<div class="support-message '+(m.sender_type==='user'?'support-message-mine':'support-message-admin')+'"><small>'+(m.sender_type==='user'?'You':'TK777 Support')+'</small><p>'+esc(m.body)+'</p><time>'+esc(m.created_at||'')+'</time></div>').join('')||'<div class="support-chat-empty">আপনার মেসেজ লিখে পাঠান।</div>';if(bottom||!silent)box.scrollTop=box.scrollHeight;}catch(e){if(!silent)box.textContent=e.message;else stopSupportChatPolling();}}
 async function sendSupportMessage(e){e.preventDefault();const input=document.getElementById('supportMessageInput'),body=String(input?.value||'').trim();if(!body||!activeSupportChatId)return;const b=document.querySelector('.support-chat-compose button');if(b)b.disabled=true;try{await api('/support/threads/'+encodeURIComponent(activeSupportChatId)+'/messages',{body});input.value='';await loadSupportChat();}catch(err){toast(err.message||'মেসেজ পাঠানো যায়নি');}finally{if(b)b.disabled=false;}}
+async function newPlayerRewardPage(){
+  if(!me)return showAuth();
+  isPlayingGame=false;
+  shell('<div class="tk-reward-page"><header class="tk-reward-header"><button type="button" onclick="home()" aria-label="Back">‹</button><div><b>TK777</b><small>NEW PLAYER REWARDS</small></div><span>VIP</span></header><section class="tk-reward-intro"><div class="tk-reward-crown">♛</div><h1>TK777 Welcome Rewards</h1><p>আপনার জন্য বিশেষ নতুন প্লেয়ার বোনাস</p><strong>৳১৪</strong><small>মোট তিনটি বোনাস কার্ড</small></section><div id="tkNewPlayerRewardCards" class="tk-reward-cards"><div class="tk-reward-loading">বোনাস কার্ড লোড হচ্ছে...</div></div><p class="tk-reward-footnote">প্রতিটি কার্ড একবারই ক্লেইম করা যাবে।</p></div>',{fullScreen:true});
+  await loadNewPlayerRewards();
+}
+function renderNewPlayerRewardCards(claimed=[]){
+  const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
+  const cards=[
+    {key:'welcome-2',amount:2,name:'WELCOME BONUS',subtitle:'TK777 NEW PLAYER GIFT',icon:'🎁',className:'gold'},
+    {key:'vip-5',amount:5,name:'VIP BONUS',subtitle:'TK777 VIP PRIVILEGE',icon:'👑',className:'purple'},
+    {key:'special-7',amount:7,name:'SPECIAL BONUS',subtitle:'TK777 EXCLUSIVE REWARD',icon:'💎',className:'blue'}
+  ];
+  const available=cards.filter(card=>!claimed.includes(card.key));
+  if(!available.length){host.innerHTML='<div class="tk-reward-complete"><span>🏆</span><b>অভিনন্দন!</b><strong>আপনি TK777-এর সব বোনাস কার্ড ক্লেইম করেছেন।</strong><small>আপনার মোট ৳১৪ বোনাস ব্যালেন্সে যোগ হয়েছে।</small></div>';return;}
+  host.innerHTML=available.map(card=>'<article class="tk-reward-card '+card.className+'"><div class="tk-reward-card-top"><span>TK777</span><small>EXCLUSIVE</small></div><div class="tk-reward-card-art">'+card.icon+'</div><div class="tk-reward-card-copy"><small>'+card.subtitle+'</small><b>'+card.name+'</b><strong>৳'+card.amount+'</strong><em>BDT BONUS</em></div><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')">CLAIM BONUS</button><div class="tk-reward-card-shine"></div></article>').join('');
+}
+async function loadNewPlayerRewards(){
+  const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
+  try{const data=await api('/new-player-reward');renderNewPlayerRewardCards(data.claimed||[]);}
+  catch(e){host.innerHTML='<div class="tk-reward-error">'+esc(e.message||'বোনাস লোড করা যায়নি')+'</div>';}
+}
+async function claimNewPlayerReward(cardKey){
+  const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
+  const button=host.querySelector('button[onclick*="'+cardKey+'"]');if(button){button.disabled=true;button.textContent='CLAIMING...';}
+  try{
+    const data=await api('/new-player-reward/claim',{cardKey});
+    if(me)me.balance=Number(data.balance||me.balance||0);
+    const current=await api('/new-player-reward');
+    renderNewPlayerRewardCards(current.claimed||[]);
+    toast('TK777 বোনাস ৳'+Number(data.amount||0)+' আপনার ব্যালেন্সে যোগ হয়েছে');
+  }catch(e){toast(e.message||'বোনাস ক্লেইম করা যায়নি');await loadNewPlayerRewards();}
+}
+
 async function promotionPage() {
   isPlayingGame = false;
   stopCrashMonitor();
@@ -1638,6 +1672,7 @@ function page(name) {
   if (name === 'messages') return internalMessagesPage();
   if (name === 'service') return servicePage();
   if (name === 'rebate') return rebatePage();
+  if (name === 'reward') return newPlayerRewardPage();
   if (name === 'promotion') return promotionPage();
 
   const pages = {
