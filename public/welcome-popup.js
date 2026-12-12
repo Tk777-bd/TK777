@@ -5,12 +5,7 @@
     if (opened || document.getElementById('tk777WelcomeOverlay')) return;
     opened = true;
 
-    fetch('/welcome-popup.jpg.b64', {cache:'force-cache'})
-      .then(response => {
-        if (!response.ok) throw new Error('Welcome image unavailable');
-        return response.text();
-      })
-      .then(encoded => {
+    Promise.resolve().then(() => {
         const style = document.createElement('style');
         style.textContent = `
           #tk777WelcomeOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.82);animation:tk777WelcomeFade .22s ease-out}
@@ -30,7 +25,7 @@
         document.body.appendChild(overlay);
 
         const image = document.getElementById('tk777WelcomeImage');
-        image.src = 'data:image/jpeg;base64,' + encoded.trim();
+        image.src = '/file_00000000f2fc81f490d89f7a43bc5221.png';
         image.addEventListener('click', () => {
           closeTk777WelcomePopup();
           if (typeof window.depositPage === 'function') window.depositPage();
