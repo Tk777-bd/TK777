@@ -10,8 +10,17 @@ async function adminOpenSection(name){
  const view=$('#view');if(!view)return;
  view.innerHTML='<div class="card">লোড হচ্ছে…</div>';
  let back=document.getElementById('adminGlobalBack');
- if(!back){back=document.createElement('button');back.id='adminGlobalBack';back.type='button';back.className='admin-back-button';back.textContent='‹ Back to Dashboard';back.onclick=adminBackToDashboard;view.parentNode.insertBefore(back,view);}
+ if(!back){
+  back=document.createElement('button');
+  back.id='adminGlobalBack';
+  back.type='button';
+  back.className='admin-back-button';
+  back.textContent='‹ Back to Dashboard';
+  back.onclick=adminBackToDashboard;
+  document.body.appendChild(back);
+ }
  back.hidden=false;
+ back.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;top:68px!important;left:max(12px,calc((100vw - 1100px)/2 + 18px))!important;z-index:2147483000!important;width:min(240px,calc(100vw - 24px))!important;min-height:46px!important;margin:0!important;padding:12px 15px!important;border:1px solid rgba(82,226,190,.65)!important;border-radius:10px!important;background:linear-gradient(110deg,#104d45,#176c5c)!important;color:#eafff7!important;font-weight:700!important;text-align:left!important;box-shadow:0 4px 14px #001b1a88!important;';
  try{
   const fn=window[name];if(typeof fn!=='function')throw Error('এই বিভাগটি পাওয়া যায়নি');
   await fn();
