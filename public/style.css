@@ -2962,3 +2962,57 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-reward-complete>strong{font-size:14px}
 .tk-reward-complete>small{font-size:11px;color:#b9c5e4}
 @media(min-width:600px){.tk-reward-page{padding-left:24px;padding-right:24px}.tk-reward-header{margin-left:-24px;margin-right:-24px;padding-left:22px;padding-right:22px}.tk-reward-intro{padding-top:34px}.tk-reward-cards{grid-template-columns:1fr 1fr;max-width:760px}.tk-reward-card:last-child{grid-column:1/-1;max-width:460px;width:100%;justify-self:center}}
+
+
+/* Refined TK777 Reward Center — premium gaming rewards presentation */
+.tk-reward-page{background:radial-gradient(ellipse at 50% -10%,#57318c 0%,#21153d 34%,#090d20 76%);padding-bottom:34px}
+.tk-reward-header{height:58px;background:linear-gradient(90deg,#100d24,#1c1435 55%,#100d24);border-bottom:1px solid #d5ad6544}
+.tk-reward-header>button{font-size:34px;color:#f4d58b}
+.tk-reward-header>div b{font-size:17px;color:#ffe1a0;letter-spacing:2.5px}
+.tk-reward-header>div small{font-size:9px;letter-spacing:2.2px;color:#a99acb}
+.tk-reward-header>span{border:1px solid #d9b96e;background:linear-gradient(110deg,#67471c,#21172e);color:#ffe5a2;font-size:9px;letter-spacing:1px}
+.tk-reward-hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;margin:14px 0 19px;padding:22px 14px 19px;border:1px solid #d9b76c77;border-radius:19px;background:linear-gradient(145deg,#39205f 0%,#20153f 46%,#11152c 100%);box-shadow:0 12px 28px #0007,inset 0 1px #fff2}
+.tk-reward-hero:before,.tk-reward-hero:after{content:"✦";position:absolute;color:#f5d58b88;font-size:20px;z-index:-1}
+.tk-reward-hero:before{left:17px;top:25px}.tk-reward-hero:after{right:20px;top:64px;font-size:15px}
+.tk-reward-hero-orbit{position:absolute;width:190px;height:190px;border:1px solid #e8c87b33;border-radius:50%;left:50%;top:-95px;transform:translateX(-50%);box-shadow:0 0 0 18px #e8c87b0a,0 0 0 38px #e8c87b08}
+.tk-reward-hero-crown{font-size:40px;line-height:1;color:#ffdc8a;text-shadow:0 0 18px #e5b34c99}
+.tk-reward-hero-kicker{margin-top:8px;font-size:8px;letter-spacing:2.4px;color:#d9c6fa;font-weight:900}
+.tk-reward-hero h1{margin:5px 0 3px;font-size:20px;letter-spacing:1px;color:#fff0c5}
+.tk-reward-hero h1 b{color:#f5ce75}
+.tk-reward-hero p{margin:3px 0 13px;color:#c7bddf;font-size:11px}
+.tk-reward-total{width:180px;margin:0 auto;padding:8px 12px 7px;border:1px solid #d8b66a88;border-radius:13px;background:linear-gradient(135deg,#38244c,#18152d);box-shadow:inset 0 1px #fff2,0 5px 18px #0004;display:flex;flex-direction:column;align-items:center}
+.tk-reward-total small{font-size:8px;letter-spacing:1.8px;color:#c8b8df}
+.tk-reward-total strong{font-size:31px;line-height:1.15;color:#ffe08c;text-shadow:0 0 16px #e5b54b77}
+.tk-reward-total span{font-size:8px;letter-spacing:1.4px;color:#d3c8e9}
+.tk-reward-section-title{max-width:480px;margin:0 auto 11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tk-reward-section-title span{font-size:11px;letter-spacing:1.7px;font-weight:1000;color:#f4d58a}
+.tk-reward-section-title i{font-style:normal;font-size:9px;color:#a99dc3}
+.tk-reward-cards{max-width:480px;gap:13px}
+.tk-reward-card{min-height:164px;grid-template-columns:88px 1fr;grid-template-rows:24px 1fr 36px;gap:5px 13px;padding:12px 14px;border-radius:17px;border:1px solid #ffffff8c;box-shadow:0 9px 22px #0008,inset 0 1px #ffffff45}
+.tk-reward-card.gold{background:radial-gradient(ellipse at 18% 45%,#e9b84b66,transparent 46%),linear-gradient(112deg,#704414,#c18a32 47%,#54300e)}
+.tk-reward-card.purple{background:radial-gradient(ellipse at 18% 45%,#e4b1ff66,transparent 46%),linear-gradient(112deg,#3a1d6d,#9254c5 48%,#32134f)}
+.tk-reward-card.blue{background:radial-gradient(ellipse at 18% 45%,#8ae8ff66,transparent 46%),linear-gradient(112deg,#0e426c,#258ab2 48%,#102b55)}
+.tk-reward-card-top{grid-column:1/-1;position:relative;z-index:2}
+.tk-reward-brand-mark{font-size:13px;letter-spacing:1.5px;font-weight:1000;color:#fff}
+.tk-reward-brand-mark span{color:#ffe49b}
+.tk-reward-card-top small{padding:4px 8px;background:#08081735;color:#fff5d8;font-size:7px;letter-spacing:1px}
+.tk-reward-card-art{grid-row:2/4;position:relative;border-radius:13px;background:linear-gradient(145deg,#ffffff35,#ffffff08);border:1px solid #ffffff55;box-shadow:inset 0 1px #ffffff4a;overflow:hidden}
+.tk-reward-card-art i{font-style:normal;font-size:48px;filter:drop-shadow(0 5px 5px #0007)}
+.tk-reward-card-art>span{position:absolute;right:7px;top:5px;color:#fff9;font-size:12px}
+.tk-reward-card-copy{grid-row:2;gap:2px;position:relative;z-index:2}
+.tk-reward-card-copy small{font-size:7px;letter-spacing:1.3px;color:#fff9e5}
+.tk-reward-card-copy b{font-size:12px;letter-spacing:.8px;color:#fff}
+.tk-reward-card-copy strong{font-size:27px;line-height:1.05;color:#fff0b5;text-shadow:0 2px 9px #0006}
+.tk-reward-card-copy em{font-size:7px;letter-spacing:1.7px;color:#fff9e7}
+.tk-reward-card>button{grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:space-between;gap:15px;min-width:150px;padding:0 13px;border-radius:9px;border:1px solid #fff9;background:linear-gradient(180deg,#fff2c6,#e9b74f);color:#3d2608;font-size:9px;font-weight:1000;letter-spacing:1px;box-shadow:0 3px 9px #0005}
+.tk-reward-card>button b{font-size:20px;line-height:1}
+.tk-reward-card.purple>button{background:linear-gradient(180deg,#fff0ff,#d6a3f5);color:#35134c}
+.tk-reward-card.blue>button{background:linear-gradient(180deg,#e2fbff,#8bdcf4);color:#0c3452}
+.tk-reward-card>button:disabled{opacity:.65}
+.tk-reward-card-watermark{position:absolute;right:10px;bottom:-7px;font-size:37px;font-weight:1000;letter-spacing:2px;color:#ffffff0d;pointer-events:none}
+.tk-reward-card-shine{width:65px;left:42%;background:linear-gradient(90deg,transparent,#ffffff20,transparent)}
+.tk-reward-footnote{margin:18px 0 0;color:#82799f;font-size:9px;letter-spacing:1.5px}
+.tk-reward-loading,.tk-reward-error,.tk-reward-complete{max-width:480px;margin:0 auto;border:1px solid #d7b76a55;background:linear-gradient(145deg,#281b48,#11152a);border-radius:16px}
+.tk-reward-complete>b{color:#ffe39a}
+@media(min-width:600px){.tk-reward-page{padding-left:24px;padding-right:24px}.tk-reward-header{margin-left:-24px;margin-right:-24px;padding-left:22px;padding-right:22px}.tk-reward-hero{max-width:480px;margin:22px auto}.tk-reward-cards{grid-template-columns:1fr;max-width:480px}.tk-reward-card:last-child{max-width:none}}
+@media(max-width:360px){.tk-reward-card{grid-template-columns:72px 1fr;gap:5px 9px;padding:10px;min-height:154px}.tk-reward-card-art i{font-size:41px}.tk-reward-card-copy b{font-size:11px}.tk-reward-card>button{min-width:135px}}
