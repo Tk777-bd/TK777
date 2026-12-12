@@ -331,15 +331,21 @@ async function withdrawRequests(){
 }
 function renderWithdrawRequests(rows){
  const box=$('#withdrawAdminList');if(!box)return;
- box.innerHTML=rows.map(x=>'<div class="card"><b>'+esc(x.username||x.email||'User')+'</b><p>'+esc(x.method)+' · '+Number(x.amount)+' Virtual Coin</p><p>ওয়ালেট নম্বর: <b style="font-size:20px">'+esc(x.wallet_number||'—')+'</b></p><p>Balance: '+Number(x.balance||0)+' Coin</p><p>Status: '+esc(x.status)+' · '+esc(x.created_at)+'</p>'+(x.status==='pending'?'<button class="primary" onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'approved\')">Approve</button> <button onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'rejected\')">বাতিল করে কয়েন ফেরত</button>':'')+'</div>').join('')||'কোনো Withdrawal Request নেই';
+ box.innerHTML=rows.map(x=>'<div class="card"><b>'+esc(x.username||x.email||'User')+'</b><p>'+esc(x.method)+' · '+Number(x.amount)+' Virtual Coin</p><p>ওয়ালেট নম্বর: <b style="font-size:20px">'+esc(x.wallet_number||'—')+'</b></p><p>Balance: '+Number(x.balance||0)+' Coin</p><p>Status: '+esc(x.status)+' · '+esc(x.created_at)+'</p>'+(x.reject_reason?'<p>Reject Remark: '+esc(x.reject_reason)+'</p>':'')+(x.status==='pending'?'<button class="primary" onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'approved\')">Approve</button> <button onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'rejected\')">বাতিল করে কয়েন ফেরত</button>':'')+'</div>').join('')||'কোনো Withdrawal Request নেই';
 }
 async function reviewWithdrawRequest(id,status){
  const action=status==='approved'?'Approve':'বাতিল করে কয়েন ফেরত';
+ let remark='';
+ if(status==='rejected'){
+  remark=prompt('উইথড্র বাতিলের কারণ / Remark লিখুন:');
+  if(remark===null)return;
+  remark=remark.trim();
+  if(!remark){alert('বাতিলের কারণ লিখুন।');return;}
+ }
  if(!confirm('এই Demo Withdrawal Request '+action+' করবেন?'))return;
- try{await api('/admin/withdraw-requests/review',{id,status});await withdrawRequests();}
+ try{await api('/admin/withdraw-requests/review',{id,status,remark});await withdrawRequests();}
  catch(e){alert(e.message);}
 }
-
 
 async function depositSettingsNew(){
  const data=await api('/admin/settings');const row=(data.settings||[]).find(x=>x.key==='deposit_page_settings');
