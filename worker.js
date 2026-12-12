@@ -2525,6 +2525,8 @@ async function route(req, env) {
     if (p === "/api/admin/users") {
       if (!await admin()) return json({ error: "Admin access প্রয়োজন" }, 403);
       await env.DB.prepare("ALTER TABLE users ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run().catch(() => {});
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
       const q = String(url.searchParams.get("q") || "").trim().slice(0, 40);
       const rows = q
         ? await env.DB.prepare("SELECT id,username,email,balance,role,created_at,wallet_number,COALESCE(suspended,0) AS suspended,COALESCE(suspension_message,'') AS suspension_message FROM users WHERE username LIKE ? OR email LIKE ? ORDER BY created_at DESC LIMIT 100").bind("%" + q + "%", "%" + q + "%").all()
@@ -3152,7 +3154,7 @@ async function loginUser(id, env, extra = {}) {
   await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
   await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
   const account=await env.DB.prepare("SELECT role,suspended,suspension_message FROM users WHERE id=?").bind(id).first();
-  if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি সাময়িকভাবে Suspend করা হয়েছে।",suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
+  if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি Suspend করা হয়েছে। কারণ: "+String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।"),suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
 
   await env.DB.prepare(`
