@@ -476,7 +476,7 @@ function openHomeWithdraw() {
   }, 1000);
 }
 
-function showSignupBonusPopup() {
+function showSignupBonusPopup(amount=109,message='নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।') {
   const old = document.getElementById('tk777SignupBonusPopup');
   if (old) old.remove();
   if (!document.getElementById('tk777SignupBonusPopupStyle')) {
@@ -500,7 +500,7 @@ function showSignupBonusPopup() {
   }
   const popup = document.createElement('div');
   popup.id = 'tk777SignupBonusPopup';
-  popup.innerHTML = '<section class="bonus-card" role="dialog" aria-modal="true" aria-label="নতুন প্লেয়ার বোনাস"><button type="button" class="bonus-close" aria-label="বন্ধ করুন">×</button><div class="bonus-crown">👑</div><div class="bonus-label">VIP NEW PLAYER REWARD</div><div class="bonus-amount">৳ ১০৯</div><p class="bonus-message">নতুন প্লেয়ার বোনাস ১০৯ টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।</p><button type="button" class="bonus-ok">ধন্যবাদ</button></section>';
+  popup.innerHTML = '<section class="bonus-card" role="dialog" aria-modal="true" aria-label="নতুন প্লেয়ার বোনাস"><button type="button" class="bonus-close" aria-label="বন্ধ করুন">×</button><div class="bonus-crown">👑</div><div class="bonus-label">VIP NEW PLAYER REWARD</div><div class="bonus-amount">৳ '+Number(amount).toLocaleString('en-US')+'</div><p class="bonus-message">'+esc(String(message).replace(/\\{amount\\}/g,String(amount)))+'</p><button type="button" class="bonus-ok">ধন্যবাদ</button></section>';
   const close = () => popup.remove();
   popup.querySelector('.bonus-close').addEventListener('click', close);
   popup.querySelector('.bonus-ok').addEventListener('click', close);
@@ -1207,7 +1207,7 @@ function authMode(m) {
       localStorage.setItem('tk777_token',token);
       me = r.user;
       home();
-      if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup();
+      if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup(r.signupBonusAmount??109,r.signupBonusMessage||'নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।');
     } catch (err) { toast(err.message, currentMode === 'register' ? 'error' : ''); }
   };
 }
