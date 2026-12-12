@@ -1208,7 +1208,14 @@ function authMode(m) {
       me = r.user;
       home();
       if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup(r.signupBonusAmount??109,r.signupBonusMessage||'নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।');
-    } catch (err) { toast(err.message, currentMode === 'register' ? 'error' : ''); }
+    } catch (err) {
+      if (currentMode === 'login') {
+        const hint = $('#authHint');
+        if (hint) hint.textContent = err.message || 'লগইন করা যায়নি। আবার চেষ্টা করুন।';
+      } else {
+        toast(err.message, 'error');
+      }
+    }
   };
 }
 /* MEMBER AND PAGES */
