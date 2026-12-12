@@ -228,6 +228,8 @@ async function ensureRebateSchema(env){
     env.DB.prepare("CREATE TABLE IF NOT EXISTS rebate_claims (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,amount_paisa INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TRIGGER IF NOT EXISTS rebate_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) VALUES(NEW.user_id,0); UPDATE rebate_accounts SET pending_paisa=pending_paisa+CAST(ROUND(NEW.bet_amount) AS INTEGER) WHERE user_id=NEW.user_id; END"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS deposit_turnovers (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,required_total REAL NOT NULL DEFAULT 0,completed_total REAL NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS signup_bonus_turnovers (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,bonus_amount REAL NOT NULL DEFAULT 109,required_turnover REAL NOT NULL DEFAULT 327,completed_turnover REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    env.DB.prepare("CREATE TRIGGER IF NOT EXISTS signup_bonus_turnover_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN UPDATE signup_bonus_turnovers SET completed_turnover=MIN(required_turnover,completed_turnover+MAX(0,NEW.bet_amount)),updated_at=CURRENT_TIMESTAMP WHERE user_id=NEW.user_id; END"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS deposit_turnover_events (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,amount REAL NOT NULL,eligible_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',credited_at TEXT)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_turnover_events_due ON deposit_turnover_events(user_id,status,eligible_at)"),
     env.DB.prepare("DROP TRIGGER IF EXISTS deposit_turnover_on_game_round"),
@@ -574,6 +576,7 @@ async function route(req, env) {
     const salt = uid(), ph = await passHash(password, salt);
     try {
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
+      await ensureSchemaOnce("rebate", ensureRebateSchema, env);
       const referralCode = String(body.referralCode || "").trim().toUpperCase();
       let referrer = null;
       if (referralCode) {
@@ -584,16 +587,18 @@ async function route(req, env) {
       const idColumn = (userInfo.results || []).find(column => column.name === "id");
       let id;
       if (String(idColumn?.type || "").toUpperCase().includes("INT")) {
-        const inserted = await env.DB.prepare("INSERT INTO users (username,password,email,password_hash,password_salt,balance,role) VALUES(?,'',?,?,?,0,'user')").bind(phone, phone, ph, salt).run();
+        const inserted = await env.DB.prepare("INSERT INTO users (username,password,email,password_hash,password_salt,balance,role) VALUES(?,'',?,?,?,109,'user')").bind(phone, phone, ph, salt).run();
         id = Number(inserted.meta?.last_row_id);
       } else {
         id = uid();
-        await env.DB.prepare("INSERT INTO users (id,username,password,email,password_hash,password_salt,balance,role) VALUES(?,?,'',?,?,?,0,'user')").bind(id, phone, phone, ph, salt).run();
+        await env.DB.prepare("INSERT INTO users (id,username,password,email,password_hash,password_salt,balance,role) VALUES(?,?,'',?,?,?,109,'user')").bind(id, phone, phone, ph, salt).run();
       }
       if (id === undefined || id === null || id === "" || (typeof id === "number" && (!Number.isSafeInteger(id) || id <= 0))) throw new Error("নতুন User ID পাওয়া যায়নি");
       await makeReferralCode(env,id);
+      await env.DB.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,109,327,0)").bind(id).run();
+      await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),id,"signup_bonus",109,109,"New player registration bonus").run();
       if(referrer && Number(referrer.user_id)!==id) await env.DB.prepare("INSERT OR IGNORE INTO referrals(referred_user_id,referrer_user_id) VALUES(?,?)").bind(id,referrer.user_id).run();
-      return await loginUser(id, env);
+      return await loginUser(id, env, { signupBonusAwarded: true });
     } catch (e) {
       const message = String(e?.message || e || "");
       console.error("TK777 registration failed", { message });
@@ -952,11 +957,16 @@ async function route(req, env) {
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
       await applyMaturedDepositTurnover(env,user.id);
       const row = await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
-      const required = Math.max(0, Number(row?.required_total || 0));
-      const completed = Math.min(required, Math.max(0, Number(row?.completed_total || 0)));
+      const bonus = await env.DB.prepare("SELECT required_turnover,completed_turnover FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
+      const depositRequired = Math.max(0, Number(row?.required_total || 0));
+      const depositCompleted = Math.min(depositRequired, Math.max(0, Number(row?.completed_total || 0)));
+      const bonusRequired = Math.max(0, Number(bonus?.required_turnover || 0));
+      const bonusCompleted = Math.min(bonusRequired, Math.max(0, Number(bonus?.completed_turnover || 0)));
+      const required = depositRequired + bonusRequired;
+      const completed = depositCompleted + bonusCompleted;
       const remaining = Math.max(0, required - completed);
       return json({
-        gameType: "General",
+        gameType: bonusRequired > 0 ? "Signup Bonus + Deposit" : "General",
         required: Number(required.toFixed(2)),
         completed: Number(completed.toFixed(2)),
         remaining: Number(remaining.toFixed(2)),
@@ -1011,8 +1021,16 @@ async function route(req, env) {
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
       await applyMaturedDepositTurnover(env,user.id);
       const turnover=await env.DB.prepare("SELECT required_total,completed_total FROM deposit_turnovers WHERE user_id=?").bind(user.id).first();
-      const turnoverRemaining=Math.max(0,Number(turnover?.required_total||0)-Number(turnover?.completed_total||0));
-      if(turnoverRemaining>0.009)return json({error:"ডিপোজিট টার্নওভার সম্পন্ন হয়নি। বাকি "+turnoverRemaining.toFixed(2)+" টাকা।",turnoverRemaining},400);
+      const bonusTurnover=await env.DB.prepare("SELECT required_turnover,completed_turnover FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
+      const depositRemaining=Math.max(0,Number(turnover?.required_total||0)-Number(turnover?.completed_total||0));
+      const bonusRemaining=Math.max(0,Number(bonusTurnover?.required_turnover||0)-Number(bonusTurnover?.completed_turnover||0));
+      const turnoverRemaining=depositRemaining+bonusRemaining;
+      if(turnoverRemaining>0.009){
+        const message=bonusRemaining>0.009
+          ? "নতুন প্লেয়ার বোনাসের টার্নওভার সম্পন্ন হয়নি। বাকি "+bonusRemaining.toFixed(2)+" টাকা।"
+          : "ডিপোজিট টার্নওভার সম্পন্ন হয়নি। বাকি "+depositRemaining.toFixed(2)+" টাকা।";
+        return json({error:message,turnoverRemaining,bonusRemaining,depositRemaining},400);
+      }
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN coin_reserved INTEGER NOT NULL DEFAULT 0").run();
@@ -3072,7 +3090,7 @@ async function route(req, env) {
   return assetResponse;
 }
 
-async function loginUser(id, env) {
+async function loginUser(id, env, extra = {}) {
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
 
   await env.DB.prepare(`
@@ -3089,7 +3107,7 @@ async function loginUser(id, env) {
     FROM users WHERE id=?
   `).bind(id).first();
 
-  return json({ token, user });
+  return json({ token, user, ...extra });
 }
 
 export default {
