@@ -588,7 +588,7 @@ async function route(req, env) {
       let signupCfg={amount:109,popupMessage:"নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।"};
       try{const parsed=JSON.parse(String(signupCfgRow?.value||""));if(parsed&&typeof parsed==="object")signupCfg={...signupCfg,...parsed};}catch{}
       const signupBonusAmount=Math.max(0,Math.min(100000,Math.round(Number(signupCfg.amount)||0)));
-      const signupPopupMessage=String(signupCfg.popupMessage||"নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।").slice(0,300).replace(/\\{amount\\}/g,String(signupBonusAmount));
+      const signupPopupMessage=String(signupCfg.popupMessage||"নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।").slice(0,300).replace(/\{amount\}/g,String(signupBonusAmount));
       const userInfo = await env.DB.prepare("PRAGMA table_info(users)").all();
       const idColumn = (userInfo.results || []).find(column => column.name === "id");
       let id;
