@@ -2900,9 +2900,7 @@ async function route(req, env) {
       const pending = await env.DB.prepare("SELECT d.user_id,d.amount,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
-      const turnoverSetting=await env.DB.prepare("SELECT value FROM settings WHERE key='deposit_turnover_multiplier'").first();
-      const turnoverMultiplier=Math.max(0,Math.min(100,Number(turnoverSetting?.value)||1));
-      const turnoverTarget=Math.round(receivedAmount*turnoverMultiplier*100)/100;
+      const turnoverTarget=Math.round(receivedAmount*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,id),
