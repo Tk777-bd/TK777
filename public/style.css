@@ -3016,3 +3016,50 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-reward-complete>b{color:#ffe39a}
 @media(min-width:600px){.tk-reward-page{padding-left:24px;padding-right:24px}.tk-reward-header{margin-left:-24px;margin-right:-24px;padding-left:22px;padding-right:22px}.tk-reward-hero{max-width:480px;margin:22px auto}.tk-reward-cards{grid-template-columns:1fr;max-width:480px}.tk-reward-card:last-child{max-width:none}}
 @media(max-width:360px){.tk-reward-card{grid-template-columns:72px 1fr;gap:5px 9px;padding:10px;min-height:154px}.tk-reward-card-art i{font-size:41px}.tk-reward-card-copy b{font-size:11px}.tk-reward-card>button{min-width:135px}}
+
+
+/* TK999-inspired reward-center layout. Scoped only to the Reward page. */
+.tk999-reward-page{min-height:100dvh;width:100%;box-sizing:border-box;padding:0 14px 26px;background:#101116;color:#f7f3e9;font-family:'Hind Siliguri',Arial,sans-serif;overflow-x:hidden}
+.tk-shell-fullscreen:has(.tk999-reward-page){width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;background:#101116}
+.tk999-reward-header{height:56px;margin:0 -14px;padding:0 13px;display:flex;align-items:center;gap:12px;background:#191a20;border-bottom:1px solid #ffffff12}
+.tk999-reward-header>button{width:32px;height:38px;border:0;background:transparent;color:#fff;font-size:32px;line-height:1}
+.tk999-reward-header>div{display:flex;flex:1;flex-direction:column;gap:1px}
+.tk999-reward-header>div b{font-size:15px;letter-spacing:1.3px;color:#f5d27d}
+.tk999-reward-header>div small{font-size:8px;letter-spacing:1.6px;color:#a9a9ad}
+.tk999-reward-header>span{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#30251b;border:1px solid #bd8c42;font-size:19px}
+.tk999-reward-banner{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:122px;margin:14px 0 13px;padding:14px 17px;overflow:hidden;border-radius:10px;background:linear-gradient(105deg,#6e171c 0%,#a62b2d 53%,#4b1018 100%);border:1px solid #c48b4c;box-shadow:0 5px 14px #0005}
+.tk999-reward-banner:after{content:"";position:absolute;width:150px;height:150px;right:20px;top:-62px;border:1px solid #f6d38a55;border-radius:50%;box-shadow:0 0 0 14px #f6d38a12,0 0 0 30px #f6d38a0a}
+.tk999-reward-banner-copy{position:relative;z-index:1}
+.tk999-reward-banner-copy small{font-size:8px;letter-spacing:1.6px;color:#f8dca8}
+.tk999-reward-banner-copy h1{margin:5px 0 2px;font-size:22px;color:#fff1cf;font-weight:900}
+.tk999-reward-banner-copy p{margin:0;font-size:10px;color:#ffe5d0}
+.tk999-reward-banner-art{position:relative;z-index:1;margin-right:8px;font-size:48px;filter:drop-shadow(0 5px 5px #32070a)}
+.tk999-reward-tabs{height:39px;display:flex;align-items:stretch;gap:25px;border-bottom:1px solid #ffffff20}
+.tk999-reward-tabs span{display:flex;align-items:center;padding:0 5px;color:#a7a7aa;font-size:10px;font-weight:800;letter-spacing:1px;border-bottom:2px solid transparent}
+.tk999-reward-tabs span.active{color:#f4cf79;border-bottom-color:#d7a64e}
+.tk999-reward-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 2px 10px}
+.tk999-reward-summary span{font-size:10px;font-weight:800;letter-spacing:1px;color:#e4d7bd}
+.tk999-reward-summary b{font-size:10px;color:#f1c86e}
+.tk999-reward-list{display:flex;flex-direction:column;gap:10px}
+.tk999-reward-item{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr) 82px;align-items:center;gap:10px;min-height:112px;padding:11px 10px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(105deg,#292a30,#1c1d22);box-shadow:0 4px 12px #0005;box-sizing:border-box}
+.tk999-reward-item:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:#b93437}
+.tk999-reward-item.gold:before{background:#d4a64e}
+.tk999-reward-item.purple:before{background:#9363c5}
+.tk999-reward-icon{width:60px;height:70px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(145deg,#641b20,#a62d32);border:1px solid #d7a35c66;font-size:34px;box-shadow:inset 0 1px #ffffff22}
+.tk999-reward-item.gold .tk999-reward-icon{background:linear-gradient(145deg,#5c431b,#a77a31)}
+.tk999-reward-item.purple .tk999-reward-icon{background:linear-gradient(145deg,#3c2858,#70469b)}
+.tk999-reward-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.tk999-reward-info small{font-size:7px;font-weight:900;letter-spacing:1.1px;color:#e2b966}
+.tk999-reward-info b{font-size:12px;line-height:1.25;color:#fff;font-weight:800}
+.tk999-reward-info span{font-size:9px;line-height:1.35;color:#b9b9bd}
+.tk999-reward-info strong{font-size:20px;line-height:1.15;color:#f4d17b}
+.tk999-reward-item>button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 7px;border:1px solid #f5d17d;border-radius:5px;background:linear-gradient(180deg,#f8d98b,#c18a36);color:#3b2410;font-size:9px;font-weight:1000;letter-spacing:.5px;box-shadow:0 2px 5px #0005}
+.tk999-reward-item>button i{font-size:18px;font-style:normal;line-height:1}
+.tk999-reward-item>button:disabled{opacity:.6}
+.tk999-reward-footnote{margin:18px 0 0;text-align:center;color:#77777e;font-size:8px;letter-spacing:1.5px}
+.tk999-reward-complete{display:flex;flex-direction:column;align-items:center;gap:7px;padding:28px 14px;text-align:center;border:1px solid #bd934b66;border-radius:9px;background:linear-gradient(145deg,#30271d,#1c1d22)}
+.tk999-reward-complete span{font-size:42px}
+.tk999-reward-complete b{font-size:17px;color:#f6d789}
+.tk999-reward-complete strong{font-size:12px;color:#fff}
+.tk999-reward-complete small{font-size:10px;color:#b9b9bd}
+@media(max-width:360px){.tk999-reward-page{padding-left:10px;padding-right:10px}.tk999-reward-header{margin-left:-10px;margin-right:-10px}.tk999-reward-item{grid-template-columns:54px minmax(0,1fr) 72px;gap:7px;padding:9px 7px}.tk999-reward-icon{width:50px;height:62px;font-size:29px}.tk999-reward-info b{font-size:11px}.tk999-reward-info span{font-size:8px}.tk999-reward-item>button{font-size:8px}}
