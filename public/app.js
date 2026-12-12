@@ -1589,8 +1589,22 @@ async function newPlayerRewardPage(){
   shell('<div class="tk999-bonus-page"><header class="tk999-bonus-head"><button type="button" onclick="home()" aria-label="Back">‹</button><b>Bonus</b><span class="tk999-bonus-ticket">▣</span></header><section class="tk999-bonus-profile"><div class="tk999-bonus-avatar-wrap">'+profileAvatar+'</div><div class="tk999-bonus-player"><b>'+playerName+'</b><strong>৳ '+balance+'</strong></div></section><div id="tkNewPlayerRewardCards" class="tk999-bonus-offers"><div class="tk-reward-loading">লোড হচ্ছে...</div></div></div>',{fullScreen:true});
   await loadNewPlayerRewards();
 }
-function renderNewPlayerRewardCards(claimed=[]){
+let tkRewardExpiryTimer=null,tkRewardExpiresAt=0;
+function tkRewardCountdownText(){
+  const left=Math.max(0,Math.floor((tkRewardExpiresAt-Date.now())/1000));
+  const days=Math.floor(left/86400),hours=Math.floor((left%86400)/3600),minutes=Math.floor((left%3600)/60),seconds=left%60;
+  return left>0?(days+' Day '+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')):'Expired';
+}
+function tkUpdateRewardCountdown(){
+  const text=tkRewardCountdownText(),expired=Date.now()>=tkRewardExpiresAt;
+  document.querySelectorAll('.tk999-bonus-ready').forEach(el=>el.textContent=text);
+  document.querySelectorAll('.tk999-bonus-action button').forEach(btn=>{btn.disabled=expired;if(expired)btn.textContent='Expired';});
+  if(expired&&tkRewardExpiryTimer){clearInterval(tkRewardExpiryTimer);tkRewardExpiryTimer=null;}
+}
+function renderNewPlayerRewardCards(claimed=[],expiresAt=0){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
+  if(tkRewardExpiryTimer){clearInterval(tkRewardExpiryTimer);tkRewardExpiryTimer=null;}
+  tkRewardExpiresAt=Number(expiresAt||0)*1000;
   const cards=[
     {key:'welcome-2',amount:2,name:'নতুন সদস্যদের জন্য স্বাগত বোনাস',subtitle:'নতুন প্লেয়ার বোনাস',voucher:'WELCOME BONUS',voucherName:'Welcome Gift',date:'৳ 2.00',tone:'sky'},
     {key:'vip-5',amount:5,name:'VIP সদস্যদের বিশেষ পুরস্কার',subtitle:'VIP Privilege Bonus',voucher:'REWARD VOUCHER',voucherName:'VIP Bonus',date:'৳ 5.00',tone:'rose'},
@@ -1598,11 +1612,13 @@ function renderNewPlayerRewardCards(claimed=[]){
   ];
   const available=cards.filter(card=>!claimed.includes(card.key));
   if(!available.length){host.innerHTML='<div class="tk999-bonus-complete"><b>অভিনন্দন!</b><span>আপনি সব বোনাস সংগ্রহ করেছেন।</span><strong>মোট ৳১৪.০০</strong></div>';return;}
-  host.innerHTML=available.map(card=>'<article class="tk999-bonus-offer '+card.tone+'"><div class="tk999-bonus-voucher"><span>'+card.voucher+'</span><b>'+card.voucherName+'</b><small>'+card.date+'</small></div><div class="tk999-bonus-detail"><b>'+card.name+'</b><span>Reward : ৳ '+card.amount.toFixed(2)+'</span><small>Description ⓘ</small></div><div class="tk999-bonus-action"><span>Due Date</span><b class="tk999-bonus-ready">Ready</b><button type="button" onclick="claimNewPlayerReward(\''+card.key+'\')">Claim</button></div></article>').join('');
+  host.innerHTML=available.map(card=>'<article class="tk999-bonus-offer '+card.tone+'"><div class="tk999-bonus-voucher"><span>'+card.voucher+'</span><b>'+card.voucherName+'</b><small>'+card.date+'</small></div><div class="tk999-bonus-detail"><b>'+card.name+'</b><span>Reward : ৳ '+card.amount.toFixed(2)+'</span><small>Description ⓘ</small></div><div class="tk999-bonus-action"><span>Due Date</span><b class="tk999-bonus-ready">-- Day --:--:--</b><button type="button" onclick="claimNewPlayerReward(\\''+card.key+'\\')">Claim</button></div></article>').join('');
+  if(tkRewardExpiresAt){tkUpdateRewardCountdown();tkRewardExpiryTimer=setInterval(tkUpdateRewardCountdown,1000);}
+  else{document.querySelectorAll('.tk999-bonus-ready').forEach(el=>el.textContent='সময় নেই');document.querySelectorAll('.tk999-bonus-action button').forEach(btn=>{btn.disabled=true;btn.textContent='Unavailable';});}
 }
 async function loadNewPlayerRewards(){
   const host=document.getElementById('tkNewPlayerRewardCards');if(!host)return;
-  try{const data=await api('/new-player-reward');renderNewPlayerRewardCards(data.claimed||[]);}
+  try{const data=await api('/new-player-reward');renderNewPlayerRewardCards(data.claimed||[],data.expiresAt||0);}
   catch(e){host.innerHTML='<div class="tk-reward-error">'+esc(e.message||'বোনাস লোড করা যায়নি')+'</div>';}
 }
 async function claimNewPlayerReward(cardKey){
@@ -1612,7 +1628,7 @@ async function claimNewPlayerReward(cardKey){
     const data=await api('/new-player-reward/claim',{cardKey});
     if(me)me.balance=Number(data.balance||me.balance||0);
     const current=await api('/new-player-reward');
-    renderNewPlayerRewardCards(current.claimed||[]);
+    renderNewPlayerRewardCards(current.claimed||[],current.expiresAt||0);
     toast('TK777 বোনাস ৳'+Number(data.amount||0)+' আপনার ব্যালেন্সে যোগ হয়েছে');
   }catch(e){toast(e.message||'বোনাস ক্লেইম করা যায়নি');await loadNewPlayerRewards();}
 }
