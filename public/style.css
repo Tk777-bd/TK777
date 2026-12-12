@@ -3063,3 +3063,44 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk999-reward-complete strong{font-size:12px;color:#fff}
 .tk999-reward-complete small{font-size:10px;color:#b9b9bd}
 @media(max-width:360px){.tk999-reward-page{padding-left:10px;padding-right:10px}.tk999-reward-header{margin-left:-10px;margin-right:-10px}.tk999-reward-item{grid-template-columns:54px minmax(0,1fr) 72px;gap:7px;padding:9px 7px}.tk999-reward-icon{width:50px;height:62px;font-size:29px}.tk999-reward-info b{font-size:11px}.tk999-reward-info span{font-size:8px}.tk999-reward-item>button{font-size:8px}}
+
+
+/* Reference-matched TK999 Bonus page; isolated to the Reward page only. */
+.tk999-bonus-page{min-height:100dvh;width:100%;margin:0;padding:0 0 22px;box-sizing:border-box;background:#f3f3f8;color:#555;overflow-x:hidden;font-family:Arial,'Noto Sans Bengali',sans-serif}
+.tk-shell-fullscreen:has(.tk999-bonus-page){width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;background:#f3f3f8}
+.tk999-bonus-head{height:62px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#15585a;color:#ffca05}
+.tk999-bonus-head button{border:0;background:none;color:#ffca05;font-size:42px;font-weight:300;line-height:1;width:42px;text-align:left}
+.tk999-bonus-head>b{font-size:22px;font-weight:700;color:#ffc400}
+.tk999-bonus-ticket{font-size:25px;color:#ffc400}
+.tk999-bonus-profile{height:314px;position:relative;display:flex;align-items:flex-start;gap:16px;padding:26px 8.5%;box-sizing:border-box;overflow:hidden;background:linear-gradient(155deg,#28c8e9 0%,#08a6e8 47%,#0063dc 100%);color:white}
+.tk999-bonus-profile:before,.tk999-bonus-profile:after{content:"";position:absolute;border-radius:50%;background:#ffffff20;filter:blur(1px)}
+.tk999-bonus-profile:before{width:270px;height:105px;left:5%;bottom:25px;box-shadow:100px 28px 0 -20px #ffffff18,360px -55px 0 -70px #ffffff25}
+.tk999-bonus-profile:after{width:60px;height:60px;right:7%;top:60px;box-shadow:-190px -65px 0 -10px #ffffff22,-420px 100px 0 10px #ffffff18}
+.tk999-bonus-avatar{position:relative;z-index:1;width:116px;height:116px;flex:0 0 116px;display:grid;place-items:center;border:8px solid #a9d8f7;border-radius:50%;background:linear-gradient(145deg,#d9f3ff,#2689dc);color:#fff;font-size:44px;font-weight:800;box-shadow:0 2px 8px #0062a955}
+.tk999-bonus-player{position:relative;z-index:1;display:flex;flex-direction:column;gap:17px;padding-top:6px;min-width:0}
+.tk999-bonus-player b{font-size:17px;color:#fff;font-weight:700;overflow-wrap:anywhere}
+.tk999-bonus-player strong{font-size:34px;color:#fff;line-height:1.1}
+.tk999-bonus-offers{display:flex;flex-direction:column;gap:10px;padding-top:17px}
+.tk999-bonus-offer{min-height:238px;display:grid;grid-template-columns:31% minmax(0,1fr) 24%;align-items:stretch;position:relative;overflow:hidden;background:#fff;border-bottom:8px solid #e4e4e9;box-sizing:border-box}
+.tk999-bonus-offer:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;background-image:radial-gradient(ellipse at 12% 20%,#8ce4ff55 0 7px,transparent 9px),radial-gradient(ellipse at 80% 12%,#8ce4ff45 0 12px,transparent 14px),radial-gradient(ellipse at 92% 85%,#8ce4ff55 0 9px,transparent 12px)}
+.tk999-bonus-offer.rose:before{background-image:radial-gradient(ellipse at 12% 20%,#ffb5a655 0 12px,transparent 15px),radial-gradient(ellipse at 80% 12%,#ffc6b555 0 8px,transparent 11px),radial-gradient(ellipse at 92% 85%,#ffb5a655 0 10px,transparent 13px)}
+.tk999-bonus-offer.lime:before{background-image:radial-gradient(ellipse at 12% 20%,#9cff7a66 0 12px,transparent 15px),radial-gradient(ellipse at 80% 12%,#b6ff9d66 0 8px,transparent 11px),radial-gradient(ellipse at 92% 85%,#9cff7a66 0 10px,transparent 13px)}
+.tk999-bonus-voucher{z-index:1;align-self:center;margin:12px 0 12px 14px;min-height:174px;padding:12px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-sizing:border-box;border-radius:18px;color:#fff;background:linear-gradient(155deg,#0796ef,#08c6e5);box-shadow:0 5px 12px #00a9e855}
+.tk999-bonus-offer.rose .tk999-bonus-voucher{background:linear-gradient(155deg,#f32c4e,#f46b80);box-shadow:0 5px 12px #f34b6655}
+.tk999-bonus-offer.lime .tk999-bonus-voucher{background:linear-gradient(155deg,#25b900,#80df00);box-shadow:0 5px 12px #62cf0055}
+.tk999-bonus-voucher span{font-size:10px;line-height:1.2}
+.tk999-bonus-voucher b{margin:4px 0;font-size:15px;line-height:1.25;font-weight:500}
+.tk999-bonus-voucher small{font-size:13px}
+.tk999-bonus-detail{z-index:1;min-width:0;padding:26px 9px 14px;display:flex;flex-direction:column;gap:9px;justify-content:flex-start}
+.tk999-bonus-detail>b{font-size:18px;line-height:1.35;color:#666;font-weight:800;overflow-wrap:anywhere}
+.tk999-bonus-detail>span{font-size:14px;color:#777;line-height:1.35}
+.tk999-bonus-detail>small{margin-top:auto;font-size:12px;color:#999}
+.tk999-bonus-action{z-index:1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 6px 14px;border-left:1px solid #f0f0f0}
+.tk999-bonus-action>span{font-size:13px;color:#bbb}
+.tk999-bonus-ready{font-size:20px;color:#666}
+.tk999-bonus-action button{width:100%;min-height:43px;border:0;border-radius:24px;background:#20c900;color:#fff;font-size:16px;box-shadow:0 3px 7px #20c90044}
+.tk999-bonus-action button:disabled{opacity:.6}
+.tk999-bonus-complete{margin:20px 14px;padding:28px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:10px;color:#666;text-align:center}
+.tk999-bonus-complete b{font-size:20px;color:#15585a}
+.tk999-bonus-complete strong{font-size:25px;color:#20b900}
+@media(max-width:390px){.tk999-bonus-profile{height:270px;padding-left:8%;gap:12px}.tk999-bonus-avatar{width:98px;height:98px;flex-basis:98px;border-width:7px}.tk999-bonus-player b{font-size:15px}.tk999-bonus-player strong{font-size:30px}.tk999-bonus-offer{min-height:218px;grid-template-columns:31% minmax(0,1fr) 24%}.tk999-bonus-voucher{min-height:156px;margin-left:10px;border-radius:15px}.tk999-bonus-voucher b{font-size:13px}.tk999-bonus-detail{padding:22px 7px 12px;gap:8px}.tk999-bonus-detail>b{font-size:15px}.tk999-bonus-detail>span{font-size:12px}.tk999-bonus-detail>small{font-size:11px}.tk999-bonus-action{padding:16px 5px 12px}.tk999-bonus-action>span{font-size:11px}.tk999-bonus-ready{font-size:17px}.tk999-bonus-action button{font-size:14px;min-height:38px}}
