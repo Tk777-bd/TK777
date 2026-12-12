@@ -1024,7 +1024,7 @@ async function route(req, env) {
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run();
       } catch (e) {}
-      const rows = await env.DB.prepare("SELECT id,method,amount,wallet_number,status,created_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
+      const rows = await env.DB.prepare("SELECT id,method,amount,wallet_number,status,reject_reason,created_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
     }
 
