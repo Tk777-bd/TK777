@@ -55,15 +55,15 @@
     if (overlay) overlay.remove();
   };
 
-  ['home','showAuth'].forEach(name => {
+  ['home'].forEach(name => {
     const original = window[name];
     if (typeof original !== 'function') return;
     window[name] = function(...args) {
       const result = original.apply(this,args);
-      showTk777WelcomePopup();
+      window.setTimeout(showTk777WelcomePopup, 3000);
       return result;
     };
   });
 
-  showTk777WelcomePopup();
+  window.setTimeout(showTk777WelcomePopup, 3000);
 })();
