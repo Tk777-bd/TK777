@@ -2527,9 +2527,24 @@ async function route(req, env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run().catch(() => {});
       const q = String(url.searchParams.get("q") || "").trim().slice(0, 40);
       const rows = q
-        ? await env.DB.prepare("SELECT id,username,email,balance,role,created_at,wallet_number FROM users WHERE username LIKE ? OR email LIKE ? ORDER BY created_at DESC LIMIT 100").bind("%" + q + "%", "%" + q + "%").all()
-        : await env.DB.prepare("SELECT id,username,email,balance,role,created_at,wallet_number FROM users ORDER BY created_at DESC LIMIT 100").all();
+        ? await env.DB.prepare("SELECT id,username,email,balance,role,created_at,wallet_number,COALESCE(suspended,0) AS suspended,COALESCE(suspension_message,'') AS suspension_message FROM users WHERE username LIKE ? OR email LIKE ? ORDER BY created_at DESC LIMIT 100").bind("%" + q + "%", "%" + q + "%").all()
+        : await env.DB.prepare("SELECT id,username,email,balance,role,created_at,wallet_number,COALESCE(suspended,0) AS suspended,COALESCE(suspension_message,'') AS suspension_message FROM users ORDER BY created_at DESC LIMIT 100").all();
       return json({ users: rows.results || [] });
+    }
+
+    if(p==="/api/admin/user-suspension"&&method==="POST"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
+      const b=await req.json(),userId=String(b.userId||"").trim(),suspended=b.suspended===true,message=String(b.message||"").trim().slice(0,500);
+      if(!userId)return json({error:"ইউজার নির্বাচন করুন"},400);
+      const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(userId).first();
+      if(!target)return json({error:"ইউজার পাওয়া যায়নি"},404);
+      if(target.role==="admin")return json({error:"অ্যাডমিন অ্যাকাউন্ট Suspend করা যাবে না"},400);
+      if(suspended&&!message)return json({error:"Suspend করার কারণ লিখুন"},400);
+      await env.DB.prepare("UPDATE users SET suspended=?,suspension_message=? WHERE id=?").bind(suspended?1:0,suspended?message:"",userId).run();
+      if(suspended)await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(userId).run();
+      return json({ok:true,suspended,message:suspended?message:""});
     }
 
     if (p.startsWith("/api/admin/users/") && method === "GET") {
@@ -2537,7 +2552,8 @@ async function route(req, env) {
       const userId = decodeURIComponent(p.slice("/api/admin/users/".length));
       await env.DB.prepare("ALTER TABLE users ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run().catch(() => {});
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
-      const target = await env.DB.prepare("SELECT id,username,display_name,email,whatsapp_number,facebook_url,gmail,balance,role,created_at,wallet_number FROM users WHERE id=?").bind(userId).first();
+      await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{}); await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
+      const target = await env.DB.prepare("SELECT id,username,display_name,email,whatsapp_number,facebook_url,gmail,balance,role,created_at,wallet_number,suspended,suspension_message FROM users WHERE id=?").bind(userId).first();
       if (!target) return json({ error: "ইউজার পাওয়া যায়নি" }, 404);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
@@ -3133,6 +3149,10 @@ async function route(req, env) {
 }
 
 async function loginUser(id, env, extra = {}) {
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
+  const account=await env.DB.prepare("SELECT role,suspended,suspension_message FROM users WHERE id=?").bind(id).first();
+  if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি সাময়িকভাবে Suspend করা হয়েছে।",suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
 
   await env.DB.prepare(`
