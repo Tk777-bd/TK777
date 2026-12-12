@@ -623,15 +623,50 @@ async function route(req, env) {
     if (phone.startsWith("+880")) phone = "0" + phone.slice(4);
     else if (phone.startsWith("880")) phone = "0" + phone.slice(3);
     if (!/^01[3-9]\d{8}$/.test(phone)) return json({ error: "সঠিক মোবাইল নম্বর দিন" }, 400);
+
+    // D1-backed login throttling: 8 failures per phone and 40 per client IP in 15 minutes.
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_rate_limits (rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)").run();
+    const now = Math.floor(Date.now() / 1000);
+    const windowSeconds = 15 * 60;
+    const clientIp = req.headers.get("CF-Connecting-IP") || "unknown";
+    const digestKey = async (value) => {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+    };
+    const phoneKey = "phone:" + await digestKey(phone);
+    const ipKey = "ip:" + await digestKey(clientIp);
+    const readAttempts = async (key) => {
+      const row = await env.DB.prepare("SELECT window_start,attempts FROM login_rate_limits WHERE rate_key=?").bind(key).first();
+      if (!row || Number(row.window_start) <= now - windowSeconds) return 0;
+      return Number(row.attempts) || 0;
+    };
+    if (await readAttempts(phoneKey) >= 8 || await readAttempts(ipKey) >= 40) {
+      return json({ error: "অনেকবার ভুল লগইন চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।" }, 429);
+    }
+    const recordFailure = async (key) => {
+      await env.DB.prepare("INSERT INTO login_rate_limits(rate_key,window_start,attempts) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET attempts=CASE WHEN login_rate_limits.window_start <= ? THEN 1 ELSE login_rate_limits.attempts+1 END, window_start=CASE WHEN login_rate_limits.window_start <= ? THEN excluded.window_start ELSE login_rate_limits.window_start END").bind(key, now, now - windowSeconds, now - windowSeconds).run();
+    };
+
     const u = await env.DB.prepare("SELECT * FROM users WHERE email=? OR username=?").bind(phone, phone).first();
-    if (!u || typeof password !== "string" || password.length > 128) {
+    const passwordProvided = typeof password === "string" && password.length <= 128;
+    if (!u || !passwordProvided) {
+      await recordFailure(phoneKey);
+      await recordFailure(ipKey);
       return json({ error: "লগইন তথ্য সঠিক নয়" }, 401);
     }
     const hasModernHash = typeof u.password_hash === "string" && !!u.password_hash && typeof u.password_salt === "string" && !!u.password_salt;
     const validPassword = hasModernHash
       ? await passHash(password, u.password_salt) === u.password_hash
       : String(u.password || "") === password;
-    if (!validPassword) return json({ error: "লগইন তথ্য সঠিক নয়" }, 401);
+    if (!validPassword) {
+      await recordFailure(phoneKey);
+      await recordFailure(ipKey);
+      return json({ error: "লগইন তথ্য সঠিক নয়" }, 401);
+    }
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(phoneKey),
+      env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(ipKey)
+    ]);
     if (!hasModernHash) {
       const salt = uid();
       const passwordHash = await passHash(password, salt);
@@ -3193,8 +3228,7 @@ export default {
       });
 
       return json({
-        error: "Worker exception",
-        details: String(err?.message || err)
+        error: "সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
       }, 500);
     }
   }
