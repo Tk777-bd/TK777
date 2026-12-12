@@ -811,19 +811,27 @@ async function route(req, env) {
       if(!user)return json({error:"লগইন করুন"},401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS new_player_reward_claims(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,card_key TEXT NOT NULL,claim_id TEXT NOT NULL UNIQUE,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,card_key))").run();
       const rows=await env.DB.prepare("SELECT card_key FROM new_player_reward_claims WHERE user_id=?").bind(user.id).all();
-      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+7 days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
-      return json({claimed:(rows.results||[]).map(x=>x.card_key),expiresAt:Number(expiry?.expires_at||0)});
+      const cfgRow=await env.DB.prepare("SELECT value FROM settings WHERE key='new_player_reward_config'").first();
+      const defaults={days:7,cards:[{key:"welcome-2",amount:2,name:"নতুন সদস্যদের জন্য স্বাগত বোনাস",voucher:"WELCOME BONUS",voucherName:"Welcome Gift",description:"নতুন প্লেয়ার বোনাস",enabled:true,tone:"sky"},{key:"vip-5",amount:5,name:"VIP সদস্যদের বিশেষ পুরস্কার",voucher:"REWARD VOUCHER",voucherName:"VIP Bonus",description:"VIP Privilege Bonus",enabled:true,tone:"rose"},{key:"special-7",amount:7,name:"TK777-এর বিশেষ উপহার",voucher:"REWARD VOUCHER",voucherName:"Special Gift",description:"Special Gift Bonus",enabled:true,tone:"lime"}]};
+      let config=defaults;try{const parsed=JSON.parse(String(cfgRow?.value||""));if(parsed&&Array.isArray(parsed.cards))config={days:Math.max(1,Math.min(30,Number(parsed.days)||7)),cards:defaults.cards.map(def=>({...def,...(parsed.cards.find(x=>x.key===def.key)||{})}))};}catch{}
+      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+'||?||' days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(config.days,user.id).first();
+      return json({claimed:(rows.results||[]).map(x=>x.card_key),expiresAt:Number(expiry?.expires_at||0),config});
     }
     if(p==="/api/new-player-reward/claim"&&method==="POST"){
       if(!user)return json({error:"লগইন করুন"},401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS new_player_reward_claims(user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,card_key TEXT NOT NULL,claim_id TEXT NOT NULL UNIQUE,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,card_key))").run();
       const body=await req.json(),cardKey=String(body.cardKey||"");
-      const cards={"welcome-2":2,"vip-5":5,"special-7":7};
-      if(!Object.prototype.hasOwnProperty.call(cards,cardKey))return json({error:"সঠিক বোনাস কার্ড নির্বাচন করুন"},400);
-      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+7 days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(user.id).first();
+      const cfgRow=await env.DB.prepare("SELECT value FROM settings WHERE key='new_player_reward_config'").first();
+      const defaults={days:7,cards:[{key:"welcome-2",amount:2,enabled:true},{key:"vip-5",amount:5,enabled:true},{key:"special-7",amount:7,enabled:true}]};
+      let config=defaults;try{const parsed=JSON.parse(String(cfgRow?.value||""));if(parsed&&Array.isArray(parsed.cards))config={days:Math.max(1,Math.min(30,Number(parsed.days)||7)),cards:defaults.cards.map(def=>({...def,...(parsed.cards.find(x=>x.key===def.key)||{})}))};}catch{}
+      const selected=config.cards.find(x=>x.key===cardKey);
+      if(!selected||selected.enabled===false)return json({error:"এই বোনাসটি বর্তমানে চালু নেই"},400);
+      const amount=Number(selected.amount);
+      if(!Number.isSafeInteger(amount)||amount<0||amount>100000)return json({error:"বোনাসের পরিমাণ সঠিক নয়"},400);
+      const expiry=await env.DB.prepare("SELECT CAST(strftime('%s',datetime(created_at,'+'||?||' days')) AS INTEGER) AS expires_at FROM signup_bonus_turnovers WHERE user_id=?").bind(config.days,user.id).first();
       if(!expiry?.expires_at)return json({error:"এই বোনাসের রেজিস্ট্রেশন সময় পাওয়া যায়নি"},400);
       if(Number(expiry.expires_at)<=Math.floor(Date.now()/1000))return json({error:"রেজিস্ট্রেশনের ৭ দিনের বোনাস সময় শেষ হয়েছে"},410);
-      const amount=cards[cardKey],claimId=uid();
+      const claimId=uid();
       await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO new_player_reward_claims(user_id,card_key,claim_id,amount) VALUES(?,?,?,?)").bind(user.id,cardKey,claimId,amount),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND EXISTS(SELECT 1 FROM new_player_reward_claims WHERE user_id=? AND card_key=? AND claim_id=?)").bind(amount,user.id,user.id,cardKey,claimId),
