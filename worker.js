@@ -2902,17 +2902,17 @@ async function route(req, env) {
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
       const turnoverSetting=await env.DB.prepare("SELECT value FROM settings WHERE key='deposit_turnover_multiplier'").first();
       const turnoverMultiplier=Math.max(0,Math.min(100,Number(turnoverSetting?.value)||1));
-      const turnoverTarget=Math.round(Number(pending.amount)*turnoverMultiplier*100)/100;
+      const turnoverTarget=Math.round(receivedAmount*turnoverMultiplier*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,id),
-        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(pending.amount,pending.user_id),
-        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,pending.amount,pending.user_id),
+        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount,pending.user_id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,pending.user_id),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE changes()=1 ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN ?<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
-      await createInternalMessage(env, pending.user_id, "ডিপোজিট সফল হয়েছে", Number(pending.amount)+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
+      await createInternalMessage(env, pending.user_id, "ডিপোজিট সফল হয়েছে", receivedAmount+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
       return json({ ok: true, status, credited: true });
     }
 
