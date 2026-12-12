@@ -841,7 +841,7 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
-  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
+  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'minigame';
   const cardClick = slotOptions ? `openSlotGameOptions('${esc(g.id)}','${esc(slotProviderName)}')` : type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
