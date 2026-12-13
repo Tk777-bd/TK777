@@ -2625,6 +2625,19 @@ async function route(req, env) {
       if(!result.meta?.changes)return json({error:"ইউজার পাওয়া যায়নি"},404);
       return json({ok:true,walletNumber});
     }
+    if (p === "/api/admin/reset-all-user-balances" && method === "POST") {
+      const adminUser = await admin();
+      if (!adminUser) return json({ error: "Admin access প্রয়োজন" }, 403);
+      const body = await req.json();
+      if (body.confirmText !== "RESET_ALL_USER_BALANCES") {
+        return json({ error: "নিশ্চিতকরণ সঠিক নয়" }, 400);
+      }
+      const result = await env.DB.prepare(
+        "UPDATE users SET balance=0 WHERE COALESCE(LOWER(role),'user') <> 'admin' AND balance <> 0"
+      ).run();
+      return json({ ok: true, updatedUsers: Number(result.meta?.changes || 0) });
+    }
+
     if (p === "/api/admin/user-balance-set" && method === "POST") {
       const adminUser = await admin();
       if (!adminUser) return json({ error: "Admin access প্রয়োজন" }, 403);
