@@ -127,8 +127,19 @@ async function saveUserSuspension(id,suspended){
 }
 
 async function userManagement(){
- $('#view').innerHTML=`<div class="card"><h3>ইউজার ম্যানেজমেন্ট</h3><label>মোবাইল নম্বর দিয়ে সার্চ করুন</label><input class="field" id="userManageSearch" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="primary" onclick="searchManagedUsers()">সার্চ</button><div id="managedUserResults"></div></div><div id="managedUserDetail"></div>`;
+ $('#view').innerHTML=`<div class="card"><h3>ইউজার ম্যানেজমেন্ট</h3><div class="card" style="border:1px solid #d97706;background:#fff7ed"><h4>সব ইউজারের ব্যালেন্স রিসেট</h4><p class="muted">শুধু Admin ছাড়া সব ইউজারের ব্যালেন্স ০ হবে। অ্যাকাউন্ট, লেনদেনের ইতিহাস, গেম রেকর্ড ও অন্যান্য তথ্য অপরিবর্তিত থাকবে।</p><button class="primary" type="button" onclick="resetAllUserBalances()">সব ইউজারের ব্যালেন্স ০ করুন</button><div id="resetAllBalancesMsg" class="muted"></div></div><label>মোবাইল নম্বর দিয়ে সার্চ করুন</label><input class="field" id="userManageSearch" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="primary" onclick="searchManagedUsers()">সার্চ</button><div id="managedUserResults"></div></div><div id="managedUserDetail"></div>`;
  await searchManagedUsers();
+}
+async function resetAllUserBalances(){
+ const msg=$('#resetAllBalancesMsg');
+ if(!confirm('সতর্কতা: Admin ছাড়া সব ইউজারের বর্তমান ব্যালেন্স ০ হবে। ইউজার অ্যাকাউন্ট ও সব ইতিহাস থাকবে। আপনি কি নিশ্চিত?'))return;
+ const confirmation=prompt('নিশ্চিত করতে ঠিক এই লেখাটি লিখুন: RESET');
+ if(confirmation!=='RESET'){if(msg)msg.textContent='রিসেট বাতিল করা হয়েছে।';return;}
+ try{
+  if(msg)msg.textContent='সব ইউজারের ব্যালেন্স রিসেট হচ্ছে…';
+  const result=await api('/admin/reset-all-user-balances',{confirmText:'RESET_ALL_USER_BALANCES'});
+  if(msg)msg.textContent=Number(result.updatedUsers||0)+' জন ইউজারের ব্যালেন্স ০ করা হয়েছে। অন্য কোনো তথ্য পরিবর্তন করা হয়নি।';
+ }catch(e){if(msg)msg.textContent=e.message;}
 }
 async function searchManagedUsers(){
  const box=$('#managedUserResults');if(!box)return;
