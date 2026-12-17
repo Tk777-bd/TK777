@@ -1065,6 +1065,13 @@ async function route(req, env) {
 
     if (p === "/api/withdraw-requests" && method === "POST") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
+      const firstDepositGateRow = await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind("first_deposit_withdraw_gate").first();
+      let firstDepositGate = { enabled: true, message: "উইথড্র করার জন্য প্রথমে ১ টি ডিপজিট সম্পুর্ন করুন" };
+      try { if (firstDepositGateRow?.value) firstDepositGate = { ...firstDepositGate, ...JSON.parse(firstDepositGateRow.value) }; } catch (_) {}
+      if (firstDepositGate.enabled !== false) {
+        const approvedDeposit = await env.DB.prepare("SELECT COUNT(*) AS total FROM tk_transactions WHERE user_id=? AND type='deposit'").bind(user.id).first();
+        if (Number(approvedDeposit?.total || 0) < 1) return json({ error: String(firstDepositGate.message || "উইথড্র করার জন্য প্রথমে ১ টি ডিপজিট সম্পুর্ন করুন") }, 400);
+      }
       const body = await req.json();
       const methodName = String(body.method || "").replace(/^Demo\s+/i, "");
       const amount = Number(body.amount);
