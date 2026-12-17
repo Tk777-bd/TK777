@@ -26,12 +26,36 @@
 .admin-page .card h3{font-size:17px!important;margin:0 0 12px!important}
 .admin-page .muted,.admin-page .card p{color:var(--adm-muted)!important;line-height:1.65}
 .admin-page .admin-grid{gap:13px!important;margin:14px 0 20px!important}
+/* Premium VIP mirror-glass treatment for the four dashboard statistics only. */
 .admin-page .admin-grid .stat{
- background:linear-gradient(145deg,#174858,#123746)!important;border:1px solid rgba(91,204,181,.23)!important;
- border-radius:15px!important;padding:17px!important;color:#b9d5d1!important;
- box-shadow:0 8px 20px rgba(0,0,0,.16)!important;min-height:94px
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ background:linear-gradient(135deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.045) 27%,rgba(11,43,58,.78) 58%,rgba(31,92,104,.72) 100%)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(1.55)!important;backdrop-filter:blur(13px) saturate(1.55)!important;
+ border:1px solid rgba(210,255,248,.42)!important;border-top-color:rgba(255,255,255,.78)!important;
+ border-radius:17px!important;padding:17px!important;color:#e4fffa!important;min-height:94px;
+ box-shadow:0 12px 28px rgba(0,0,0,.28),0 0 18px rgba(64,224,190,.12),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 24px rgba(0,0,0,.14)!important;
+ text-shadow:0 1px 8px rgba(0,0,0,.32)
 }
-.admin-page .admin-grid .stat b{display:block;color:#f7d88d!important;font-size:25px!important;margin-top:7px}
+.admin-page .admin-grid .stat:before{
+ content:"";position:absolute;z-index:-1;inset:-55% auto -55% -70%;width:52%;
+ transform:rotate(24deg);pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),rgba(255,255,255,.56),rgba(255,255,255,.12),transparent);
+ animation:adminVipMirrorSweep 5.8s ease-in-out infinite
+}
+.admin-page .admin-grid .stat:after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse at 92% 0%,rgba(255,255,255,.2),transparent 48%),linear-gradient(180deg,rgba(255,255,255,.08),transparent 38%);
+}
+.admin-page .admin-grid .stat b{
+ display:block;color:#fff1b8!important;font-size:27px!important;margin-top:7px;
+ font-weight:900!important;letter-spacing:.5px;
+ text-shadow:0 0 7px rgba(255,232,156,.55),0 2px 12px rgba(0,0,0,.5)
+}
+@keyframes adminVipMirrorSweep{
+ 0%,18%{left:-70%;opacity:0}
+ 30%{opacity:.95}
+ 68%,100%{left:135%;opacity:0}
+}
 .admin-page .admin-nav{gap:10px!important}
 .admin-page .admin-nav button,.admin-page button:not(.admin-back-button){
  border-radius:11px!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important
