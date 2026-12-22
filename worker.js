@@ -178,7 +178,12 @@ async function ensureLegacyCompatibleSchema(env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN " + name + " " + definition).run();
     }
   }
-  await env.DB.prepare("UPDATE users SET email=username WHERE email IS NULL OR email=''").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS tk777_migrations (key TEXT PRIMARY KEY,applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  const emailBackfill = await env.DB.prepare("SELECT key FROM tk777_migrations WHERE key='legacy_user_email_backfill_v1'").first();
+  if (!emailBackfill) {
+    await env.DB.prepare("UPDATE users SET email=username WHERE email IS NULL OR email=''").run();
+    await env.DB.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES('legacy_user_email_backfill_v1')").run();
+  }
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)").run();
 
   await env.DB.batch([
