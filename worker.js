@@ -194,8 +194,6 @@ async function ensureLegacyCompatibleSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY,name TEXT NOT NULL,category_id TEXT,image_url TEXT NOT NULL DEFAULT '',game_type TEXT NOT NULL DEFAULT 'aviator',html_content TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,sort_order INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE SET NULL)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS game_rounds (id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),game_id TEXT NOT NULL,game_type TEXT NOT NULL,bet_amount INTEGER NOT NULL,multiplier REAL NOT NULL,payout INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_rounds_user_created ON game_rounds(user_id,created_at)"),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_rounds_user_created ON crash_rounds(user_id,created_at)"),
-    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tk_transactions_user_type_status_created ON tk_transactions(user_id,type,status,created_at)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_sessions (id TEXT PRIMARY KEY,game_id TEXT NOT NULL,crash_multiplier REAL NOT NULL,start_ms INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_sessions_game_status ON crash_sessions(game_id,status)"),
     // Keep crash-state history queries index-backed instead of scanning every past round.
@@ -225,6 +223,8 @@ async function ensureLegacyCompatibleSchema(env) {
     }
     await env.DB.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES('legacy_transactions_import_v1')").run();
   }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_rounds_user_created ON crash_rounds(user_id,created_at)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tk_transactions_user_type_status_created ON tk_transactions(user_id,type,status,created_at)").run();
   const crashInfo = await env.DB.prepare("PRAGMA table_info(crash_rounds)").all();
   const crashColumns = new Set((crashInfo.results || []).map(row => row.name));
   if (!crashColumns.has("session_id")) await env.DB.prepare("ALTER TABLE crash_rounds ADD COLUMN session_id TEXT NOT NULL DEFAULT ''").run();
