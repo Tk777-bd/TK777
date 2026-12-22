@@ -191,6 +191,10 @@ async function ensureLegacyCompatibleSchema(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_rounds_user_created ON game_rounds(user_id,created_at)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_sessions (id TEXT PRIMARY KEY,game_id TEXT NOT NULL,crash_multiplier REAL NOT NULL,start_ms INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_sessions_game_status ON crash_sessions(game_id,status)"),
+    // Keep crash-state history queries index-backed instead of scanning every past round.
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_sessions_game_created ON crash_sessions(game_id,created_at DESC)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_sessions_game_status_created ON crash_sessions(game_id,status,created_at DESC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS tk777_migrations (key TEXT PRIMARY KEY,applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_rounds (id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),game_id TEXT NOT NULL,session_id TEXT NOT NULL,bet_amount INTEGER NOT NULL,crash_multiplier REAL NOT NULL,start_ms INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',cashout_multiplier REAL NOT NULL DEFAULT 0,payout INTEGER NOT NULL DEFAULT 0,settled INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_user_status ON crash_rounds(user_id,status)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS tk_transactions (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),type TEXT NOT NULL,amount REAL NOT NULL,balance_after REAL NOT NULL DEFAULT 0,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'completed',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
@@ -201,13 +205,18 @@ async function ensureLegacyCompatibleSchema(env) {
   await env.DB.prepare("INSERT OR IGNORE INTO games(id,name,category_id,image_url,game_type,sort_order) VALUES('aviator','Aviator','hot','','aviator',1),('super-ace','Super Ace','slots','','superace',2)").run();
   await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('site_name','TK777'),('maintenance','false')").run();
 
-  // Copy legacy transaction rows without changing the original table.
-  const txInfo = await env.DB.prepare("PRAGMA table_info(transactions)").all();
-  const txColumns = new Set((txInfo.results || []).map(row => row.name));
-  if (txColumns.has("status")) {
-    await env.DB.prepare("INSERT OR IGNORE INTO tk_transactions(id,user_id,type,amount,balance_after,note,status,created_at) SELECT CAST(t.id AS TEXT),t.user_id,t.type,t.amount,COALESCE(u.balance,0),'Imported legacy transaction',COALESCE(t.status,'completed'),t.created_at FROM transactions t LEFT JOIN users u ON u.id=t.user_id").run();
-  } else if (txColumns.has("balance_after") && txColumns.has("note")) {
-    await env.DB.prepare("INSERT OR IGNORE INTO tk_transactions(id,user_id,type,amount,balance_after,note,status,created_at) SELECT CAST(t.id AS TEXT),t.user_id,t.type,t.amount,t.balance_after,t.note,'completed',t.created_at FROM transactions t").run();
+  // Import legacy transactions once per database, not once per Worker isolate.
+  // Re-scanning the entire legacy table on every cold isolate can exhaust D1 Rows Read.
+  const legacyImport = await env.DB.prepare("SELECT key FROM tk777_migrations WHERE key='legacy_transactions_import_v1'").first();
+  if (!legacyImport) {
+    const txInfo = await env.DB.prepare("PRAGMA table_info(transactions)").all();
+    const txColumns = new Set((txInfo.results || []).map(row => row.name));
+    if (txColumns.has("status")) {
+      await env.DB.prepare("INSERT OR IGNORE INTO tk_transactions(id,user_id,type,amount,balance_after,note,status,created_at) SELECT CAST(t.id AS TEXT),t.user_id,t.type,t.amount,COALESCE(u.balance,0),'Imported legacy transaction',COALESCE(t.status,'completed'),t.created_at FROM transactions t LEFT JOIN users u ON u.id=t.user_id").run();
+    } else if (txColumns.has("balance_after") && txColumns.has("note")) {
+      await env.DB.prepare("INSERT OR IGNORE INTO tk_transactions(id,user_id,type,amount,balance_after,note,status,created_at) SELECT CAST(t.id AS TEXT),t.user_id,t.type,t.amount,t.balance_after,t.note,'completed',t.created_at FROM transactions t").run();
+    }
+    await env.DB.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES('legacy_transactions_import_v1')").run();
   }
   const crashInfo = await env.DB.prepare("PRAGMA table_info(crash_rounds)").all();
   const crashColumns = new Set((crashInfo.results || []).map(row => row.name));
