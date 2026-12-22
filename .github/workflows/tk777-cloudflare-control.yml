@@ -1,0 +1,59 @@
+name: TK777 Cloudflare Control
+
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: Cloudflare API method
+        required: true
+        type: choice
+        options:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+      path:
+        description: API path after /accounts/{account_id}/ (example workers/scripts)
+        required: true
+        type: string
+      body:
+        description: Optional JSON request body for POST or PUT
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Cloudflare API
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          API_METHOD: ${{ inputs.method }}
+          API_PATH: ${{ inputs.path }}
+          API_BODY: ${{ inputs.body }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ACCOUNT_ID" ]; then
+            echo "::error::Missing CF_API_TOKEN or CF_ACCOUNT_ID repository secret."
+            exit 1
+          fi
+          case "$API_METHOD" in GET|POST|PUT|DELETE) ;; *) echo "::error::Unsupported method"; exit 1;; esac
+          if [[ ! "$API_PATH" =~ ^[A-Za-z0-9_./?=&%-]+$ ]] || [[ "$API_PATH" == /* ]] || [[ "$API_PATH" == *..* ]]; then
+            echo "::error::Invalid API path. Use a relative path under your Cloudflare account."
+            exit 1
+          fi
+          URL="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/$API_PATH"
+          args=(-sS -X "$API_METHOD" -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json")
+          if [[ "$API_METHOD" == POST || "$API_METHOD" == PUT ]]; then
+            if [ -n "$API_BODY" ]; then args+=(--data "$API_BODY"); fi
+          fi
+          response=$(curl "${args[@]}" "$URL")
+          printf '%s\n' "$response" | jq .
+          if [ "$(printf '%s' "$response" | jq -r '.success // false')" != "true" ]; then
+            echo "::error::Cloudflare API returned success=false."
+            exit 1
+          fi
