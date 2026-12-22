@@ -223,6 +223,8 @@ async function ensureLegacyCompatibleSchema(env) {
     }
     await env.DB.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES('legacy_transactions_import_v1')").run();
   }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_rounds_user_created ON crash_rounds(user_id,created_at)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tk_transactions_user_type_status_created ON tk_transactions(user_id,type,status,created_at)").run();
   const crashInfo = await env.DB.prepare("PRAGMA table_info(crash_rounds)").all();
   const crashColumns = new Set((crashInfo.results || []).map(row => row.name));
   if (!crashColumns.has("session_id")) await env.DB.prepare("ALTER TABLE crash_rounds ADD COLUMN session_id TEXT NOT NULL DEFAULT ''").run();
@@ -250,7 +252,16 @@ async function ensureRebateSchema(env){
     env.DB.prepare("DROP TRIGGER IF EXISTS deposit_turnover_on_game_round"),
     env.DB.prepare("CREATE TRIGGER deposit_turnover_on_game_round AFTER INSERT ON game_rounds WHEN NEW.bet_amount>0 BEGIN INSERT OR IGNORE INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(NEW.user_id,0,0); INSERT INTO deposit_turnover_events(id,user_id,amount,eligible_at) VALUES(lower(hex(randomblob(16))),NEW.user_id,NEW.bet_amount,datetime('now','+1 minute')); END")
   ]);
-  await env.DB.prepare("INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) SELECT user_id,CAST(ROUND(COALESCE(SUM(bet_amount),0)) AS INTEGER) FROM game_rounds GROUP BY user_id").run();
+  // Backfill legacy rebate balances only once per database. The previous unguarded
+  // aggregate scanned the complete game_rounds table whenever a new Worker isolate
+  // initialized this schema, multiplying D1 Rows Read under normal traffic.
+  const rebateBackfill = await env.DB.prepare("SELECT key FROM tk777_migrations WHERE key='rebate_accounts_backfill_v1'").first();
+  if (!rebateBackfill) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO rebate_accounts(user_id,pending_paisa) SELECT user_id,CAST(ROUND(COALESCE(SUM(bet_amount),0)) AS INTEGER) FROM game_rounds GROUP BY user_id"),
+      env.DB.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES('rebate_accounts_backfill_v1')")
+    ]);
+  }
 }
 async function applyMaturedDepositTurnover(env,userId){
   const due=await env.DB.prepare("SELECT id FROM deposit_turnover_events WHERE user_id=? AND status='pending' AND eligible_at<=CURRENT_TIMESTAMP ORDER BY eligible_at LIMIT 100").bind(userId).all();
@@ -901,7 +912,7 @@ async function route(req, env) {
     if(p==="/api/messages"&&method==="GET"){
       if(!user)return json({error:"লগইন করুন"},401);
       await ensureSchemaOnce('internal_messages', ensureInternalMessageSchema, env);
-      const tx=await env.DB.prepare("SELECT id,type,amount,note FROM tk_transactions WHERE user_id=? AND type IN ('coin_bonus','signup_bonus','referral_bonus','referral_milestone_bonus','admin_adjustment','admin_balance_set','bonus','new_user_bonus','mission_bonus','withdrawal_refund') ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+      const tx=await env.DB.prepare("SELECT t.id,t.type,t.amount,t.note FROM tk_transactions t WHERE t.user_id=? AND t.type IN ('coin_bonus','signup_bonus','referral_bonus','referral_milestone_bonus','admin_adjustment','admin_balance_set','bonus','new_user_bonus','mission_bonus','withdrawal_refund') AND NOT EXISTS (SELECT 1 FROM internal_messages m WHERE m.source_key='transaction-'||t.id) ORDER BY t.created_at DESC LIMIT 100").bind(user.id).all();
       for(const t of(tx.results||[])){
         const n=Number(t.amount||0),reason=String(t.note||"");let title="অ্যাকাউন্ট আপডেট",body=reason||"আপনার অ্যাকাউন্টে পরিবর্তন হয়েছে।",type="info";
         if(["referral_bonus","referral_milestone_bonus"].includes(t.type)){title="রেফারেল বোনাস";body=n+" টাকা বোনাস যোগ হয়েছে। "+reason;type="bonus";}
@@ -1230,7 +1241,7 @@ async function route(req, env) {
       const profile=await env.DB.prepare("SELECT username,display_name,gmail FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
-        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')),0) AS turnover").bind(user.id,user.id).first(),
+        env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0) AS turnover").bind(user.id,user.id).first(),
         env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS deposits FROM tk_transactions WHERE user_id=? AND type='deposit' AND status='completed' AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')").bind(user.id).first(),
         env.DB.prepare("SELECT value FROM settings WHERE key='vip_tiers'").first()
       ]);
