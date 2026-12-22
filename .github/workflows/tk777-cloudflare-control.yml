@@ -52,7 +52,7 @@ jobs:
             if [ -n "$API_BODY" ]; then args+=(--data "$API_BODY"); fi
           fi
           response=$(curl "${args[@]}" "$URL")
-          printf '%s\\n' "$response" | jq .
+          printf '%s\n' "$response" | jq .
           if [ "$(printf '%s' "$response" | jq -r '.success // false')" != "true" ]; then
             echo "::error::Cloudflare API returned success=false."
             exit 1
