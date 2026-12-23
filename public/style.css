@@ -4075,3 +4075,15 @@ body.withdraw-modal-open{overflow:hidden!important}
   border:1px solid rgba(39,152,211,.42)!important;
   box-shadow:none!important;
 }
+
+/* Slightly extend only the Aviator crash-flight area downward. */
+.shell:has(.game-screen) .aviator-stage{
+  height:clamp(355px,calc(48vw + 15px),525px);
+  min-height:355px;
+}
+@media(max-width:519px){
+  .shell:has(.game-screen) .aviator-stage{
+    height:clamp(315px,calc(78vw + 15px),405px);
+    min-height:315px;
+  }
+}
