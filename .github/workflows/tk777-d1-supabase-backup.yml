@@ -97,10 +97,12 @@ jobs:
           )
 
           for table in "${tables[@]}"; do
-            offset=0
+            # All exported D1 tables are ordinary SQLite rowid tables.
+            # Keyset pagination avoids rescanning every earlier page as OFFSET grows.
+            cursor=0
             table_rows=0
             while true; do
-              sql="SELECT * FROM \"$table\" LIMIT $PAGE_SIZE OFFSET $offset"
+              sql="SELECT rowid AS __tk777_cursor, * FROM \"$table\" WHERE rowid > $cursor ORDER BY rowid LIMIT $PAGE_SIZE"
               query_body="$(jq -cn --arg sql "$sql" '{sql:$sql}')"
               cf_response="$(curl --silent --show-error --fail-with-body -X POST "$cf_url" \
                 -H "Authorization: Bearer $CF_API_TOKEN" \
@@ -110,13 +112,15 @@ jobs:
                 echo "::error::Cloudflare D1 query failed while backing up table $table."
                 exit 1
               }
-              page="$(jq -c '.result[0].results // []' <<< "$cf_response")"
-              count="$(jq 'length' <<< "$page")"
+              page_with_cursor="$(jq -c '.result[0].results // []' <<< "$cf_response")"
+              count="$(jq 'length' <<< "$page_with_cursor")"
               if (( count == 0 )); then
                 break
               fi
 
-              rows_payload="$(jq -c --argjson base "$offset" '
+              next_cursor="$(jq -r '.[-1].__tk777_cursor' <<< "$page_with_cursor")"
+              page="$(jq -c '[.[] | del(.__tk777_cursor)]' <<< "$page_with_cursor")"
+              rows_payload="$(jq -c --argjson base "$table_rows" '
                 to_entries | map({
                   row_key: (($base + .key)|tostring),
                   payload: .value
@@ -124,7 +128,7 @@ jobs:
               rpc_body="$(jq -cn --arg id "$batch_id" --arg table "$table" --argjson rows "$rows_payload" '{p_action:"ingest",p_batch_id:$id,p_table_name:$table,p_rows:$rows}')"
               rpc_call "$rpc_body"
               table_rows=$((table_rows + count))
-              offset=$((offset + count))
+              cursor="$next_cursor"
               if (( count < PAGE_SIZE )); then
                 break
               fi
