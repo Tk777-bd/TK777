@@ -1468,8 +1468,11 @@ async function route(req, env) {
       // The Supabase snapshot already has the D1 catalog cleanup applied.
       // Keep this GET endpoint read-only in PostgreSQL mode.
       if (env.DB?.dialect !== "postgres") {
-        await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
-        await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
+        const legacyCategory = await env.DB.prepare("SELECT 1 AS found FROM categories WHERE id='jili-demo' LIMIT 1").first();
+        if (legacyCategory) {
+          await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
+          await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
+        }
       }
       const rows = await env.DB.prepare(`
         SELECT * FROM categories
