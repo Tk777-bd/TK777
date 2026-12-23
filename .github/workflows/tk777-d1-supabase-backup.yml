@@ -1,8 +1,6 @@
 name: TK777 D1 to Supabase Backup
 
 on:
-  schedule:
-    - cron: "30 0 * * *" # Daily at 06:30 Bangladesh time, after D1 quota reset.
   workflow_dispatch:
     inputs:
       confirm:
