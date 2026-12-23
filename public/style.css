@@ -3207,3 +3207,51 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 /* Signup bonus popup close control: move it closer to the top edge. */
 #tk777SignupBonusPopup .bonus-close{top:2px;right:2px;width:28px;height:28px}
+
+
+/* Compact layout for the withdrawal history screen only. */
+.tk-history-page:has(.tk-withdraw-record) .tk-history-head{height:76px;flex-basis:76px;grid-template-columns:54px 1fr 54px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-head>button{font-size:34px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-head h2{font-size:23px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-head-icon{font-size:25px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-tabs{height:68px;flex-basis:68px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-tabs button{font-size:19px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-filterbar{height:70px;flex-basis:70px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-filter{height:46px;padding:0 14px;font-size:17px;border-width:1px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-record{padding:27px 24px 21px;font-size:18px;border-bottom-width:1px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top{margin-bottom:25px;gap:8px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top b{font-size:20px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top b i{width:25px;height:25px;font-size:15px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top time{font-size:18px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-details{font-size:18px;line-height:1.9;padding:9px 16px;margin-bottom:14px;border-radius:15px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary{font-size:18px;gap:8px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary>div{gap:6px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary b{font-size:20px}
+.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary strong{font-size:18px}
+.tk-history-page:has(.tk-withdraw-record) #tkWithdrawTotalBar{padding:10px 24px;font-size:19px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-empty{font-size:36px;gap:28px;min-height:540px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-empty-art{width:190px;height:175px;font-size:115px}
+.tk-history-page:has(.tk-withdraw-record) .tk-history-empty-art i{left:21px;width:140px;height:66px;font-size:58px;line-height:50px}
+
+@media(max-width:420px){
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-head{height:50px;flex-basis:50px;grid-template-columns:40px 1fr 40px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-head>button{font-size:27px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-head h2{font-size:16px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-tabs{height:44px;flex-basis:44px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-tabs button{font-size:14px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-filterbar{height:46px;flex-basis:46px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-filter{height:30px;font-size:12px;padding:0 8px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-record{padding:14px 14px 12px;font-size:13px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top{margin-bottom:13px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top b{font-size:14px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top b i{width:17px;height:17px;font-size:11px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-top time{font-size:12px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-details{font-size:12px;line-height:1.7;padding:7px 9px;margin-bottom:8px;border-radius:10px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary{font-size:12px;gap:5px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary>div{gap:3px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary b,.tk-history-page:has(.tk-withdraw-record) .tk-withdraw-summary strong{font-size:12px}
+ .tk-history-page:has(.tk-withdraw-record) #tkWithdrawTotalBar{padding:7px 14px;font-size:13px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-empty{font-size:21px;gap:18px;min-height:320px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-empty-art{width:125px;height:115px;font-size:76px}
+ .tk-history-page:has(.tk-withdraw-record) .tk-history-empty-art i{left:14px;width:92px;height:43px;font-size:37px;line-height:32px}
+}
