@@ -53,6 +53,8 @@ export function translateD1Sql(input, lastChanges = 0) {
   const wasInsertOrIgnore = /^\s*INSERT\s+OR\s+IGNORE\s+INTO\b/i.test(sql);
   const bound = bindPlaceholders(sql);
   sql = bound.sql;
+  // D1 stores CURRENT_TIMESTAMP values as text; keep PostgreSQL comparisons and assignments text-compatible.
+  sql = sql.replace(/\bCURRENT_TIMESTAMP\b/g, "CURRENT_TIMESTAMP::text");
   sql = sql.replace(/^\s*INSERT\s+OR\s+IGNORE\s+INTO\b/i, "INSERT INTO");
   sql = sql.replace(/^\s*ALTER\s+TABLE\s+([a-zA-Z_][\w]*)\s+ADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS\b)/i,
     "ALTER TABLE $1 ADD COLUMN IF NOT EXISTS ");
