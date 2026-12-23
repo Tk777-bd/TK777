@@ -37,7 +37,7 @@ jobs:
             fi
           done
 
-      - name: Create Hyperdrive configuration
+      - name: Find or create Hyperdrive configuration
         id: hyperdrive
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -45,38 +45,59 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          body=$(jq -n \
-            --arg password "$SUPABASE_DB_PASSWORD" \
-            '{
-              name: "tk777-supabase",
-              origin: {
-                scheme: "postgres",
-                host: "aws-0-ap-northeast-2.pooler.supabase.com",
-                port: 5432,
-                database: "postgres",
-                user: "tk777_worker.xcwqkkvbpxijqhwckubk",
-                password: $password
-              },
-              caching: { disabled: true },
-              origin_connection_limit: 5
-            }')
-          response=$(curl --fail-with-body -sS -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/hyperdrive/configs" \
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/hyperdrive/configs"
+
+          # Check first so reruns never create duplicate configurations.
+          list_raw=$(curl -sS -w '\n%{http_code}' "$api" \
             -H "Authorization: Bearer $CF_API_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data "$body")
-          if [ "$(jq -r '.success // false' <<<"$response")" != "true" ]; then
-            echo "::error::Cloudflare did not create the Hyperdrive configuration."
-            jq '{errors, messages}' <<<"$response"
+            -H "Content-Type: application/json")
+          list_status="${list_raw##*$'\n'}"
+          list_body="${list_raw%$'\n'*}"
+          if [ "$list_status" -lt 200 ] || [ "$list_status" -ge 300 ] || [ "$(jq -r '.success // false' <<<"$list_body")" != "true" ]; then
+            echo "::error::Could not list existing Hyperdrive configs (HTTP $list_status)."
+            jq '{errors, messages}' <<<"$list_body" || true
             exit 1
           fi
-          id=$(jq -r '.result.id // empty' <<<"$response")
+
+          id=$(jq -r '[.result[]? | select(.name == "tk777-supabase")][0].id // empty' <<<"$list_body")
+          if [ -n "$id" ]; then
+            echo "Found existing tk777-supabase configuration; reusing it."
+          else
+            body=$(jq -n \
+              --arg password "$SUPABASE_DB_PASSWORD" \
+              '{
+                name: "tk777-supabase",
+                origin: {
+                  scheme: "postgres",
+                  host: "aws-0-ap-northeast-2.pooler.supabase.com",
+                  port: 5432,
+                  database: "postgres",
+                  user: "tk777_worker.xcwqkkvbpxijqhwckubk",
+                  password: $password
+                },
+                caching: { disabled: true },
+                origin_connection_limit: 5
+              }')
+            create_raw=$(curl -sS -w '\n%{http_code}' -X POST "$api" \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data "$body")
+            create_status="${create_raw##*$'\n'}"
+            create_body="${create_raw%$'\n'*}"
+            if [ "$create_status" -lt 200 ] || [ "$create_status" -ge 300 ] || [ "$(jq -r '.success // false' <<<"$create_body")" != "true" ]; then
+              echo "::error::Cloudflare could not create Hyperdrive (HTTP $create_status)."
+              jq '{errors, messages}' <<<"$create_body" || true
+              exit 1
+            fi
+            id=$(jq -r '.result.id // empty' <<<"$create_body")
+          fi
+
           if [ -z "$id" ]; then
-            echo "::error::Cloudflare response did not contain a Hyperdrive ID."
+            echo "::error::Cloudflare response did not provide a Hyperdrive ID."
             exit 1
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
-          echo "Hyperdrive configuration created."
+          echo "Hyperdrive configuration is ready."
 
       - name: Add Hyperdrive binding without enabling database failover
         env:
