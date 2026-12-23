@@ -2589,10 +2589,8 @@ async function loadAviatorFeed() {
       if(title)title.textContent='ALL BETS';
       if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL';
       if(filters)filters.hidden=true;
-      const combinedBets=[...(Array.isArray(data.bets)?data.bets:[]),...simulatedBets];
-      // Keep one unified feed while visibly identifying illustrative rows.
-      for(let i=combinedBets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[combinedBets[i],combinedBets[j]]=[combinedBets[j],combinedBets[i]];}
-      target.innerHTML=renderAviatorFeedSection('ALL BETS • SIMULATED ROWS MARKED SIM',combinedBets,'all');
+      target.innerHTML=renderAviatorFeedSection('REAL MEMBER BETS',data.bets,'all')+
+        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedBets,'all',true);
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
       if(summary)summary.textContent='';
