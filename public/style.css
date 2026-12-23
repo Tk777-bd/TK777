@@ -4116,3 +4116,10 @@ body.withdraw-modal-open{overflow:hidden!important}
   vertical-align:1px;
   text-transform:none;
 }
+
+
+/* Aviator Cash Out at field: transparent background with softly rounded corners. */
+.aviator-auto-row.auto-mode-active .auto-cash-label input[type=number]{
+  background:transparent !important;
+  border-radius:6px !important;
+}
