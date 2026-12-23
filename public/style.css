@@ -3611,3 +3611,106 @@ body.withdraw-modal-open{overflow:hidden!important}
   color:#aaa;
   font-size:7px;
 }
+
+
+/* SPRIBE-style Auto controls: pill switches, never native checkbox ticks. */
+.aviator-auto-row.auto-mode-active{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:7px;
+  margin-top:7px;
+  padding:7px 0 0;
+  border:0;
+  border-top:1px solid #292929;
+  border-radius:0;
+  background:transparent;
+  color:#ddd;
+  font-size:10px;
+  line-height:1.2;
+}
+.aviator-auto-row.auto-mode-active label:not(.auto-cash-label){
+  display:flex;
+  flex-direction:row-reverse;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  min-height:20px;
+  margin:0;
+  color:#ddd;
+  font-size:10px;
+  font-weight:500;
+  white-space:nowrap;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]{
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  display:inline-block;
+  flex:0 0 30px;
+  width:30px;
+  min-width:30px;
+  height:17px;
+  margin:0;
+  padding:0;
+  border:1px solid #555;
+  border-radius:20px;
+  outline:0;
+  background:#414141;
+  box-shadow:none;
+  cursor:pointer;
+  accent-color:transparent;
+  transition:background .16s ease,border-color .16s ease;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]::before{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#eee;
+  transform:translateX(0);
+  transition:transform .16s ease;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]::after{content:none!important}
+.aviator-auto-row.auto-mode-active input[type=checkbox]:checked{
+  border-color:#19b51b;
+  background:#19b51b;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]:checked::before{
+  background:#fff;
+  transform:translateX(13px);
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:6px;
+  width:100%;
+  min-height:20px;
+  margin:0;
+  padding:0;
+  border:0;
+  color:#aaa;
+  font-size:9px;
+  white-space:nowrap;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label input[type=number]{
+  width:55px;
+  min-width:55px;
+  height:22px;
+  padding:2px 5px;
+  border:1px solid #414141;
+  border-radius:4px;
+  background:#080808;
+  color:#fff;
+  font-size:10px;
+  font-weight:600;
+  text-align:center;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label span{font-size:9px;color:#bbb}
+.aviator-slot-status{display:none!important}
