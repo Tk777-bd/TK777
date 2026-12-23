@@ -150,3 +150,10 @@ test("PostgreSQL mode fails closed when a required schema object is missing", as
     /missing required table: users/
   );
 });
+
+test("translates SQLite date() comparisons to PostgreSQL DATE casts", () => {
+  const translated = translateD1Sql("SELECT id FROM referrals WHERE date(created_at)>=date(?) AND date(created_at)<=date(?)");
+  assert.match(translated.sql, /CAST\(created_at AS DATE\)>=CAST\(\$1 AS DATE\)/);
+  assert.match(translated.sql, /CAST\(created_at AS DATE\)<=CAST\(\$2 AS DATE\)/);
+  assert.equal(translated.count, 2);
+});
