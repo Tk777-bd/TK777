@@ -1,0 +1,11 @@
+{
+  "name": "tk777-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:db-compat": "node --test db-compat.test.js"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
