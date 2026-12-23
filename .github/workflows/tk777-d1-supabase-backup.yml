@@ -1,6 +1,8 @@
 name: TK777 D1 to Supabase Backup
 
 on:
+  schedule:
+    - cron: "30 0 * * *" # Daily at 06:30 Bangladesh time, after D1 quota reset.
   workflow_dispatch:
     inputs:
       confirm:
@@ -25,13 +27,14 @@ jobs:
         shell: bash
         env:
           CONFIRM: ${{ inputs.confirm }}
+          EVENT_NAME: ${{ github.event_name }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRM" != "YES" ]]; then
-            echo "::error::Confirmation must be exactly YES."
+          if [[ "$EVENT_NAME" != "schedule" && "$CONFIRM" != "YES" ]]; then
+            echo "::error::Confirmation must be exactly YES for manual runs."
             exit 1
           fi
           if [[ -z "$CF_API_TOKEN" || -z "$CF_ACCOUNT_ID" || -z "$SUPABASE_KEY" ]]; then
