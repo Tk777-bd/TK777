@@ -3442,10 +3442,10 @@ body.withdraw-modal-open{overflow:hidden!important}
   grid-template-columns:minmax(0,1fr);
   gap:8px;
   margin-top:8px;
-  padding:10px;
-  border:1px solid #343434;
-  border-radius:7px;
-  background:linear-gradient(180deg,#202020,#151515);
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
   color:#eee;
   font-size:11px;
   line-height:1.25;
@@ -3504,8 +3504,8 @@ body.withdraw-modal-open{overflow:hidden!important}
   grid-template-columns:1fr auto auto;
   align-items:center;
   gap:7px;
-  padding-top:7px;
-  border-top:1px solid #363636;
+  padding-top:0;
+  border-top:0;
   color:#aaa;
   font-size:10px;
 }
