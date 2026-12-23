@@ -2177,22 +2177,23 @@ async function route(req, env) {
         return json({ bets: rows.results || [] });
       }
       const period = String(body.period || "day");
-      const modifier = period === "year" ? "-1 year" : period === "month" ? "-1 month" : "-1 day";
+      const ageMs = period === "year" ? 365*24*60*60*1000 : period === "month" ? 30*24*60*60*1000 : 24*60*60*1000;
+      const since = new Date(Date.now()-ageMs).toISOString().slice(0,19).replace("T"," ");
       const [wins,multipliers] = await Promise.all([
         env.DB.prepare(`
           SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
           FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
           WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.payout>0
-            AND cr.created_at>=datetime('now',?)
+            AND cr.created_at>=?
           ORDER BY cr.payout DESC LIMIT 20
-        `).bind(gameId,modifier).all(),
+        `).bind(gameId,since).all(),
         env.DB.prepare(`
           SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
           FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
           WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.cashout_multiplier>0
-            AND cr.created_at>=datetime('now',?)
+            AND cr.created_at>=?
           ORDER BY cr.cashout_multiplier DESC LIMIT 20
-        `).bind(gameId,modifier).all()
+        `).bind(gameId,since).all()
       ]);
       return json({ topWins: wins.results || [], topMultipliers: multipliers.results || [] });
     }
