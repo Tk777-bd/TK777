@@ -107,7 +107,7 @@ class D1CompatStatement {
   async execute() {
     // D1 PRAGMA table_info is used by registration/admin setup to detect legacy ID types.
     // Emulate only this read-only metadata query using PostgreSQL information_schema.
-    const pragmaInfo = /^\\s*PRAGMA\\s+table_info\\s*\\(\\s*["']?([a-zA-Z_][\\w]*)["']?\\s*\\)\\s*;?\\s*$/i.exec(this.sql);
+    const pragmaInfo = /^\s*PRAGMA\s+table_info\s*\(\s*["']?([a-zA-Z_][\w]*)["']?\s*\)\s*;?\s*$/i.exec(this.sql);
     if (pragmaInfo) {
       return await this.db.client.query(
         `SELECT c.ordinal_position - 1 AS cid,
