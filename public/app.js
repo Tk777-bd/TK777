@@ -2384,7 +2384,7 @@ function aviator(g) {
                 <label><input type="checkbox" id="autoBetToggle${i}" onchange="toggleAutoBet(${i},this.checked)"> Auto Bet</label>
                 <label><input type="checkbox" id="autoToggle${i}" onchange="toggleAuto(${i},this.checked)"> Auto Cash Out</label>
                 <label class="auto-cash-label">Cash Out at
-                  <input type="number" id="autoTarget${i}" min="1.01" step="any" value="${Number(crashSlots[i]?.autoTarget || 2).toFixed(2)}" oninput="setAutoTarget(${i},this.value)"><span>x</span>
+                  <input type="number" id="autoTarget${i}" min="1.01" step="any" value="${Number(crashSlots[i]?.autoTarget || 2).toFixed(2)}" oninput="setAutoTarget(${i},this.value)" ${crashSlots[i]?.auto ? '' : 'disabled'}><span>x</span>
                 </label>
               </div>
               
@@ -2653,8 +2653,12 @@ function updateSlotButtons(i) {
   if (autoToggle) autoToggle.checked = !!slot.auto;
   if (autoBetToggle) autoBetToggle.checked = !!slot.autoBet;
 
-  if (targetInput && document.activeElement !== targetInput) {
-    targetInput.value = Number(slot.autoTarget || 2).toFixed(2);
+  if (targetInput) {
+    targetInput.disabled = !slot.auto;
+    targetInput.classList.toggle('auto-target-enabled',!!slot.auto);
+    if (document.activeElement !== targetInput) {
+      targetInput.value = Number(slot.autoTarget || 2).toFixed(2);
+    }
   }
 
   if (cancel) {
@@ -3059,21 +3063,20 @@ function toggleAuto(index,enabled) {
 
   if (!slot) return;
 
-  const target = Number(input?.value);
-
-  if (!Number.isFinite(target) || target < 1.01) {
-    toast('AUTO multiplier কমপক্ষে 1.01x হতে হবে');
-
-    const toggle = $('#autoToggle'+index);
-    if (toggle) toggle.checked = false;
-
-    slot.auto = false;
-    return;
+  if (enabled) {
+    const target = Number(input?.value);
+    if (!Number.isFinite(target) || target < 1.01) {
+      toast('AUTO multiplier কমপক্ষে 1.01x হতে হবে');
+      const toggle = $('#autoToggle'+index);
+      if (toggle) toggle.checked = false;
+      slot.auto = false;
+      updateSlotButtons(index);
+      return;
+    }
+    slot.autoTarget = target;
   }
 
-  slot.autoTarget = target;
   slot.auto = !!enabled;
-
   updateSlotButtons(index);
 }
 
