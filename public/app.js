@@ -2516,7 +2516,7 @@ function renderAviatorBetRows(rows, mode) {
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+'"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
 }
 function setAviatorFeed(mode) {
