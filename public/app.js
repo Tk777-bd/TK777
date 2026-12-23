@@ -2514,18 +2514,18 @@ function createAviatorSimulatedBets() {
   const names=[];
   for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
   for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
-  // Clearly disclosed illustrative activity; never write these rows as real wagers.
+  // Clearly disclosed illustrative rows only; never stored as real wagers.
+  // Ten illustrative entries are assigned to each progressively higher cash-out point.
   const reached=Math.max(1,Number(crashVisualValue)||1);
-  const canCashOut=crashPhase==='active'&&reached>=1.15;
-  const order=Array.from({length:50},(_,i)=>i);
-  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  const winnerCount=canCashOut?15+Math.floor(Math.random()*11):0;
-  const winners=new Set(order.slice(0,winnerCount));
+  const thresholds=[1.10,1.20,1.50,1.80,2.00];
   return names.slice(0,50).map((username,index)=>{
+    const group=Math.floor(index/10);
+    const target=thresholds[group];
     const high=Math.random()<.14;
     const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
-    const status=winners.has(index)?'cashed_out':'crashed';
-    const cashout_multiplier=status==='cashed_out'?Number((1.01+Math.random()*(reached-1.01)).toFixed(2)):0;
+    const reachedTarget=reached>=target;
+    const status=reachedTarget?'cashed_out':crashPhase==='crashed'?'crashed':'pending';
+    const cashout_multiplier=status==='cashed_out'?target:0;
     return {id:'sim-'+Date.now()+'-'+index,username,bet_amount,status,cashout_multiplier,payout:status==='cashed_out'?Math.floor(bet_amount*cashout_multiplier):0,simulated:true};
   });
 }
