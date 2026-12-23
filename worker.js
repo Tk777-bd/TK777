@@ -3274,11 +3274,10 @@ export default {
       let requestEnv = env;
 
       // PostgreSQL remains opt-in until Hyperdrive is configured and verified.
-      if (
-        pathname.startsWith("/api/") &&
-        env?.DATABASE_MODE === "supabase" &&
-        env?.HYPERDRIVE?.connectionString
-      ) {
+      if (pathname.startsWith("/api/") && env?.DATABASE_MODE === "supabase") {
+        if (!env?.HYPERDRIVE?.connectionString) {
+          throw new Error("DATABASE_MODE is supabase but the HYPERDRIVE binding is missing.");
+        }
         pgClient = new Client({ connectionString: env.HYPERDRIVE.connectionString });
         await pgClient.connect();
         requestEnv = { ...env, DB: createD1Compat(pgClient) };
