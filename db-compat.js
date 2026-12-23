@@ -51,6 +51,8 @@ export function translateD1Sql(input, lastChanges = 0) {
   }
 
   const wasInsertOrIgnore = /^\s*INSERT\s+OR\s+IGNORE\s+INTO\b/i.test(sql);
+  const bound = bindPlaceholders(sql);
+  sql = bound.sql;
   sql = sql.replace(/^\s*INSERT\s+OR\s+IGNORE\s+INTO\b/i, "INSERT INTO");
   sql = sql.replace(/^\s*ALTER\s+TABLE\s+([a-zA-Z_][\w]*)\s+ADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS\b)/i,
     "ALTER TABLE $1 ADD COLUMN IF NOT EXISTS ");
@@ -86,7 +88,7 @@ export function translateD1Sql(input, lastChanges = 0) {
     sql += " ON CONFLICT DO NOTHING";
   }
 
-  return bindPlaceholders(sql);
+  return { sql, count: bound.count };
 }
 
 class D1CompatStatement {
@@ -102,6 +104,9 @@ class D1CompatStatement {
 
   async execute() {
     const translated = translateD1Sql(this.sql, this.db.lastChanges);
+    if (translated.count !== this.values.length) {
+      throw new Error("SQL placeholder count (" + translated.count + ") does not match bound values (" + this.values.length + ")");
+    }
     const result = await this.db.client.query(translated.sql, this.values);
     if (DML_START.test(this.sql)) this.db.lastChanges = Number(result.rowCount || 0);
     return result;
