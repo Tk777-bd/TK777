@@ -3,7 +3,7 @@ name: TK777 D1 to Supabase Backup
 on:
   push:
     paths:
-      - ".github/workflows/tk777-d1-supabase-backup.yml"
+      - ".github/tk777-backup-trigger.txt"
   workflow_dispatch:
     inputs:
       confirm:
