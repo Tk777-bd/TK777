@@ -294,7 +294,7 @@ function shell(content, options = {}) {
         <button onclick="page('reward')"><b>★</b>Reward</button>
         <button onclick="page('member')"><b>♙</b>Member</button>
       </nav>`}
-      ${!fullScreen && !isPlayingGame ? `<button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
+      ${!fullScreen && !isPlayingGame ? `<button class="customer-service-float" type="button" onclick="page('service')" aria-label="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></button><button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
     </div>`;
 }
 
