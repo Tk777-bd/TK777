@@ -33,7 +33,7 @@ let crashServerClockOffset = 0;
 let crashVisualCrashMultiplier = null;
 let aviatorCrowdSession = null;
 let aviatorFeedTimer = null, aviatorFeedBusy = false;
-let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'win', aviatorFeedSessionId = null;
+let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'huge', aviatorFeedSessionId = null;
 let aviatorCrowdPeak = 1832;
 
 
@@ -2556,9 +2556,9 @@ async function loadAviatorFeed() {
       if(summary)summary.textContent='';
       if(filters){
         filters.hidden=false;
-        filters.innerHTML='<div class="feed-filter-group"><button class="'+(aviatorFeedSort==='win'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'win\')">BY WIN</button><button class="'+(aviatorFeedSort==='multiplier'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'multiplier\')">BY MULTIPLIER</button></div><div class="feed-filter-group"><button class="'+(aviatorFeedPeriod==='day'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'day\')">DAY</button><button class="'+(aviatorFeedPeriod==='month'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'month\')">MONTH</button><button class="'+(aviatorFeedPeriod==='year'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'year\')">YEAR</button></div>';
+        filters.innerHTML='<div class="feed-filter-group top-kind-filters"><button class="'+(aviatorFeedSort==='huge'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'huge\')">HUGE WINS</button><button class="'+(aviatorFeedSort==='biggest'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'biggest\')">BIGGEST WINS</button><button class="'+(aviatorFeedSort==='multiplier'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'multiplier\')">MULTIPLIERS</button></div><div class="feed-filter-group top-period-filters"><button class="'+(aviatorFeedPeriod==='day'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'day\')">DAY</button><button class="'+(aviatorFeedPeriod==='month'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'month\')">MONTH</button><button class="'+(aviatorFeedPeriod==='year'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'year\')">YEAR</button></div>';
       }
-      const rows=aviatorFeedSort==='multiplier'?data.topMultipliers:data.topWins;
+      const rows=aviatorFeedSort==='multiplier'?data.topMultipliers:aviatorFeedSort==='biggest'?data.topBiggestWins:data.topHugeWins;
       target.innerHTML=renderAviatorBetRows(rows,'all');
     }
   } catch(error) {

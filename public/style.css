@@ -4051,3 +4051,13 @@ body.withdraw-modal-open{overflow:hidden!important}
   .aviator-feed-head{font-size:8px}
   .aviator-feed-row{font-size:10px}
 }
+
+
+/* Aviator TOP filters: three selectable categories and the period strip. */
+.aviator-feed-filters .top-kind-filters{gap:0;padding:0 0 7px;border-bottom:1px solid #333}
+.aviator-feed-filters .top-kind-filters button{border-radius:0;background:transparent;color:#aaa;font-size:10px;font-weight:700;white-space:nowrap}
+.aviator-feed-filters .top-kind-filters button.active{position:relative;background:transparent;color:#fff}
+.aviator-feed-filters .top-kind-filters button.active:after{content:"";position:absolute;left:14%;right:14%;bottom:-7px;height:2px;border-radius:2px;background:#df3150}
+.aviator-feed-filters .top-period-filters{gap:4px}
+.aviator-feed-filters .top-period-filters button{border-radius:18px;background:#101112}
+.aviator-feed-filters .top-period-filters button.active{background:#38393b;color:#fff}

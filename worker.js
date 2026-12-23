@@ -2182,7 +2182,7 @@ async function route(req, env) {
       else if (period === "month") { bangladeshNow.setUTCDate(1); bangladeshNow.setUTCHours(0,0,0,0); }
       else bangladeshNow.setUTCHours(0,0,0,0);
       const since = new Date(bangladeshNow.getTime()-6*60*60*1000).toISOString().slice(0,19).replace("T"," ");
-      const [wins,multipliers] = await Promise.all([
+      const [wins,biggest,multipliers] = await Promise.all([
         env.DB.prepare(`
           SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
           FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
@@ -2193,12 +2193,19 @@ async function route(req, env) {
         env.DB.prepare(`
           SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
           FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
+          WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.payout>0
+            AND cr.created_at>=?
+          ORDER BY cr.bet_amount DESC LIMIT 20
+        `).bind(gameId,since).all(),
+        env.DB.prepare(`
+          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
+          FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
           WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.cashout_multiplier>0
             AND cr.created_at>=?
           ORDER BY cr.cashout_multiplier DESC LIMIT 20
         `).bind(gameId,since).all()
       ]);
-      return json({ topWins: wins.results || [], topMultipliers: multipliers.results || [] });
+      return json({ topHugeWins: wins.results || [], topBiggestWins: biggest.results || [], topMultipliers: multipliers.results || [] });
     }
 
     /* CRASH: PLACE BET */
