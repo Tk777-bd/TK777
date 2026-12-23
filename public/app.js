@@ -2379,7 +2379,7 @@ function aviator(g) {
                   <input type="number" id="autoTarget${i}" min="1.01" max="1000" step=".01" value="2.00"><span>x</span>
                 </label>
               </div>
-              <div class="aviator-slot-status"><span id="slotStatus${i}">READY</span><small id="result${i}">Waiting for next round</small></div>
+              
             </section>
           `).join('')}
         </div>
