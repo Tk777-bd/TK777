@@ -35,6 +35,7 @@ let aviatorCrowdSession = null;
 let aviatorFeedTimer = null, aviatorFeedBusy = false;
 let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'huge', aviatorFeedSessionId = null;
 let aviatorSimRoundId = null, aviatorSimRoundBets = [];
+let aviatorFeedLastRealBets = [], aviatorFeedLastTotal = 0, aviatorFeedHasLoaded = false, aviatorSimLastRenderedCount = -1;
 let aviatorCrowdPeak = 1832;
 
 
@@ -2566,6 +2567,17 @@ function renderAviatorBetRows(rows, mode) {
 function renderAviatorFeedSection(label,rows,mode,simulated=false) {
   return '<div class="aviator-feed-section"><div class="aviator-feed-section-title'+(simulated?' is-simulated':'')+'">'+esc(label)+'</div>'+renderAviatorBetRows(rows,mode)+'</div>';
 }
+function refreshAviatorDemoFeed() {
+  if (aviatorFeedMode !== 'all' || !aviatorFeedHasLoaded || crashPhase !== 'active') return;
+  const target=$('#crashHistory');
+  if (!target) return;
+  const simulatedBets=createAviatorSimulatedBets();
+  if (simulatedBets.length === aviatorSimLastRenderedCount) return;
+  aviatorSimLastRenderedCount=simulatedBets.length;
+  const summary=$('#feedSummaryText');
+  if (summary) summary.textContent=Number(aviatorFeedLastTotal||0).toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
+  target.innerHTML=renderAviatorFeedSection('ALL BETS',[...aviatorFeedLastRealBets,...simulatedBets],'all');
+}
 function setAviatorFeed(mode) {
   aviatorFeedMode=mode;
   ['all','my','top'].forEach(key=>{
@@ -2590,10 +2602,14 @@ async function loadAviatorFeed() {
     const title=$('#feedSummaryTitle'),summary=$('#feedSummaryText'),filters=$('#aviatorFeedFilters');
     const simulatedBets=createAviatorSimulatedBets();
     if(mode==='all'){
+      aviatorFeedLastRealBets=Array.isArray(data.bets)?data.bets:[];
+      aviatorFeedLastTotal=Number(data.total||0);
+      aviatorFeedHasLoaded=true;
+      aviatorSimLastRenderedCount=simulatedBets.length;
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
+      if(summary)summary.textContent=aviatorFeedLastTotal.toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
       if(filters)filters.hidden=true;
-      target.innerHTML=renderAviatorFeedSection('ALL BETS',[...(Array.isArray(data.bets)?data.bets:[]),...simulatedBets],'all');
+      target.innerHTML=renderAviatorFeedSection('ALL BETS',[...aviatorFeedLastRealBets,...simulatedBets],'all');
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
       if(summary)summary.textContent='';
@@ -2772,7 +2788,7 @@ async function pollCrashState() {
       if (flyingPlane) flyingPlane.classList.remove('plane-crashed');
 
       if (status) status.textContent = 'FLYING';
-      if (previousCrashPhase !== 'active') { aviatorSimRoundId = String(state.sessionId || state.startMs || 'current-round'); aviatorSimRoundBets = []; if (aviatorFeedMode === 'all' || aviatorFeedMode === 'top') loadAviatorFeed(); }
+      if (previousCrashPhase !== 'active') { aviatorSimRoundId = String(state.sessionId || state.startMs || 'current-round'); aviatorSimRoundBets = []; aviatorSimLastRenderedCount = -1; aviatorFeedHasLoaded = false; if (aviatorFeedMode === 'all' || aviatorFeedMode === 'top') loadAviatorFeed(); }
 
       for (let i=0;i<crashSlots.length;i++) {
         const slot = crashSlots[i];
@@ -2916,6 +2932,7 @@ function renderCrashVisual(now) {
   }
   if (crashVisualCrashMultiplier) value = Math.min(value,crashVisualCrashMultiplier);
   crashVisualValue = value;
+  refreshAviatorDemoFeed();
   updateFlightGlow(value);
 
   const multi = $('#multi');
