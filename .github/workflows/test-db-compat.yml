@@ -8,6 +8,8 @@ on:
       - "db-compat.js"
       - "db-compat.test.js"
       - "package.json"
+      - "worker.js"
+      - "wrangler.toml"
       - ".github/workflows/test-db-compat.yml"
   pull_request:
     paths:
