@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createD1Compat, translateD1Sql } from "./db-compat.js";
+
+test("binds placeholders without changing quoted text or comments", () => {
+  const translated = translateD1Sql("SELECT '?' AS literal, name FROM users WHERE id=? -- ?\nAND role=?");
+  assert.equal(translated.sql, "SELECT '?' AS literal, name FROM users WHERE id=$1 -- ?\nAND role=$2");
+  assert.equal(translated.count, 2);
+});
+
+test("translates INSERT OR IGNORE but leaves ordinary INSERT unchanged", () => {
+  const ignored = translateD1Sql("INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)");
+  assert.match(ignored.sql, /^INSERT INTO settings/);
+  assert.match(ignored.sql, /ON CONFLICT DO NOTHING$/);
+  const normal = translateD1Sql("INSERT INTO settings(key,value) VALUES(?,?)");
+  assert.doesNotMatch(normal.sql, /ON CONFLICT DO NOTHING/);
+});
+
+test("preserves explicit ON CONFLICT upsert clauses", () => {
+  const translated = translateD1Sql("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+  assert.match(translated.sql, /ON CONFLICT\(key\) DO UPDATE/);
+  assert.doesNotMatch(translated.sql, /DO NOTHING/);
+});
+
+test("translates SQLite date expressions used by TK777", () => {
+  const expiry = translateD1Sql("SELECT CAST(strftime('%s',datetime(created_at,'+'||?||' days')) AS INTEGER) FROM signup_bonus_turnovers WHERE user_id=?");
+  assert.match(expiry.sql, /EXTRACT\(EPOCH FROM \(created_at::timestamp \+ \(\(\$1::text \|\| ' days'\)::interval\)\)\)::bigint/);
+  assert.equal(expiry.count, 2);
+
+  const month = translateD1Sql("SELECT COUNT(*) FROM referrals WHERE referrer_user_id=? AND strftime('%Y-%m',created_at,'+6 hours')=strftime('%Y-%m','now','+6 hours')");
+  assert.match(month.sql, /to_char\(\(created_at::timestamp \+ interval '6 hours'\),'YYYY-MM'\)/);
+  assert.match(month.sql, /to_char\(\(CURRENT_TIMESTAMP \+ interval '6 hours'\),'YYYY-MM'\)/);
+});
+
+test("translates last-change checks and turnover scalar MIN", () => {
+  const translated = translateD1Sql("UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=?)) WHERE user_id=? AND changes()=1", 1);
+  assert.match(translated.sql, /LEAST\(required_total,completed_total\+\(SELECT amount FROM deposit_turnover_events WHERE id=\$1\)\)/);
+  assert.match(translated.sql, /changes\(\)=1/); // replaced as numeric literal
+  assert.match(translated.sql, /AND 1=1/);
+  assert.equal(translated.count, 2);
+});
+
+test("rejects schema introspection and SQLite trigger DDL in PostgreSQL mode", () => {
+  assert.throws(() => translateD1Sql("PRAGMA table_info(users)"), /PRAGMA/);
+  assert.throws(() => translateD1Sql("CREATE TRIGGER x AFTER INSERT ON y BEGIN SELECT 1; END"), /trigger DDL/);
+});
+
+test("batch executes in one transaction and carries changes() state", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [], rowCount: 0 };
+      return { rows: [], rowCount: /^UPDATE/i.test(sql) ? 1 : 0 };
+    }
+  };
+  const db = createD1Compat(client);
+  await db.batch([
+    db.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(5, "u1"),
+    db.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'x',?,balance,'x' FROM users WHERE id=? AND changes()=1").bind("t1", 5, "u1")
+  ]);
+  assert.equal(calls[0].sql, "BEGIN");
+  assert.match(calls[2].sql, /AND 1=1/);
+  assert.equal(calls.at(-1).sql, "COMMIT");
+});
