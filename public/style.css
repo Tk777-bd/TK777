@@ -4483,3 +4483,40 @@ body.withdraw-modal-open{overflow:hidden!important}
   border:1px solid #dfe3e7!important;
   box-shadow:none!important;
 }
+
+
+/* Consistent centering for circular back buttons across the website */
+.support-chat-header>button,
+.support-admin-back,
+.member-subpage-heading>button,
+.aviator-back{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:0!important;
+  line-height:1!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+.support-chat-header>button{
+  flex:0 0 35px!important;
+  width:35px!important;
+  height:35px!important;
+}
+.support-admin-back{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+}
+.member-subpage-heading>button{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+}
+.aviator-back{
+  width:27px!important;
+  height:27px!important;
+}
