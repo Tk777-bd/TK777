@@ -2567,7 +2567,8 @@ function renderAviatorBetRows(rows, mode) {
     }).join('');
 }
 function renderAviatorFeedSection(label,rows,mode,simulated=false) {
-  return '<div class="aviator-feed-section"><div class="aviator-feed-section-title'+(simulated?' is-simulated':'')+'">'+esc(label)+'</div>'+renderAviatorBetRows(rows,mode)+'</div>';
+  const heading=mode==='all'?'':'<div class="aviator-feed-section-title'+(simulated?' is-simulated':'')+'">'+esc(label)+'</div>';
+  return '<div class="aviator-feed-section">'+heading+renderAviatorBetRows(rows,mode)+'</div>';
 }
 function refreshAviatorDemoFeed() {
   if (aviatorFeedMode !== 'all' || crashPhase !== 'active') return;
