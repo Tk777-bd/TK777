@@ -3526,6 +3526,3 @@ body.withdraw-modal-open{overflow:hidden!important}
   color:#bbb;
   font-size:11px;
 }
-.bet-mode-tabs{height:25px;gap:4px;margin-bottom:7px}
-.mode-tab{font-size:10px;line-height:22px;border-radius:4px}
-.mode-tab.active{background:#3c3c3c;color:#fff;box-shadow:inset 0 -2px #ed3cae}
