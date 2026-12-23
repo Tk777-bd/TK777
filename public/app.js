@@ -2553,10 +2553,10 @@ function clearAviatorSimulatedFeed() {
   target.querySelectorAll('.feed-simulated-row').forEach(row=>row.remove());
 }
 function renderAviatorBetRows(rows, mode) {
-  if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">REDY</div>';
+  if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">BET RUNNING...</div>';
   // Hide losing rows from the public bet feed; real wager records remain unchanged.
   rows=rows.filter(row=>!['crashed','lost'].includes(String(row.status||'').toLowerCase()));
-  if(!rows.length)return '<div class="aviator-feed-empty">REDY</div>';
+  if(!rows.length)return '<div class="aviator-feed-empty">BET RUNNING...</div>';
   const my=mode==='my';
   return '<div class="aviator-feed-head"><span>USER</span><span>BET BDT</span><span>X</span><span>CASH OUT BDT</span></div>'+
     rows.map(row=>{
