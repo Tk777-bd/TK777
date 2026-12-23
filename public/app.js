@@ -2660,8 +2660,11 @@ function updateSlotButtons(i) {
   const autoToggle = $('#autoToggle'+i);
   const autoBetToggle = $('#autoBetToggle'+i);
   const targetInput = $('#autoTarget'+i);
+  const betInput = $('#crashBet'+i);
 
   if (!start || !cash) return;
+
+  if (betInput) betInput.disabled = !!slot.roundId || !!slot.pendingBet || (slot.busy && crashPhase === 'countdown');
 
   if (autoToggle) autoToggle.checked = !!slot.auto;
   if (autoBetToggle) autoBetToggle.checked = !!slot.autoBet;
