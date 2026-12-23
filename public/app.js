@@ -2514,7 +2514,7 @@ function createAviatorSimulatedBets() {
   // Simulated activity is illustrative only and is shown only after a simulated
   // cash-out during the current live round. It is never stored as a real wager.
   if (crashPhase !== 'active') return [];
-  const roundId = String(aviatorFeedSessionId || crashVisualStartMs || 'current-round');
+  const roundId = String(aviatorSimRoundId || aviatorFeedSessionId || crashVisualStartMs || 'current-round');
   if (aviatorSimRoundId !== roundId) {
     aviatorSimRoundId = roundId;
     const first=['Rafi','Sakib','Nayeem','Tamim','Fahim','Rakib','Imran','Hasan','Arif','Siam','Nabil','Shuvo','Tanvir','Riad','Mahin','Asif','Jubayer','Farhan','Mehedi','Sajid'];
