@@ -4328,3 +4328,28 @@ body.withdraw-modal-open{overflow:hidden!important}
   color:#111!important;
   border:1px solid #e3e7eb!important;
 }
+
+
+/* Customer Service popup one-second loading screen */
+.customer-service-loading{
+  position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;background:#fff;
+}
+.customer-service-loading-mark{
+  width:58px;height:58px;display:grid;place-items:center;border-radius:18px;
+  color:#fff;background:linear-gradient(145deg,#f2a9c7,#d96e9d);
+  font-size:30px;box-shadow:0 8px 24px rgba(217,110,157,.22);
+  animation:customerServicePulse .8s ease-in-out infinite alternate;
+}
+.customer-service-loading-title{
+  color:#713b50;font-size:13px;font-weight:800;letter-spacing:1.4px;
+}
+.customer-service-loading-track{
+  width:108px;height:3px;border-radius:9px;overflow:hidden;background:#f6e4ec;
+}
+.customer-service-loading-track span{
+  display:block;width:42%;height:100%;border-radius:9px;
+  background:#df86ad;animation:customerServiceLoad .7s ease-in-out infinite;
+}
+@keyframes customerServicePulse{to{transform:scale(1.08);opacity:.8}}
+@keyframes customerServiceLoad{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
