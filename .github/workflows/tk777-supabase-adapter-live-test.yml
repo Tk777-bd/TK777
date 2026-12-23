@@ -65,7 +65,31 @@ jobs:
                 ]);
                 const row = await db.prepare("SELECT COUNT(*)::bigint AS count FROM tk777_migrations WHERE key=?").bind(marker).first();
                 if (Number(row?.count) !== 0) throw new Error("Temporary adapter marker was not cleaned up");
-                return Response.json({ ok: true, test: "D1-compatible transactional write batch", marker_remaining: Number(row.count) });
+
+                // Exercise all four PostgreSQL game-round triggers inside a transaction,
+                // then roll the synthetic account and game round back completely.
+                const userId = "adapter-smoke-" + crypto.randomUUID();
+                const roundId = "adapter-smoke-" + crypto.randomUUID();
+                await client.query("BEGIN");
+                try {
+                  await db.prepare("INSERT INTO users(id,username,email,password_hash,password_salt,balance,role) VALUES(?,?,?,?,?,?,?)")
+                    .bind(userId,userId,userId+"@example.invalid","smoke","smoke",0,"user").run();
+                  await db.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)")
+                    .bind(userId,109,327).run();
+                  await db.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)")
+                    .bind(roundId,userId,"aviator","aviator",7,1,7).run();
+                  const rebate = await db.prepare("SELECT pending_paisa FROM rebate_accounts WHERE user_id=?").bind(userId).first();
+                  const turnover = await db.prepare("SELECT completed_turnover FROM signup_bonus_turnovers WHERE user_id=?").bind(userId).first();
+                  const events = await db.prepare("SELECT COUNT(*)::bigint AS count FROM deposit_turnover_events WHERE user_id=?").bind(userId).first();
+                  if (Number(rebate?.pending_paisa) !== 7 || Number(turnover?.completed_turnover) !== 7 || Number(events?.count) !== 1) {
+                    throw new Error("PostgreSQL game-round trigger verification failed");
+                  }
+                  await client.query("ROLLBACK");
+                } catch (error) {
+                  await client.query("ROLLBACK");
+                  throw error;
+                }
+                return Response.json({ ok: true, test: "D1-compatible batch and PostgreSQL game-round triggers", marker_remaining: Number(row.count), trigger_checks: "passed; synthetic rows rolled back" });
               } catch (error) {
                 console.error("Supabase adapter write test failed:", error?.message);
                 return Response.json({ ok: false, error: "Supabase adapter write test failed" }, { status: 502 });
