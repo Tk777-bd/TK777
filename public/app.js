@@ -2568,7 +2568,13 @@ function renderAviatorFeedSection(label,rows,mode,simulated=false) {
   return '<div class="aviator-feed-section"><div class="aviator-feed-section-title'+(simulated?' is-simulated':'')+'">'+esc(label)+'</div>'+renderAviatorBetRows(rows,mode)+'</div>';
 }
 function refreshAviatorDemoFeed() {
-  if (aviatorFeedMode !== 'all' || !aviatorFeedHasLoaded || crashPhase !== 'active') return;
+  if (aviatorFeedMode !== 'all' || crashPhase !== 'active') return;
+  // If the feed request was skipped or failed while a previous request was busy,
+  // retry it during the active round; the animation loop will call this again.
+  if (!aviatorFeedHasLoaded) {
+    if (!aviatorFeedBusy) loadAviatorFeed();
+    return;
+  }
   const target=$('#crashHistory');
   if (!target) return;
   const simulatedBets=createAviatorSimulatedBets();
