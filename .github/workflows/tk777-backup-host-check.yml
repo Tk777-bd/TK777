@@ -1,0 +1,23 @@
+name: TK777 Backup Host Compatibility Check
+
+on:
+  push:
+    branches:
+      - backup/render-free-hosting
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  node-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node --check server.js
+      - run: node --check worker.js
+      - run: node --check db-compat.js
+      - run: npm run test:db-compat
