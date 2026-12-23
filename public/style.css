@@ -941,40 +941,26 @@ body{background:#063b39}
 }
 
 
-/* Aviator-style successful cashout win notification. */
+/* Compact green cashout confirmation banner, matching Aviator's in-game notice style. */
 .aviator-cashout-popup{
-  position:fixed;z-index:9999;top:calc(env(safe-area-inset-top, 0px) + 54px);
+  position:fixed;z-index:9999;top:calc(env(safe-area-inset-top, 0px) + 42px);
   left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:11px;
-  width:max-content;min-width:230px;max-width:calc(100vw - 28px);
-  box-sizing:border-box;padding:11px 38px 11px 14px;
-  border:1px solid #78e99b;border-radius:9px;
-  background:linear-gradient(110deg,#123f26 0%,#176c35 52%,#104b2a 100%);
-  color:#fff;text-align:left;
-  box-shadow:0 5px 22px #0009,0 0 18px #27d85b55,inset 0 1px #ffffff35;
-  opacity:1;animation:aviatorWinPop .28s cubic-bezier(.2,.85,.25,1.2);
-  transition:opacity .2s ease,transform .2s ease;
-  pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:max-content;min-width:190px;max-width:calc(100vw - 24px);
+  box-sizing:border-box;padding:8px 14px;
+  border:1px solid #63d982;border-radius:4px;
+  background:#168b3b;color:#fff;text-align:center;
+  box-shadow:0 2px 9px #0006;
+  font-size:13px;line-height:1.2;
+  opacity:1;animation:aviatorCashoutNotice .18s ease-out;
+  transition:opacity .16s ease,transform .16s ease;
+  pointer-events:none;
 }
-@keyframes aviatorWinPop{from{opacity:0;transform:translate(-50%,-10px) scale(.88)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.aviator-cashout-popup.is-hiding{opacity:0;transform:translate(-50%,-7px)}
-.aviator-win-mark{
-  flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;
-  border:2px solid #b8ffd0;border-radius:50%;background:#35bd61;
-  color:#fff;font-size:21px;font-weight:900;line-height:1;
-  box-shadow:0 0 10px #8cffad66;
-}
-.aviator-win-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.aviator-win-copy>span{color:#baf5ca;font-size:9px;font-weight:900;letter-spacing:1.2px}
-.aviator-win-copy>strong{color:#fff;font-size:clamp(19px,5vw,24px);font-weight:900;line-height:1.1;text-shadow:0 1px 3px #0007}
-.aviator-win-copy>small{color:#d7f9df;font-size:9px;font-weight:700;letter-spacing:.45px}
-.aviator-win-copy>small b{color:#aaffbd;font-size:11px}
-.aviator-cashout-close{
-  position:absolute;top:5px;right:6px;width:20px;height:20px;
-  padding:0;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;
-  color:#fff;font-size:16px;font-weight:700;line-height:18px;cursor:pointer;
-}
-
+.aviator-cashout-popup strong{font-size:15px;font-weight:800;color:#fff;white-space:nowrap}
+.aviator-cashout-label{font-size:10px;font-weight:800;letter-spacing:.45px;color:#e4ffeb;white-space:nowrap}
+.aviator-cashout-multiplier{font-size:11px;font-weight:800;color:#d1ffdc;white-space:nowrap}
+@keyframes aviatorCashoutNotice{from{opacity:0;transform:translate(-50%,-5px)}to{opacity:1;transform:translate(-50%,0)}}
+.aviator-cashout-popup.is-hiding{opacity:0;transform:translate(-50%,-4px)}
 
 /* The Bet control itself becomes the red Cancel control during countdown. */
 .aviator-bet-button.is-bet-cancel{
