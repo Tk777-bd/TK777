@@ -4318,3 +4318,18 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .cats .cat .placeholder{font-size:21px}
 .cats .cat b{font-size:12px;line-height:1.2}
+
+
+/* Customer Service buttons and back control */
+.support-start-page .support-confirm-button,
+.support-start-page .support-resume-button{
+  background:#f9dce8!important;
+  color:#713b50!important;
+  border:1px solid #f1bfd2!important;
+  box-shadow:none!important;
+}
+.support-start-page .member-subpage-heading button{
+  background:#fff!important;
+  color:#111!important;
+  border:1px solid #e3e7eb!important;
+}
