@@ -941,38 +941,47 @@ body{background:#063b39}
 }
 
 
-/* Compact green cashout confirmation banner, matching Aviator's in-game notice style. */
+/* Spribe-style segmented cash-out confirmation pill. */
 .aviator-cashout-popup{
-  position:fixed;z-index:9999;top:calc(env(safe-area-inset-top, 0px) + 42px);
-  left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  width:max-content;min-width:190px;max-width:calc(100vw - 24px);
-  box-sizing:border-box;padding:8px 14px;
-  border:1px solid #63d982;border-radius:4px;
-  background:#168b3b;color:#fff;text-align:center;
-  box-shadow:0 2px 9px #0006;
-  font-size:13px;line-height:1.2;
+  position:fixed;z-index:9999;top:calc(env(safe-area-inset-top, 0px) + 10px);
+  left:10px;display:flex;align-items:center;gap:0;
+  width:max-content;max-width:calc(100vw - 20px);min-height:43px;
+  box-sizing:border-box;padding:0 27px 0 13px;
+  border:1px solid #277b36;border-radius:24px;
+  background:linear-gradient(180deg,#174b25 0%,#10391c 100%);
+  color:#fff;box-shadow:0 2px 8px #0008;
+  font-family:Arial,sans-serif;line-height:1.05;
   opacity:1;animation:aviatorCashoutNotice .18s ease-out;
   transition:opacity .16s ease,transform .16s ease;
-  pointer-events:none;
 }
-.aviator-cashout-popup strong{font-size:15px;font-weight:800;color:#fff;white-space:nowrap}
-.aviator-cashout-label{font-size:10px;font-weight:800;letter-spacing:.45px;color:#e4ffeb;white-space:nowrap}
-.aviator-cashout-multiplier{font-size:11px;font-weight:800;color:#d1ffdc;white-space:nowrap}
-@keyframes aviatorCashoutNotice{from{opacity:0;transform:translate(-50%,-5px)}to{opacity:1;transform:translate(-50%,0)}}
-.aviator-cashout-popup.is-hiding{opacity:0;transform:translate(-50%,-4px)}
-
-/* The Bet control itself becomes the red Cancel control during countdown. */
-.aviator-bet-button.is-bet-cancel{
-  background:#e00024!important;color:#fff!important;
-  border:1px solid #ff526b!important;
-  box-shadow:inset 0 1px #ffffff40,0 0 7px #e0002455;
-  font-size:clamp(16px,4vw,25px)!important;font-weight:800;
+.aviator-cashout-message,.aviator-cashout-win{
+  display:flex;flex-direction:column;justify-content:center;white-space:nowrap;
 }
-.aviator-bet-button.is-bet-cancel:disabled{opacity:1!important}
-.aviator-cancel-button{display:none}
-.aviator-bet-card:has(.aviator-cashout-button:not(:disabled)) .aviator-bet-button{display:none}
-.aviator-cashout-popup{min-width:190px;padding-left:18px;padding-right:25px}
+.aviator-cashout-message{gap:3px;padding-right:10px}
+.aviator-cashout-message span{font-size:10px;font-weight:500;color:#e6f4e8}
+.aviator-cashout-message strong{font-size:13px;font-weight:800;color:#fff}
+.aviator-cashout-win{
+  align-items:center;gap:3px;min-width:68px;align-self:stretch;
+  margin:3px 0;padding:4px 10px;border-radius:18px;
+  background:linear-gradient(180deg,#24dc35 0%,#0caa20 100%);
+  box-shadow:inset 0 1px 1px #ffffff65,0 0 7px #17d52d55;
+}
+.aviator-cashout-win span{font-size:10px;font-weight:700;color:#effff0}
+.aviator-cashout-win strong{font-size:14px;font-weight:900;color:#fff}
+.aviator-cashout-close{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  width:16px;height:20px;padding:0;border:0;background:transparent;
+  color:#d9f4dd;font-size:17px;line-height:18px;font-weight:400;
+  cursor:pointer;pointer-events:auto;
+}
+@keyframes aviatorCashoutNotice{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.aviator-cashout-popup.is-hiding{opacity:0;transform:translateY(-4px)}
+@media(max-width:360px){
+  .aviator-cashout-popup{left:7px;max-width:calc(100vw - 14px);padding-left:10px}
+  .aviator-cashout-message{padding-right:7px}
+  .aviator-cashout-message span,.aviator-cashout-win span{font-size:9px}
+  .aviator-cashout-win{min-width:61px;padding-left:7px;padding-right:7px}
+}
 
 
 /* Aviator crash result title, matching the supplied reference. */
