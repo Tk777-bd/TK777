@@ -99,26 +99,49 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "Hyperdrive configuration is ready."
 
-      - name: Add Hyperdrive binding without enabling database failover
+      - name: Ensure Hyperdrive binding is present
         env:
           HYPERDRIVE_ID: ${{ steps.hyperdrive.outputs.id }}
         run: |
           set -euo pipefail
           if grep -q '^binding = "HYPERDRIVE"$' wrangler.toml; then
-            echo "::error::HYPERDRIVE binding already exists; refusing to overwrite it."
-            exit 1
-          fi
-          cat >> wrangler.toml <<EOF
+            echo "HYPERDRIVE binding already exists; leaving it unchanged."
+          else
+            cat >> wrangler.toml <<EOF
 
           [[hyperdrive]]
           binding = "HYPERDRIVE"
           id = "$HYPERDRIVE_ID"
           EOF
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add wrangler.toml
-          git commit -m "Configure Supabase Hyperdrive binding"
-          git push origin HEAD:main
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add wrangler.toml
+            git commit -m "Configure Supabase Hyperdrive binding"
+            git push origin HEAD:main
+          fi
+
+      - name: Deploy Worker with Hyperdrive binding (D1 remains active)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Verify production API and D1 health
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..5}; do
+            if response="$(curl -fsS --max-time 10 https://tk777.7bd.workers.dev/api/health)" \\
+              && jq -e '.ok == true and .database == "connected"' <<< "$response" >/dev/null; then
+              echo "Production API and D1 health check passed."
+              exit 0
+            fi
+            echo "Health check attempt $attempt did not pass; retrying."
+            sleep 5
+          done
+          echo "::error::Production API/D1 health check failed after deployment."
+          exit 1
 
       - name: Report safe staged status
         run: |
