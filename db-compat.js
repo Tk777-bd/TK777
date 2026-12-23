@@ -63,7 +63,7 @@ export function translateD1Sql(input, lastChanges = 0) {
     "upper(replace(gen_random_uuid()::text,'-',''))");
 
   sql = sql.replace(/strftime\s*\(\s*'%s'\s*,\s*datetime\s*\(\s*created_at\s*,\s*'\+'\s*\|\|\s*\$(\d+)\s*\|\|\s*' days'\s*\)\s*\)/gi,
-    "EXTRACT(EPOCH FROM (created_at::timestamp + (($1::text || ' days')::interval)))::bigint");
+    (_, n) => "EXTRACT(EPOCH FROM (created_at::timestamp + (($" + n + "::text || ' days')::interval)))::bigint");
   sql = sql.replace(/strftime\s*\(\s*'%Y-%m'\s*,\s*created_at\s*,\s*'\+6 hours'\s*\)/gi,
     "to_char((created_at::timestamp + interval '6 hours'),'YYYY-MM')");
   sql = sql.replace(/strftime\s*\(\s*'%Y-%m'\s*,\s*'now'\s*,\s*'\+6 hours'\s*\)/gi,
