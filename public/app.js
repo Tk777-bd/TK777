@@ -3215,7 +3215,7 @@ function showAviatorCashoutPopup(multiplier,payoutAmount) {
   const popup = document.createElement('div');
   popup.id = 'aviatorCashoutPopup';
   popup.className = 'aviator-cashout-popup';
-  popup.innerHTML = '<div class="aviator-cashout-message"><span>You have cashed out!</span><strong>'+Number(multiplier||0).toFixed(2)+'x</strong></div><div class="aviator-cashout-win"><span>Win BDT</span><strong>'+Number(payoutAmount||0).toFixed(2)+'</strong></div>';
+  popup.innerHTML = '<div class="aviator-cashout-message"><span>You have cashed out</span><strong>'+Number(multiplier||0).toFixed(2)+'x</strong></div><div class="aviator-cashout-win"><span>You got</span><strong>'+Number(payoutAmount||0).toFixed(2)+' BDT</strong></div>';
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'aviator-cashout-close';
