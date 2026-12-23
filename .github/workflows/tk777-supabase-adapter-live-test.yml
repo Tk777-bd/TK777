@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/tk777-supabase-adapter-live-test.yml"
+      - "worker.js"
+      - "db-compat.js"
+      - "package.json"
+      - "wrangler.toml"
   workflow_dispatch:
 
 permissions:
