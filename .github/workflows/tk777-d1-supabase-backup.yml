@@ -1,6 +1,11 @@
 name: TK777 D1 to Supabase Backup
 
 on:
+  push:
+    branches:
+      - supabase-db-adapter-stage
+    paths:
+      - "supabase/tk777-live-compat.sql"
   workflow_dispatch:
     inputs:
       confirm:
@@ -24,12 +29,17 @@ jobs:
       - name: Validate secrets and confirmation
         shell: bash
         env:
-          CONFIRM: ${{ inputs.confirm }}
+          CONFIRM_INPUT: ${{ inputs.confirm }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
+          CONFIRM="$CONFIRM_INPUT"
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            CONFIRM="YES"
+          fi
           if [[ "$CONFIRM" != "YES" ]]; then
             echo "::error::Confirmation must be exactly YES."
             exit 1
@@ -96,15 +106,15 @@ jobs:
             transactions users
           )
 
-          for table in "${tables[@]}"; do
-            offset=0
+          for table in "\${tables[@]}"; do
+            cursor=0
             table_rows=0
             while true; do
-              sql="SELECT * FROM \"$table\" LIMIT $PAGE_SIZE OFFSET $offset"
+              sql="SELECT rowid AS __tk777_cursor, * FROM \\"$table\\" WHERE rowid > $cursor ORDER BY rowid LIMIT $PAGE_SIZE"
               query_body="$(jq -cn --arg sql "$sql" '{sql:$sql}')"
-              cf_response="$(curl --silent --show-error --fail-with-body -X POST "$cf_url" \
-                -H "Authorization: Bearer $CF_API_TOKEN" \
-                -H "Content-Type: application/json" \
+              cf_response="$(curl --silent --show-error --fail-with-body -X POST "$cf_url" \\
+                -H "Authorization: Bearer $CF_API_TOKEN" \\
+                -H "Content-Type: application/json" \\
                 --data-binary "$query_body")"
               jq -e '.success == true' >/dev/null <<< "$cf_response" || {
                 echo "::error::Cloudflare D1 query failed while backing up table $table."
@@ -116,15 +126,15 @@ jobs:
                 break
               fi
 
-              rows_payload="$(jq -c --argjson base "$offset" '
+              rows_payload="$(jq -c --argjson base "$table_rows" '
                 to_entries | map({
                   row_key: (($base + .key)|tostring),
-                  payload: .value
+                  payload: (.value | del(.__tk777_cursor))
                 })' <<< "$page")"
               rpc_body="$(jq -cn --arg id "$batch_id" --arg table "$table" --argjson rows "$rows_payload" '{p_action:"ingest",p_batch_id:$id,p_table_name:$table,p_rows:$rows}')"
               rpc_call "$rpc_body"
               table_rows=$((table_rows + count))
-              offset=$((offset + count))
+              cursor="$(jq -r '.[-1].__tk777_cursor' <<< "$page")"
               if (( count < PAGE_SIZE )); then
                 break
               fi
