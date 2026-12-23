@@ -2679,10 +2679,9 @@ function updateSlotButtons(i) {
   }
 
   const canCancelBet = !!slot.roundId && crashPhase === 'countdown';
-  const canQueueNextBet = !slot.roundId && crashPhase === 'active' && slot.status === 'cashed_out';
-  const queuedBetStarting = slot.busy && crashPhase === 'countdown' && slot.status === 'cashed_out';
+  const canQueueNextBet = !slot.roundId && crashPhase === 'active';
   start.disabled = slot.busy || (!canCancelBet && crashPhase !== 'countdown' && !canQueueNextBet && !slot.pendingBet);
-  if (crashPhase === 'countdown' && (canCancelBet || queuedBetStarting)) {
+  if (crashPhase === 'countdown' && (canCancelBet || slot.busy)) {
     start.innerHTML = 'Cancel';
     start.classList.add('is-bet-cancel');
   } else if (slot.pendingBet) {
@@ -3156,8 +3155,11 @@ async function startCrash(index, queuedBet = null) {
 
   if (!queuedBet && slot.pendingBet && crashPhase === 'active') {
     slot.pendingBet = null;
+    const previousStatus = slot.pendingBetPreviousStatus || 'ready';
+    slot.pendingBetPreviousStatus = null;
+    slot.status = previousStatus;
     updateSlotButtons(index);
-    updateSlotStatus(index,'CASHED OUT');
+    updateSlotStatus(index,previousStatus === 'cashed_out' ? 'CASHED OUT' : previousStatus.toUpperCase());
     toast('পরের রাউন্ডের বেট বাতিল হয়েছে');
     return;
   }
@@ -3169,7 +3171,7 @@ async function startCrash(index, queuedBet = null) {
   if (slot.roundId) return;
 
   const betInput = $('#crashBet'+index);
-  if (crashPhase === 'active' && !queuedBet && slot.status === 'cashed_out') {
+  if (crashPhase === 'active' && !queuedBet) {
     const nextBet = Number(betInput?.value || 0);
     const nextTarget = Number($('#autoTarget'+index)?.value || 2);
     if (!Number.isSafeInteger(nextBet) || nextBet < 1 || nextBet > 1000000) {
@@ -3180,6 +3182,7 @@ async function startCrash(index, queuedBet = null) {
       toast('AUTO multiplier 1.01x থেকে 1000x এর মধ্যে দিন');
       return;
     }
+    slot.pendingBetPreviousStatus = slot.status;
     slot.pendingBet = {bet:nextBet,target:nextTarget};
     updateSlotButtons(index);
     updateSlotStatus(index,'NEXT ROUND BET QUEUED');
