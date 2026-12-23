@@ -3920,3 +3920,134 @@ body.withdraw-modal-open{overflow:hidden!important}
   font-size:10px;
 }
 .aviator-auto-row.auto-mode-active .auto-cash-label span{font-size:9px}
+
+
+/* TK777 live-bets panel: compact pill tabs and SPRIBE-inspired data hierarchy,
+   retaining TK777 identity and avoiding provider logos or official-game claims. */
+.aviator-live-panel{
+  margin:10px 0 0;
+  padding:0 0 8px;
+  overflow:hidden;
+  border:0;
+  border-radius:8px;
+  background:#171819;
+  color:#f2f2f2;
+}
+.aviator-feed-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  height:36px;
+  margin:7px 10px 8px;
+  padding:2px;
+  border:0;
+  border-radius:22px;
+  background:#101112;
+}
+.aviator-feed-tabs button{
+  min-width:0;
+  padding:0 4px;
+  border:0;
+  border-radius:20px;
+  background:transparent;
+  color:#aaa;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0;
+  text-transform:none;
+}
+.aviator-feed-tabs button.active{
+  background:#353638;
+  color:#fff;
+}
+.aviator-feed-tabs button.active:after{display:none}
+.aviator-feed-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:24px;
+  padding:0 10px 6px;
+  color:#f1f1f1;
+}
+.aviator-feed-heading b{
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:0;
+}
+.aviator-feed-heading span{
+  color:#aaa;
+  font-size:11px;
+  font-weight:500;
+}
+.aviator-feed-filters{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:2px 10px 9px;
+}
+.feed-filter-group{
+  display:flex;
+  width:100%;
+  gap:4px;
+}
+.feed-filter-group button{
+  flex:1 1 0;
+  min-width:0;
+  min-height:29px;
+  padding:4px 5px;
+  border:0;
+  border-radius:18px;
+  background:#101112;
+  color:#aaa;
+  font-size:10px;
+  font-weight:600;
+}
+.feed-filter-group button.active{
+  background:#353638;
+  color:#fff;
+}
+.aviator-feed-table{min-height:70px;max-height:300px;padding:0 7px}
+.aviator-feed-head,.aviator-feed-row{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.65fr) minmax(0,1.05fr);
+  gap:5px;
+  padding:7px 7px;
+}
+.aviator-feed-head{
+  position:sticky;
+  top:0;
+  background:#171819;
+  color:#888;
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:0;
+  text-transform:none;
+}
+.aviator-feed-row{
+  min-height:42px;
+  margin:3px 0;
+  border:1px solid transparent;
+  border-radius:8px;
+  background:#101112;
+  color:#eee;
+  font-size:11px;
+}
+.aviator-feed-row.feed-cashed-out{
+  border-color:#438b22;
+  background:#14220f;
+}
+.aviator-feed-row>span:nth-child(3){color:#b45cff;font-weight:700}
+.aviator-feed-row>strong{font-size:11px;color:#eee}
+.feed-win-amount{color:#fff!important}
+.feed-player{font-weight:500;color:#eee}
+.aviator-feed-empty,.aviator-feed-loading{
+  padding:24px 10px;
+  color:#888;
+  text-align:center;
+  font-size:11px;
+}
+@media(max-width:380px){
+  .aviator-feed-tabs{margin-left:8px;margin-right:8px}
+  .aviator-feed-head,.aviator-feed-row{grid-template-columns:minmax(0,1fr) minmax(0,.86fr) minmax(0,.58fr) minmax(0,.95fr);gap:3px;padding-left:5px;padding-right:5px}
+  .aviator-feed-head{font-size:8px}
+  .aviator-feed-row{font-size:10px}
+}
