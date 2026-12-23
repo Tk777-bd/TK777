@@ -3215,24 +3215,13 @@ function showAviatorCashoutPopup(multiplier,payoutAmount) {
   const popup = document.createElement('div');
   popup.id = 'aviatorCashoutPopup';
   popup.className = 'aviator-cashout-popup';
-  popup.innerHTML = '<div class="aviator-win-mark">✓</div><div class="aviator-win-copy"><span>YOU WON</span><strong>BDT '+Number(payoutAmount||0).toFixed(2)+'</strong><small> CASHED OUT AT <b>'+Number(multiplier||0).toFixed(2)+'x</b></small></div>';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'aviator-cashout-close';
-  close.setAttribute('aria-label','Close');
-  close.textContent = '×';
-  close.onclick = () => {
-    window.clearTimeout(window.aviatorCashoutPopupTimer);
-    popup.classList.add('is-hiding');
-    window.setTimeout(() => popup.remove(), 180);
-  };
-  popup.appendChild(close);
+  popup.innerHTML = '<span class="aviator-cashout-label">CASHED OUT</span><strong>BDT '+Number(payoutAmount||0).toFixed(2)+'</strong><span class="aviator-cashout-multiplier">'+Number(multiplier||0).toFixed(2)+'x</span>';
   document.body.appendChild(popup);
   window.clearTimeout(window.aviatorCashoutPopupTimer);
   window.aviatorCashoutPopupTimer = window.setTimeout(() => {
     popup.classList.add('is-hiding');
-    window.setTimeout(() => popup.remove(), 180);
-  }, 2600);
+    window.setTimeout(() => popup.remove(), 160);
+  }, 2200);
 }
 
 async function cashout(index) {
