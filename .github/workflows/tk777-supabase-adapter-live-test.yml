@@ -80,6 +80,14 @@ jobs:
                     .bind(userId,userId,userId+"@example.invalid","smoke","smoke",0,"user").run();
                   await db.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)")
                     .bind(userId,109,327).run();
+                  await db.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(25,userId).run();
+                  await db.prepare("INSERT INTO transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)")
+                    .bind("adapter-smoke-" + crypto.randomUUID(),userId,"deposit",25,25,"Adapter smoke; rolled back").run();
+                  await db.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)")
+                    .bind("adapter-smoke-" + crypto.randomUUID(),userId,"test",0,25,"Adapter smoke; rolled back").run();
+                  const ledger = await db.prepare("SELECT COUNT(*)::bigint AS count FROM transactions WHERE user_id=? AND note=?").bind(userId,"Adapter smoke; rolled back").first();
+                  const wallet = await db.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first();
+                  if (Number(wallet?.balance) !== 25 || Number(ledger?.count) !== 1) throw new Error("Balance/transaction write verification failed");
                   await db.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)")
                     .bind(roundId,userId,"aviator","aviator",7,1,7).run();
                   const rebate = await db.prepare("SELECT pending_paisa FROM rebate_accounts WHERE user_id=?").bind(userId).first();
