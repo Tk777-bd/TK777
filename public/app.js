@@ -2375,7 +2375,7 @@ function aviator(g) {
               <div class="aviator-auto-row" id="autoOptions${i}">
                 <label><input type="checkbox" id="autoBetToggle${i}" onchange="toggleAutoBet(${i},this.checked)"> Auto Bet</label>
                 <label><input type="checkbox" id="autoToggle${i}" onchange="toggleAuto(${i},this.checked)"> Auto Cash Out</label>
-                <label class="auto-cash-label">Auto Cash Out
+                <label class="auto-cash-label">Cash Out at
                   <input type="number" id="autoTarget${i}" min="1.01" max="1000" step=".01" value="2.00"><span>x</span>
                 </label>
               </div>
