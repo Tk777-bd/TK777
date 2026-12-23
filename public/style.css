@@ -4075,15 +4075,15 @@ body.withdraw-modal-open{overflow:hidden!important}
   box-shadow:none!important;
 }
 
-/* Slightly extend only the Aviator crash-flight area downward. */
+/* Extend only the Aviator multiplier flight box downward. */
 .shell:has(.game-screen) .aviator-stage{
-  height:clamp(370px,calc(48vw + 25px),545px);
-  min-height:370px;
+  height:clamp(420px,calc(48vw + 75px),595px);
+  min-height:420px;
 }
 @media(max-width:519px){
   .shell:has(.game-screen) .aviator-stage{
-    height:clamp(330px,calc(78vw + 25px),425px);
-    min-height:330px;
+    height:clamp(380px,calc(78vw + 75px),475px);
+    min-height:380px;
   }
 }
 
