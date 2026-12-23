@@ -587,7 +587,7 @@ async function route(req, env) {
 
   if (p === "/api/health") {
     await env.DB.prepare("SELECT 1 AS ok").first();
-    return json({ ok: true, site: "TK777", database: "connected" });
+    return json({ ok: true, site: "TK777", database: "connected", database_mode: env?.DATABASE_MODE === "supabase" ? "supabase" : "d1" });
   }
 
   /* REGISTER: new accounts use mobile number + password; existing email accounts remain unchanged */
@@ -3282,7 +3282,7 @@ export default {
       const pathname = new URL(req.url).pathname;
       let requestEnv = env;
 
-      // PostgreSQL remains opt-in until Hyperdrive is configured and verified.
+      // Selects the configured primary database; the production mode is switched only after data reconciliation.
       if (pathname.startsWith("/api/") && env?.DATABASE_MODE === "supabase") {
         if (!env?.HYPERDRIVE?.connectionString) {
           throw new Error("DATABASE_MODE is supabase but the HYPERDRIVE binding is missing.");
