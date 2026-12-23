@@ -46,9 +46,26 @@ test("translates last-change checks and turnover scalar MIN", () => {
   assert.equal(translated.count, 2);
 });
 
-test("rejects schema introspection and SQLite trigger DDL in PostgreSQL mode", () => {
-  assert.throws(() => translateD1Sql("PRAGMA table_info(users)"), /PRAGMA/);
+test("rejects unsupported schema introspection and SQLite trigger DDL in PostgreSQL mode", () => {
+  assert.throws(() => translateD1Sql("PRAGMA foreign_keys"), /PRAGMA/);
   assert.throws(() => translateD1Sql("CREATE TRIGGER x AFTER INSERT ON y BEGIN SELECT 1; END"), /trigger DDL/);
+});
+
+test("emulates PRAGMA table_info through PostgreSQL information_schema", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      return { rows: [{ name: "id", type: "text", pk: 1 }], rowCount: 1 };
+    }
+  };
+  const db = createD1Compat(client);
+  const result = await db.prepare("PRAGMA table_info(users)").all();
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].sql, /information_schema\\.columns/);
+  assert.deepEqual(calls[0].values, ["users"]);
+  assert.equal(result.results[0].name, "id");
+  assert.equal(result.results[0].type, "text");
 });
 
 test("translates static Worker SQL outside PRAGMA and trigger DDL", async () => {
