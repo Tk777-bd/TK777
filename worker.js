@@ -2177,8 +2177,11 @@ async function route(req, env) {
         return json({ bets: rows.results || [] });
       }
       const period = String(body.period || "day");
-      const ageMs = period === "year" ? 365*24*60*60*1000 : period === "month" ? 30*24*60*60*1000 : 24*60*60*1000;
-      const since = new Date(Date.now()-ageMs).toISOString().slice(0,19).replace("T"," ");
+      const bangladeshNow = new Date(Date.now()+6*60*60*1000);
+      if (period === "year") { bangladeshNow.setUTCMonth(0,1); bangladeshNow.setUTCHours(0,0,0,0); }
+      else if (period === "month") { bangladeshNow.setUTCDate(1); bangladeshNow.setUTCHours(0,0,0,0); }
+      else bangladeshNow.setUTCHours(0,0,0,0);
+      const since = new Date(bangladeshNow.getTime()-6*60*60*1000).toISOString().slice(0,19).replace("T"," ");
       const [wins,multipliers] = await Promise.all([
         env.DB.prepare(`
           SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
