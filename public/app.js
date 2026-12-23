@@ -2502,6 +2502,7 @@ function aviatorMaskedName(value) {
   return name.slice(0,2)+'***'+name.slice(-2);
 }
 function aviatorFeedStatus(status) {
+  if(status==='pending')return '<i class="feed-status-muted">—</i>';
   if(status==='active')return '<i class="feed-status-live">LIVE</i>';
   if(status==='cashed_out')return '<i class="feed-status-win">CASHED OUT</i>';
   if(status==='crashed')return '<i class="feed-status-loss">LOST</i>';
