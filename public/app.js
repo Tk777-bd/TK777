@@ -2702,7 +2702,7 @@ async function pollCrashState() {
 
         slot.status = 'crashed';
         slot.roundId = null;
-        slot.auto = false;
+        // Keep Auto Cash Out enabled for the next round until the user turns it off.
         updateSlotStatus(i,'CRASHED');
         const result = $('#result'+i);
         if (result) result.textContent = 'ক্র্যাশ হয়েছে · পেআউট ০';
@@ -3109,7 +3109,7 @@ async function cashout(index) {
     const profitAmount = payoutAmount - betAmount;
     slot.roundId = null;
     slot.status = r.status;
-    slot.auto = false;
+    // Auto Cash Out is a persistent preference; do not disable it after a cashout.
 
     updateSlotStatus(
       index,
