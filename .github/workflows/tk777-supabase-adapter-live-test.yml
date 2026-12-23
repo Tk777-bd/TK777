@@ -37,6 +37,7 @@ jobs:
           set -euo pipefail
           cp wrangler.toml wrangler.supabase-smoke.toml
           sed -i 's/^name = "tk777"$/name = "tk777-supabase-smoke-test"/' wrangler.supabase-smoke.toml
+          sed -i '/^compatibility_date =/a compatibility_flags = ["nodejs_compat"]' wrangler.supabase-smoke.toml
           sed -i 's/DATABASE_MODE = "d1"/DATABASE_MODE = "supabase"/' wrangler.supabase-smoke.toml
           cat >> wrangler.supabase-smoke.toml <<'EOF'
 
