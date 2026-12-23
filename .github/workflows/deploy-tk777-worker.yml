@@ -46,10 +46,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          expected_mode="$(sed -n 's/^DATABASE_MODE = "\([^"]*\)"/\1/p' wrangler.toml)"
+          expected_mode="${expected_mode:-d1}"
           for attempt in {1..5}; do
             if response="$(curl -fsS --max-time 10 https://tk777.7bd.workers.dev/api/health)" \
-              && jq -e '.ok == true and .database == "connected"' <<< "$response" >/dev/null; then
-              echo "Production API and database health check passed."
+              && jq -e --arg mode "$expected_mode" '.ok == true and .database == "connected" and .database_mode == $mode' <<< "$response" >/dev/null; then
+              echo "Production API and $expected_mode database health check passed."
               exit 0
             fi
             echo "Health check attempt $attempt did not pass; retrying."
@@ -57,3 +59,18 @@ jobs:
           done
           echo "::error::Production API/database health check failed after deployment."
           exit 1
+
+      - name: Roll back to D1 if Supabase deployment is unhealthy
+        if: failure()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          expected_mode="$(sed -n 's/^DATABASE_MODE = "\([^"]*\)"/\1/p' wrangler.toml)"
+          if [ "$expected_mode" = "supabase" ]; then
+            echo "Supabase health failed; restoring D1 mode as a safety rollback."
+            npx --yes wrangler@4.177.0 deploy --var DATABASE_MODE:d1
+          else
+            echo "D1 is already the configured database mode; no rollback needed."
+          fi
