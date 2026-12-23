@@ -32,6 +32,12 @@ test("translates SQLite date expressions used by TK777", () => {
   assert.match(month.sql, /to_char\(\(CURRENT_TIMESTAMP \+ interval '6 hours'\),'YYYY-MM'\)/);
 });
 
+test("casts CURRENT_TIMESTAMP for D1 text timestamp columns", () => {
+  const translated = translateD1Sql("UPDATE internal_messages SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL");
+  assert.match(translated.sql, /read_at=CURRENT_TIMESTAMP::text/);
+  assert.match(translated.sql, /WHERE user_id=\$1/);
+});
+
 test("translates last-change checks and turnover scalar MIN", () => {
   const translated = translateD1Sql("UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=?)) WHERE user_id=? AND changes()=1", 1);
   assert.match(translated.sql, /LEAST\(required_total,completed_total\+\(SELECT amount FROM deposit_turnover_events WHERE id=\$1\)\)/);
