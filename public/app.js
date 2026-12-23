@@ -2680,13 +2680,14 @@ function updateSlotButtons(i) {
 
   const canCancelBet = !!slot.roundId && crashPhase === 'countdown';
   const canQueueNextBet = !slot.roundId && crashPhase === 'active' && slot.status === 'cashed_out';
+  const queuedBetStarting = slot.busy && crashPhase === 'countdown' && slot.status === 'cashed_out';
   start.disabled = slot.busy || (!canCancelBet && crashPhase !== 'countdown' && !canQueueNextBet && !slot.pendingBet);
-  if (canCancelBet) {
+  if (crashPhase === 'countdown' && (canCancelBet || queuedBetStarting)) {
     start.innerHTML = 'Cancel';
     start.classList.add('is-bet-cancel');
   } else if (slot.pendingBet) {
-    start.innerHTML = 'NEXT ROUND<br><b>QUEUED · CANCEL</b>';
-    start.classList.remove('is-bet-cancel');
+    start.innerHTML = 'Cancel<br><b>WAITING FOR NEXT ROUND</b>';
+    start.classList.add('is-bet-cancel');
   } else {
     const amount = Math.max(0,Number($('#crashBet'+i)?.value || 0));
     start.innerHTML = 'Bet<br><b>BDT '+amount.toFixed(2)+'</b>';
