@@ -1,3 +1,6 @@
+import { Client } from "pg";
+import { createD1Compat } from "./db-compat.js";
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -151,6 +154,7 @@ const enc = new TextEncoder();
 /* Cache successful schema setup within each Worker isolate to avoid repeating D1 migrations on every API call. */
 const tk777SchemaInitPromises = new Map();
 async function ensureSchemaOnce(key, initializer, env) {
+  if (env?.DB?.dialect === "postgres") return Promise.resolve();
   let pending = tk777SchemaInitPromises.get(key);
   if (!pending) {
     pending = Promise.resolve().then(() => initializer(env)).catch(error => {
@@ -3264,8 +3268,23 @@ async function loginUser(id, env, extra = {}) {
 
 export default {
   async fetch(req, env, ctx) {
+    let pgClient = null;
     try {
-      return await route(req, env);
+      const pathname = new URL(req.url).pathname;
+      let requestEnv = env;
+
+      // PostgreSQL remains opt-in until Hyperdrive is configured and verified.
+      if (
+        pathname.startsWith("/api/") &&
+        env?.DATABASE_MODE === "supabase" &&
+        env?.HYPERDRIVE?.connectionString
+      ) {
+        pgClient = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+        await pgClient.connect();
+        requestEnv = { ...env, DB: createD1Compat(pgClient) };
+      }
+
+      return await route(req, requestEnv);
     } catch (err) {
       console.error("TK777 Worker exception", {
         message: err?.message,
@@ -3276,6 +3295,11 @@ export default {
       return json({
         error: "সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
       }, 500);
+    } finally {
+      if (pgClient) {
+        try { await pgClient.end(); }
+        catch (closeError) { console.error("TK777 PostgreSQL connection close failed", closeError?.message); }
+      }
     }
   }
 };
