@@ -55,6 +55,7 @@ export function translateD1Sql(input, lastChanges = 0) {
   sql = bound.sql;
   // Match SQLite/D1's UTC text timestamp format (no timezone suffix or fractional seconds).
   sql = sql.replace(/\bCURRENT_TIMESTAMP\b/g, "to_char(CURRENT_TIMESTAMP,'YYYY-MM-DD HH24:MI:SS')");
+  sql = sql.replace(/\bdate\s*\(\s*([^()]+?)\s*\)/gi, (_, expression) => "CAST(" + expression.trim() + " AS DATE)");
   sql = sql.replace(/^\s*INSERT\s+OR\s+IGNORE\s+INTO\b/i, "INSERT INTO");
   sql = sql.replace(/^\s*ALTER\s+TABLE\s+([a-zA-Z_][\w]*)\s+ADD\s+COLUMN\s+(?!IF\s+NOT\s+EXISTS\b)/i,
     "ALTER TABLE $1 ADD COLUMN IF NOT EXISTS ");
