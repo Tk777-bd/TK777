@@ -4304,12 +4304,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 
 
-/* Home category labels and logos: slightly larger */
-.cats .cat{
-  flex-basis:clamp(108px,25vw,132px);
-  min-height:52px;
-  gap:6px;
-}
+/* Home category labels and logos only: keep category box dimensions unchanged */
 .cats .cat img,
 .cats .cat .placeholder{
   width:25px;
