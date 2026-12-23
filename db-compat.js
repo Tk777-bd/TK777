@@ -79,7 +79,7 @@ export function translateD1Sql(input, lastChanges = 0) {
     "to_char(CURRENT_TIMESTAMP,'YYYY-MM-DD HH24:MI:SS')");
 
   sql = sql.replace(/MIN\s*\(\s*required_total\s*,\s*completed_total\s*\+\s*\(\s*SELECT\s+amount\s+FROM\s+deposit_turnover_events\s+WHERE\s+id\s*=\s*\$(\d+)\s*\)\s*\)/gi,
-    "LEAST(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=$1))");
+    (_, n) => "LEAST(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=$" + n + "))");
 
   sql = sql.replace(/\bchanges\s*\(\s*\)/gi, String(Math.max(0, Number(lastChanges) || 0)));
 
