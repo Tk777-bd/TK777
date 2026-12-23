@@ -62,7 +62,7 @@ test("emulates PRAGMA table_info through PostgreSQL information_schema", async (
   const db = createD1Compat(client);
   const result = await db.prepare("PRAGMA table_info(users)").all();
   assert.equal(calls.length, 1);
-  assert.match(calls[0].sql, /information_schema\\.columns/);
+  assert.ok(calls[0].sql.includes("information_schema.columns"));
   assert.deepEqual(calls[0].values, ["users"]);
   assert.equal(result.results[0].name, "id");
   assert.equal(result.results[0].type, "text");
