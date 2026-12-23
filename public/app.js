@@ -2397,7 +2397,7 @@ function aviator(g) {
             <button id="feedMy" type="button" onclick="setAviatorFeed('my')">MY BETS</button>
             <button id="feedTop" type="button" onclick="setAviatorFeed('top')">TOP</button>
           </div>
-          <div class="aviator-feed-heading"><b id="feedSummaryTitle">ALL BETS</b><span id="feedSummaryText">0</span></div>
+          <div class="aviator-feed-heading"><b id="feedSummaryTitle">ALL BETS</b></div>
           <div id="aviatorFeedFilters" class="aviator-feed-filters" hidden></div>
           <div id="crashHistory" class="aviator-feed-table"><div class="aviator-feed-loading">Loading bets…</div></div>
         </section>
@@ -2583,8 +2583,6 @@ function refreshAviatorDemoFeed() {
   const simulatedBets=createAviatorSimulatedBets();
   if (simulatedBets.length === aviatorSimLastRenderedCount) return;
   aviatorSimLastRenderedCount=simulatedBets.length;
-  const summary=$('#feedSummaryText');
-  if (summary) summary.textContent=Number(aviatorFeedLastTotal||0).toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
   target.innerHTML=renderAviatorFeedSection('ALL BETS',[...aviatorFeedLastRealBets,...simulatedBets],'all');
 }
 function setAviatorFeed(mode) {
@@ -2616,7 +2614,6 @@ async function loadAviatorFeed() {
       aviatorFeedHasLoaded=true;
       aviatorSimLastRenderedCount=simulatedBets.length;
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent=aviatorFeedLastTotal.toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
       if(filters)filters.hidden=true;
       target.innerHTML=renderAviatorFeedSection('ALL BETS',[...aviatorFeedLastRealBets,...simulatedBets],'all');
     } else if(mode==='my'){
