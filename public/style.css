@@ -4162,3 +4162,9 @@ body.withdraw-modal-open{overflow:hidden!important}
 /* Admin support message input: white field only */
 .support-admin-compose input{background:#fff!important;color:#172f2b!important;-webkit-text-fill-color:#172f2b!important;border:1px solid #d5ddd9!important}
 .support-admin-compose input::placeholder{color:#77827e!important;-webkit-text-fill-color:#77827e!important}
+
+
+/* Customer Service floating shortcut: directly above Telegram Support. */
+.customer-service-float{position:fixed!important;z-index:9999!important;right:calc(12.5vw - 23px)!important;bottom:126px!important;width:46px!important;height:46px!important;min-width:46px!important;padding:0!important;display:grid!important;place-items:center!important;border:2px solid #d7fff0!important;border-radius:50%!important;background:linear-gradient(145deg,#35d6a0,#087b69)!important;box-shadow:0 4px 16px #001e1988!important;color:#fff!important}
+.customer-service-float svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:520px){.customer-service-float{right:calc((100vw - 520px)/2 + 42px)!important}}
