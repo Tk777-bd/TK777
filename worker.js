@@ -171,7 +171,9 @@ async function ensureLegacyCompatibleSchema(env) {
     ["password", "TEXT NOT NULL DEFAULT ''"],
     ["password_hash", "TEXT"],
     ["password_salt", "TEXT"],
-    ["role", "TEXT NOT NULL DEFAULT 'user'"]
+    ["role", "TEXT NOT NULL DEFAULT 'user'"],
+    ["suspended", "INTEGER NOT NULL DEFAULT 0"],
+    ["suspension_message", "TEXT NOT NULL DEFAULT ''"]
   ];
   for (const [name, definition] of additions) {
     if (!columns.has(name)) {
@@ -3239,8 +3241,6 @@ async function route(req, env) {
 }
 
 async function loginUser(id, env, extra = {}) {
-  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
-  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
   const account=await env.DB.prepare("SELECT role,suspended,suspension_message FROM users WHERE id=?").bind(id).first();
   if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি Suspend করা হয়েছে। কারণ: "+String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।"),suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
