@@ -2556,7 +2556,7 @@ function renderAviatorBetRows(rows, mode) {
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+(row.simulated?'<small class="feed-simulated-tag">SIM</small>':'')+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
 }
 function renderAviatorFeedSection(label,rows,mode,simulated=false) {
@@ -2589,8 +2589,10 @@ async function loadAviatorFeed() {
       if(title)title.textContent='ALL BETS';
       if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL';
       if(filters)filters.hidden=true;
-      target.innerHTML=renderAviatorFeedSection('REAL MEMBER BETS',data.bets,'all')+
-        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedBets,'all',true);
+      const combinedBets=[...(Array.isArray(data.bets)?data.bets:[]),...simulatedBets];
+      // Keep one unified feed while visibly identifying illustrative rows.
+      for(let i=combinedBets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[combinedBets[i],combinedBets[j]]=[combinedBets[j],combinedBets[i]];}
+      target.innerHTML=renderAviatorFeedSection('ALL BETS • SIMULATED ROWS MARKED SIM',combinedBets,'all');
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
       if(summary)summary.textContent='';
