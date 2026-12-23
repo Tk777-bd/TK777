@@ -90,7 +90,7 @@ test("translates static Worker SQL outside PRAGMA and trigger DDL", async () => 
     if (/^(?:PRAGMA\b|CREATE\s+TRIGGER\b|DROP\s+TRIGGER\b)/i.test(sql)) continue;
     if (sql.indexOf("$" + "{") >= 0) continue;
     const translated = translateD1Sql(sql, 1).sql;
-    assert.doesNotMatch(translated, /\b(?:strftime|datetime|randomblob|changes)\s*\(/i, sql);
+    assert.doesNotMatch(translated, /\b(?:date|strftime|datetime|randomblob|changes)\s*\(/i, sql);
     assert.doesNotMatch(translated, /\bINSERT\s+OR\s+IGNORE\b/i, sql);
     checked++;
   }
