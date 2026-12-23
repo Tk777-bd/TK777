@@ -552,9 +552,9 @@ body{background:#063b39}
 .ticker-values{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;flex:1;min-width:0}
 .ticker-values span{font-size:8px;font-weight:700;flex:0 0 auto}
 .ticker-values i{font-size:8px;color:#777;font-style:normal}
-.ticker-values .history-light-blue,.history-more-grid .history-light-blue{color:#8bc9ed !important}
-.ticker-values .history-blue,.history-more-grid .history-blue{color:#397bdc !important}
-.ticker-values .history-pink,.history-more-grid .history-pink{color:#d62a9e !important}
+.ticker-values .history-blue,.history-more-grid .history-blue{color:#2389e8 !important}
+.ticker-values .history-purple,.history-more-grid .history-purple{color:#8547d6 !important}
+.ticker-values .history-pink,.history-more-grid .history-pink{color:#ed3cae !important}
 .ticker-values .history-orange,.history-more-grid .history-orange{color:#f6b66f}
 
 .history-more-button{
