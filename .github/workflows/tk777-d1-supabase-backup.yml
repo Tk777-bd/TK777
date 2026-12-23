@@ -1,11 +1,6 @@
 name: TK777 D1 to Supabase Backup
 
 on:
-  push:
-    branches:
-      - supabase-db-adapter-stage
-    paths:
-      - "supabase/tk777-live-compat.sql"
   workflow_dispatch:
     inputs:
       confirm:
@@ -29,17 +24,12 @@ jobs:
       - name: Validate secrets and confirmation
         shell: bash
         env:
-          CONFIRM_INPUT: ${{ inputs.confirm }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          CONFIRM: ${{ inputs.confirm }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
-          CONFIRM="$CONFIRM_INPUT"
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            CONFIRM="YES"
-          fi
           if [[ "$CONFIRM" != "YES" ]]; then
             echo "::error::Confirmation must be exactly YES."
             exit 1
