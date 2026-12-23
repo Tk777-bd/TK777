@@ -2522,8 +2522,14 @@ function createAviatorSimulatedBets() {
     const names=[];
     for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
     for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+    // Keep a transparent sample of 15–25 demo cash-outs within the early
+    // flight range so they can appear during ordinary rounds. Remaining demo
+    // entries have higher targets and appear only if the live multiplier reaches them.
+    const demoCashoutCount=15+Math.floor(Math.random()*11);
     aviatorSimRoundBets = names.slice(0,50).map((username,index)=>{
-      const target=Math.round((1.01+Math.random()*8.99)*100)/100;
+      const target=index<demoCashoutCount
+        ? Math.round((1.01+Math.random()*.99)*100)/100
+        : Math.round((2.01+Math.random()*7.99)*100)/100;
       const high=Math.random()<.14;
       const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
       return {id:'sim-'+roundId+'-'+index,username,bet_amount,target,simulated:true};
