@@ -82,10 +82,6 @@ DECLARE
   v_referrer_id text;
   v_referrer_balance double precision;
 BEGIN
-  IF NEW.bet_amount <= 0 THEN
-    RETURN NEW;
-  END IF;
-
   IF NOT EXISTS (
     SELECT 1 FROM tk777_live.referrals
     WHERE referred_user_id=NEW.user_id AND reward_paid=0
