@@ -3938,7 +3938,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-live-panel{
   margin:10px 0 0;
   padding:0 0 8px;
-  overflow:hidden;
+  overflow:visible;
   border:0;
   border-radius:8px;
   background:#171819;
@@ -4017,7 +4017,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   background:#353638;
   color:#fff;
 }
-.aviator-feed-table{min-height:70px;max-height:300px;padding:0 7px}
+.aviator-feed-table{min-height:70px;max-height:none;overflow:visible;padding:0 7px}
 .aviator-feed-head,.aviator-feed-row{
   grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.65fr) minmax(0,1.05fr);
   gap:5px;
