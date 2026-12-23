@@ -60,6 +60,7 @@ jobs:
           cf_url="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database/$D1_DATABASE_ID/query"
           batch_id="$(cat /proc/sys/kernel/random/uuid)"
           completed=0
+          total_rows_read=0
 
           rpc_call() {
             local body="$1"
@@ -104,6 +105,7 @@ jobs:
             # Keyset pagination reads only the next rowid range for each page.
             cursor=0
             table_rows=0
+            table_rows_read=0
             while true; do
               sql="SELECT rowid AS __tk777_cursor, * FROM \"$table\" WHERE rowid > $cursor ORDER BY rowid LIMIT $PAGE_SIZE"
               query_body="$(jq -cn --arg sql "$sql" '{sql:$sql}')"
@@ -115,6 +117,9 @@ jobs:
                 echo "::error::Cloudflare D1 query failed while backing up table $table."
                 exit 1
               }
+              read_count="$(jq -r '.result[0].meta.rows_read // 0' <<< "$cf_response")"
+              table_rows_read=$((table_rows_read + read_count))
+              total_rows_read=$((total_rows_read + read_count))
               page_with_cursor="$(jq -c '.result[0].results // []' <<< "$cf_response")"
               count="$(jq 'length' <<< "$page_with_cursor")"
               if (( count == 0 )); then
@@ -136,11 +141,11 @@ jobs:
                 break
               fi
             done
-            echo "Backed up $table ($table_rows rows)."
+            echo "Backed up $table ($table_rows rows; D1 rows read: $table_rows_read)."
           done
 
           complete_body="$(jq -cn --arg id "$batch_id" '{p_action:"complete",p_batch_id:$id}')"
           rpc_call "$complete_body"
           completed=1
           trap - ERR
-          echo "Backup completed. Batch ID: $batch_id"
+          echo "Backup completed. Batch ID: $batch_id; total D1 rows read: $total_rows_read"
