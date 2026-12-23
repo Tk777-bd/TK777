@@ -1,0 +1,102 @@
+name: TK777 Create Supabase Hyperdrive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tk777-create-supabase-hyperdrive
+  cancel-in-progress: false
+
+jobs:
+  create-hyperdrive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate required secrets
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in CF_API_TOKEN CF_ACCOUNT_ID SUPABASE_DB_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Create Hyperdrive configuration
+        id: hyperdrive
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          body=$(jq -n \
+            --arg password "$SUPABASE_DB_PASSWORD" \
+            '{
+              name: "tk777-supabase",
+              origin: {
+                scheme: "postgres",
+                host: "aws-0-ap-northeast-2.pooler.supabase.com",
+                port: 5432,
+                database: "postgres",
+                user: "tk777_worker.xcwqkkvbpxijqhwckubk",
+                password: $password
+              },
+              caching: { disabled: true },
+              origin_connection_limit: 5
+            }')
+          response=$(curl --fail-with-body -sS -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/hyperdrive/configs" \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$body")
+          if [ "$(jq -r '.success // false' <<<"$response")" != "true" ]; then
+            echo "::error::Cloudflare did not create the Hyperdrive configuration."
+            jq '{errors, messages}' <<<"$response"
+            exit 1
+          fi
+          id=$(jq -r '.result.id // empty' <<<"$response")
+          if [ -z "$id" ]; then
+            echo "::error::Cloudflare response did not contain a Hyperdrive ID."
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "Hyperdrive configuration created."
+
+      - name: Add Hyperdrive binding without enabling database failover
+        env:
+          HYPERDRIVE_ID: ${{ steps.hyperdrive.outputs.id }}
+        run: |
+          set -euo pipefail
+          if grep -q '^binding = "HYPERDRIVE"$' wrangler.toml; then
+            echo "::error::HYPERDRIVE binding already exists; refusing to overwrite it."
+            exit 1
+          fi
+          cat >> wrangler.toml <<EOF
+
+          [[hyperdrive]]
+          binding = "HYPERDRIVE"
+          id = "$HYPERDRIVE_ID"
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wrangler.toml
+          git commit -m "Configure Supabase Hyperdrive binding"
+          git push origin HEAD:main
+
+      - name: Report safe staged status
+        run: |
+          echo "Hyperdrive was created and bound to the Worker."
+          echo "DATABASE_MODE remains D1; production database failover is not enabled.";
