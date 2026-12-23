@@ -2,6 +2,9 @@ name: TK777 Create Supabase Hyperdrive
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tk777-create-supabase-hyperdrive.yml'
 
 permissions:
   contents: write
@@ -99,4 +102,4 @@ jobs:
       - name: Report safe staged status
         run: |
           echo "Hyperdrive was created and bound to the Worker."
-          echo "DATABASE_MODE remains D1; production database failover is not enabled.";
+          echo "DATABASE_MODE remains D1; production database failover is not enabled."
