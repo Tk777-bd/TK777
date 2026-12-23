@@ -45,6 +45,47 @@ jobs:
           grep -q 'DATABASE_MODE = "supabase"' wrangler.supabase-smoke.toml
           grep -q 'binding = "HYPERDRIVE"' wrangler.supabase-smoke.toml
 
+      - name: Create isolated adapter write test Worker
+        run: |
+          cat > supabase-write-test.js <<'EOF'
+          import { Client } from "pg";
+          import { createD1Compat } from "./db-compat.js";
+
+          export default {
+            async fetch(_request, env) {
+              const client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+              try {
+                await client.connect();
+                const db = createD1Compat(client);
+                const marker = "__tk777_adapter_write_smoke__";
+                await db.batch([
+                  db.prepare("UPDATE settings SET value=value WHERE key=?").bind("site_name"),
+                  db.prepare("INSERT OR IGNORE INTO tk777_migrations(key) VALUES(?)").bind(marker),
+                  db.prepare("DELETE FROM tk777_migrations WHERE key=?").bind(marker)
+                ]);
+                const row = await db.prepare("SELECT COUNT(*)::bigint AS count FROM tk777_migrations WHERE key=?").bind(marker).first();
+                if (Number(row?.count) !== 0) throw new Error("Temporary adapter marker was not cleaned up");
+                return Response.json({ ok: true, test: "D1-compatible transactional write batch", marker_remaining: Number(row.count) });
+              } catch (error) {
+                console.error("Supabase adapter write test failed:", error?.message);
+                return Response.json({ ok: false, error: "Supabase adapter write test failed" }, { status: 502 });
+              } finally {
+                try { await client.end(); } catch {}
+              }
+            }
+          };
+          EOF
+          cat > wrangler.supabase-write.toml <<'EOF'
+          name = "tk777-supabase-write-test"
+          main = "supabase-write-test.js"
+          compatibility_date = "2026-11-19"
+          compatibility_flags = ["nodejs_compat"]
+
+          [[hyperdrive]]
+          binding = "HYPERDRIVE"
+          id = "63240070249843c88436e9208ee80bf0"
+          EOF
+
       - name: Run real Worker API read tests against Supabase
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -68,9 +109,24 @@ jobs:
           done
           echo "All real Worker read endpoints passed against Supabase."
 
+          npx wrangler dev --config wrangler.supabase-write.toml --remote --ip 127.0.0.1 --port 8789 > /tmp/tk777-supabase-write.log 2>&1 &
+          echo $! > /tmp/tk777-supabase-write.pid
+          for attempt in {1..40}; do
+            if curl -fsS http://127.0.0.1:8789/ >/tmp/tk777-supabase-write-result.json; then
+              cat /tmp/tk777-supabase-write-result.json
+              jq -e '.ok == true and .marker_remaining == 0' /tmp/tk777-supabase-write-result.json
+              break
+            fi
+            if (( attempt == 40 )); then cat /tmp/tk777-supabase-write.log; exit 1; fi
+            sleep 2
+          done
+
       - name: Stop isolated preview Worker
         if: always()
         run: |
           if [ -f /tmp/tk777-supabase-preview.pid ]; then
             kill "$(cat /tmp/tk777-supabase-preview.pid)" 2>/dev/null || true
+          fi
+          if [ -f /tmp/tk777-supabase-write.pid ]; then
+            kill "$(cat /tmp/tk777-supabase-write.pid)" 2>/dev/null || true
           fi
