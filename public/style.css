@@ -4302,3 +4302,19 @@ body.withdraw-modal-open{overflow:hidden!important}
   border:1px solid #dfe3e7!important;
   box-shadow:none!important;
 }
+
+
+/* Home category labels and logos: slightly larger */
+.cats .cat{
+  flex-basis:clamp(108px,25vw,132px);
+  min-height:52px;
+  gap:6px;
+}
+.cats .cat img,
+.cats .cat .placeholder{
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+}
+.cats .cat .placeholder{font-size:21px}
+.cats .cat b{font-size:12px;line-height:1.2}
