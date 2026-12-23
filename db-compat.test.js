@@ -35,7 +35,7 @@ test("translates SQLite date expressions used by TK777", () => {
 
 test("casts CURRENT_TIMESTAMP for D1 text timestamp columns", () => {
   const translated = translateD1Sql("UPDATE internal_messages SET read_at=CURRENT_TIMESTAMP WHERE user_id=? AND read_at IS NULL");
-  assert.match(translated.sql, /read_at=CURRENT_TIMESTAMP::text/);
+  assert.match(translated.sql, /read_at=to_char\(CURRENT_TIMESTAMP,'YYYY-MM-DD HH24:MI:SS'\)/);
   assert.match(translated.sql, /WHERE user_id=\$1/);
 });
 
