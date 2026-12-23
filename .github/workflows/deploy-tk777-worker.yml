@@ -36,6 +36,12 @@ jobs:
       - name: Install pinned Worker dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Run database adapter regression tests
+        run: |
+          npm run test:db-compat
+          node --check worker.js
+          node --check db-compat.js
+
       - name: Deploy Worker and static assets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
