@@ -103,7 +103,7 @@ jobs:
           for table in "${tables[@]}"; do
             # All exported D1 tables are ordinary SQLite rowid tables.
             # Keyset pagination reads only the next rowid range for each page.
-            cursor=0
+            cursor=-1
             table_rows=0
             table_rows_read=0
             while true; do
@@ -127,12 +127,11 @@ jobs:
               fi
 
               next_cursor="$(jq -r '.[-1].__tk777_cursor' <<< "$page_with_cursor")"
-              page="$(jq -c '[.[] | del(.__tk777_cursor)]' <<< "$page_with_cursor")"
-              rows_payload="$(jq -c --argjson base "$table_rows" '
-                to_entries | map({
-                  row_key: (($base + .key)|tostring),
-                  payload: .value
-                })' <<< "$page")"
+              rows_payload="$(jq -c '
+                map({
+                  row_key: (.__tk777_cursor|tostring),
+                  payload: (del(.__tk777_cursor))
+                })' <<< "$page_with_cursor")"
               rpc_body="$(jq -cn --arg id "$batch_id" --arg table "$table" --argjson rows "$rows_payload" '{p_action:"ingest",p_batch_id:$id,p_table_name:$table,p_rows:$rows}')"
               rpc_call "$rpc_body"
               table_rows=$((table_rows + count))
