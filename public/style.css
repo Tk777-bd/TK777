@@ -4353,3 +4353,133 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 @keyframes customerServicePulse{to{transform:scale(1.08);opacity:.8}}
 @keyframes customerServiceLoad{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+
+
+/* Admin Customer Service: match the clean white user support pages */
+.support-admin-page{
+  background:#fff!important;
+  color:#111!important;
+}
+.support-admin-page .admin-back-button{
+  background:#fff!important;
+  color:#111!important;
+  border:1px solid #e3e7eb!important;
+  box-shadow:none!important;
+}
+.support-admin-page .support-admin-heading h2,
+.support-admin-page .support-admin-heading p{
+  color:#111!important;
+}
+.support-admin-page .support-admin-heading-icon{
+  background:#f1f3f5!important;
+  color:#30363b!important;
+  border:1px solid #e3e7eb!important;
+  box-shadow:none!important;
+}
+.support-admin-page .support-admin-list,
+.support-admin-page .support-admin-chat{
+  background:#fff!important;
+  border:1px solid #e8ecef!important;
+}
+.support-admin-page .support-admin-list-title{
+  background:#fff!important;
+  color:#111!important;
+  border-bottom:1px solid #e8ecef!important;
+}
+.support-admin-page .support-admin-list-title button{
+  color:#111!important;
+}
+.support-admin-page .support-admin-thread{
+  background:#fff!important;
+  color:#111!important;
+  border-bottom:1px solid #eef0f2!important;
+}
+.support-admin-page .support-admin-thread.selected{
+  background:#f1f3f5!important;
+}
+.support-admin-page .support-admin-thread-info b,
+.support-admin-page .support-admin-thread-info small,
+.support-admin-page .support-admin-thread-info em{
+  color:#333!important;
+}
+.support-admin-page .support-admin-thread-avatar{
+  background:#f1f3f5!important;
+  color:#30363b!important;
+  border:1px solid #e3e7eb!important;
+}
+.support-admin-page .support-admin-thread>i{
+  background:#e8f6ee!important;
+  color:#187448!important;
+}
+.support-admin-page .support-admin-chat-head{
+  background:#fff!important;
+  border-bottom:1px solid #e8ecef!important;
+}
+.support-admin-page .support-admin-chat-head b,
+.support-admin-page .support-admin-chat-head small{
+  color:#111!important;
+}
+.support-admin-page .support-admin-back{
+  background:#f1f3f5!important;
+  color:#111!important;
+}
+.support-admin-page .support-status-pill{
+  background:#e8f6ee!important;
+  color:#187448!important;
+}
+.support-admin-page .support-admin-message-list{
+  background:#fff!important;
+}
+.support-admin-page .support-message{
+  box-shadow:none!important;
+  color:#111!important;
+}
+.support-admin-page .support-message-mine{
+  background:#f1f3f5!important;
+  border:1px solid #e8ecef!important;
+  color:#111!important;
+}
+.support-admin-page .support-message-admin{
+  background:#fafafa!important;
+  border:1px solid #edf0f2!important;
+  color:#111!important;
+}
+.support-admin-page .support-message small,
+.support-admin-page .support-message time{
+  color:#555!important;
+  opacity:1!important;
+}
+.support-admin-page .support-message p{
+  color:#111!important;
+}
+.support-admin-page .support-admin-placeholder,
+.support-admin-page .support-admin-empty,
+.support-admin-page .support-admin-chat-loading{
+  background:#fff!important;
+  color:#555!important;
+}
+.support-admin-page .support-admin-placeholder span{
+  color:#777!important;
+}
+.support-admin-page .support-admin-compose{
+  background:#fff!important;
+  border-top:1px solid #e8ecef!important;
+}
+.support-admin-page .support-admin-compose input,
+.support-admin-page .support-admin-compose textarea{
+  background:#fff!important;
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  border:1px solid #dfe3e7!important;
+}
+.support-admin-page .support-admin-compose input::placeholder,
+.support-admin-page .support-admin-compose textarea::placeholder{
+  color:#858b91!important;
+  -webkit-text-fill-color:#858b91!important;
+}
+.support-admin-page .support-admin-compose button{
+  background:#f1f3f5!important;
+  color:#111!important;
+  border:1px solid #dfe3e7!important;
+  box-shadow:none!important;
+}
