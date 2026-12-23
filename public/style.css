@@ -3714,3 +3714,34 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .aviator-auto-row.auto-mode-active .auto-cash-label span{font-size:9px;color:#bbb}
 .aviator-slot-status{display:none!important}
+
+
+/* SPRIBE-style live bets panel beneath the Aviator bet buttons. */
+.aviator-live-panel{width:100%;margin:12px 0 0;background:#171717;border:1px solid #303030;border-radius:7px;overflow:hidden;color:#f2f2f2}
+.aviator-feed-tabs{display:grid;grid-template-columns:repeat(3,1fr);height:43px;background:#202020;border-bottom:1px solid #353535}
+.aviator-feed-tabs button{position:relative;border:0;background:transparent;color:#a9a9a9;font-size:12px;font-weight:800;letter-spacing:.45px}
+.aviator-feed-tabs button.active{color:#fff;background:#292929}
+.aviator-feed-tabs button.active:after{content:"";position:absolute;left:20%;right:20%;bottom:0;height:2px;background:#ed2545}
+.aviator-feed-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 7px}
+.aviator-feed-summary b{font-size:11px;letter-spacing:.35px;color:#eee}
+.aviator-feed-summary span{font-size:10px;color:#858585;text-align:right}
+.aviator-feed-filters{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px 9px}
+.aviator-feed-filters[hidden]{display:none}
+.feed-filter-group{display:flex;gap:3px}
+.feed-filter-group button{border:0;border-radius:3px;padding:5px 7px;background:#292929;color:#aaa;font-size:9px;font-weight:700}
+.feed-filter-group button.active{background:#414141;color:#fff}
+.aviator-feed-table{width:100%;min-height:74px;max-height:290px;overflow:auto}
+.aviator-feed-head,.aviator-feed-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr) minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:4px;padding:9px 10px}
+.aviator-feed-head{position:sticky;top:0;background:#202020;color:#8e8e8e;font-size:9px;font-weight:800;letter-spacing:.25px}
+.aviator-feed-row{min-height:39px;border-top:1px solid #292929;color:#ddd;font-size:10px}
+.aviator-feed-row>span,.aviator-feed-row>b,.aviator-feed-row>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aviator-feed-row>strong{font-size:10px;text-align:right;color:#bbb}
+.aviator-feed-row>span:nth-child(3){text-align:center}
+.aviator-feed-row> b{text-align:center;font-weight:600}
+.feed-player{font-weight:600;color:#ddd}
+.feed-win-amount{color:#28cf75!important}
+.feed-multiplier{font-style:normal;color:#28cf75;font-weight:800}
+.feed-status-live,.feed-status-win,.feed-status-loss,.feed-status-muted{font-size:8px;font-style:normal;font-weight:800;white-space:nowrap}
+.feed-status-live{color:#f5c84c}.feed-status-win{color:#29cf76}.feed-status-loss{color:#ee5362}.feed-status-muted{color:#888}
+.aviator-feed-empty,.aviator-feed-loading{padding:24px 10px;text-align:center;color:#858585;font-size:11px}
+@media(max-width:380px){.aviator-feed-head,.aviator-feed-row{grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.95fr);padding-left:7px;padding-right:7px;gap:3px}.aviator-feed-row{font-size:9px}.aviator-feed-summary{padding-left:8px;padding-right:8px}.aviator-feed-filters{padding-left:6px;padding-right:6px}.feed-filter-group button{padding:5px 5px;font-size:8px}}

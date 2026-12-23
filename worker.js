@@ -206,6 +206,8 @@ async function ensureLegacyCompatibleSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS tk777_migrations (key TEXT PRIMARY KEY,applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_rounds (id TEXT PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id),game_id TEXT NOT NULL,session_id TEXT NOT NULL,bet_amount INTEGER NOT NULL,crash_multiplier REAL NOT NULL,start_ms INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',cashout_multiplier REAL NOT NULL DEFAULT 0,payout INTEGER NOT NULL DEFAULT 0,settled INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_user_status ON crash_rounds(user_id,status)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_rounds_session_created ON crash_rounds(session_id,created_at DESC)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_rounds_game_status_created ON crash_rounds(game_id,status,created_at DESC)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS tk_transactions (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),type TEXT NOT NULL,amount REAL NOT NULL,balance_after REAL NOT NULL DEFAULT 0,note TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'completed',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tk_transactions_user_created ON tk_transactions(user_id,created_at)")
   ]);
@@ -2141,6 +2143,62 @@ async function route(req, env) {
       }
 
       return json(await crashState(env, gameId));
+    }
+
+    /* CRASH: LIVE BETS, MY BETS AND TOP */
+    if (p === "/api/crash/feed" && method === "POST") {
+      if (!user) return json({ error: "লগইন করুন" }, 401);
+      const body = await req.json();
+      const gameId = String(body.gameId || "");
+      const mode = String(body.mode || "all");
+      const sessionId = String(body.sessionId || "");
+      if (!gameId || !["all","my","top"].includes(mode)) return json({ error: "সঠিক Feed অনুরোধ দিন" }, 400);
+      if (mode === "all") {
+        if (!sessionId) return json({ bets: [], total: 0 });
+        const latest = await env.DB.prepare(
+          "SELECT id FROM crash_sessions WHERE game_id=? ORDER BY created_at DESC LIMIT 1"
+        ).bind(gameId).first();
+        if (!latest || latest.id !== sessionId) return json({ bets: [], total: 0 });
+        const rows = await env.DB.prepare(`
+          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
+          FROM crash_rounds cr
+          JOIN users u ON u.id=cr.user_id
+          WHERE cr.game_id=? AND cr.session_id=?
+          ORDER BY cr.created_at ASC LIMIT 100
+        `).bind(gameId,sessionId).all();
+        return json({ bets: rows.results || [], total: (rows.results || []).length });
+      }
+      if (mode === "my") {
+        const rows = await env.DB.prepare(`
+          SELECT id,bet_amount,status,cashout_multiplier,payout,created_at
+          FROM crash_rounds WHERE user_id=? AND game_id=?
+          ORDER BY created_at DESC LIMIT 50
+        `).bind(user.id,gameId).all();
+        return json({ bets: rows.results || [] });
+      }
+      const period = String(body.period || "day");
+      const bangladeshNow = new Date(Date.now()+6*60*60*1000);
+      if (period === "year") { bangladeshNow.setUTCMonth(0,1); bangladeshNow.setUTCHours(0,0,0,0); }
+      else if (period === "month") { bangladeshNow.setUTCDate(1); bangladeshNow.setUTCHours(0,0,0,0); }
+      else bangladeshNow.setUTCHours(0,0,0,0);
+      const since = new Date(bangladeshNow.getTime()-6*60*60*1000).toISOString().slice(0,19).replace("T"," ");
+      const [wins,multipliers] = await Promise.all([
+        env.DB.prepare(`
+          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
+          FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
+          WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.payout>0
+            AND cr.created_at>=?
+          ORDER BY cr.payout DESC LIMIT 20
+        `).bind(gameId,since).all(),
+        env.DB.prepare(`
+          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
+          FROM crash_rounds cr JOIN users u ON u.id=cr.user_id
+          WHERE cr.game_id=? AND cr.status='cashed_out' AND cr.cashout_multiplier>0
+            AND cr.created_at>=?
+          ORDER BY cr.cashout_multiplier DESC LIMIT 20
+        `).bind(gameId,since).all()
+      ]);
+      return json({ topWins: wins.results || [], topMultipliers: multipliers.results || [] });
     }
 
     /* CRASH: PLACE BET */

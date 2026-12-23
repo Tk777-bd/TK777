@@ -32,6 +32,8 @@ let crashVisualStartMs = null;
 let crashServerClockOffset = 0;
 let crashVisualCrashMultiplier = null;
 let aviatorCrowdSession = null;
+let aviatorFeedTimer = null, aviatorFeedBusy = false;
+let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'win', aviatorFeedSessionId = null;
 let aviatorCrowdPeak = 1832;
 
 
@@ -104,6 +106,9 @@ function esc(s = '') {
 }
 
 function stopCrashMonitor() {
+  if (aviatorFeedTimer) clearInterval(aviatorFeedTimer);
+  aviatorFeedTimer = null;
+  aviatorFeedBusy = false;
   if (crashVisualFrame !== null) cancelAnimationFrame(crashVisualFrame);
   crashVisualFrame = null;
   crashVisualSegment = null;
@@ -2271,6 +2276,7 @@ function aviator(g) {
   ];
   crashGameId = g.id;
   crashPhase = 'countdown';
+  aviatorFeedMode = 'all'; aviatorFeedPeriod = 'day'; aviatorFeedSort = 'win'; aviatorFeedSessionId = null;
 
   $('#app').innerHTML = `
     <main class="aviator-app">
@@ -2383,6 +2389,16 @@ function aviator(g) {
             </section>
           `).join('')}
         </div>
+        <section class="aviator-live-panel" id="aviatorLivePanel">
+          <div class="aviator-feed-tabs" role="tablist" aria-label="Live bets">
+            <button id="feedAll" class="active" type="button" onclick="setAviatorFeed('all')">ALL BETS</button>
+            <button id="feedMy" type="button" onclick="setAviatorFeed('my')">MY BETS</button>
+            <button id="feedTop" type="button" onclick="setAviatorFeed('top')">TOP</button>
+          </div>
+          <div class="aviator-feed-summary"><b id="feedSummaryTitle">ALL BETS</b><span id="feedSummaryText">Current round bets</span></div>
+          <div id="aviatorFeedFilters" class="aviator-feed-filters" hidden></div>
+          <div id="crashHistory" class="aviator-feed-table"><div class="aviator-feed-loading">Loading bets…</div></div>
+        </section>
         <div class="aviator-footer-note">TK777 • BDT OFFICIALS GAME</div>
 
       </section>
@@ -2436,12 +2452,9 @@ function setAviatorMode(index, mode) {
 function startCrashMonitor(gameId) {
   stopCrashMonitor();
   crashGameId = gameId;
-
   pollCrashState();
-
-  crashTimer = setInterval(() => {
-    pollCrashState();
-  },300);
+  aviatorFeedTimer = setInterval(loadAviatorFeed,5000);
+  crashTimer = setInterval(() => { pollCrashState(); },300);
 }
 
 function multiplierHistoryClass(value) {
@@ -2480,27 +2493,77 @@ function toggleCrashHistory() {
   panel.hidden = !opening;
   if (button) button.classList.toggle('active',opening);
 }
+function aviatorMoney(value) {
+  return 'BDT ' + Number(value || 0).toLocaleString('en-US',{maximumFractionDigits:2});
+}
+function aviatorMaskedName(value) {
+  const name=String(value||'Player');
+  if(name.length<=3)return name.charAt(0)+'***';
+  return name.slice(0,2)+'***'+name.slice(-2);
+}
+function aviatorFeedStatus(status) {
+  if(status==='active')return '<i class="feed-status-live">LIVE</i>';
+  if(status==='cashed_out')return '<i class="feed-status-win">CASHED OUT</i>';
+  if(status==='crashed')return '<i class="feed-status-loss">LOST</i>';
+  if(status==='cancelled')return '<i class="feed-status-muted">CANCELLED</i>';
+  return '<i class="feed-status-muted">'+esc(status||'—')+'</i>';
+}
+function renderAviatorBetRows(rows, mode) {
+  if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">No bets to display</div>';
+  const my=mode==='my';
+  return '<div class="aviator-feed-head"><span>PLAYER</span><span>BET</span><span>'+ (my?'RESULT':'CASH OUT')+'</span><span>WIN</span></div>'+
+    rows.map(row=>{
+      const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
+      const player=my?'You':aviatorMaskedName(row.username);
+      const result=cash>0?cash.toFixed(2)+'x':'—';
+      return '<div class="aviator-feed-row"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+    }).join('');
+}
 function setAviatorFeed(mode) {
-  ['all','previous','top'].forEach(key => {
-    const button = $('#feed'+key.charAt(0).toUpperCase()+key.slice(1));
-    if (button) button.classList.toggle('active',key===mode);
+  aviatorFeedMode=mode;
+  ['all','my','top'].forEach(key=>{
+    const button=$('#feed'+(key==='all'?'All':key==='my'?'My':'Top'));
+    if(button)button.classList.toggle('active',key===mode);
   });
-  const summary = $('.feed-summary');
-  const history = $('#crashHistory');
-  if (!summary || !history) return;
-  if (mode === 'previous') {
-    summary.innerHTML = '<b>Previous rounds</b><span>সম্পন্ন রাউন্ডের ফলাফল</span>';
-    history.innerHTML = crashHistoryData.length ? crashHistoryData.map(x => {
-      const n = Number(x.crash_multiplier);
-      return '<span class="'+(n >= 2 ? 'history-high' : 'history-low')+'">'+n.toFixed(2)+'x</span>';
-    }).join('') : '<span class="muted">আগের কোনো রাউন্ড নেই</span>';
-  } else if (mode === 'top') {
-    summary.innerHTML = '<b>Top</b><span>সার্ভারের Top তালিকা অনুপস্থিত</span>';
-    history.innerHTML = '<span class="muted">Top Players তালিকা দেখানোর API এখনো নেই</span>';
-  } else {
-    summary.innerHTML = '<b>All Bets</b><span>লাইভ বেট তালিকা</span>';
-    history.innerHTML = '<span class="muted">All Bets লাইভ তালিকার জন্য সার্ভার API প্রয়োজন</span>';
-  }
+  loadAviatorFeed();
+}
+function setAviatorTopFilter(kind,value) {
+  if(kind==='period')aviatorFeedPeriod=value;
+  if(kind==='sort')aviatorFeedSort=value;
+  loadAviatorFeed();
+}
+async function loadAviatorFeed() {
+  const panel=$('#aviatorLivePanel'), target=$('#crashHistory');
+  if(!panel||!target||aviatorFeedBusy)return;
+  aviatorFeedBusy=true;
+  const mode=aviatorFeedMode;
+  try {
+    const data=await api('/crash/feed',{gameId:crashGameId,sessionId:aviatorFeedSessionId,mode,period:aviatorFeedPeriod,sort:aviatorFeedSort});
+    if(!$('#aviatorLivePanel')||mode!==aviatorFeedMode)return;
+    const title=$('#feedSummaryTitle'),summary=$('#feedSummaryText'),filters=$('#aviatorFeedFilters');
+    if(mode==='all'){
+      if(title)title.textContent='ALL BETS';
+      if(summary)summary.textContent='Bets in the current round · '+Number(data.total||0)+' bets';
+      if(filters)filters.hidden=true;
+      target.innerHTML=renderAviatorBetRows(data.bets,'all');
+    } else if(mode==='my'){
+      if(title)title.textContent='MY BETS';
+      if(summary)summary.textContent='Your recent bets and results';
+      if(filters)filters.hidden=true;
+      target.innerHTML=renderAviatorBetRows(data.bets,'my');
+    } else {
+      if(title)title.textContent='TOP';
+      if(summary)summary.textContent='Biggest wins and cash-out multipliers';
+      if(filters){
+        filters.hidden=false;
+        filters.innerHTML='<div class="feed-filter-group"><button class="'+(aviatorFeedSort==='win'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'win\')">BY WIN</button><button class="'+(aviatorFeedSort==='multiplier'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'multiplier\')">BY MULTIPLIER</button></div><div class="feed-filter-group"><button class="'+(aviatorFeedPeriod==='day'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'day\')">DAY</button><button class="'+(aviatorFeedPeriod==='month'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'month\')">MONTH</button><button class="'+(aviatorFeedPeriod==='year'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'year\')">YEAR</button></div>';
+      }
+      const rows=aviatorFeedSort==='multiplier'?data.topMultipliers:data.topWins;
+      target.innerHTML=renderAviatorBetRows(rows,'all');
+    }
+  } catch(error) {
+    if(target&&$('#aviatorLivePanel'))target.innerHTML='<div class="aviator-feed-empty">Bets could not be loaded. Please retry.</div>';
+  } finally { aviatorFeedBusy=false; }
 }
 
 function updateSlotStatus(i,text) {
@@ -2711,6 +2774,7 @@ async function pollCrashState() {
     }
 
     updateCrashHistory(state.previous || []);
+    if (state.sessionId && state.sessionId !== aviatorFeedSessionId) { aviatorFeedSessionId = state.sessionId; loadAviatorFeed(); }
     updateAllSlotButtons();
 
   } catch (e) {
