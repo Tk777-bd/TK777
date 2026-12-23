@@ -3209,13 +3209,13 @@ async function startCrash(index) {
    CASH OUT
 ========================================== */
 
-function showAviatorCashoutPopup(message) {
+function showAviatorCashoutPopup(multiplier,payoutAmount) {
   const previous = document.getElementById('aviatorCashoutPopup');
   if (previous) previous.remove();
   const popup = document.createElement('div');
   popup.id = 'aviatorCashoutPopup';
   popup.className = 'aviator-cashout-popup';
-  popup.textContent = message;
+  popup.innerHTML = '<div class="aviator-win-mark">✓</div><div class="aviator-win-copy"><span>YOU WON</span><strong>BDT '+Number(payoutAmount||0).toFixed(2)+'</strong><small> CASHED OUT AT <b>'+Number(multiplier||0).toFixed(2)+'x</b></small></div>';
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'aviator-cashout-close';
@@ -3232,7 +3232,7 @@ function showAviatorCashoutPopup(message) {
   window.aviatorCashoutPopupTimer = window.setTimeout(() => {
     popup.classList.add('is-hiding');
     window.setTimeout(() => popup.remove(), 180);
-  }, 2000);
+  }, 2600);
 }
 
 async function cashout(index) {
@@ -3280,9 +3280,7 @@ async function cashout(index) {
       result.textContent = r.status === 'cashed_out' ? 'Cash Out সফল হয়েছে' : 'Cash Out-এর আগেই ক্র্যাশ হয়েছে।';
     }
     if (r.status === 'cashed_out') {
-      showAviatorCashoutPopup(
-        `${Number(r.multiplier).toFixed(2)}x  ·  WIN BDT ${payoutAmount.toFixed(2)}`
-      );
+      showAviatorCashoutPopup(Number(r.multiplier),payoutAmount);
     }
 
   } catch (e) {
