@@ -69,7 +69,7 @@ jobs:
                 name: "tk777-supabase",
                 origin: {
                   scheme: "postgres",
-                  host: "aws-0-ap-northeast-2.pooler.supabase.com",
+                  host: "aws-1-ap-northeast-2.pooler.supabase.com",
                   port: 5432,
                   database: "postgres",
                   user: "tk777_worker.xcwqkkvbpxijqhwckubk",
