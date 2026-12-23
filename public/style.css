@@ -650,7 +650,7 @@ body{background:#063b39}
   background:#080808;border:1px solid #343434;border-radius:4px;
 }
 .bet-amount-wrap button{
-  flex:0 0 14px;height:19px;padding:0;border-radius:3px;background:#292929;color:#aaa;font-size:10px;
+  flex:0 0 16px;height:19px;padding:0;border-radius:3px;background:#292929;color:#aaa;font-size:10px;
 }
 .bet-amount-wrap input{
   width:100%;min-width:0;padding:0;border:0;outline:0;background:transparent;
@@ -769,7 +769,7 @@ body{background:#063b39}
 .mode-tab{font-size:clamp(9px,2.2vw,16px);line-height:clamp(19px,5vw,36px);border-radius:20px}
 .bet-card-main{gap:clamp(4px,1vw,8px)}
 .bet-amount-wrap{height:clamp(29px,6.8vw,49px);gap:4px;border-radius:20px;padding:3px}
-.bet-amount-wrap button{flex-basis:clamp(18px,4vw,29px);height:clamp(22px,5.5vw,40px);border-radius:50%;font-size:clamp(12px,2.7vw,19px)}
+.bet-amount-wrap button{flex-basis:clamp(20px,4.4vw,32px);height:clamp(22px,5.5vw,40px);border-radius:50%;font-size:clamp(12px,2.7vw,19px)}
 .bet-amount-wrap input{font-size:clamp(11px,3vw,21px)}
 .quick-bets{gap:clamp(3px,.6vw,5px);margin-top:clamp(4px,1vw,7px)}
 .quick-bets button{height:clamp(22px,6vw,43px);font-size:clamp(10px,2.5vw,18px);border-radius:18px}
