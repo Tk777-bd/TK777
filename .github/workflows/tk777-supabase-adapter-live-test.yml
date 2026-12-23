@@ -132,7 +132,7 @@ jobs:
           echo $! > /tmp/tk777-supabase-preview.pid
           for attempt in {1..40}; do
             if curl -fsS http://127.0.0.1:8788/api/health >/tmp/tk777-health.json; then
-              jq -e '.ok == true and .database == "connected"' /tmp/tk777-health.json
+              jq -e '.ok == true and .database == "connected" and .database_mode == "supabase"' /tmp/tk777-health.json
               break
             fi
             if (( attempt == 40 )); then cat /tmp/tk777-supabase-preview.log; exit 1; fi
