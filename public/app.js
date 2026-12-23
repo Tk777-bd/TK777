@@ -2425,14 +2425,16 @@ function syncBetButton(index) {
 
 function setQuickBet(index, amount) {
   const input = $('#crashBet'+index);
-  if (!input) return;
+  const slot = crashSlots[index];
+  if (!input || !slot || slot.roundId || slot.pendingBet || (slot.busy && crashPhase === 'countdown')) return;
   input.value = String(amount);
   syncBetButton(index);
 }
 
 function adjustQuickBet(index, direction) {
   const input = $('#crashBet'+index);
-  if (!input) return;
+  const slot = crashSlots[index];
+  if (!input || !slot || slot.roundId || slot.pendingBet || (slot.busy && crashPhase === 'countdown')) return;
   const current = Math.max(1,Number(input.value)||1);
   const next = Math.max(1,Math.min(1000000,current + direction*10));
   input.value = String(next);
@@ -2661,10 +2663,13 @@ function updateSlotButtons(i) {
   const autoBetToggle = $('#autoBetToggle'+i);
   const targetInput = $('#autoTarget'+i);
   const betInput = $('#crashBet'+i);
+  const betCard = start.closest('.aviator-bet-card');
+  const betAmountLocked = !!slot.roundId || !!slot.pendingBet || (slot.busy && crashPhase === 'countdown');
 
   if (!start || !cash) return;
 
-  if (betInput) betInput.disabled = !!slot.roundId || !!slot.pendingBet || (slot.busy && crashPhase === 'countdown');
+  if (betInput) betInput.disabled = betAmountLocked;
+  if (betCard) betCard.querySelectorAll('.bet-amount-wrap button, .quick-bets button').forEach(button => { button.disabled = betAmountLocked; });
 
   if (autoToggle) autoToggle.checked = !!slot.auto;
   if (autoBetToggle) autoBetToggle.checked = !!slot.autoBet;
