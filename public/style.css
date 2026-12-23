@@ -686,8 +686,20 @@ body{background:#063b39}
 .aviator-auto-row label{display:flex;align-items:center;gap:3px;white-space:nowrap}
 .aviator-auto-row input[type=checkbox]{width:10px;height:10px;margin:0;accent-color:#16bd22}
 .auto-cash-label input{
-  width:33px;min-width:0;padding:2px;border:1px solid #383838;border-radius:3px;
-  background:#080808;color:#eee;font-size:8px;text-align:center;
+  width:43px;min-width:0;padding:4px 3px;border:1px solid #6b5428;border-radius:5px;
+  background:#17130b;color:#f5d58a;font-size:9px;font-weight:800;text-align:center;
+  outline:none;transition:background .18s,border-color .18s,box-shadow .18s,opacity .18s;
+}
+.auto-cash-label input:disabled{
+  background:#111;color:#686868;border-color:#303030;opacity:.55;cursor:not-allowed;
+  box-shadow:none;
+}
+.auto-cash-label input.auto-target-enabled{
+  background:linear-gradient(135deg,#30230d,#17130b);color:#ffe39a;
+  border-color:#e0ad45;box-shadow:0 0 7px #e0ad4545,inset 0 0 5px #e0ad4518;
+}
+.auto-cash-label input.auto-target-enabled:focus{
+  border-color:#ffe08a;box-shadow:0 0 0 2px #e0ad4540,0 0 10px #e0ad4560;
 }
 .aviator-auto-row.auto-mode-active{background:#262018;border-radius:3px;padding:5px 3px}
 .aviator-slot-status{display:flex;flex-direction:column;gap:2px;margin-top:4px;color:#d2d2d2;font-size:7px}
