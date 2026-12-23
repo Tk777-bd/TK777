@@ -35,7 +35,6 @@ test("translates SQLite date expressions used by TK777", () => {
 test("translates last-change checks and turnover scalar MIN", () => {
   const translated = translateD1Sql("UPDATE deposit_turnovers SET completed_total=MIN(required_total,completed_total+(SELECT amount FROM deposit_turnover_events WHERE id=?)) WHERE user_id=? AND changes()=1", 1);
   assert.match(translated.sql, /LEAST\(required_total,completed_total\+\(SELECT amount FROM deposit_turnover_events WHERE id=\$1\)\)/);
-  assert.match(translated.sql, /changes\(\)=1/); // replaced as numeric literal
   assert.match(translated.sql, /AND 1=1/);
   assert.equal(translated.count, 2);
 });
