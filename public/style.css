@@ -4050,7 +4050,14 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-feed-row>strong{font-size:11px;color:#eee}
 .feed-win-amount{color:#fff!important}
 .feed-player{font-weight:500;color:#eee}
-.aviator-feed-empty,.aviator-feed-loading{
+.aviator-feed-empty{
+  padding:24px 10px;
+  color:#22c55e;
+  text-align:center;
+  font-size:14px;
+  font-weight:800;
+}
+.aviator-feed-loading{
   padding:24px 10px;
   color:#888;
   text-align:center;
