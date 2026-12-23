@@ -94,14 +94,14 @@ export function translateD1Sql(input, lastChanges = 0) {
 }
 
 async function skipPreprovisionedDdl(client, sql) {
-  let match = /^\\s*CREATE\\s+TABLE\\s+IF\\s+NOT\\s+EXISTS\\s+([a-zA-Z_][\\w]*)/i.exec(sql);
+  let match = /^\s*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+([a-zA-Z_][\w]*)/i.exec(sql);
   if (match) {
     const result = await client.query("SELECT to_regclass($1) AS relation", [match[1]]);
     if (result.rows?.[0]?.relation) return true;
     throw new Error("PostgreSQL schema is missing required table: " + match[1] + ". Apply the reviewed TK777 schema migration before enabling Supabase mode.");
   }
 
-  match = /^\\s*ALTER\\s+TABLE\\s+([a-zA-Z_][\\w]*)\\s+ADD\\s+COLUMN\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([a-zA-Z_][\\w]*)/i.exec(sql);
+  match = /^\s*ALTER\s+TABLE\s+([a-zA-Z_][\w]*)\s+ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-zA-Z_][\w]*)/i.exec(sql);
   if (match) {
     const result = await client.query(
       "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=$1 AND column_name=$2 LIMIT 1",
@@ -111,12 +111,12 @@ async function skipPreprovisionedDdl(client, sql) {
     throw new Error("PostgreSQL schema is missing required column: " + match[1] + "." + match[2] + ". Apply the reviewed TK777 schema migration before enabling Supabase mode.");
   }
 
-  match = /^\\s*CREATE\\s+(UNIQUE\\s+)?INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+([a-zA-Z_][\\w]*)\\s+ON\\s+([a-zA-Z_][\\w]*)\\s*\\(([^)]+)\\)/i.exec(sql);
+  match = /^\s*CREATE\s+(UNIQUE\s+)?INDEX\s+IF\s+NOT\s+EXISTS\s+([a-zA-Z_][\w]*)\s+ON\s+([a-zA-Z_][\w]*)\s*\(([^)]+)\)/i.exec(sql);
   if (match) {
     const unique = Boolean(match[1]);
     const indexName = match[2];
     const tableName = match[3];
-    const columns = match[4].replace(/\\s+/g, "");
+    const columns = match[4].replace(/\s+/g, "");
     const result = await client.query(
       "SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() AND (indexname=$1 OR (tablename=$2 AND indexdef ILIKE $3 AND ($4::boolean=false OR indexdef ILIKE 'CREATE UNIQUE INDEX%'))) LIMIT 1",
       [indexName, tableName, "%USING btree (" + columns + ")%", unique]
