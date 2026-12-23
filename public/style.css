@@ -943,8 +943,7 @@ body{background:#063b39}
 
 /* Spribe Aviator cash-out toast: joined dark-green and bright-green halves. */
 .aviator-cashout-popup{
-  position:fixed;z-index:9999;top:calc(env(safe-area-inset-top, 0px) + 4px);
-  left:8px;display:flex;align-items:stretch;gap:0;
+  position:absolute;z-index:9999;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:stretch;gap:0;
   width:max-content;max-width:calc(100vw - 16px);min-height:36px;
   box-sizing:border-box;padding:0 22px 0 0;
   border:1px solid #397e32;border-radius:19px;overflow:hidden;
@@ -975,10 +974,10 @@ body{background:#063b39}
   color:#dff4d8;font-size:15px;line-height:18px;font-weight:400;
   cursor:pointer;pointer-events:auto;
 }
-@keyframes aviatorCashoutNotice{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-.aviator-cashout-popup.is-hiding{opacity:0;transform:translateY(-3px)}
+@keyframes aviatorCashoutNotice{from{opacity:0;transform:translate(-50%,-54%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.aviator-cashout-popup.is-hiding{opacity:0;transform:translate(-50%,-53%)}
 @media(max-width:360px){
-  .aviator-cashout-popup{left:6px;max-width:calc(100vw - 12px)}
+  .aviator-cashout-popup{max-width:calc(100% - 12px)}
   .aviator-cashout-message{min-width:98px;padding-left:7px;padding-right:7px}
   .aviator-cashout-win{min-width:74px;padding-left:7px;padding-right:7px}
   .aviator-cashout-message span,.aviator-cashout-win span{font-size:8px}
