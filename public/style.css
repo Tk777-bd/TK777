@@ -3434,3 +3434,98 @@ body.withdraw-modal-open{overflow:hidden!important}
 .history-more-grid .history-orange{
   color:#c9bd91 !important;
 }
+
+
+/* Aviator Auto tab — compact SPRIBE-style settings panel */
+.aviator-auto-row.auto-mode-active{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  margin-top:8px;
+  padding:10px;
+  border:1px solid #343434;
+  border-radius:7px;
+  background:linear-gradient(180deg,#202020,#151515);
+  color:#eee;
+  font-size:11px;
+  line-height:1.25;
+}
+.aviator-auto-row.auto-mode-active label{
+  display:flex;
+  width:100%;
+  min-height:24px;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  white-space:normal;
+  color:#ddd;
+  font-size:11px;
+  font-weight:600;
+}
+.aviator-auto-row.auto-mode-active label:not(.auto-cash-label){
+  flex-direction:row-reverse;
+  justify-content:flex-end;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]{
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  flex:0 0 32px;
+  width:32px;
+  height:18px;
+  margin:0 0 0 auto;
+  border:1px solid #555;
+  border-radius:20px;
+  background:#454545;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]::after{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#eee;
+  transition:transform .16s ease;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]:checked{
+  background:#16b900;
+  border-color:#16b900;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]:checked::after{
+  transform:translateX(14px);
+  background:#fff;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  align-items:center;
+  gap:7px;
+  padding-top:7px;
+  border-top:1px solid #363636;
+  color:#aaa;
+  font-size:10px;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label input[type=number]{
+  width:64px;
+  min-width:64px;
+  height:27px;
+  padding:3px 6px;
+  border:1px solid #4a4a4a;
+  border-radius:4px;
+  background:#090909;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  text-align:center;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label span{
+  color:#bbb;
+  font-size:11px;
+}
+.bet-mode-tabs{height:25px;gap:4px;margin-bottom:7px}
+.mode-tab{font-size:10px;line-height:22px;border-radius:4px}
+.mode-tab.active{background:#3c3c3c;color:#fff;box-shadow:inset 0 -2px #ed3cae}
