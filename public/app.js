@@ -2517,11 +2517,18 @@ function createAviatorSimulatedBets() {
   // Illustrative activity must never show a cash-out above the multiplier reached in the live game.
   const reached=Math.max(1,Number(crashVisualValue)||1);
   const canCashOut=crashPhase==='active'&&reached>=1.15;
+  const winners=new Set();
+  if(canCashOut){
+    const order=Array.from({length:50},(_,i)=>i);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    // Keep illustrative cash-outs sparse instead of making the whole crowd cash out together.
+    const winnerCount=2+Math.floor(Math.random()*6);
+    order.slice(0,winnerCount).forEach(i=>winners.add(i));
+  }
   return names.slice(0,50).map((username,index)=>{
     const high=Math.random()<.14;
     const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
-    const statusRoll=Math.random();
-    const status=canCashOut&&statusRoll<.58?'cashed_out':statusRoll<.91?'crashed':'active';
+    const status=winners.has(index)?'cashed_out':Math.random()<.82?'crashed':'active';
     const cashout_multiplier=status==='cashed_out'?Number((1.01+Math.random()*(reached-1.01)).toFixed(2)):0;
     return {id:'sim-'+Date.now()+'-'+index,username,bet_amount,status,cashout_multiplier,payout:status==='cashed_out'?Math.floor(bet_amount*cashout_multiplier):0,simulated:true};
   });
