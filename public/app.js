@@ -2453,7 +2453,6 @@ function startCrashMonitor(gameId) {
   stopCrashMonitor();
   crashGameId = gameId;
   pollCrashState();
-  loadAviatorFeed();
   aviatorFeedTimer = setInterval(loadAviatorFeed,5000);
   crashTimer = setInterval(() => { pollCrashState(); },300);
 }
