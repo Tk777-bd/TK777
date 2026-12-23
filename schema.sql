@@ -81,6 +81,8 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON transactions(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_rounds_user_created ON game_rounds(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_crash_user_status ON crash_rounds(user_id, status);
+CREATE INDEX IF NOT EXISTS idx_crash_rounds_session_created ON crash_rounds(session_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_crash_rounds_game_status_created ON crash_rounds(game_id, status, created_at DESC);
 
 INSERT OR IGNORE INTO categories(id,name,image_url,sort_order) VALUES
 ('hot','Hot Games','',1),
