@@ -40,8 +40,8 @@ let aviatorCrowdPeak = 1832;
 
 
 let crashSlots = [
-  { roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null },
-  { roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null }
+  { roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null,pendingBet:null },
+  { roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null,pendingBet:null }
 ];
 
 const $ = s => document.querySelector(s);
@@ -2274,8 +2274,8 @@ function aviator(g) {
   stopCrashMonitor();
 
   crashSlots = [
-    {roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null},
-    {roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null}
+    {roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null,pendingBet:null},
+    {roundId:null,busy:false,status:'ready',auto:false,autoBet:false,autoTarget:2,lastAutoSessionId:null,pendingBet:null}
   ];
   crashGameId = g.id;
   crashPhase = 'countdown';
@@ -2679,10 +2679,14 @@ function updateSlotButtons(i) {
   }
 
   const canCancelBet = !!slot.roundId && crashPhase === 'countdown';
-  start.disabled = slot.busy || (!canCancelBet && crashPhase !== 'countdown');
+  const canQueueNextBet = !slot.roundId && crashPhase === 'active' && slot.status === 'cashed_out';
+  start.disabled = slot.busy || (!canCancelBet && crashPhase !== 'countdown' && !canQueueNextBet && !slot.pendingBet);
   if (canCancelBet) {
     start.innerHTML = 'Cancel';
     start.classList.add('is-bet-cancel');
+  } else if (slot.pendingBet) {
+    start.innerHTML = 'NEXT ROUND<br><b>QUEUED · CANCEL</b>';
+    start.classList.remove('is-bet-cancel');
   } else {
     const amount = Math.max(0,Number($('#crashBet'+i)?.value || 0));
     start.innerHTML = 'Bet<br><b>BDT '+amount.toFixed(2)+'</b>';
@@ -2780,11 +2784,15 @@ async function pollCrashState() {
       }
 
       crashSlots.forEach((slot,i) => {
-        if (slot.autoBet && !slot.roundId && !slot.busy && slot.lastAutoSessionId !== state.sessionId) {
+        if (slot.pendingBet && !slot.roundId && !slot.busy) {
+          const queuedBet = slot.pendingBet;
+          slot.pendingBet = null;
+          startCrash(i,queuedBet);
+        } else if (slot.autoBet && !slot.roundId && !slot.busy && slot.lastAutoSessionId !== state.sessionId) {
           slot.lastAutoSessionId = state.sessionId;
           startCrash(i);
         }
-        if (!slot.roundId && !slot.busy && slot.status !== 'ready') {
+        if (!slot.roundId && !slot.busy && !slot.pendingBet && slot.status !== 'ready') {
           slot.status = 'ready';
           updateSlotStatus(i,'READY');
 
@@ -3140,10 +3148,18 @@ async function cancelAuto(index) {
    PLACE BET
 ========================================== */
 
-async function startCrash(index) {
+async function startCrash(index, queuedBet = null) {
   const slot = crashSlots[index];
 
   if (!slot || slot.busy) return;
+
+  if (!queuedBet && slot.pendingBet && crashPhase === 'active') {
+    slot.pendingBet = null;
+    updateSlotButtons(index);
+    updateSlotStatus(index,'CASHED OUT');
+    toast('পরের রাউন্ডের বেট বাতিল হয়েছে');
+    return;
+  }
 
   if (slot.roundId && crashPhase === 'countdown') {
     await cancelAuto(index);
@@ -3151,25 +3167,46 @@ async function startCrash(index) {
   }
   if (slot.roundId) return;
 
+  const betInput = $('#crashBet'+index);
+  if (crashPhase === 'active' && !queuedBet && slot.status === 'cashed_out') {
+    const nextBet = Number(betInput?.value || 0);
+    const nextTarget = Number($('#autoTarget'+index)?.value || 2);
+    if (!Number.isSafeInteger(nextBet) || nextBet < 1 || nextBet > 1000000) {
+      toast('১ থেকে ১০,০০,০০০ এর মধ্যে পূর্ণসংখ্যার বেট দিন');
+      return;
+    }
+    if (!Number.isFinite(nextTarget) || nextTarget < 1.01 || nextTarget > 1000) {
+      toast('AUTO multiplier 1.01x থেকে 1000x এর মধ্যে দিন');
+      return;
+    }
+    slot.pendingBet = {bet:nextBet,target:nextTarget};
+    updateSlotButtons(index);
+    updateSlotStatus(index,'NEXT ROUND BET QUEUED');
+    const result = $('#result'+index);
+    if (result) result.textContent = 'পরের রাউন্ডের জন্য বেট রাখা হয়েছে';
+    toast('পরের রাউন্ডের জন্য বেট রাখা হয়েছে');
+    return;
+  }
+
   if (crashPhase !== 'countdown') {
-    toast('শুধু কাউন্টডাউনের সময় বেট করা যাবে');
+    toast('ক্যাশ আউটের পর পরের রাউন্ডের জন্য বেট রাখতে পারবেন');
     updateSlotButtons(index);
     return;
   }
 
-  const betInput = $('#crashBet'+index);
+  
   const button = $('#startCrash'+index);
   const result = $('#result'+index);
 
   try {
-    const bet = Number(betInput.value);
+    const bet = queuedBet ? Number(queuedBet.bet) : Number(betInput.value);
 
     if (!Number.isSafeInteger(bet) || bet < 1 || bet > 1000000) {
       throw Error('১ থেকে ১০,০০,০০০ এর মধ্যে পূর্ণসংখ্যার বেট দিন');
     }
 
     const targetInput = $('#autoTarget'+index);
-    const target = Number(targetInput?.value || 2);
+    const target = queuedBet ? Number(queuedBet.target) : Number(targetInput?.value || 2);
 
     if (!Number.isFinite(target) || target < 1.01 || target > 1000) {
       throw Error('AUTO multiplier 1.01x থেকে 1000x এর মধ্যে দিন');
