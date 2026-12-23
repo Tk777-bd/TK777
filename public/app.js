@@ -58,26 +58,36 @@ window.addEventListener('message', event => {
 });
 
 const api = async (path, body = null) => {
-  const r = await fetch('/api' + path, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      'Content-Type':'application/json',
-      ...(token ? {Authorization:'Bearer '+token} : {})
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-
-  const raw = await r.text();
-  let d;
-
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
   try {
-    d = JSON.parse(raw);
-  } catch {
-    throw Error(`API Error: HTTP ${r.status}; JSON response পাওয়া যায়নি`);
-  }
+    const r = await fetch('/api' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type':'application/json',
+        ...(token ? {Authorization:'Bearer '+token} : {})
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal
+    });
 
-  if (!r.ok) throw Error(d.error || 'সমস্যা হয়েছে');
-  return d;
+    const raw = await r.text();
+    let d;
+
+    try {
+      d = JSON.parse(raw);
+    } catch {
+      throw Error(`API Error: HTTP ${r.status}; JSON response পাওয়া যায়নি`);
+    }
+
+    if (!r.ok) throw Error(d.error || 'সমস্যা হয়েছে');
+    return d;
+  } catch (error) {
+    if (error?.name === 'AbortError') throw Error('সার্ভার সাড়া দিতে দেরি করছে। আবার চেষ্টা করুন।');
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 };
 
 const money = n =>
