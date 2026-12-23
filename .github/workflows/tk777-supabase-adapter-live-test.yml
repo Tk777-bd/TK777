@@ -1,0 +1,78 @@
+name: TK777 Supabase Adapter Live Read Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tk777-supabase-adapter-live-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tk777-supabase-adapter-live-test
+  cancel-in-progress: false
+
+jobs:
+  supabase-read-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PostgreSQL adapter branch
+        uses: actions/checkout@v4
+        with:
+          ref: supabase-db-adapter-stage
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned Worker dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3 wrangler@4
+
+      - name: Create isolated Supabase preview config
+        run: |
+          set -euo pipefail
+          cp wrangler.toml wrangler.supabase-smoke.toml
+          sed -i 's/^name = "tk777"$/name = "tk777-supabase-smoke-test"/' wrangler.supabase-smoke.toml
+          sed -i 's/DATABASE_MODE = "d1"/DATABASE_MODE = "supabase"/' wrangler.supabase-smoke.toml
+          cat >> wrangler.supabase-smoke.toml <<'EOF'
+
+          [[hyperdrive]]
+          binding = "HYPERDRIVE"
+          id = "63240070249843c88436e9208ee80bf0"
+          EOF
+          grep -q 'DATABASE_MODE = "supabase"' wrangler.supabase-smoke.toml
+
+      - name: Start isolated remote Worker using Supabase
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npx wrangler dev --config wrangler.supabase-smoke.toml --remote --ip 127.0.0.1 --port 8788 > /tmp/tk777-supabase-smoke.log 2>&1 &
+          echo $! > /tmp/tk777-supabase-smoke.pid
+          for attempt in {1..40}; do
+            if curl -fsS http://127.0.0.1:8788/api/health >/tmp/tk777-health.json; then
+              jq -e '.ok == true and .database == "connected"' /tmp/tk777-health.json
+              break
+            fi
+            if (( attempt == 40 )); then cat /tmp/tk777-supabase-smoke.log; exit 1; fi
+            sleep 2
+          done
+
+          for endpoint in categories games promotion-banners home-banners slot-display-images support-settings; do
+            echo "Testing GET /api/$endpoint"
+            curl --fail-with-body --silent --show-error --max-time 20 "http://127.0.0.1:8788/api/$endpoint" -o "/tmp/tk777-$endpoint.json"
+            jq -e 'type == "object" or type == "array"' "/tmp/tk777-$endpoint.json" >/dev/null
+          done
+          echo "Supabase live read tests passed for health and six public API endpoints."
+
+      - name: Stop isolated preview Worker
+        if: always()
+        run: |
+          if [ -f /tmp/tk777-supabase-smoke.pid ]; then
+            kill "$(cat /tmp/tk777-supabase-smoke.pid)" 2>/dev/null || true
+          fi
