@@ -2154,13 +2154,17 @@ async function route(req, env) {
       if (!gameId || !["all","my","top"].includes(mode)) return json({ error: "সঠিক Feed অনুরোধ দিন" }, 400);
       if (mode === "all") {
         if (!sessionId) return json({ bets: [], total: 0 });
+        const latest = await env.DB.prepare(
+          "SELECT id FROM crash_sessions WHERE game_id=? ORDER BY created_at DESC LIMIT 1"
+        ).bind(gameId).first();
+        if (!latest || latest.id !== sessionId) return json({ bets: [], total: 0 });
         const rows = await env.DB.prepare(`
-          SELECT cr.username_placeholder
+          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
           FROM crash_rounds cr
           JOIN users u ON u.id=cr.user_id
           WHERE cr.game_id=? AND cr.session_id=?
           ORDER BY cr.created_at ASC LIMIT 100
-        `.replace("cr.username_placeholder","cr.id, u.username, cr.bet_amount, cr.status, cr.cashout_multiplier, cr.payout, cr.created_at")).bind(gameId,sessionId).all();
+        `).bind(gameId,sessionId).all();
         return json({ bets: rows.results || [], total: (rows.results || []).length });
       }
       if (mode === "my") {
