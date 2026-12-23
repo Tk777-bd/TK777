@@ -2514,12 +2514,15 @@ function createAviatorSimulatedBets() {
   const names=[];
   for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
   for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+  // Illustrative activity must never show a cash-out above the multiplier reached in the live game.
+  const reached=Math.max(1,Number(crashVisualValue)||1);
+  const canCashOut=crashPhase==='active'&&reached>=1.15;
   return names.slice(0,50).map((username,index)=>{
     const high=Math.random()<.14;
     const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
     const statusRoll=Math.random();
-    const status=statusRoll<.58?'cashed_out':statusRoll<.91?'crashed':'active';
-    const cashout_multiplier=status==='cashed_out'?Number((1.15+Math.random()*8.85).toFixed(2)):0;
+    const status=canCashOut&&statusRoll<.58?'cashed_out':statusRoll<.91?'crashed':'active';
+    const cashout_multiplier=status==='cashed_out'?Number((1.01+Math.random()*(reached-1.01)).toFixed(2)):0;
     return {id:'sim-'+Date.now()+'-'+index,username,bet_amount,status,cashout_multiplier,payout:status==='cashed_out'?Math.floor(bet_amount*cashout_multiplier):0,simulated:true};
   });
 }
@@ -2531,7 +2534,7 @@ function renderAviatorBetRows(rows, mode) {
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+(row.simulated?'<i class="feed-sim-tag">SIM</i>':'')+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
 }
 function renderAviatorFeedSection(label,rows,mode,simulated=false) {
