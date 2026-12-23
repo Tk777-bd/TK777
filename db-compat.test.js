@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createD1Compat, translateD1Sql } from "./db-compat.js";
@@ -48,6 +49,35 @@ test("translates last-change checks and turnover scalar MIN", () => {
 test("rejects schema introspection and SQLite trigger DDL in PostgreSQL mode", () => {
   assert.throws(() => translateD1Sql("PRAGMA table_info(users)"), /PRAGMA/);
   assert.throws(() => translateD1Sql("CREATE TRIGGER x AFTER INSERT ON y BEGIN SELECT 1; END"), /trigger DDL/);
+});
+
+test("translates static Worker SQL outside PRAGMA and trigger DDL", async () => {
+  const source = await readFile(new URL("./worker.js", import.meta.url), "utf8");
+  const re = /\.prepare\s*\(\s*(['"\x60])/g;
+  let match;
+  let checked = 0;
+  while ((match = re.exec(source))) {
+    const quote = match[1];
+    const start = re.lastIndex;
+    let i = start;
+    let escaped = false;
+    while (i < source.length) {
+      const ch = source[i];
+      if (escaped) { escaped = false; i++; continue; }
+      if (ch === "\\") { escaped = true; i++; continue; }
+      if (ch === quote) break;
+      i++;
+    }
+    const sql = source.slice(start, i).trim();
+    re.lastIndex = i + 1;
+    if (/^(?:PRAGMA\b|CREATE\s+TRIGGER\b|DROP\s+TRIGGER\b)/i.test(sql)) continue;
+    if (sql.indexOf("$" + "{") >= 0) continue;
+    const translated = translateD1Sql(sql, 1).sql;
+    assert.doesNotMatch(translated, /\b(?:strftime|datetime|randomblob|changes)\s*\(/i, sql);
+    assert.doesNotMatch(translated, /\bINSERT\s+OR\s+IGNORE\b/i, sql);
+    checked++;
+  }
+  assert.ok(checked > 350, "expected to audit most static Worker statements");
 });
 
 test("batch executes in one transaction and carries changes() state", async () => {
