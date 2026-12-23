@@ -2519,9 +2519,11 @@ function createAviatorSimulatedBets() {
   // Ten illustrative entries are assigned to each progressively higher cash-out point.
   const reached=Math.max(1,Number(crashVisualValue)||1);
   const thresholds=[1.10,1.20,1.50,1.80,2.00];
+  // Keep ten entries per multiplier, but shuffle assignments so cash-outs are interleaved.
+  const targets=thresholds.flatMap(value=>Array(10).fill(value));
+  for(let i=targets.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
   return names.slice(0,50).map((username,index)=>{
-    const group=Math.floor(index/10);
-    const target=thresholds[group];
+    const target=targets[index];
     const high=Math.random()<.14;
     const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
     const reachedTarget=reached>=target;
