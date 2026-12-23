@@ -48,7 +48,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_URL: https://xcwqkkvbpxijqhwckubk.supabase.co
           D1_DATABASE_ID: 4a9f4daa-6fc1-4833-b5b9-6fa383f9edcf
-          PAGE_SIZE: "200"
+          PAGE_SIZE: "25"
         run: |
           set -euo pipefail
           set +x
@@ -116,25 +116,10 @@ jobs:
                 break
               fi
 
-              rows_payload="$(jq -c '
-                map({
-                  row_key: (
-                    if .id != null then (.id|tostring)
-                    elif .key != null then (.key|tostring)
-                    elif .room_id != null then (.room_id|tostring)
-                    elif .code != null then (.code|tostring)
-                    elif .referred_user_id != null then (.referred_user_id|tostring)
-                    elif .rate_key != null then (.rate_key|tostring)
-                    elif .claim_id != null then (.claim_id|tostring)
-                    elif .user_id != null and .request_id != null then ((.user_id|tostring) + ":" + (.request_id|tostring))
-                    elif .user_id != null and .milestone != null then ((.user_id|tostring) + ":" + (.milestone|tostring))
-                    elif .user_id != null and .card_key != null then ((.user_id|tostring) + ":" + (.card_key|tostring))
-                    elif .user_id != null and .slot != null then ((.user_id|tostring) + ":" + (.slot|tostring))
-                    elif .user_id != null then (.user_id|tostring)
-                    else (tojson|@base64)
-                    end
-                  ),
-                  payload: .
+              rows_payload="$(jq -c --argjson base "$offset" '
+                to_entries | map({
+                  row_key: (($base + .key)|tostring),
+                  payload: .value
                 })' <<< "$page")"
               rpc_body="$(jq -cn --arg id "$batch_id" --arg table "$table" --argjson rows "$rows_payload" '{p_action:"ingest",p_batch_id:$id,p_table_name:$table,p_rows:$rows}')"
               rpc_call "$rpc_body"
