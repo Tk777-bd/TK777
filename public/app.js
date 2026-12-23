@@ -2384,7 +2384,7 @@ function aviator(g) {
                 <label><input type="checkbox" id="autoBetToggle${i}" onchange="toggleAutoBet(${i},this.checked)"> Auto Bet</label>
                 <label><input type="checkbox" id="autoToggle${i}" onchange="toggleAuto(${i},this.checked)"> Auto Cash Out</label>
                 <label class="auto-cash-label">Cash Out at
-                  <input type="number" id="autoTarget${i}" min="1.01" max="1000" step=".01" value="2.00"><span>x</span>
+                  <input type="number" id="autoTarget${i}" min="1.01" step="any" value="${Number(crashSlots[i]?.autoTarget || 2).toFixed(2)}" oninput="setAutoTarget(${i},this.value)"><span>x</span>
                 </label>
               </div>
               
@@ -3046,16 +3046,23 @@ function toggleAutoBet(index,enabled) {
   updateSlotButtons(index);
 }
 
+function setAutoTarget(index,value) {
+  const slot = crashSlots[index];
+  if (!slot) return;
+  const target = Number(value);
+  if (value !== '' && Number.isFinite(target) && target >= 1.01) slot.autoTarget = target;
+}
+
 function toggleAuto(index,enabled) {
   const slot = crashSlots[index];
   const input = $('#autoTarget'+index);
 
   if (!slot) return;
 
-  const target = Number(input?.value || 2);
+  const target = Number(input?.value);
 
-  if (!Number.isFinite(target) || target < 1.01 || target > 1000) {
-    toast('AUTO multiplier 1.01x থেকে 1000x এর মধ্যে দিন');
+  if (!Number.isFinite(target) || target < 1.01) {
+    toast('AUTO multiplier কমপক্ষে 1.01x হতে হবে');
 
     const toggle = $('#autoToggle'+index);
     if (toggle) toggle.checked = false;
