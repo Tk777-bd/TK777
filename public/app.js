@@ -34,6 +34,7 @@ let crashVisualCrashMultiplier = null;
 let aviatorCrowdSession = null;
 let aviatorFeedTimer = null, aviatorFeedBusy = false;
 let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'huge', aviatorFeedSessionId = null;
+let aviatorSimRoundId = null, aviatorSimRoundBets = [];
 let aviatorCrowdPeak = 1832;
 
 
@@ -2510,23 +2511,39 @@ function aviatorFeedStatus(status) {
   return '<i class="feed-status-muted">'+esc(status||'—')+'</i>';
 }
 function createAviatorSimulatedBets() {
-  const first=['Rafi','Sakib','Nayeem','Tamim','Fahim','Rakib','Imran','Hasan','Arif','Siam','Nabil','Shuvo','Tanvir','Riad','Mahin','Asif','Jubayer','Farhan','Mehedi','Sajid'];
-  const last=['77','BD','09','X','24','Pro','88','Khan','H','21','Star','Max','71','King','05','R','33','Live','Ace','90'];
-  const names=[];
-  for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
-  for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
-  // Clearly disclosed illustrative rows only; never stored as real wagers.
-  // Each illustrative player receives an independent random cash-out multiplier.
+  // Simulated activity is illustrative only and is shown only after a simulated
+  // cash-out during the current live round. It is never stored as a real wager.
+  if (crashPhase !== 'active') return [];
+  const roundId = String(aviatorFeedSessionId || crashVisualStartMs || 'current-round');
+  if (aviatorSimRoundId !== roundId) {
+    aviatorSimRoundId = roundId;
+    const first=['Rafi','Sakib','Nayeem','Tamim','Fahim','Rakib','Imran','Hasan','Arif','Siam','Nabil','Shuvo','Tanvir','Riad','Mahin','Asif','Jubayer','Farhan','Mehedi','Sajid'];
+    const last=['77','BD','09','X','24','Pro','88','Khan','H','21','Star','Max','71','King','05','R','33','Live','Ace','90'];
+    const names=[];
+    for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
+    for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+    aviatorSimRoundBets = names.slice(0,50).map((username,index)=>{
+      const target=Math.round((1.01+Math.random()*8.99)*100)/100;
+      const high=Math.random()<.14;
+      const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
+      return {id:'sim-'+roundId+'-'+index,username,bet_amount,target,simulated:true};
+    });
+  }
   const reached=Math.max(1,Number(crashVisualValue)||1);
-  return names.slice(0,50).map((username,index)=>{
-    const target=Math.round((1.01+Math.random()*8.99)*100)/100;
-    const high=Math.random()<.14;
-    const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
-    const reachedTarget=reached>=target;
-    const status=reachedTarget?'cashed_out':crashPhase==='crashed'?'crashed':'pending';
-    const cashout_multiplier=status==='cashed_out'?target:0;
-    return {id:'sim-'+Date.now()+'-'+index,username,bet_amount,status,cashout_multiplier,payout:status==='cashed_out'?Math.floor(bet_amount*cashout_multiplier):0,simulated:true};
-  });
+  return aviatorSimRoundBets
+    .filter(row=>reached>=row.target)
+    .map(row=>({...row,status:'cashed_out',cashout_multiplier:row.target,payout:Math.floor(row.bet_amount*row.target)}));
+}
+function clearAviatorSimulatedFeed() {
+  if (crashPhase === 'countdown' || crashPhase === 'crashed') {
+    aviatorSimRoundId = null;
+    aviatorSimRoundBets = [];
+  }
+  const target=$('#crashHistory');
+  if (!target || aviatorFeedMode !== 'all') return;
+  const section=Array.from(target.querySelectorAll('.aviator-feed-section')).find(el=>
+    el.querySelector('.aviator-feed-section-title')?.textContent.includes('NOT REAL BETS'));
+  if (section) section.innerHTML='<div class="aviator-feed-section-title">SIMULATED ACTIVITY • NOT REAL BETS</div><div class="aviator-feed-empty">No simulated cash-outs this round</div>';
 }
 function renderAviatorBetRows(rows, mode) {
   if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">No bets to display</div>';
@@ -2692,7 +2709,9 @@ async function pollCrashState() {
     const multi = $('#multi');
     const status = $('#crashStatus');
     const stage = $('#aviatorStage');
+    const previousCrashPhase = crashPhase;
     crashPhase = state.status;
+    if (state.status === 'countdown' || state.status === 'crashed') clearAviatorSimulatedFeed();
     updateAviatorCrowd(state);
 
     if (state.status === 'countdown') {
@@ -2749,6 +2768,7 @@ async function pollCrashState() {
       if (flyingPlane) flyingPlane.classList.remove('plane-crashed');
 
       if (status) status.textContent = 'FLYING';
+      if (previousCrashPhase !== 'active') { aviatorSimRoundId = String(state.sessionId || state.startMs || 'current-round'); aviatorSimRoundBets = []; if (aviatorFeedMode === 'all' || aviatorFeedMode === 'top') loadAviatorFeed(); }
 
       for (let i=0;i<crashSlots.length;i++) {
         const slot = crashSlots[i];
