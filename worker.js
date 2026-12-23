@@ -1481,9 +1481,14 @@ async function route(req, env) {
     }
 
     if (p === "/api/games" && method === "GET") {
-      // The full game catalog is already present in tk777_live from the verified D1 snapshot.
-      // Avoid hundreds of repeated seed writes on every GET when PostgreSQL is primary.
-      if (env.DB?.dialect !== "postgres") {
+      // PostgreSQL already has the verified catalog. On D1, seed only once and only
+      // when the catalog is incomplete; this avoids hundreds of repeated writes per GET.
+      const catalogSeedState = env.DB?.dialect === "postgres"
+        ? { value: "done" }
+        : await env.DB.prepare("SELECT value FROM settings WHERE key='game_catalog_seed_v1'").first();
+      if (env.DB?.dialect !== "postgres" && catalogSeedState?.value !== "done") {
+        const catalogCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM games").first();
+        if (Number(catalogCount?.count || 0) < 141) {
       await env.DB.prepare("UPDATE games SET name='Aviator' WHERE id='aviator' AND name='Aviator Free'").run();      await env.DB.prepare("UPDATE games SET active=0 WHERE id='aviator-2'").run();
       await env.DB.prepare(`
         UPDATE games SET sort_order=3
@@ -1740,6 +1745,8 @@ async function route(req, env) {
         `).bind(id,name,imageUrl,"provider-demo",url,300+n).run();
       }
 
+        }
+        await env.DB.prepare("INSERT INTO settings(key,value) VALUES('game_catalog_seed_v1','done') ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
       }
 
       const rows = await env.DB.prepare(`
