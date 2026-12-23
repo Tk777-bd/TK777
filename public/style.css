@@ -4068,3 +4068,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-feed-section-title.is-simulated{color:#f0c35b;background:#211e16;border-top-color:#5a4824}
 .feed-sim-tag{display:inline-block;margin-left:4px;padding:1px 3px;border-radius:2px;background:#66501e;color:#ffe19a;font-size:7px;font-style:normal;font-weight:900;vertical-align:1px}
 .aviator-feed-row.feed-simulated-row{background:rgba(183,143,52,.035)}
+
+
+/* Deposit and withdrawal history: subtle blue outline on All / Types / date filters. */
+.tk-history-page.withdraw-record-page .tk-history-filter,
+.tk-history-page.deposit-record-page .tk-history-filter{
+  border:1px solid rgba(39,152,211,.42)!important;
+  box-shadow:none!important;
+}
