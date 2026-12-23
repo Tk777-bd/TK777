@@ -3369,3 +3369,42 @@ body.withdraw-modal-open{overflow:hidden!important}
  .tk-history-page.withdraw-record-page .tk-withdraw-summary strong,
  .tk-history-page.deposit-record-page .tk-deposit-summary b{font-size:10px!important}
 }
+
+
+/* Balanced medium sizing for deposit and withdrawal history on mobile. */
+@media(max-width:768px){
+ .tk-history-page.withdraw-record-page .tk-history-head,
+ .tk-history-page.deposit-record-page .tk-history-head{height:54px!important;flex-basis:54px!important;grid-template-columns:40px 1fr 40px!important}
+ .tk-history-page.withdraw-record-page .tk-history-head h2,
+ .tk-history-page.deposit-record-page .tk-history-head h2{font-size:17px!important}
+ .tk-history-page.withdraw-record-page .tk-history-head>button,
+ .tk-history-page.deposit-record-page .tk-history-head>button{font-size:24px!important}
+ .tk-history-page.withdraw-record-page .tk-history-tabs,
+ .tk-history-page.deposit-record-page .tk-history-tabs{height:43px!important;flex-basis:43px!important}
+ .tk-history-page.withdraw-record-page .tk-history-tabs button,
+ .tk-history-page.deposit-record-page .tk-history-tabs button{font-size:13px!important}
+ .tk-history-page.withdraw-record-page .tk-history-filterbar,
+ .tk-history-page.deposit-record-page .tk-history-filterbar{height:44px!important;flex-basis:44px!important}
+ .tk-history-page.withdraw-record-page .tk-history-filter,
+ .tk-history-page.deposit-record-page .tk-history-filter{height:31px!important;font-size:12px!important;padding:0 9px!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-record,
+ .tk-history-page.deposit-record-page .tk-deposit-record{padding:12px 13px 11px!important;font-size:13px!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-details,
+ .tk-history-page.deposit-record-page .tk-record-details{font-size:12px!important;line-height:1.55!important;padding:7px 9px!important;margin-bottom:8px!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-top b,
+ .tk-history-page.deposit-record-page .tk-record-method{font-size:14px!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-top time,
+ .tk-history-page.deposit-record-page .tk-record-time{font-size:11px!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-summary,
+ .tk-history-page.deposit-record-page .tk-deposit-summary{font-size:12px!important;gap:5px!important;line-height:1.4!important}
+ .tk-history-page.withdraw-record-page .tk-withdraw-summary b,
+ .tk-history-page.withdraw-record-page .tk-withdraw-summary strong,
+ .tk-history-page.deposit-record-page .tk-deposit-summary b{font-size:13px!important}
+ .tk-history-page.deposit-record-page .tk-copy-ref{font-size:14px!important}
+ .tk-history-page.withdraw-record-page #tkWithdrawTotalBar,
+ .tk-history-page.deposit-record-page #tkDepositTotalBar{padding:8px 13px!important;font-size:14px!important}
+ .tk-history-page.withdraw-record-page .tk-history-empty,
+ .tk-history-page.deposit-record-page .tk-history-empty{font-size:24px!important;gap:17px!important;min-height:340px!important}
+ .tk-history-page.withdraw-record-page .tk-history-empty-art,
+ .tk-history-page.deposit-record-page .tk-history-empty-art{width:130px!important;height:118px!important;font-size:78px!important}
+}
