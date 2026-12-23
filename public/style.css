@@ -4261,7 +4261,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .support-chat-page .support-message-mine small,
 .support-chat-page .support-message-mine time{
-  display:none!important;
+  display:block!important;
+  color:#555!important;
 }
 .support-chat-page .support-message-mine p{
   margin:0!important;
