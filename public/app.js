@@ -2395,7 +2395,7 @@ function aviator(g) {
             <button id="feedMy" type="button" onclick="setAviatorFeed('my')">MY BETS</button>
             <button id="feedTop" type="button" onclick="setAviatorFeed('top')">TOP</button>
           </div>
-          <div class="aviator-feed-summary"><b id="feedSummaryTitle">ALL BETS</b><span id="feedSummaryText">Current round bets</span></div>
+          <div class="aviator-feed-heading"><b id="feedSummaryTitle">ALL BETS</b><span id="feedSummaryText">0</span></div>
           <div id="aviatorFeedFilters" class="aviator-feed-filters" hidden></div>
           <div id="crashHistory" class="aviator-feed-table"><div class="aviator-feed-loading">Loading bets…</div></div>
         </section>
@@ -2511,12 +2511,12 @@ function aviatorFeedStatus(status) {
 function renderAviatorBetRows(rows, mode) {
   if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">No bets to display</div>';
   const my=mode==='my';
-  return '<div class="aviator-feed-head"><span>PLAYER</span><span>BET</span><span>'+ (my?'RESULT':'CASH OUT')+'</span><span>WIN</span></div>'+
+  return '<div class="aviator-feed-head"><span>USER</span><span>BET BDT</span><span>X</span><span>CASH OUT BDT</span></div>'+
     rows.map(row=>{
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+'"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
 }
 function setAviatorFeed(mode) {
@@ -2543,17 +2543,17 @@ async function loadAviatorFeed() {
     const title=$('#feedSummaryTitle'),summary=$('#feedSummaryText'),filters=$('#aviatorFeedFilters');
     if(mode==='all'){
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent='Bets in the current round · '+Number(data.total||0)+' bets';
+      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US');
       if(filters)filters.hidden=true;
       target.innerHTML=renderAviatorBetRows(data.bets,'all');
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
-      if(summary)summary.textContent='Your recent bets and results';
+      if(summary)summary.textContent='';
       if(filters)filters.hidden=true;
       target.innerHTML=renderAviatorBetRows(data.bets,'my');
     } else {
       if(title)title.textContent='TOP';
-      if(summary)summary.textContent='Biggest wins and cash-out multipliers';
+      if(summary)summary.textContent='';
       if(filters){
         filters.hidden=false;
         filters.innerHTML='<div class="feed-filter-group"><button class="'+(aviatorFeedSort==='win'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'win\')">BY WIN</button><button class="'+(aviatorFeedSort==='multiplier'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'multiplier\')">BY MULTIPLIER</button></div><div class="feed-filter-group"><button class="'+(aviatorFeedPeriod==='day'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'day\')">DAY</button><button class="'+(aviatorFeedPeriod==='month'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'month\')">MONTH</button><button class="'+(aviatorFeedPeriod==='year'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'year\')">YEAR</button></div>';
