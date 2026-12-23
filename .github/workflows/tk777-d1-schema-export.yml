@@ -40,9 +40,18 @@ jobs:
           query() {
             local sql="$1" body response
             body="$(jq -cn --arg sql "$sql" '{sql:$sql}')"
-            response="$(curl --silent --show-error --fail-with-body -X POST "$api" \
-              -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data-binary "$body")"
-            jq -e '.success == true' >/dev/null <<< "$response" || { echo "::error::D1 schema query failed."; return 1; }
+            response_file="$(mktemp)"
+            http_code="$(curl --silent --show-error -X POST "$api" \
+              -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+              --data-binary "$body" -o "$response_file" -w '%{http_code}')"
+            response="$(cat "$response_file")"
+            rm -f "$response_file"
+            if [[ "$http_code" != "200" ]]; then
+              echo "::error::Cloudflare D1 API returned HTTP $http_code:"
+              jq -c '{success,errors,messages}' <<< "$response" 2>/dev/null || echo "Non-JSON error response."
+              return 1
+            fi
+            jq -e '.success == true' >/dev/null <<< "$response" || { jq -c '{success,errors,messages}' <<< "$response"; return 1; }
             jq -c '.result[0].results // []' <<< "$response"
           }
           mkdir -p schema-export
