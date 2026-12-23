@@ -522,7 +522,8 @@ function showSignupBonusPopup(amount=109,message='নতুন প্লেয়�
   popup.querySelector('.bonus-close').addEventListener('click', close);
   popup.querySelector('.bonus-ok').addEventListener('click', close);
   popup.querySelector('.bonus-card').addEventListener('click', event => event.stopPropagation());
-  document.body.appendChild(popup);
+  const gameStage = document.getElementById('aviatorStage');
+  (gameStage || document.body).appendChild(popup);
 }
 
 function home() {
