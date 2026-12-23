@@ -3745,3 +3745,68 @@ body.withdraw-modal-open{overflow:hidden!important}
 .feed-status-live{color:#f5c84c}.feed-status-win{color:#29cf76}.feed-status-loss{color:#ee5362}.feed-status-muted{color:#888}
 .aviator-feed-empty,.aviator-feed-loading{padding:24px 10px;text-align:center;color:#858585;font-size:11px}
 @media(max-width:380px){.aviator-feed-head,.aviator-feed-row{grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.95fr);padding-left:7px;padding-right:7px;gap:3px}.aviator-feed-row{font-size:9px}.aviator-feed-summary{padding-left:8px;padding-right:8px}.aviator-feed-filters{padding-left:6px;padding-right:6px}.feed-filter-group button{padding:5px 5px;font-size:8px}}
+
+
+/* Keep Auto Bet, Auto Cash Out and Cash Out at on one horizontal line. */
+.aviator-auto-row.auto-mode-active{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(3px,.65vw,7px);
+  width:100%;
+  min-width:0;
+  padding:6px 0 0;
+  font-size:clamp(6px,1.05vw,9px);
+}
+.aviator-auto-row.auto-mode-active label:not(.auto-cash-label){
+  display:flex;
+  flex:0 1 auto;
+  flex-direction:row-reverse;
+  align-items:center;
+  justify-content:flex-end;
+  gap:3px;
+  width:auto;
+  min-width:0;
+  min-height:18px;
+  font-size:inherit;
+  white-space:nowrap;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]{
+  flex:0 0 23px;
+  width:23px;
+  min-width:23px;
+  height:13px;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]::before{
+  top:1px;
+  left:1px;
+  width:9px;
+  height:9px;
+}
+.aviator-auto-row.auto-mode-active input[type=checkbox]:checked::before{
+  transform:translateX(10px);
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  gap:3px;
+  width:auto;
+  min-width:0;
+  min-height:18px;
+  font-size:inherit;
+  white-space:nowrap;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label input[type=number]{
+  flex:0 0 39px;
+  width:39px;
+  min-width:39px;
+  height:19px;
+  padding:1px 2px;
+  font-size:9px;
+}
+.aviator-auto-row.auto-mode-active .auto-cash-label span{font-size:8px}
