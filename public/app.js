@@ -2685,7 +2685,7 @@ function updateSlotButtons(i) {
     start.innerHTML = 'Cancel';
     start.classList.add('is-bet-cancel');
   } else if (slot.pendingBet) {
-    start.innerHTML = 'Cancel<br><b>WAITING FOR NEXT ROUND</b>';
+    start.innerHTML = 'Cancel<br><b>waiting for next round</b>';
     start.classList.add('is-bet-cancel');
   } else {
     const amount = Math.max(0,Number($('#crashBet'+i)?.value || 0));
