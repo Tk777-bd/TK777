@@ -4157,3 +4157,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-bet-button.is-bet-cancel:disabled{opacity:1!important}
 .aviator-cancel-button{display:none}
 
+
+
+/* Admin support message input: white field only */
+.support-admin-compose input{background:#fff!important;color:#172f2b!important;-webkit-text-fill-color:#172f2b!important;border:1px solid #d5ddd9!important}
+.support-admin-compose input::placeholder{color:#77827e!important;-webkit-text-fill-color:#77827e!important}
