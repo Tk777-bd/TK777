@@ -115,3 +115,38 @@ test("batch executes in one transaction and carries changes() state", async () =
   assert.match(calls[2].sql, /AND 1=1/);
   assert.equal(calls.at(-1).sql, "COMMIT");
 });
+
+test("PostgreSQL mode verifies existing D1 schema DDL without executing DDL", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql.includes("to_regclass")) return { rows: [{ relation: "tk777_live.users" }], rowCount: 1 };
+      if (sql.includes("information_schema.columns")) return { rows: [{ "?column?": 1 }], rowCount: 1 };
+      if (sql.includes("pg_indexes")) return { rows: [{ "?column?": 1 }], rowCount: 1 };
+      throw new Error("Unexpected SQL execution: " + sql);
+    }
+  };
+  const db = createD1Compat(client);
+  const table = await db.prepare("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY)").run();
+  const column = await db.prepare("ALTER TABLE users ADD COLUMN balance NUMERIC").run();
+  const index = await db.prepare("CREATE INDEX IF NOT EXISTS idx_users_balance ON users(balance)").run();
+  assert.equal(table.meta.changes, 0);
+  assert.equal(column.meta.changes, 0);
+  assert.equal(index.meta.changes, 0);
+  assert.equal(calls.length, 3);
+});
+
+test("PostgreSQL mode fails closed when a required schema object is missing", async () => {
+  const client = {
+    async query(sql) {
+      if (sql.includes("to_regclass")) return { rows: [{ relation: null }], rowCount: 1 };
+      throw new Error("Unexpected SQL execution");
+    }
+  };
+  const db = createD1Compat(client);
+  await assert.rejects(
+    db.prepare("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY)").run(),
+    /missing required table: users/
+  );
+});
