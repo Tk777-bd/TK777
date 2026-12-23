@@ -304,7 +304,6 @@ body{background:#063b39}
 .aviator-stage.running .multiplier{color:#fff;text-shadow:0 0 28px #ff6a4d88}
 .aviator-stage.crashed{
   background:radial-gradient(ellipse at 50% 75%,#642d3a 0,transparent 55%),linear-gradient(145deg,#271a2b,#100f1b);
-  border-color:#a84c5c;
 }
 .aviator-stage.crashed .multiplier{color:#ff7b7b}
 .aviator-stage.crashed .crash-status{color:#ff9292}
