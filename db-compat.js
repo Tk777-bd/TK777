@@ -93,6 +93,37 @@ export function translateD1Sql(input, lastChanges = 0) {
   return { sql, count: bound.count };
 }
 
+async function skipPreprovisionedDdl(client, sql) {
+  let match = /^\\s*CREATE\\s+TABLE\\s+IF\\s+NOT\\s+EXISTS\\s+([a-zA-Z_][\\w]*)/i.exec(sql);
+  if (match) {
+    const result = await client.query("SELECT to_regclass($1) AS relation", [match[1]]);
+    if (result.rows?.[0]?.relation) return true;
+    throw new Error("PostgreSQL schema is missing required table: " + match[1] + ". Apply the reviewed TK777 schema migration before enabling Supabase mode.");
+  }
+
+  match = /^\\s*ALTER\\s+TABLE\\s+([a-zA-Z_][\\w]*)\\s+ADD\\s+COLUMN\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([a-zA-Z_][\\w]*)/i.exec(sql);
+  if (match) {
+    const result = await client.query(
+      "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=$1 AND column_name=$2 LIMIT 1",
+      [match[1], match[2]]
+    );
+    if (result.rows?.length) return true;
+    throw new Error("PostgreSQL schema is missing required column: " + match[1] + "." + match[2] + ". Apply the reviewed TK777 schema migration before enabling Supabase mode.");
+  }
+
+  match = /^\\s*CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+IF\\s+NOT\\s+EXISTS\\s+([a-zA-Z_][\\w]*)/i.exec(sql);
+  if (match) {
+    const result = await client.query(
+      "SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() AND indexname=$1 LIMIT 1",
+      [match[1]]
+    );
+    if (result.rows?.length) return true;
+    throw new Error("PostgreSQL schema is missing required index: " + match[1] + ". Apply the reviewed TK777 schema migration before enabling Supabase mode.");
+  }
+
+  return false;
+}
+
 class D1CompatStatement {
   constructor(db, sql, values = []) {
     this.db = db;
@@ -105,6 +136,12 @@ class D1CompatStatement {
   }
 
   async execute() {
+    // The Supabase schema is provisioned separately. Treat D1's repeated IF NOT EXISTS
+    // setup as a verification-only operation so the least-privilege Worker role never
+    // needs DDL permissions and cannot silently mutate production schema.
+    if (await skipPreprovisionedDdl(this.db.client, this.sql)) {
+      return { rows: [], rowCount: 0 };
+    }
     // D1 PRAGMA table_info is used by registration/admin setup to detect legacy ID types.
     // Emulate only this read-only metadata query using PostgreSQL information_schema.
     const pragmaInfo = /^\s*PRAGMA\s+table_info\s*\(\s*["']?([a-zA-Z_][\w]*)["']?\s*\)\s*;?\s*$/i.exec(this.sql);
