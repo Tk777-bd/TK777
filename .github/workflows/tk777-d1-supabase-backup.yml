@@ -1,6 +1,10 @@
 name: TK777 D1 to Supabase Backup
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tk777-d1-supabase-backup.yml"
   schedule:
     - cron: "*/5 * * * *" # Temporary one-off reconciliation backup.
   workflow_dispatch:
