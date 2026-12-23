@@ -3430,3 +3430,10 @@ body.withdraw-modal-open{overflow:hidden!important}
  outline:0!important;
  box-shadow:none!important;
 }
+
+
+/* Soften the yellow tone only in Aviator multiplayer round history. */
+.ticker-values .history-orange,
+.history-more-grid .history-orange{
+  color:#c9bd91 !important;
+}
