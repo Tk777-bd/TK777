@@ -15,3 +15,7 @@ database_id = "4a9f4daa-6fc1-4833-b5b9-6fa383f9edcf"
 [vars]
 SITE_NAME = "TK777"
 # Set ADMIN_EMAIL and ADMIN_PASSWORD as Worker secrets before deployment.
+
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "63240070249843c88436e9208ee80bf0"
