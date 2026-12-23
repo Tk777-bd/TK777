@@ -1,3 +1,6 @@
+import { Client } from "pg";
+import { createD1Compat } from "./db-compat.js";
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -151,6 +154,7 @@ const enc = new TextEncoder();
 /* Cache successful schema setup within each Worker isolate to avoid repeating D1 migrations on every API call. */
 const tk777SchemaInitPromises = new Map();
 async function ensureSchemaOnce(key, initializer, env) {
+  if (env?.DB?.dialect === "postgres") return Promise.resolve();
   let pending = tk777SchemaInitPromises.get(key);
   if (!pending) {
     pending = Promise.resolve().then(() => initializer(env)).catch(error => {
@@ -171,9 +175,7 @@ async function ensureLegacyCompatibleSchema(env) {
     ["password", "TEXT NOT NULL DEFAULT ''"],
     ["password_hash", "TEXT"],
     ["password_salt", "TEXT"],
-    ["role", "TEXT NOT NULL DEFAULT 'user'"],
-    ["suspended", "INTEGER NOT NULL DEFAULT 0"],
-    ["suspension_message", "TEXT NOT NULL DEFAULT ''"]
+    ["role", "TEXT NOT NULL DEFAULT 'user'"]
   ];
   for (const [name, definition] of additions) {
     if (!columns.has(name)) {
@@ -1463,8 +1465,12 @@ async function route(req, env) {
     }
 
     if (p === "/api/categories" && method === "GET") {
-      await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
-      await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
+      // The Supabase snapshot already has the D1 catalog cleanup applied.
+      // Keep this GET endpoint read-only in PostgreSQL mode.
+      if (env.DB?.dialect !== "postgres") {
+        await env.DB.prepare("UPDATE games SET category_id='slots' WHERE category_id='jili-demo'").run();
+        await env.DB.prepare("DELETE FROM categories WHERE id='jili-demo'").run();
+      }
       const rows = await env.DB.prepare(`
         SELECT * FROM categories
         WHERE active=1
@@ -1475,6 +1481,9 @@ async function route(req, env) {
     }
 
     if (p === "/api/games" && method === "GET") {
+      // The full game catalog is already present in tk777_live from the verified D1 snapshot.
+      // Avoid hundreds of repeated seed writes on every GET when PostgreSQL is primary.
+      if (env.DB?.dialect !== "postgres") {
       await env.DB.prepare("UPDATE games SET name='Aviator' WHERE id='aviator' AND name='Aviator Free'").run();      await env.DB.prepare("UPDATE games SET active=0 WHERE id='aviator-2'").run();
       await env.DB.prepare(`
         UPDATE games SET sort_order=3
@@ -1729,6 +1738,8 @@ async function route(req, env) {
           ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id='slots',image_url=excluded.image_url,
             game_type=excluded.game_type,html_content=excluded.html_content,active=1,sort_order=excluded.sort_order
         `).bind(id,name,imageUrl,"provider-demo",url,300+n).run();
+      }
+
       }
 
       const rows = await env.DB.prepare(`
@@ -3241,6 +3252,8 @@ async function route(req, env) {
 }
 
 async function loginUser(id, env, extra = {}) {
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
   const account=await env.DB.prepare("SELECT role,suspended,suspension_message FROM users WHERE id=?").bind(id).first();
   if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি Suspend করা হয়েছে। কারণ: "+String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।"),suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -3264,8 +3277,22 @@ async function loginUser(id, env, extra = {}) {
 
 export default {
   async fetch(req, env, ctx) {
+    let pgClient = null;
     try {
-      return await route(req, env);
+      const pathname = new URL(req.url).pathname;
+      let requestEnv = env;
+
+      // PostgreSQL remains opt-in until Hyperdrive is configured and verified.
+      if (pathname.startsWith("/api/") && env?.DATABASE_MODE === "supabase") {
+        if (!env?.HYPERDRIVE?.connectionString) {
+          throw new Error("DATABASE_MODE is supabase but the HYPERDRIVE binding is missing.");
+        }
+        pgClient = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+        await pgClient.connect();
+        requestEnv = { ...env, DB: createD1Compat(pgClient) };
+      }
+
+      return await route(req, requestEnv);
     } catch (err) {
       console.error("TK777 Worker exception", {
         message: err?.message,
@@ -3276,6 +3303,11 @@ export default {
       return json({
         error: "সার্ভারে সাময়িক সমস্যা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
       }, 500);
+    } finally {
+      if (pgClient) {
+        try { await pgClient.end(); }
+        catch (closeError) { console.error("TK777 PostgreSQL connection close failed", closeError?.message); }
+      }
     }
   }
 };
