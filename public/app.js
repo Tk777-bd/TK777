@@ -2557,6 +2557,12 @@ function renderAviatorBetRows(rows, mode) {
   // Hide losing rows from the public bet feed; real wager records remain unchanged.
   rows=rows.filter(row=>!['crashed','lost'].includes(String(row.status||'').toLowerCase()));
   if(!rows.length)return '<div class="aviator-feed-empty">BET RUNNING<span class="aviator-running-dots"><i>.</i><i>.</i><i>.</i></span></div>';
+  // In ALL BETS, show the highest successful cash-out multiplier first.
+  // Rows without a completed cash-out stay below completed cash-outs.
+  if(mode==='all') rows=[...rows].sort((a,b)=>{
+    const aCash=Number(a.cashout_multiplier)||0, bCash=Number(b.cashout_multiplier)||0;
+    return bCash-aCash;
+  });
   const my=mode==='my';
   return '<div class="aviator-feed-head"><span>USER</span><span>BET BDT</span><span>X</span><span>CASH OUT BDT</span></div>'+
     rows.map(row=>{
