@@ -1,9 +1,6 @@
 name: TK777 D1 to Supabase Backup
 
 on:
-  push:
-    paths:
-      - ".github/tk777-backup-trigger.txt"
   workflow_dispatch:
     inputs:
       confirm:
@@ -28,13 +25,12 @@ jobs:
         shell: bash
         env:
           CONFIRM: ${{ inputs.confirm }}
-          EVENT_NAME: ${{ github.event_name }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" != "push" && "$CONFIRM" != "YES" ]]; then
+          if [[ "$CONFIRM" != "YES" ]]; then
             echo "::error::Confirmation must be exactly YES."
             exit 1
           fi
@@ -42,7 +38,7 @@ jobs:
             echo "::error::A required repository secret is missing."
             exit 1
           fi
-          echo "Secrets and trigger are present."
+          echo "Secrets and confirmation are present."
 
       - name: Copy D1 tables to private Supabase backup storage
         shell: bash
