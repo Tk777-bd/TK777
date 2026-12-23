@@ -106,16 +106,13 @@ jobs:
             transactions users
           )
 
-          for table in "\${tables[@]}"; do
+          for table in "${tables[@]}"; do
             cursor=0
             table_rows=0
             while true; do
-              sql="SELECT rowid AS __tk777_cursor, * FROM \\"$table\\" WHERE rowid > $cursor ORDER BY rowid LIMIT $PAGE_SIZE"
+              sql="SELECT rowid AS __tk777_cursor, * FROM \"$table\" WHERE rowid > $cursor ORDER BY rowid LIMIT $PAGE_SIZE"
               query_body="$(jq -cn --arg sql "$sql" '{sql:$sql}')"
-              cf_response="$(curl --silent --show-error --fail-with-body -X POST "$cf_url" \\
-                -H "Authorization: Bearer $CF_API_TOKEN" \\
-                -H "Content-Type: application/json" \\
-                --data-binary "$query_body")"
+              cf_response="$(curl --silent --show-error --fail-with-body -X POST "$cf_url" -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data-binary "$query_body")"
               jq -e '.success == true' >/dev/null <<< "$cf_response" || {
                 echo "::error::Cloudflare D1 query failed while backing up table $table."
                 exit 1
