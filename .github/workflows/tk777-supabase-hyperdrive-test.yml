@@ -1,0 +1,85 @@
+name: TK777 Supabase Hyperdrive Connection Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tk777-supabase-hyperdrive-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  hyperdrive-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install test dependencies
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3 wrangler@4
+
+      - name: Create isolated Hyperdrive smoke-test Worker
+        run: |
+          cat > hyperdrive-smoke.js <<'EOF'
+          import { Client } from "pg";
+
+          export default {
+            async fetch(_request, env) {
+              const client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+              try {
+                await client.connect();
+                const result = await client.query("SELECT 1 AS value");
+                return Response.json({ ok: result.rows[0]?.value === 1, test: "SELECT 1" });
+              } catch (error) {
+                console.error("Hyperdrive smoke test failed:", error?.message);
+                return Response.json({ ok: false, error: "Supabase connection/query failed" }, { status: 502 });
+              } finally {
+                try { await client.end(); } catch {}
+              }
+            }
+          };
+          EOF
+
+          cat > wrangler.hyperdrive-test.toml <<'EOF'
+          name = "tk777-hyperdrive-smoke-test"
+          main = "hyperdrive-smoke.js"
+          compatibility_date = "2026-11-19"
+          compatibility_flags = ["nodejs_compat"]
+
+          [[hyperdrive]]
+          binding = "HYPERDRIVE"
+          id = "63240070249843c88436e9208ee80bf0"
+          EOF
+
+      - name: Start remote Hyperdrive test Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npx wrangler dev --config wrangler.hyperdrive-test.toml --remote --ip 127.0.0.1 --port 8787 > /tmp/tk777-hyperdrive-test.log 2>&1 &
+          echo $! > /tmp/tk777-hyperdrive-test.pid
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8787/ >/tmp/hyperdrive-result.json; then
+              cat /tmp/hyperdrive-result.json
+              jq -e '.ok == true and .test == "SELECT 1"' /tmp/hyperdrive-result.json
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/tk777-hyperdrive-test.log
+          echo "::error::Remote Hyperdrive SELECT 1 test did not pass."
+          exit 1
+
+      - name: Stop isolated test Worker
+        if: always()
+        run: |
+          if [ -f /tmp/tk777-hyperdrive-test.pid ]; then
+            kill "$(cat /tmp/tk777-hyperdrive-test.pid)" 2>/dev/null || true
+          fi
