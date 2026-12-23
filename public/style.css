@@ -4061,3 +4061,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-feed-filters .top-period-filters{gap:4px}
 .aviator-feed-filters .top-period-filters button{border-radius:18px;background:#101112}
 .aviator-feed-filters .top-period-filters button.active{background:#38393b;color:#fff}
+
+/* Clearly separate simulated Aviator activity from real member wagers. */
+.aviator-feed-section{margin-bottom:10px}
+.aviator-feed-section-title{padding:8px 10px;background:#191919;border-top:1px solid #303030;color:#c5c5c5;font-size:9px;font-weight:900;letter-spacing:.45px}
+.aviator-feed-section-title.is-simulated{color:#f0c35b;background:#211e16;border-top-color:#5a4824}
+.feed-sim-tag{display:inline-block;margin-left:4px;padding:1px 3px;border-radius:2px;background:#66501e;color:#ffe19a;font-size:7px;font-style:normal;font-weight:900;vertical-align:1px}
+.aviator-feed-row.feed-simulated-row{background:rgba(183,143,52,.035)}

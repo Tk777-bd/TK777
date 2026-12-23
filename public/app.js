@@ -2508,6 +2508,21 @@ function aviatorFeedStatus(status) {
   if(status==='cancelled')return '<i class="feed-status-muted">CANCELLED</i>';
   return '<i class="feed-status-muted">'+esc(status||'—')+'</i>';
 }
+function createAviatorSimulatedBets() {
+  const first=['Rafi','Sakib','Nayeem','Tamim','Fahim','Rakib','Imran','Hasan','Arif','Siam','Nabil','Shuvo','Tanvir','Riad','Mahin','Asif','Jubayer','Farhan','Mehedi','Sajid'];
+  const last=['77','BD','09','X','24','Pro','88','Khan','H','21','Star','Max','71','King','05','R','33','Live','Ace','90'];
+  const names=[];
+  for(let i=0;i<first.length;i++)for(let j=0;j<last.length;j++)names.push(first[i]+last[(j+i*7)%last.length]);
+  for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
+  return names.slice(0,50).map((username,index)=>{
+    const high=Math.random()<.14;
+    const bet_amount=high?Math.floor(5000+Math.random()*45000):Math.floor(50+Math.random()*4950);
+    const statusRoll=Math.random();
+    const status=statusRoll<.58?'cashed_out':statusRoll<.91?'crashed':'active';
+    const cashout_multiplier=status==='cashed_out'?Number((1.15+Math.random()*8.85).toFixed(2)):0;
+    return {id:'sim-'+Date.now()+'-'+index,username,bet_amount,status,cashout_multiplier,payout:status==='cashed_out'?Math.floor(bet_amount*cashout_multiplier):0,simulated:true};
+  });
+}
 function renderAviatorBetRows(rows, mode) {
   if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">No bets to display</div>';
   const my=mode==='my';
@@ -2516,8 +2531,11 @@ function renderAviatorBetRows(rows, mode) {
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+'"><span class="feed-player">'+esc(player)+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+(row.simulated?'<i class="feed-sim-tag">SIM</i>':'')+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
+}
+function renderAviatorFeedSection(label,rows,mode,simulated=false) {
+  return '<div class="aviator-feed-section"><div class="aviator-feed-section-title'+(simulated?' is-simulated':'')+'">'+esc(label)+'</div>'+renderAviatorBetRows(rows,mode)+'</div>';
 }
 function setAviatorFeed(mode) {
   aviatorFeedMode=mode;
@@ -2541,11 +2559,13 @@ async function loadAviatorFeed() {
     const data=await api('/crash/feed',{gameId:crashGameId,sessionId:aviatorFeedSessionId,mode,period:aviatorFeedPeriod,sort:aviatorFeedSort});
     if(!$('#aviatorLivePanel')||mode!==aviatorFeedMode)return;
     const title=$('#feedSummaryTitle'),summary=$('#feedSummaryText'),filters=$('#aviatorFeedFilters');
+    const simulatedBets=createAviatorSimulatedBets();
     if(mode==='all'){
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US');
+      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL';
       if(filters)filters.hidden=true;
-      target.innerHTML=renderAviatorBetRows(data.bets,'all');
+      target.innerHTML=renderAviatorFeedSection('REAL MEMBER BETS',data.bets,'all')+
+        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedBets,'all',true);
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
       if(summary)summary.textContent='';
@@ -2559,7 +2579,10 @@ async function loadAviatorFeed() {
         filters.innerHTML='<div class="feed-filter-group top-kind-filters"><button class="'+(aviatorFeedSort==='huge'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'huge\')">HUGE WINS</button><button class="'+(aviatorFeedSort==='biggest'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'biggest\')">BIGGEST WINS</button><button class="'+(aviatorFeedSort==='multiplier'?'active':'')+'" onclick="setAviatorTopFilter(\'sort\',\'multiplier\')">MULTIPLIERS</button></div><div class="feed-filter-group top-period-filters"><button class="'+(aviatorFeedPeriod==='day'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'day\')">DAY</button><button class="'+(aviatorFeedPeriod==='month'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'month\')">MONTH</button><button class="'+(aviatorFeedPeriod==='year'?'active':'')+'" onclick="setAviatorTopFilter(\'period\',\'year\')">YEAR</button></div>';
       }
       const rows=aviatorFeedSort==='multiplier'?data.topMultipliers:aviatorFeedSort==='biggest'?data.topBiggestWins:data.topHugeWins;
-      target.innerHTML=renderAviatorBetRows(rows,'all');
+      const simulatedTop=simulatedBets.filter(row=>row.status==='cashed_out');
+      simulatedTop.sort((a,b)=>aviatorFeedSort==='multiplier'?b.cashout_multiplier-a.cashout_multiplier:aviatorFeedSort==='biggest'?b.bet_amount-a.bet_amount:b.payout-a.payout);
+      target.innerHTML=renderAviatorFeedSection('REAL MEMBER LEADERBOARD',rows,'all')+
+        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedTop.slice(0,20),'all',true);
     }
   } catch(error) {
     if(target&&$('#aviatorLivePanel'))target.innerHTML='<div class="aviator-feed-empty">Bets could not be loaded. Please retry.</div>';

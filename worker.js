@@ -2160,11 +2160,18 @@ async function route(req, env) {
         ).bind(gameId).first();
         if (!latest || latest.id !== sessionId) return json({ bets: [], total: 0 });
         const rows = await env.DB.prepare(`
-          SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at
-          FROM crash_rounds cr
-          JOIN users u ON u.id=cr.user_id
-          WHERE cr.game_id=? AND cr.session_id=?
-          ORDER BY cr.created_at ASC LIMIT 100
+          WITH ranked_bets AS (
+            SELECT cr.id,u.username,cr.bet_amount,cr.status,cr.cashout_multiplier,cr.payout,cr.created_at,
+              ROW_NUMBER() OVER (PARTITION BY cr.user_id ORDER BY cr.bet_amount DESC,cr.created_at DESC) AS user_rank
+            FROM crash_rounds cr
+            JOIN users u ON u.id=cr.user_id
+            WHERE cr.game_id=? AND cr.session_id=?
+          )
+          SELECT id,username,bet_amount,status,cashout_multiplier,payout,created_at
+          FROM ranked_bets
+          WHERE user_rank=1
+          ORDER BY bet_amount DESC,created_at ASC
+          LIMIT 50
         `).bind(gameId,sessionId).all();
         return json({ bets: rows.results || [], total: (rows.results || []).length });
       }
