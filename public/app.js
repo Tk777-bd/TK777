@@ -2585,7 +2585,7 @@ async function loadAviatorFeed() {
     const simulatedBets=createAviatorSimulatedBets();
     if(mode==='all'){
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL';
+      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
       if(filters)filters.hidden=true;
       target.innerHTML=renderAviatorFeedSection('ALL BETS',[...(Array.isArray(data.bets)?data.bets:[]),...simulatedBets],'all');
     } else if(mode==='my'){
