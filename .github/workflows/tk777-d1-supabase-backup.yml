@@ -98,7 +98,7 @@ jobs:
 
           for table in "${tables[@]}"; do
             # All exported D1 tables are ordinary SQLite rowid tables.
-            # Keyset pagination avoids rescanning every earlier page as OFFSET grows.
+            # Keyset pagination reads only the next rowid range for each page.
             cursor=0
             table_rows=0
             while true; do
