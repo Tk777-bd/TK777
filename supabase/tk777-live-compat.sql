@@ -1,5 +1,6 @@
 -- TK777 PostgreSQL compatibility and query indexes.
 -- Safe to re-run. Applies only to the isolated tk777_live schema.
+-- A push of this file also starts a keyset-paginated D1 snapshot for reconciliation.
 
 -- Keep D1's UTC text timestamp format for defaults on text columns.
 DO $$
