@@ -2541,9 +2541,7 @@ function clearAviatorSimulatedFeed() {
   }
   const target=$('#crashHistory');
   if (!target || aviatorFeedMode !== 'all') return;
-  const section=Array.from(target.querySelectorAll('.aviator-feed-section')).find(el=>
-    el.querySelector('.aviator-feed-section-title')?.textContent.includes('NOT REAL BETS'));
-  if (section) section.innerHTML='<div class="aviator-feed-section-title">SIMULATED ACTIVITY • NOT REAL BETS</div><div class="aviator-feed-empty">No simulated cash-outs this round</div>';
+  target.querySelectorAll('.feed-simulated-row').forEach(row=>row.remove());
 }
 function renderAviatorBetRows(rows, mode) {
   if(!Array.isArray(rows)||!rows.length)return '<div class="aviator-feed-empty">No bets to display</div>';
@@ -2556,7 +2554,7 @@ function renderAviatorBetRows(rows, mode) {
       const paid=Number(row.payout||0), cash=Number(row.cashout_multiplier||0);
       const player=my?'You':aviatorMaskedName(row.username);
       const result=cash>0?cash.toFixed(2)+'x':'—';
-      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+(row.simulated?'<small class="feed-simulated-tag">SIM</small>':'')+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
+      return '<div class="aviator-feed-row '+(cash>0?'feed-cashed-out':'')+(row.simulated?' feed-simulated-row':'')+'"><span class="feed-player">'+esc(player)+(row.simulated?'<small class="feed-simulated-tag">Demo</small>':'')+'</span><b>'+aviatorMoney(row.bet_amount)+'</b><span>'+(cash>0?'<em class="feed-multiplier">'+result+'</em>':aviatorFeedStatus(row.status))+'</span><strong class="'+(paid>0?'feed-win-amount':'')+'">'+(paid>0?aviatorMoney(paid):'—')+'</strong></div>';
     }).join('');
 }
 function renderAviatorFeedSection(label,rows,mode,simulated=false) {
@@ -2587,10 +2585,9 @@ async function loadAviatorFeed() {
     const simulatedBets=createAviatorSimulatedBets();
     if(mode==='all'){
       if(title)title.textContent='ALL BETS';
-      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL';
+      if(summary)summary.textContent=Number(data.total||0).toLocaleString('en-US')+' REAL • '+simulatedBets.length.toLocaleString('en-US')+' DEMO';
       if(filters)filters.hidden=true;
-      target.innerHTML=renderAviatorFeedSection('REAL MEMBER BETS',data.bets,'all')+
-        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedBets,'all',true);
+      target.innerHTML=renderAviatorFeedSection('ALL BETS',[...(Array.isArray(data.bets)?data.bets:[]),...simulatedBets],'all');
     } else if(mode==='my'){
       if(title)title.textContent='MY BETS';
       if(summary)summary.textContent='';
@@ -2606,8 +2603,9 @@ async function loadAviatorFeed() {
       const rows=aviatorFeedSort==='multiplier'?data.topMultipliers:aviatorFeedSort==='biggest'?data.topBiggestWins:data.topHugeWins;
       const simulatedTop=simulatedBets.filter(row=>row.status==='cashed_out');
       simulatedTop.sort((a,b)=>aviatorFeedSort==='multiplier'?b.cashout_multiplier-a.cashout_multiplier:aviatorFeedSort==='biggest'?b.bet_amount-a.bet_amount:b.payout-a.payout);
-      target.innerHTML=renderAviatorFeedSection('REAL MEMBER LEADERBOARD',rows,'all')+
-        renderAviatorFeedSection('SIMULATED ACTIVITY • NOT REAL BETS',simulatedTop.slice(0,20),'all',true);
+      const combinedTop=[...(Array.isArray(rows)?rows:[]),...simulatedTop.slice(0,20)];
+      combinedTop.sort((a,b)=>aviatorFeedSort==='multiplier'?Number(b.cashout_multiplier||0)-Number(a.cashout_multiplier||0):aviatorFeedSort==='biggest'?Number(b.bet_amount||0)-Number(a.bet_amount||0):Number(b.payout||0)-Number(a.payout||0));
+      target.innerHTML=renderAviatorFeedSection('TOP BETS',combinedTop.slice(0,40),'all');
     }
   } catch(error) {
     if(target&&$('#aviatorLivePanel'))target.innerHTML='<div class="aviator-feed-empty">Bets could not be loaded. Please retry.</div>';
