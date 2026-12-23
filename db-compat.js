@@ -105,6 +105,34 @@ class D1CompatStatement {
   }
 
   async execute() {
+    // D1 PRAGMA table_info is used by registration/admin setup to detect legacy ID types.
+    // Emulate only this read-only metadata query using PostgreSQL information_schema.
+    const pragmaInfo = /^\\s*PRAGMA\\s+table_info\\s*\\(\\s*["']?([a-zA-Z_][\\w]*)["']?\\s*\\)\\s*;?\\s*$/i.exec(this.sql);
+    if (pragmaInfo) {
+      return await this.db.client.query(
+        `SELECT c.ordinal_position - 1 AS cid,
+                c.column_name AS name,
+                CASE WHEN c.data_type = 'USER-DEFINED' THEN c.udt_name ELSE c.data_type END AS type,
+                CASE WHEN c.is_nullable = 'NO' THEN 1 ELSE 0 END AS notnull,
+                c.column_default AS dflt_value,
+                CASE WHEN EXISTS (
+                  SELECT 1
+                  FROM information_schema.table_constraints tc
+                  JOIN information_schema.key_column_usage kcu
+                    ON kcu.constraint_name = tc.constraint_name
+                   AND kcu.constraint_schema = tc.constraint_schema
+                  WHERE tc.constraint_type = 'PRIMARY KEY'
+                    AND tc.table_schema = c.table_schema
+                    AND tc.table_name = c.table_name
+                    AND kcu.column_name = c.column_name
+                ) THEN 1 ELSE 0 END AS pk
+         FROM information_schema.columns c
+         WHERE c.table_schema = current_schema()
+           AND c.table_name = $1
+         ORDER BY c.ordinal_position`,
+        [pragmaInfo[1]]
+      );
+    }
     const translated = translateD1Sql(this.sql, this.db.lastChanges);
     if (translated.count !== this.values.length) {
       throw new Error("SQL placeholder count (" + translated.count + ") does not match bound values (" + this.values.length + ")");
