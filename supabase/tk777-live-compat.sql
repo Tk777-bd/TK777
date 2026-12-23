@@ -28,3 +28,6 @@ CREATE INDEX IF NOT EXISTS idx_rebate_claims_user_id
   ON tk777_live.rebate_claims(user_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer_user_id
   ON tk777_live.referrals(referrer_user_id);
+
+-- users_email_key already enforces the same unique constraint; remove the duplicate index.
+DROP INDEX IF EXISTS tk777_live.idx_users_email;
