@@ -3228,7 +3228,8 @@ function showAviatorCashoutPopup(multiplier,payoutAmount) {
     window.setTimeout(() => popup.remove(), 160);
   };
   popup.appendChild(close);
-  document.body.appendChild(popup);
+  const historyBar = document.querySelector('.aviator-ticker');
+  (historyBar || document.body).appendChild(popup);
   window.clearTimeout(window.aviatorCashoutPopupTimer);
   window.aviatorCashoutPopupTimer = window.setTimeout(() => {
     popup.classList.add('is-hiding');
