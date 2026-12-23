@@ -57,10 +57,10 @@ jobs:
           mkdir -p schema-export
           echo "Reading D1 sqlite_master..."
           objects="$(query "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND sql IS NOT NULL ORDER BY type,name")"
-          printf '%s\\n' "$objects" > schema-export/sqlite_master.json
-          jq -n --arg exported_at "$(date -u +%FT%TZ)" --arg database_id "$D1_DATABASE_ID" \\
-            --slurpfile objects schema-export/sqlite_master.json \\
-            '{exported_at:$exported_at,database_id:$database_id,sqlite_objects:$objects[0]} ' \\
+          printf '%s\n' "$objects" > schema-export/sqlite_master.json
+          jq -n --arg exported_at "$(date -u +%FT%TZ)" --arg database_id "$D1_DATABASE_ID" \
+            --slurpfile objects schema-export/sqlite_master.json \
+            '{exported_at:$exported_at,database_id:$database_id,sqlite_objects:$objects[0]}' \
             > schema-export/d1-schema.json
           echo "Exported $(jq '.sqlite_objects | length' schema-export/d1-schema.json) schema objects."
           echo "No user row data was exported."
