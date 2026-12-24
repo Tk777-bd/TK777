@@ -287,12 +287,12 @@ function shell(content, options = {}) {
 
       ${content}
 
-      ${fullScreen || options.hideBottomNav ? '' : `<nav class="bottom">
-        <button onclick="home()"><b>⌂</b>Home</button>
-        <button onclick="page('promotion')"><b>🎁</b>Promotion</button>
-        <button onclick="page('invite')"><b>♧</b>Invite</button>
-        <button onclick="page('reward')"><b>★</b>Reward</button>
-        <button onclick="page('member')"><b>♙</b>Member</button>
+      ${fullScreen || options.hideBottomNav ? '' : `<nav class="bottom tk777-bottom-nav">
+        <button class="tk777-nav-home" onclick="home()"><b aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 14.5 16 4l12 10.5M7.5 13v14h17V13M12 27v-8h8v8"/></svg></b><span>Home</span></button>
+        <button onclick="page('promotion')"><b aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 13h22v15H5zM3 9h26v5H3zM16 9v19M16 9c-8 0-10-7-5-7 4 0 5 7 5 7Zm0 0c8 0 10-7 5-7-4 0-5 7-5 7Z"/></svg></b><span>Promotion</span></button>
+        <button class="tk777-nav-invite" onclick="page('invite')"><b aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="11" cy="10" r="4"/><circle cx="23" cy="8" r="3"/><circle cx="22" cy="23" r="4"/><path d="M4 25c0-5 3-8 7-8s7 3 7 8M15 11l5-2M14 16l5 5M25 12l-2 7"/></svg></b><span>Invite</span></button>
+        <button onclick="page('reward')"><b aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="11" r="8"/><path d="m11 18-2 11 7-4 7 4-2-11M13 11l2 2 4-5"/></svg></b><span>Reward</span></button>
+        <button onclick="page('member')"><b aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 3 12 9-12 17L4 12 16 3Z M4 12h24M16 3l-4 9 4 17 4-17-4-9Z"/></svg></b><span>Member</span></button>
       </nav>`}
       ${!fullScreen && !isPlayingGame && !options.hideSupportFloats ? `<button class="customer-service-float" type="button" onclick="openCustomerServicePopup()" aria-label="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></button><button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
     </div>`;
