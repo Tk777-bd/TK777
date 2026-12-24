@@ -107,7 +107,144 @@ function esc(s = '') {
   }[c]));
 }
 
+/* AVIATOR SOUND: Web Audio tones are scheduled against the server round clock.
+   If the browser receives an event too late, that sound is intentionally skipped. */
+let aviatorAudioContext = null;
+let aviatorAudioUnlocked = false;
+let aviatorAudioSessionId = null;
+let aviatorAudioScheduledNodes = [];
+let aviatorEngineNodes = null;
+
+function unlockAviatorAudio() {
+  if (aviatorAudioContext) {
+    if (aviatorAudioContext.state === 'suspended') aviatorAudioContext.resume().then(() => { aviatorAudioUnlocked = aviatorAudioContext.state === 'running'; }).catch(() => {});
+    return;
+  }
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    aviatorAudioContext = new AudioCtx();
+    aviatorAudioContext.resume().then(() => { aviatorAudioUnlocked = aviatorAudioContext.state === 'running'; }).catch(() => {});
+  } catch (_) {}
+}
+document.addEventListener('pointerdown', unlockAviatorAudio, true);
+document.addEventListener('keydown', unlockAviatorAudio, true);
+
+function aviatorAudioTimeForServerMs(serverMs) {
+  if (!aviatorAudioContext || !aviatorAudioUnlocked || aviatorAudioContext.state !== 'running') return null;
+  const serverNow = Date.now() + crashServerClockOffset;
+  const delay = (Number(serverMs) - serverNow) / 1000;
+  if (delay < -0.12) return null;
+  return aviatorAudioContext.currentTime + Math.max(0, delay);
+}
+
+function playAviatorCountdownBeep(atMs, frequency) {
+  const when = aviatorAudioTimeForServerMs(atMs);
+  if (when === null) return;
+  const ctx = aviatorAudioContext;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(frequency, when);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(0.12, when + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.105);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(when);
+  osc.stop(when + 0.11);
+  aviatorAudioScheduledNodes.push(osc);
+}
+
+function startAviatorEngine(atMs) {
+  if (aviatorEngineNodes) return;
+  const when = aviatorAudioTimeForServerMs(atMs);
+  if (when === null) return;
+  const ctx = aviatorAudioContext;
+  const master = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  const low = ctx.createOscillator();
+  const high = ctx.createOscillator();
+  master.gain.setValueAtTime(0.0001, when);
+  master.gain.exponentialRampToValueAtTime(0.045, when + 0.22);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(520, when);
+  filter.frequency.linearRampToValueAtTime(850, when + 2.5);
+  low.type = 'sawtooth';
+  low.frequency.setValueAtTime(78, when);
+  low.frequency.linearRampToValueAtTime(105, when + 3);
+  high.type = 'triangle';
+  high.frequency.setValueAtTime(156, when);
+  high.frequency.linearRampToValueAtTime(210, when + 3);
+  low.connect(filter);
+  high.connect(filter);
+  filter.connect(master).connect(ctx.destination);
+  low.start(when);
+  high.start(when);
+  aviatorEngineNodes = { master, low, high };
+}
+
+function stopAviatorEngine() {
+  if (!aviatorEngineNodes || !aviatorAudioContext) return;
+  const nodes = aviatorEngineNodes;
+  const now = aviatorAudioContext.currentTime;
+  try {
+    nodes.master.gain.cancelScheduledValues(now);
+    nodes.master.gain.setTargetAtTime(0.0001, now, 0.025);
+    nodes.low.stop(now + 0.12);
+    nodes.high.stop(now + 0.12);
+  } catch (_) {}
+  aviatorEngineNodes = null;
+}
+
+function playAviatorCrash(atMs) {
+  const when = aviatorAudioTimeForServerMs(atMs);
+  if (when === null) return;
+  const ctx = aviatorAudioContext;
+  const length = Math.floor(ctx.sampleRate * 0.32);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    const fade = 1 - i / length;
+    data[i] = (Math.random() * 2 - 1) * fade * fade;
+  }
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1250, when);
+  filter.frequency.exponentialRampToValueAtTime(180, when + 0.28);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(0.32, when + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.31);
+  source.connect(filter).connect(gain).connect(ctx.destination);
+  source.start(when);
+  source.stop(when + 0.33);
+  aviatorAudioScheduledNodes.push(source);
+}
+
+function scheduleAviatorRoundAudio(state) {
+  const session = String(state.sessionId || state.startMs || '');
+  if (!session || aviatorAudioSessionId === session) return;
+  aviatorAudioSessionId = session;
+  const startMs = Number(state.startMs);
+  if (!Number.isFinite(startMs)) return;
+  // Only schedule sounds that are still ahead of the synchronized server clock.
+  playAviatorCountdownBeep(startMs - 3000, 660);
+  playAviatorCountdownBeep(startMs - 2000, 740);
+  playAviatorCountdownBeep(startMs - 1000, 880);
+  startAviatorEngine(startMs);
+}
+
+function clearAviatorAudio() {
+  stopAviatorEngine();
+  aviatorAudioScheduledNodes.forEach(node => { try { node.stop(); } catch (_) {} });
+  aviatorAudioScheduledNodes = [];
+  aviatorAudioSessionId = null;
+}
+
 function stopCrashMonitor() {
+  clearAviatorAudio();
   if (aviatorFeedTimer) clearInterval(aviatorFeedTimer);
   aviatorFeedTimer = null;
   aviatorFeedBusy = false;
@@ -2926,6 +3063,15 @@ async function pollCrashState() {
     const status = $('#crashStatus');
     const stage = $('#aviatorStage');
     const previousCrashPhase = crashPhase;
+    if (state.status === 'countdown') scheduleAviatorRoundAudio(state);
+    if (state.status === 'crashed') {
+      stopAviatorEngine();
+      if (previousCrashPhase === 'active') {
+        const crashAt = Number(state.startMs) + Math.log(Math.max(1, Number(state.multiplier) || 1)) * 12000;
+        // Poll/network delay over 120ms? Skip the impact rather than play it out of sync.
+        if (Date.now() + crashServerClockOffset - crashAt <= 120) playAviatorCrash(crashAt);
+      }
+    }
     crashPhase = state.status;
     if (state.status === 'countdown' || state.status === 'crashed') clearAviatorSimulatedFeed();
     updateAviatorCrowd(state);
