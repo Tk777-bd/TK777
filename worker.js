@@ -945,7 +945,7 @@ async function route(req, env) {
       }
       const body=await req.json(),incoming=Array.isArray(body.missions)?body.missions:[];
       if(incoming.length!==2)return json({error:"দুটি Mission-এর সেটিং দিন"},400);
-      const clean=defaults.map(d=>{const x=incoming.find(v=>v.id===d.id);if(!x)return null;const reward=Number(x.reward);if(!Number.isInteger(reward)||reward<0||reward>1000)throw new Error("Reward ০ থেকে ১০০০ টাকার মধ্যে পূর্ণসংখ্যা হতে হবে");return {...d,title:String(x.title||"").trim().slice(0,60),description:String(x.description||"").trim().slice(0,180),reward,active:x.active===true};});
+      if(incoming.some(x=>!["daily_login","profile_complete"].includes(String(x?.id||""))||!Number.isInteger(Number(x?.reward))||Number(x.reward)<0||Number(x.reward)>1000))return json({error:"Reward ০ থেকে ১০০০ টাকার মধ্যে পূর্ণসংখ্যা হতে হবে"},400);const clean=defaults.map(d=>{const x=incoming.find(v=>v.id===d.id);if(!x)return null;return {...d,title:String(x.title||"").trim().slice(0,60),description:String(x.description||"").trim().slice(0,180),reward:Number(x.reward),active:x.active===true};});
       if(clean.some(x=>!x||!x.title||!x.description))return json({error:"Mission-এর নাম ও বিবরণ পূরণ করুন"},400);
       await env.DB.prepare("INSERT INTO settings(key,value) VALUES('mission_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(clean)).run();
       return json({ok:true,missions:clean});
