@@ -5427,3 +5427,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 .my-account-page .my-account-detail-row:last-child{border-bottom:0;padding-bottom:2px}
 .my-account-page .my-account-detail-row span{color:#788078;flex:0 0 42%}
 .my-account-page .my-account-detail-row b{color:#34463e;text-align:right;overflow-wrap:anywhere;min-width:0}
+
+
+/* Security Center: white typing fields and red action buttons only. */
+.security-center-page .field,.security-center-page input,.security-center-page textarea,.security-center-page select{background:#fff!important;color:#263a32!important;border:1px solid #dedfd9!important;box-shadow:none!important}
+.security-center-page .field::placeholder,.security-center-page input::placeholder,.security-center-page textarea::placeholder{color:#929a94!important;opacity:1!important}
+.security-center-page .field:focus,.security-center-page input:focus,.security-center-page textarea:focus,.security-center-page select:focus{background:#fff!important;color:#263a32!important;border-color:#c9b27a!important;outline:none!important;box-shadow:0 0 0 2px rgba(201,178,122,.16)!important}
+.security-center-page button.primary{background:#d92d35!important;border-color:#d92d35!important;color:#fff!important}
+.security-center-page button.primary:hover,.security-center-page button.primary:focus{background:#c9232c!important;border-color:#c9232c!important;color:#fff!important}
