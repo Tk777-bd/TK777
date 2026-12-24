@@ -102,7 +102,7 @@ async function depositWithdrawalControl(){
    ['Withdrawal Requests','withdrawRequests']
   ]}
  ];
- $('#view').innerHTML='<div class="card"><h3>Deposit & Withdrawal Control</h3><p class="muted">ইউজারদের Deposit ও Withdrawal পেজের সেটিংস, পেমেন্ট পদ্ধতি, নম্বর, সীমা, লেখা এবং Request—নিচের বিভাগগুলো থেকে নিয়ন্ত্রণ করুন। ইউজার পেজের বর্তমান ডিজাইন অপরিবর্তিত থাকবে।</p></div>'+groups.map(g=>'<div class="card"><h3>'+g.title+'</h3><div class="admin-nav">'+g.items.map(x=>'<button type="button" onclick="adminOpenSection(\''+x[1]+'\')">'+x[0]+'</button>').join('')+'</div></div>').join('');
+ $('#view').innerHTML='<div class="card"><h3>Deposit & Withdrawal Control</h3><p class="muted">ইউজারদের Deposit ও Withdrawal পেজের সেটিংস, পেমেন্ট পদ্ধতি, নম্বর, সীমা, লেখা এবং Request—নিচের বিভাগগুলো থেকে নিয়ন্ত্রণ করুন। ইউজার পেজের বর্তমান ডিজাইন অপরিবর্তিত থাকবে।</p></div>'+groups.map(g=>'<div class="card"><h3>'+g.title+'</h3><div class="admin-nav deposit-withdraw-admin-nav">'+g.items.map(x=>'<button type="button" onclick="adminOpenSection(\''+x[1]+'\')">'+x[0]+'</button>').join('')+'</div></div>').join('');
 }
 async function userSuspensionControl(){
  $('#view').innerHTML=`<div class="card"><h3>User Suspend Control</h3><p class="muted">মোবাইল নম্বর বা ইউজারনেম দিয়ে খুঁজে Suspend / Unsuspend করুন।</p><label>ইউজার সার্চ</label><input class="field" id="suspendUserSearch" placeholder="মোবাইল নম্বর / ইউজারনেম"><button class="primary" onclick="searchSuspensionUsers()">সার্চ</button><div id="suspendUserResults"></div></div>`;
