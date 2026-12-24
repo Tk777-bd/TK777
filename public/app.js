@@ -597,6 +597,25 @@ function home() {
     </div>
   `);
   setupHomeBanners();
+
+  // Keep the home announcement synchronized with Admin changes while Home is open.
+  const refreshHomeAnnouncement = () => {
+    if (!document.getElementById('homeAnnouncementBar')) return false;
+    api('/announcement-settings')
+      .then(applyHomeAnnouncementSettings)
+      .catch(() => {});
+    return true;
+  };
+  if (window.tk777HomeAnnouncementRefreshTimer) {
+    window.clearInterval(window.tk777HomeAnnouncementRefreshTimer);
+  }
+  refreshHomeAnnouncement();
+  window.tk777HomeAnnouncementRefreshTimer = window.setInterval(() => {
+    if (!refreshHomeAnnouncement()) {
+      window.clearInterval(window.tk777HomeAnnouncementRefreshTimer);
+      window.tk777HomeAnnouncementRefreshTimer = null;
+    }
+  }, 15000);
 }
 
 function favoriteIds() {
