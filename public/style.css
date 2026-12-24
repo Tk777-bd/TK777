@@ -4585,7 +4585,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .member-reference-ribbon{position:absolute;right:0;top:0;width:43%;height:48px;border-radius:0 0 0 28px;background:linear-gradient(90deg,#f35c63,#d71936);box-shadow:0 2px 8px #9a233344}
 .member-reference-ribbon:after{content:"✓  Sign In  ›";display:block;color:#fff;text-align:center;font-size:15px;font-weight:700;line-height:48px}
 .member-reference-profile-main{position:relative;z-index:1;gap:18px!important;align-items:center!important}
-.member-reference-avatar{width:118px!important;height:118px!important;min-width:118px!important;padding:5px!important;border:4px solid #fff!important;background:#fff!important;box-shadow:0 2px 8px #80612a44!important}
+.member-reference-avatar{width:118px!important;height:118px!important;min-width:118px!important;padding:5px!important;border:2px solid #fff!important;background:#fff!important;box-shadow:0 2px 8px #80612a44!important}
 .member-reference-identity{min-width:0;flex:1}
 .member-reference-identity .member-level{margin:0 0 12px!important;padding:6px 16px!important;background:linear-gradient(110deg,#77766d,#4b4b49)!important;border:0!important;color:#fff!important;font-size:13px!important;box-shadow:none!important;text-shadow:none!important}
 .member-reference-identity h2{font-size:19px!important;color:#151515!important;margin:0 0 12px!important;font-weight:800}
