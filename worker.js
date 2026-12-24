@@ -335,37 +335,59 @@ async function ensureReferralSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_codes (code TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (referred_user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,referrer_user_id TEXT NOT NULL REFERENCES users(id),reward_paid INTEGER NOT NULL DEFAULT 0,turnover INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_milestone_claims (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,milestone INTEGER NOT NULL,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,milestone))"),
-    env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','2000'),('referral_bonus','108')")
+    env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','200'),('referral_bonus','108')")
   ]);
   try { await env.DB.prepare("ALTER TABLE referrals ADD COLUMN turnover INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
-  await env.DB.prepare("UPDATE settings SET value='2000' WHERE key='referral_threshold' AND value='200'").run();
+
+  // PostgreSQL mode uses native database triggers installed by the Supabase migration.
+  // The D1 compatibility adapter intentionally rejects SQLite trigger DDL.
+  if (env.DB.dialect === "postgres") return;
+
   await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_balance").run();
   await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_turnover").run();
+  await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_link").run();
+
   await env.DB.prepare(`
-    CREATE TRIGGER IF NOT EXISTS referral_reward_on_turnover
-    AFTER INSERT ON game_rounds
-    WHEN EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.user_id AND reward_paid=0)
+    CREATE TRIGGER IF NOT EXISTS referral_reward_on_balance
+    AFTER UPDATE OF balance ON users
+    WHEN OLD.balance < CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
+      AND NEW.balance >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
+      AND EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=0)
     BEGIN
-      UPDATE referrals SET turnover=turnover + MAX(0,NEW.bet_amount)
-      WHERE referred_user_id=NEW.user_id AND reward_paid=0;
-      UPDATE referrals SET reward_paid=1
-      WHERE referred_user_id=NEW.user_id AND reward_paid=0
-        AND turnover >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER);
+      UPDATE referrals SET reward_paid=1 WHERE referred_user_id=NEW.id AND reward_paid=0;
       UPDATE users SET balance=balance + CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER)
-      WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.user_id
-        AND reward_paid=1 AND turnover >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER));
+      WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
       INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note)
       SELECT lower(hex(randomblob(16))),u.id,'referral_bonus',
         CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER),
-        u.balance,'Referral reward: referred player completed game turnover'
-      FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.user_id
-        AND reward_paid=1 AND turnover >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER));
+        u.balance,'Referral reward: referred player reached balance threshold'
+      FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
       INSERT OR IGNORE INTO internal_messages(id,user_id,title,body,type,source_key)
-      SELECT lower(hex(randomblob(16))),NEW.user_id,'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||NEW.user_id
-      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.user_id AND reward_paid=1);
+      SELECT lower(hex(randomblob(16))),NEW.id,'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||NEW.id
+      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
+    END
+  `).run();
+
+  await env.DB.prepare(`
+    CREATE TRIGGER IF NOT EXISTS referral_reward_on_link
+    AFTER INSERT ON referrals
+    WHEN EXISTS (
+      SELECT 1 FROM users
+      WHERE id=NEW.referred_user_id
+        AND balance >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
+    )
+    BEGIN
+      UPDATE referrals SET reward_paid=1 WHERE referred_user_id=NEW.referred_user_id AND reward_paid=0;
+      UPDATE users SET balance=balance + CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER)
+      WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
       INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note)
-      SELECT lower(hex(randomblob(16))),NEW.user_id,'referral_qualified',0,0,'Referral qualification: game turnover completed'
-      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.user_id AND reward_paid=1);
+      SELECT lower(hex(randomblob(16))),u.id,'referral_bonus',
+        CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER),
+        u.balance,'Referral reward: referred player reached balance threshold'
+      FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
+      INSERT OR IGNORE INTO internal_messages(id,user_id,title,body,type,source_key)
+      SELECT lower(hex(randomblob(16))),NEW.referred_user_id,'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||NEW.referred_user_id
+      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
     END
   `).run();
 }
@@ -683,7 +705,7 @@ async function route(req, env) {
       await makeReferralCode(env,id);
       await env.DB.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)").bind(id,signupBonusAmount,signupBonusAmount*3).run();
       await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),id,"signup_bonus",signupBonusAmount,signupBonusAmount,"New player registration bonus").run();
-      if(referrer && Number(referrer.user_id)!==id) await env.DB.prepare("INSERT OR IGNORE INTO referrals(referred_user_id,referrer_user_id) VALUES(?,?)").bind(id,referrer.user_id).run();
+      if(referrer && String(referrer.user_id)!==String(id)) await env.DB.prepare("INSERT OR IGNORE INTO referrals(referred_user_id,referrer_user_id) VALUES(?,?)").bind(id,referrer.user_id).run();
       return await loginUser(id, env, { signupBonusAwarded: true, signupBonusAmount, signupBonusMessage: signupPopupMessage });
     } catch (e) {
       const message = String(e?.message || e || "");
@@ -1000,7 +1022,7 @@ async function route(req, env) {
       const qualified=Number(stats?.qualified||0);
       const milestoneTiers=[{milestone:3,amount:30},{milestone:7,amount:40},{milestone:12,amount:50},{milestone:20,amount:100},{milestone:50,amount:300},{milestone:100,amount:500},{milestone:200,amount:1000},{milestone:500,amount:3000},{milestone:1000,amount:5000}];
       const milestones=milestoneTiers.map(x=>({...x,claimed:claimedSet.has(x.milestone),available:qualified>=x.milestone}));
-      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||2000,bonus:values.referral_bonus||108,milestones});
+      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||200,bonus:values.referral_bonus||108,milestones});
     }
     if (p === "/api/referral/records" && method === "GET") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
