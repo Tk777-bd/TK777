@@ -5545,3 +5545,13 @@ body.withdraw-modal-open{overflow:hidden!important}
 .mission-claim-btn.is-locked{background:#eef1ed!important;color:#89958d!important;box-shadow:none!important}
 .mission-empty{background:#fff!important;color:#718078!important;text-align:center;padding:24px!important;border:1px solid #e8e5dc!important}
 .mission-footnote{margin:13px 3px 0;color:#89938b;font-size:10px;line-height:1.55}
+
+/* TK777 Suggestion fields - refined input treatment only */
+.suggestion-page .suggestion-form{gap:12px}
+.suggestion-page .suggestion-form label{margin:5px 0 0;color:#263d35!important;font-size:13px;font-weight:750;letter-spacing:.1px}
+.suggestion-page .suggestion-form .field{min-height:48px;padding:13px 14px!important;border:1px solid #d7e4dc!important;border-radius:12px!important;background:linear-gradient(180deg,#fff 0%,#f9fcfa 100%)!important;color:#24352d!important;box-shadow:inset 0 1px 2px rgba(25,65,45,.035),0 2px 7px rgba(25,65,45,.035);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.suggestion-page .suggestion-form select.field{appearance:auto;cursor:pointer}
+.suggestion-page .suggestion-form textarea.field{min-height:145px;padding:14px!important;line-height:1.65;resize:vertical}
+.suggestion-page .suggestion-form .field:focus{border-color:#b99545!important;background:#fff!important;box-shadow:0 0 0 3px rgba(185,149,69,.13),0 3px 10px rgba(25,65,45,.045)!important}
+.suggestion-page .suggestion-form .field::placeholder{color:#9aa99f!important;opacity:1}
+.suggestion-page .suggestion-form .field:disabled{opacity:.7;cursor:not-allowed}
