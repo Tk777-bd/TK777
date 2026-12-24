@@ -336,7 +336,7 @@ async function ensureReferralSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (referred_user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,referrer_user_id TEXT NOT NULL REFERENCES users(id),reward_paid INTEGER NOT NULL DEFAULT 0,turnover INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_milestone_claims (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,milestone INTEGER NOT NULL,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,milestone))"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,received_amount REAL NOT NULL DEFAULT 0,handling_fee REAL NOT NULL DEFAULT 0,bonus_amount REAL NOT NULL DEFAULT 0,received_time TEXT,promotions TEXT NOT NULL DEFAULT '',remarks TEXT NOT NULL DEFAULT '')"),
-    env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','200'),('referral_bonus','108')")
+    env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','200'),('referral_turnover_threshold','3000'),('referral_bonus','108')")
   ]);
   try { await env.DB.prepare("ALTER TABLE referrals ADD COLUMN turnover INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
   try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN received_amount REAL NOT NULL DEFAULT 0").run(); } catch (e) {}
@@ -352,7 +352,7 @@ async function ensureReferralSchema(env) {
   const awardSql = (userExpr) => `
     UPDATE referrals SET reward_paid=1
     WHERE referred_user_id=${userExpr} AND reward_paid=0
-      AND turnover >= 3000
+      AND turnover >= CAST((SELECT value FROM settings WHERE key='referral_turnover_threshold') AS INTEGER)
       AND COALESCE((SELECT SUM(received_amount) FROM demo_deposits
         WHERE user_id=${userExpr} AND status='accepted'),0)
         >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER);
@@ -398,7 +398,7 @@ async function ensureReferralSchema(env) {
     AFTER INSERT ON referrals
     WHEN EXISTS (SELECT 1 FROM demo_deposits d WHERE d.user_id=NEW.referred_user_id AND d.status='accepted'
       GROUP BY d.user_id HAVING SUM(d.received_amount)>=CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER))
-      AND NEW.turnover>=3000
+      AND NEW.turnover>=CAST((SELECT value FROM settings WHERE key='referral_turnover_threshold') AS INTEGER)
     BEGIN
       ${awardSql('NEW.referred_user_id')}
     END
@@ -1027,7 +1027,7 @@ async function route(req, env) {
       const code=await makeReferralCode(env,user.id);
       const stats=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN reward_paid=1 THEN 1 ELSE 0 END) AS qualified FROM referrals WHERE referrer_user_id=?").bind(user.id).first();
       const rewards=await env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS total FROM tk_transactions WHERE user_id=? AND type IN ('referral_bonus','referral_milestone_bonus')").bind(user.id).first();
-      const config=await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('referral_threshold','referral_bonus')").all();
+      const config=await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('referral_threshold','referral_turnover_threshold','referral_bonus')").all();
       const values=Object.fromEntries((config.results||[]).map(x=>[x.key,Number(x.value)]));
       const progress=await env.DB.prepare("SELECT COALESCE(SUM(turnover),0) AS turnover FROM referrals WHERE referrer_user_id=?").bind(user.id).first();
       const claimed=await env.DB.prepare("SELECT milestone FROM referral_milestone_claims WHERE user_id=?").bind(user.id).all();
@@ -1035,7 +1035,7 @@ async function route(req, env) {
       const qualified=Number(stats?.qualified||0);
       const milestoneTiers=[{milestone:3,amount:30},{milestone:7,amount:40},{milestone:12,amount:50},{milestone:20,amount:100},{milestone:50,amount:300},{milestone:100,amount:500},{milestone:200,amount:1000},{milestone:500,amount:3000},{milestone:1000,amount:5000}];
       const milestones=milestoneTiers.map(x=>({...x,claimed:claimedSet.has(x.milestone),available:qualified>=x.milestone}));
-      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||200,turnoverThreshold:3000,bonus:values.referral_bonus||108,milestones});
+      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||200,turnoverThreshold:values.referral_turnover_threshold||3000,bonus:values.referral_bonus||108,milestones});
     }
     if (p === "/api/referral/records" && method === "GET") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
@@ -1101,20 +1101,21 @@ async function route(req, env) {
     if (p === "/api/admin/referral-settings" && method === "GET") {
       if (!await admin()) return json({error:"Admin access প্রয়োজন"},403);
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
-      const rows=await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('referral_threshold','referral_bonus')").all();
+      const rows=await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('referral_threshold','referral_turnover_threshold','referral_bonus')").all();
       const values=Object.fromEntries((rows.results||[]).map(x=>[x.key,Number(x.value)]));
-      return json({threshold:values.referral_threshold||200,turnoverThreshold:3000,bonus:values.referral_bonus||108});
+      return json({threshold:values.referral_threshold||200,turnoverThreshold:values.referral_turnover_threshold||3000,bonus:values.referral_bonus||108});
     }
     if (p === "/api/admin/referral-settings" && method === "POST") {
       if (!await admin()) return json({error:"Admin access প্রয়োজন"},403);
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
-      const body=await req.json(),threshold=Number(body.threshold),bonus=Number(body.bonus);
-      if(!Number.isSafeInteger(threshold)||threshold<1||threshold>1000000||!Number.isSafeInteger(bonus)||bonus<1||bonus>1000000)return json({error:"সঠিক পূর্ণসংখ্যার Coin পরিমাণ দিন"},400);
+      const body=await req.json(),threshold=Number(body.threshold),turnoverThreshold=Number(body.turnoverThreshold),bonus=Number(body.bonus);
+      if(!Number.isSafeInteger(threshold)||threshold<1||threshold>1000000||!Number.isSafeInteger(turnoverThreshold)||turnoverThreshold<1||turnoverThreshold>100000000||!Number.isSafeInteger(bonus)||bonus<1||bonus>1000000)return json({error:"সঠিক পূর্ণসংখ্যার পরিমাণ দিন"},400);
       await env.DB.batch([
         env.DB.prepare("INSERT INTO settings(key,value) VALUES('referral_threshold',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(threshold)),
+        env.DB.prepare("INSERT INTO settings(key,value) VALUES('referral_turnover_threshold',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(turnoverThreshold)),
         env.DB.prepare("INSERT INTO settings(key,value) VALUES('referral_bonus',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(bonus))
       ]);
-      return json({ok:true,threshold,bonus});
+      return json({ok:true,threshold,turnoverThreshold,bonus});
     }
 
     if (p === "/api/demo-deposits" && method === "GET" && user) {
