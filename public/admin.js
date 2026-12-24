@@ -363,15 +363,20 @@ function renderWithdrawRequests(rows){
 }
 async function reviewWithdrawRequest(id,status){
  const action=status==='approved'?'Approve':'বাতিল করে কয়েন ফেরত';
- let remark='';
+ let remark='',turnoverAmount=0;
  if(status==='rejected'){
-  remark=prompt('উইথড্র বাতিলের কারণ / Remark লিখুন:');
-  if(remark===null)return;
-  remark=remark.trim();
-  if(!remark){alert('বাতিলের কারণ লিখুন।');return;}
+  const enteredRemark=prompt('উইথড্র বাতিলের কারণ / Remark লিখুন (না দিতে চাইলে খালি রাখুন):','');
+  remark=String(enteredRemark||'').trim().slice(0,500);
+  const enteredTurnover=prompt('ইউজারের জন্য অতিরিক্ত Turnover কত সেট করবেন? টাকা লিখুন (না দিতে চাইলে খালি রাখুন):','');
+  const turnoverText=String(enteredTurnover||'').trim();
+  if(turnoverText){
+   turnoverAmount=Number(turnoverText);
+   if(!Number.isSafeInteger(turnoverAmount)||turnoverAmount<1||turnoverAmount>1000000000){alert('Turnover ১ থেকে ১,০০০,০০০,০০০-এর মধ্যে পূর্ণসংখ্যা হতে হবে।');return;}
+  }
  }
- if(!confirm('এই Withdrawal Request '+action+' করবেন?'))return;
- try{await api('/admin/withdraw-requests/review',{id,status,remark});await withdrawRequests();}
+ const details=status==='rejected'?(remark?'\nRemark: '+remark:'\nRemark: দেওয়া হয়নি')+(turnoverAmount?'\nTurnover: '+turnoverAmount+' টাকা':'\nTurnover: সেট করা হবে না'):'';
+ if(!confirm('এই Withdrawal Request '+action+' করবেন?'+details))return;
+ try{await api('/admin/withdraw-requests/review',{id,status,remark,turnoverAmount});await withdrawRequests();}
  catch(e){alert(e.message);}
 }
 
