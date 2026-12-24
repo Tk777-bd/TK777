@@ -1234,7 +1234,8 @@ async function route(req, env) {
         env.DB.prepare("INSERT INTO demo_withdrawals(id,user_id,method,amount,wallet_number,withdrawal_number,status,coin_reserved) SELECT ?,?,?,?,?,?, 'pending',1 WHERE changes()=1").bind(requestId, user.id, methodName, amount, walletNumber, withdrawalNumber),
         env.DB.prepare("SELECT changes() AS inserted")
       ]);
-      if (Number(reserved[2]?.results?.[0]?.inserted) !== 1) {
+      const insertedRequest = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE id=? AND user_id=? AND status='pending' LIMIT 1").bind(requestId, user.id).first();
+      if (!insertedRequest) {
         const pending = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE user_id=? AND status='pending' LIMIT 1").bind(user.id).first();
         if (pending) return json({ error: "আপনার একটি Withdrawal Request এখনো Pending আছে" }, 409);
         return json({ error: "পর্যাপ্ত কয়েন নেই" }, 400);
