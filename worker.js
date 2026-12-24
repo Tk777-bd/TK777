@@ -753,8 +753,8 @@ async function route(req, env) {
     else if (phone.startsWith("880")) phone = "0" + phone.slice(3);
     if (!/^01[3-9]\d{8}$/.test(phone)) return json({ error: "সঠিক মোবাইল নম্বর দিন" }, 400);
 
-    // D1-backed login throttling: 8 failures per phone and 40 per client IP in 15 minutes.
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_rate_limits (rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)").run();
+    // Login throttling: use the D1 table when available. In Supabase mode,
+    // never run runtime DDL; older Supabase schemas may not yet include this table.
     const now = Math.floor(Date.now() / 1000);
     const windowSeconds = 15 * 60;
     const clientIp = req.headers.get("CF-Connecting-IP") || "unknown";
@@ -764,16 +764,45 @@ async function route(req, env) {
     };
     const phoneKey = "phone:" + await digestKey(phone);
     const ipKey = "ip:" + await digestKey(clientIp);
+    let loginRateLimitAvailable = true;
+    try {
+      if (env.DB.dialect === "postgres") {
+        const table = await env.DB.prepare("SELECT to_regclass('public.login_rate_limits') AS relation").first();
+        loginRateLimitAvailable = !!table?.relation;
+      } else {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_rate_limits (rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)").run();
+      }
+    } catch (rateLimitSetupError) {
+      loginRateLimitAvailable = false;
+      console.warn("TK777 login rate limit unavailable; continuing login", rateLimitSetupError?.message);
+    }
     const readAttempts = async (key) => {
+      if (!loginRateLimitAvailable) return 0;
       const row = await env.DB.prepare("SELECT window_start,attempts FROM login_rate_limits WHERE rate_key=?").bind(key).first();
       if (!row || Number(row.window_start) <= now - windowSeconds) return 0;
       return Number(row.attempts) || 0;
     };
-    if (await readAttempts(phoneKey) >= 8 || await readAttempts(ipKey) >= 40) {
+    let rateLimitCheckFailed = false;
+    let phoneAttempts = 0, ipAttempts = 0;
+    try {
+      phoneAttempts = await readAttempts(phoneKey);
+      ipAttempts = await readAttempts(ipKey);
+    } catch (rateLimitReadError) {
+      loginRateLimitAvailable = false;
+      rateLimitCheckFailed = true;
+      console.warn("TK777 login rate limit read failed; continuing login", rateLimitReadError?.message);
+    }
+    if (!rateLimitCheckFailed && (phoneAttempts >= 8 || ipAttempts >= 40)) {
       return json({ error: "অনেকবার ভুল লগইন চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।" }, 429);
     }
     const recordFailure = async (key) => {
-      await env.DB.prepare("INSERT INTO login_rate_limits(rate_key,window_start,attempts) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET attempts=CASE WHEN login_rate_limits.window_start <= ? THEN 1 ELSE login_rate_limits.attempts+1 END, window_start=CASE WHEN login_rate_limits.window_start <= ? THEN excluded.window_start ELSE login_rate_limits.window_start END").bind(key, now, now - windowSeconds, now - windowSeconds).run();
+      if (!loginRateLimitAvailable) return;
+      try {
+        await env.DB.prepare("INSERT INTO login_rate_limits(rate_key,window_start,attempts) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET attempts=CASE WHEN login_rate_limits.window_start <= ? THEN 1 ELSE login_rate_limits.attempts+1 END, window_start=CASE WHEN login_rate_limits.window_start <= ? THEN excluded.window_start ELSE login_rate_limits.window_start END").bind(key, now, now - windowSeconds, now - windowSeconds).run();
+      } catch (rateLimitWriteError) {
+        loginRateLimitAvailable = false;
+        console.warn("TK777 login rate limit write failed", rateLimitWriteError?.message);
+      }
     };
 
     const u = await env.DB.prepare("SELECT * FROM users WHERE email=? OR username=?").bind(phone, phone).first();
