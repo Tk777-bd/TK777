@@ -5032,3 +5032,38 @@ body.withdraw-modal-open{overflow:hidden!important}
  .member-page.member-reference-page .member-reference-profile-main{flex-basis:23.2vw!important;height:23.2vw!important}
  .member-page.member-reference-page .member-reference-shortcuts button{font-size:3.05vw!important}
 }
+
+
+/* Screenshot correction: continuous dark header backdrop with the curved left sweep behind the gold profile card. */
+.member-page.member-reference-page{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background:#fff!important;
+}
+.member-page.member-reference-page:before{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  top:0!important;left:0!important;right:0!important;
+  height:61vw!important;
+  background:
+    linear-gradient(180deg,#302d2b 0 23vw,transparent 23vw),
+    radial-gradient(ellipse 68vw 57vw at -10vw 0vw,#302d2b 0 68%,transparent 69%)!important;
+}
+.member-page.member-reference-page .member-reference-heading{
+  position:relative!important;
+  z-index:1!important;
+  background:transparent!important;
+}
+.member-page.member-reference-page .member-reference-profile{
+  position:relative!important;
+  z-index:1!important;
+  margin-top:0!important;
+}
+.member-page.member-reference-page .member-reference-section-title,
+.member-page.member-reference-page .member-reference-menu-grid{
+  position:relative!important;
+  z-index:1!important;
+}
