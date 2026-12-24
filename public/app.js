@@ -228,6 +228,7 @@ function showWithdrawRefreshPopup(){const modal=document.getElementById('withdra
 async function confirmWithdrawRefresh(){const modal=document.getElementById('withdrawRefreshPopup');if(modal)modal.hidden=true;await refreshBalance(document.getElementById('withdrawRefreshBalanceButton'));}
 
 function memberCenter() {
+  if (document.querySelector('#app .member-reference-profile')) return;
   const memberIcons = [
     '<path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4m-4 2h8l-1-2H9Z"/><path d="m12 5 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 7.3 11 7Z"/>',
     '<circle cx="12" cy="12" r="9"/><path d="m12 3 2.2 6.1-2.2 2.9-2.2-2.9ZM21 12l-6.1 2.2-2.9-2.2 2.9-2.2ZM12 21l-2.2-6.1 2.2-2.9 2.2 2.9ZM3 12l6.1-2.2 2.9 2.2-2.9 2.2Z"/>',
