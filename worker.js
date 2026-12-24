@@ -1425,7 +1425,7 @@ async function route(req, env) {
       return json({ user: { ...user, has_successful_deposit: !!successfulDeposit } });
     }
     if (p === "/api/account/profile" && user && method === "GET") {
-      for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
+      for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"],["last_login_at","TEXT NOT NULL DEFAULT ''"],["last_login_device","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
       const profile=await env.DB.prepare("SELECT id,username,email,display_name,gmail,created_at,role,last_login_at,last_login_device FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
