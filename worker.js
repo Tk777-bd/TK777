@@ -3439,3 +3439,4 @@ export default {
     }
   }
 };
+/* Supabase approval fix: cast the existing balance comparison to REAL for fractional BDT balances. */
