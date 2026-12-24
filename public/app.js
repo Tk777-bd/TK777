@@ -1488,8 +1488,8 @@ async function submitWithdrawRequest(){
    me.balance=Math.max(0,Number(me.balance||0)-amount);
   }
   const pass=document.getElementById('withdrawPassword');if(pass)pass.value='';
-  await loadWithdrawRequests();
   showWithdrawRequestPopup(withdrawText('successMessage'));
+  loadWithdrawRequests().catch(()=>{});
  }catch(e){showWithdrawRequestPopup(e.message);}
 }
 
