@@ -172,6 +172,7 @@ function chooseAvatar(index) {
 
 async function refreshBalance(button) {
   if (!me || !token) return showAuth();
+  const refreshStartedAt = Date.now();
   if (button) button.classList.add('is-refreshing');
   try {
     const data = await api('/me');
@@ -191,6 +192,8 @@ async function refreshBalance(button) {
   } catch (e) {
     toast(e.message || 'ব্যালেন্স রিফ্রেশ করা যায়নি');
   } finally {
+    const remainingSpin = Math.max(0, 700 - (Date.now() - refreshStartedAt));
+    if (remainingSpin) await new Promise(resolve => setTimeout(resolve, remainingSpin));
     if (button) button.classList.remove('is-refreshing');
   }
 }
