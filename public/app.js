@@ -255,7 +255,7 @@ function memberCenter() {
       </section>
       <div class="member-section-title member-reference-section-title"><span>Member Center</span></div>
       <div class="member-menu-grid member-reference-menu-grid">
-        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
+        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true">'+(route==='messages'?'<span class="internal-message-at-logo">@</span>':'<svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg>')+'</i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
   `, {hideBottomNav:true, hideSupportFloats:true});
