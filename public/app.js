@@ -134,7 +134,7 @@ async function loadAccountProfile(){
     const label='VIP LEVEL '+Number(accountProfile?.vip_level||0);
     const top=document.getElementById('topVipBadge'),member=document.getElementById('memberVipBadge');
     if(top){top.textContent=label;top.hidden=false;}
-    if(member)member.textContent=label;
+    if(member)member.textContent='🏅 VIP'+Number(accountProfile?.vip_level||0);
     const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),gmail=document.getElementById('memberProfileGmail'),joined=document.getElementById('memberProfileJoined');
     if(name)name.textContent=accountProfile.phone||'';
     if(phone)phone.textContent='Nickname: '+(accountProfile.display_name||'');
