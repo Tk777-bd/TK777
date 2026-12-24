@@ -1655,6 +1655,50 @@ async function internalMessagesPage(){
 let supportChatPollTimer=null,activeSupportChatId='';
 function stopSupportChatPolling(){if(supportChatPollTimer){clearInterval(supportChatPollTimer);supportChatPollTimer=null;}}
 const supportIssueOptions=()=>['লগইন সমস্যা','ডিপোজিট সমস্যা','উইথড্র সমস্যা','গেম সংক্রান্ত সমস্যা','ব্যালেন্স সমস্যা','অ্যাকাউন্ট সমস্যা','অন্যান্য'];
+async function suggestionPage(){
+  if(!me)return showAuth();
+  stopSupportChatPolling();
+  shell(`
+    <div class="page member-subpage suggestion-page">
+      <div class="member-subpage-heading"><button type="button" onclick="page('member')" aria-label="Back">‹</button><h2>Suggestion</h2></div>
+      <div class="suggestion-hero"><div class="suggestion-hero-icon">✦</div><h3>We value your feedback</h3><p>আপনার পরামর্শ TK777 আরও ভালো করতে সাহায্য করবে।</p></div>
+      <form class="suggestion-form" onsubmit="submitSuggestion(event)">
+        <label for="suggestionType">পরামর্শের ধরন</label>
+        <select class="field" id="suggestionType" required>
+          <option value="">একটি বিভাগ নির্বাচন করুন</option>
+          <option value="Suggestion">সাধারণ পরামর্শ</option>
+          <option value="Game Feedback">গেম সংক্রান্ত মতামত</option>
+          <option value="Website Feedback">ওয়েবসাইটের উন্নয়ন</option>
+          <option value="Complaint">অভিযোগ</option>
+          <option value="Other">অন্যান্য</option>
+        </select>
+        <label for="suggestionMessage">আপনার মতামত লিখুন</label>
+        <textarea class="field" id="suggestionMessage" rows="5" maxlength="2000" placeholder="আপনার পরামর্শ বা সমস্যাটি বিস্তারিত লিখুন..." required></textarea>
+        <button class="suggestion-submit" type="submit">Submit Suggestion <span>➤</span></button>
+      </form>
+      <p class="suggestion-note">আপনার পাঠানো মতামত Customer Care ইনবক্সে সংরক্ষিত থাকবে।</p>
+    </div>`,{hideBottomNav:true,hideSupportFloats:true});
+}
+async function submitSuggestion(e){
+  e.preventDefault();
+  const category=String(document.getElementById('suggestionType')?.value||'').trim();
+  const body=String(document.getElementById('suggestionMessage')?.value||'').trim();
+  if(!category||!body)return toast('বিভাগ নির্বাচন করে আপনার মতামত লিখুন');
+  const button=document.querySelector('.suggestion-submit');
+  if(button){button.disabled=true;button.textContent='Sending…';}
+  try{
+    const thread=await api('/support/threads',{username:String(me.username||''),category});
+    const id=thread?.thread?.id;
+    if(!id)throw new Error('Suggestion inbox তৈরি করা যায়নি');
+    await api('/support/threads/'+encodeURIComponent(id)+'/messages',{body});
+    localStorage.setItem('tk777_support_chat_id',id);
+    toast('আপনার Suggestion জমা হয়েছে','success');
+    await openSupportChat(id);
+  }catch(err){
+    toast(err.message||'Suggestion পাঠানো যায়নি');
+    if(button){button.disabled=false;button.textContent='Submit Suggestion ➤';}
+  }
+}
 async function servicePage(){if(!me)return showAuth();stopSupportChatPolling();const saved=localStorage.getItem('tk777_support_chat_id')||'';shell('<div class="page member-subpage support-start-page"><div class="member-subpage-heading"><button onclick="page(\'member\')">‹</button><h2>Customer Service</h2></div><div class="support-welcome-card"><div class="support-avatar">✦</div><h3>TK777 Customer Care</h3><p>আপনার সমস্যাটি জানান। আমাদের সাপোর্ট টিম আপনাকে সাহায্য করবে।</p></div><form class="card support-start-form" onsubmit="createSupportChat(event)"><label for="supportUsername">আপনার ইউজার নাম</label><input class="field" id="supportUsername" value="'+esc(me.username||'')+'" placeholder="আপনার ইউজার নাম লিখুন" required maxlength="40"><label for="supportIssue">সমস্যার ধরন নির্বাচন করুন</label><select class="field" id="supportIssue" required><option value="">সমস্যা নির্বাচন করুন</option>'+supportIssueOptions().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select><button class="primary support-confirm-button" type="submit">Confirm & Open Inbox</button></form>'+(saved?'<button class="secondary support-resume-button" onclick="openSupportChat(\''+esc(saved)+'\')">পূর্বের মেসেজ দেখুন</button>':'')+'<p class="support-small-note">আপনার মেসেজ ও রিপ্লাই এই ইনবক্সে সংরক্ষিত থাকবে।</p></div>',{hideBottomNav:true,hideSupportFloats:true});}
 async function createSupportChat(e){e.preventDefault();const username=String(document.getElementById('supportUsername')?.value||'').trim(),category=String(document.getElementById('supportIssue')?.value||'');if(username!==String(me?.username||''))return toast('আপনার অ্যাকাউন্টের সঠিক ইউজার নাম লিখুন');if(!supportIssueOptions().includes(category))return toast('সমস্যার ধরন নির্বাচন করুন');const b=document.querySelector('.support-confirm-button');if(b){b.disabled=true;b.textContent='Opening Inbox…';}try{const d=await api('/support/threads',{username,category});localStorage.setItem('tk777_support_chat_id',d.thread.id);await openSupportChat(d.thread.id);}catch(err){toast(err.message||'ইনবক্স খোলা যায়নি');if(b){b.disabled=false;b.textContent='Confirm & Open Inbox';}}}
 async function openSupportChat(id){if(!me)return showAuth();stopSupportChatPolling();activeSupportChatId=String(id||'');shell('<div class="page support-chat-page"><div class="support-chat-header"><button type="button" aria-label="Back" onclick="page(\'service\')">‹</button><span class="support-avatar support-chat-profile" role="img" aria-label="Customer Care profile">👩🏻‍💼</span><div><b>TK777 Customer Care</b><small>Chat ID: '+esc(activeSupportChatId)+'</small></div><span class="support-online-dot"></span></div><div class="support-chat-topic" id="supportChatTopic">লোড হচ্ছে…</div><div class="support-chat-messages" id="supportChatMessages">লোড হচ্ছে…</div><form class="support-chat-compose" onsubmit="sendSupportMessage(event)"><input id="supportMessageInput" autocomplete="off" maxlength="2000" placeholder="আপনার মেসেজ লিখুন…" required><button type="submit">➤</button></form></div>',{hideBottomNav:true,hideSupportFloats:true});await loadSupportChat();supportChatPollTimer=setInterval(()=>loadSupportChat(true),3000);}
@@ -1770,6 +1814,7 @@ function page(name) {
   if (name === 'vip') return vipLevelPage();
   if (name === 'profitloss') return profitLossPage();
   if (name === 'messages') return internalMessagesPage();
+  if (name === 'suggestion') return suggestionPage();
   if (name === 'service') return servicePage();
   if (name === 'rebate') return rebatePage();
   if (name === 'reward') return newPlayerRewardPage();
