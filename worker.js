@@ -3201,12 +3201,13 @@ async function route(req, env) {
       const status = String(body.status || "");
       const id = String(body.id || "");
       const remark = String(body.remark || "").trim().slice(0,500);
+      const turnoverAmount = Number(body.turnoverAmount || 0);
       if (!["approved", "rejected"].includes(status)) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
-      if (status === "rejected" && !remark) return json({ error: "বাতিলের কারণ লিখুন" }, 400);
+      if (status === "rejected" && (!Number.isSafeInteger(turnoverAmount) || turnoverAmount < 0 || turnoverAmount > 1000000000)) return json({ error: "Turnover সঠিক পূর্ণসংখ্যা হতে হবে" }, 400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       try { await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN reject_reason TEXT NOT NULL DEFAULT ''").run(); } catch (e) {}
       const request = await env.DB.prepare("SELECT * FROM demo_withdrawals WHERE id=? AND status='pending'").bind(id).first();
-      if (!request) return json({ error: "Request পাওয়া যায়নি অথবা আগেই Review হয়েছে" }, 404);
+      if (!request) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       const updated = await env.DB.prepare("UPDATE demo_withdrawals SET status=?,reject_reason=?,reviewed_at=CURRENT_TIMESTAMP,reviewed_by=? WHERE id=? AND status='pending'").bind(status,status==="rejected"?remark:"",user.id,id).run();
       if (!updated.meta?.changes) return json({ error: "Request ইতিমধ্যে Review হয়েছে" }, 409);
       if(status==="approved")await createInternalMessage(env,request.user_id,"উইথড্র সফল হয়েছে",Number(request.amount)+" টাকা Withdraw Successful.","withdrawal","withdraw-approved-"+request.id);
@@ -3216,8 +3217,15 @@ async function route(req, env) {
         const u = await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(request.user_id).first(),txId=uid();
         await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(txId,request.user_id,"withdrawal_refund",request.amount,u.balance,"Coin refunded after withdrawal rejection").run();
       }
-      if(status==="rejected")await createInternalMessage(env,request.user_id,"উইথড্র রিকোয়েস্ট বাতিল","আপনার "+Number(request.amount)+" টাকা Withdraw Request বাতিল হয়েছে। কারণ: "+remark+(Number(request.coin_reserved)===1?" কয়েন ব্যালেন্সে ফেরত দেওয়া হয়েছে।":""),"withdrawal","withdraw-rejected-"+request.id);
-      return json({ok:true,status});
+      if(status==="rejected" && turnoverAmount>0){
+        await ensureSchemaOnce("rebate",ensureRebateSchema,env);
+        await env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(request.user_id,turnoverAmount).run();
+      }
+      if(status==="rejected"){
+        const message="আপনার "+Number(request.amount)+" টাকা Withdraw Request বাতিল হয়েছে।"+(remark?" কারণ: "+remark:"")+(Number(request.coin_reserved)===1?" কয়েন ব্যালেন্সে ফেরত দেওয়া হয়েছে।":"")+(turnoverAmount>0?" অতিরিক্ত Turnover শর্ত: "+turnoverAmount+" টাকা যোগ করা হয়েছে।":"");
+        await createInternalMessage(env,request.user_id,"উইথড্র রিকোয়েস্ট বাতিল",message,"withdrawal","withdraw-rejected-"+request.id);
+      }
+      return json({ok:true,status,remark,turnoverAmount});
     }
 
     if (p === "/api/admin/coin-requests" && method === "GET") {
