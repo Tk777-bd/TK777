@@ -5094,3 +5094,29 @@ body.withdraw-modal-open{overflow:hidden!important}
   color:#fff4cb!important;font-size:14vw!important;
   text-shadow:0 1px 0 #fff,0 2px 1px #a8792d,0 0 5px #c89d4a!important;
 }
+
+
+/* Exact reference refinement — only the Member page header ornaments and profile medal. */
+.member-page.member-reference-page:before{
+  height:61vw!important;
+  background:
+    radial-gradient(ellipse 29vw 35vw at -2vw 12vw,#3a3531 0 68%,transparent 70%),
+    radial-gradient(ellipse 10vw 12vw at 92vw 9vw,#39332f 0 68%,transparent 71%),
+    linear-gradient(180deg,#302d2b 0 100%)!important;
+}
+.member-page.member-reference-page .member-reference-heading{
+  background:transparent!important;
+}
+.member-page.member-reference-page .member-reference-profile:before{
+  content:""!important;
+  position:absolute!important;z-index:0!important;
+  right:3.8vw!important;top:10.8vw!important;
+  width:30vw!important;height:30vw!important;
+  border:0!important;border-radius:0!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 8 L124 65 L186 70 L139 112 L153 174 L100 143 L47 174 L61 112 L14 70 L76 65 Z' fill='%23d6b45e' fill-opacity='.28' stroke='%23c69d45' stroke-opacity='.18' stroke-width='3'/%3E%3Cpath d='M57 92 L74 110 L91 83 L111 109 L129 88 L137 126 L63 126 Z' fill='%23fff1b8' fill-opacity='.52'/%3E%3Cpath d='M64 130 H136 V140 H64 Z' fill='%23d5ad55' fill-opacity='.42'/%3E%3Ccircle cx='74' cy='108' r='5' fill='%23fff5cf' fill-opacity='.55'/%3E%3Ccircle cx='100' cy='86' r='5' fill='%23fff5cf' fill-opacity='.55'/%3E%3Ccircle cx='126' cy='106' r='5' fill='%23fff5cf' fill-opacity='.55'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+  box-shadow:none!important;pointer-events:none!important;
+}
+.member-page.member-reference-page .member-reference-profile:after{
+  content:none!important;display:none!important;
+}
