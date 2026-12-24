@@ -186,7 +186,7 @@ body{background:#063b39}
 }
 @media(max-width:380px){
   .game img,.game .placeholder{height:96px}
-  .hero{height:135px}
+  .hero{height:150px}
   .hero h2{font-size:28px}
   .crash-panels{gap:6px}
   .crash-bet-panel{padding:7px}
