@@ -151,8 +151,8 @@ function avatarImage(index, extraClass) {
   const n = Number.isInteger(Number(index)) ? Math.max(0, Math.min(7, Number(index))) : 0;
   const col = n % 4, row = Math.floor(n / 4);
   const x = col * 100 / 3;
-  const y = row ? 88 : 12;
-  return '<span class="'+(extraClass || '')+'" role="img" aria-label="'+(TK777_AVATARS[n]==='female'?'Woman':'Man')+' photo avatar" style="display:block;width:100%;height:100%;border-radius:50%;background-image:url('+TK777_AVATAR_SPRITE+');background-repeat:no-repeat;background-size:400% 300%;background-position:'+x+'% '+y+'%;"></span>';
+  const y = row ? 100 : 0;
+  return '<span class="'+(extraClass || '')+'" role="img" aria-label="'+(TK777_AVATARS[n]==='female'?'Woman':'Man')+' photo avatar" style="display:block;width:100%;height:100%;border-radius:50%;background-image:url('+TK777_AVATAR_SPRITE+');background-repeat:no-repeat;background-size:400% 200%;background-position:'+x+'% '+y+'%;"></span>';
 }
 function toggleAvatarPicker() {
   const panel = document.getElementById('avatarPicker');
@@ -161,7 +161,7 @@ function toggleAvatarPicker() {
 function chooseAvatar(index) {
   if (!Number.isInteger(index) || index < 0 || index >= TK777_AVATARS.length) return;
   localStorage.setItem('tk777_profile_avatar',String(index));
-  const col=index%4,row=Math.floor(index/4),x=col*100/3,y=row?88:12;
+  const col=index%4,row=Math.floor(index/4),x=col*100/3,y=row?100:0;
   document.querySelectorAll('.top-profile-avatar,.member-large-avatar,.account-large-avatar,.tk999-bonus-avatar-img').forEach(el=>{
     el.style.backgroundPosition=x+'% '+y+'%';
   });
