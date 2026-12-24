@@ -160,7 +160,7 @@ async function openManagedUser(id){
   <div class="card"><h3>গেম খেলার রেকর্ড</h3>${rows(docs.gameRounds,[{key:'game_type',label:'গেম'},{key:'bet_amount',label:'খেলার কয়েন'},{key:'multiplier',label:'Multiplier'},{key:'payout',label:'ফেরত কয়েন'},{key:'created_at',label:'সময়'}])}</div>
   <div class="card"><h3>Aviator রেকর্ড</h3>${rows(docs.crashRounds,[{key:'game_id',label:'গেম'},{key:'bet_amount',label:'খেলার কয়েন'},{key:'crash_multiplier',label:'Crash'},{key:'status',label:'Status'},{key:'payout',label:'ফেরত কয়েন'},{key:'created_at',label:'সময়'}])}</div>
   <div class="card"><h3>Demo Deposit রেকর্ড</h3>${rows(docs.demoDeposits,[{key:'method',label:'পদ্ধতি'},{key:'amount',label:'পরিমাণ'},{key:'demo_reference',label:'Demo ID'},{key:'status',label:'Status'},{key:'created_at',label:'সময়'}])}</div>
-  <div class="card"><h3>Withdrawal রেকর্ড</h3>${rows(docs.demoWithdrawals,[{key:'method',label:'পদ্ধতি'},{key:'amount',label:'পরিমাণ'},{key:'status',label:'Status'},{key:'created_at',label:'সময়'},{key:'reviewed_at',label:'Review সময়'}])}</div>
+  <div class="card"><h3>Withdrawal রেকর্ড</h3>${rows(docs.demoWithdrawals,[{key:'method',label:'পদ্ধতি'},{key:'amount',label:'পরিমাণ'},{key:'withdrawal_number',label:'Withdrawal number'},{key:'status',label:'Status'},{key:'created_at',label:'সময়'},{key:'reviewed_at',label:'Review সময়'}])}</div>
   <div class="card"><h3>Free Coin Request রেকর্ড</h3>${rows(docs.coinRequests,[{key:'amount',label:'কয়েন'},{key:'status',label:'Status'},{key:'created_at',label:'সময়'},{key:'reviewed_at',label:'Review সময়'}])}</div>`
   $('#resetManagedPasswordBtn').onclick=()=>resetManagedUserPassword(u.id);;
  }catch(e){host.innerHTML='<div class="card">'+esc(e.message)+'</div>';}
@@ -359,7 +359,7 @@ async function withdrawRequests(){
 }
 function renderWithdrawRequests(rows){
  const box=$('#withdrawAdminList');if(!box)return;
- box.innerHTML=rows.map(x=>'<div class="card"><b>'+esc(x.username||x.email||'User')+'</b><p>'+esc(x.method)+' · '+Number(x.amount)+' Virtual Coin</p><p>ওয়ালেট নম্বর: <b style="font-size:20px">'+esc(x.wallet_number||'—')+'</b></p><p>Balance: '+Number(x.balance||0)+' Coin</p><p>Status: '+esc(x.status)+' · '+esc(x.created_at)+'</p>'+(x.reject_reason?'<p>Reject Remark: '+esc(x.reject_reason)+'</p>':'')+(x.status==='pending'?'<button class="primary" onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'approved\')">Approve</button> <button onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'rejected\')">বাতিল করে কয়েন ফেরত</button>':'')+'</div>').join('')||'কোনো Withdrawal Request নেই';
+ box.innerHTML=rows.map(x=>'<div class="card"><b>'+esc(x.username||x.email||'User')+'</b><p>'+esc(x.method)+' · '+Number(x.amount)+' Virtual Coin</p><p>Withdrawal number: <b style="font-size:20px;letter-spacing:1px">'+esc(x.withdrawal_number||'—')+'</b></p><p>ওয়ালেট নম্বর: <b style="font-size:20px">'+esc(x.wallet_number||'—')+'</b></p><p>Balance: '+Number(x.balance||0)+' Coin</p><p>Status: '+esc(x.status)+' · '+esc(x.created_at)+'</p>'+(x.reject_reason?'<p>Reject Remark: '+esc(x.reject_reason)+'</p>':'')+(x.status==='pending'?'<button class="primary" onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'approved\')">Approve</button> <button onclick="reviewWithdrawRequest(\''+esc(x.id)+'\',\'rejected\')">বাতিল করে কয়েন ফেরত</button>':'')+'</div>').join('')||'কোনো Withdrawal Request নেই';
 }
 async function reviewWithdrawRequest(id,status){
  const action=status==='approved'?'Approve':'বাতিল করে কয়েন ফেরত';
