@@ -821,10 +821,18 @@ async function route(req, env) {
       await recordFailure(ipKey);
       return json({ error: "লগইন তথ্য সঠিক নয়" }, 401);
     }
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(phoneKey),
-      env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(ipKey)
-    ]);
+    // Clear throttling records only when the table was verified as available.
+    // In Supabase mode the table may not exist on older schemas.
+    if (loginRateLimitAvailable) {
+      try {
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(phoneKey),
+          env.DB.prepare("DELETE FROM login_rate_limits WHERE rate_key=?").bind(ipKey)
+        ]);
+      } catch (rateLimitClearError) {
+        console.warn("TK777 login rate limit clear failed; continuing login", rateLimitClearError?.message);
+      }
+    }
     if (!hasModernHash) {
       const salt = uid();
       const passwordHash = await passHash(password, salt);
