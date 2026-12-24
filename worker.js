@@ -1030,6 +1030,16 @@ async function route(req, env) {
       await env.DB.prepare("UPDATE support_messages SET read_by_user=1 WHERE thread_id=? AND sender_type='admin'").bind(id).run();
       return json({thread,messages:rows.results||[]});
     }
+    if(p==="/api/admin/notifications"&&method==="GET"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      const deposits=await env.DB.prepare("SELECT d.id,d.amount,u.username FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at DESC LIMIT 30").all();
+      const withdrawals=await env.DB.prepare("SELECT d.id,d.amount,u.username FROM demo_withdrawals d JOIN users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at DESC LIMIT 30").all();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
+      const support=await env.DB.prepare("SELECT t.id,t.username,t.category,t.updated_at,(SELECT m.body FROM support_messages m WHERE m.thread_id=t.id ORDER BY m.created_at DESC,m.rowid DESC LIMIT 1) AS last_message,(SELECT COUNT(*) FROM support_messages m WHERE m.thread_id=t.id AND m.sender_type='user' AND m.read_by_admin=0) AS unread_admin FROM support_threads t WHERE EXISTS(SELECT 1 FROM support_messages m WHERE m.thread_id=t.id AND m.sender_type='user' AND m.read_by_admin=0) ORDER BY t.updated_at DESC LIMIT 30").all();
+      return json({deposits:deposits.results||[],withdrawals:withdrawals.results||[],support:support.results||[]});
+    }
+
     if(p==="/api/admin/support/threads"&&method==="GET"){
       if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
