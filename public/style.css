@@ -4685,3 +4685,43 @@ body.withdraw-modal-open{overflow:hidden!important}
  .member-reference-menu-grid button i{width:40px!important;height:40px!important;min-width:40px!important}
  .member-reference-menu-grid button i svg{width:24px!important;height:24px!important}
 }
+
+/* Reference-size correction: restore the proportions visible in the supplied 691px screenshots. */
+.member-page.member-reference-page{padding:0 0 84px!important}
+.member-reference-heading{height:52px!important;grid-template-columns:46px 1fr 46px!important;padding:0 10px!important}
+.member-reference-heading button{width:38px!important;height:44px!important;font-size:38px!important}
+.member-reference-heading h1{font-size:19px!important}
+.member-reference-profile{width:93%!important;margin:0 auto 18px!important;aspect-ratio:1.38/1!important;min-height:0!important;padding:12.7% 7% 4%!important;border-radius:20px!important}
+.member-reference-profile:before{width:175px;height:175px;border-width:17px;top:70px;right:-17px}
+.member-reference-profile:after{font-size:118px;top:88px;right:12px}
+.member-reference-ribbon{height:46px!important;width:40%!important}
+.member-reference-ribbon:after{font-size:15px!important;line-height:46px!important}
+.member-reference-profile-main{height:38%!important;gap:15px!important}
+.member-reference-avatar{width:23%!important;min-width:0!important;flex:0 0 23%!important;padding:4px!important;border-width:4px!important}
+.member-reference-identity .member-level{min-width:105px!important;margin:0 0 8px!important;padding:5px 13px!important;font-size:13px!important}
+.member-reference-identity h2{font-size:17px!important;margin:0 0 8px!important;gap:7px!important}
+.member-reference-identity .member-copy-mark{font-size:19px!important}
+.member-reference-identity p{font-size:12px!important;line-height:1.35!important;margin:5px 0!important}
+.member-reference-balance{margin:4% 0 3%!important}
+.member-reference-balance strong{font-size:23px!important}
+.member-reference-balance button{font-size:28px!important}
+.member-reference-shortcuts{gap:9px!important}
+.member-reference-shortcuts button{min-height:48px!important;padding:7px 4px!important;font-size:13px!important;border-radius:26px!important}
+.member-reference-section-title{margin:17px 6.7% 15px!important;font-size:12px!important}
+.member-reference-section-title span{padding:6px 12px!important}
+.member-reference-menu-grid{padding:0 2.5%!important;gap:9px 2px!important}
+.member-reference-menu-grid button{min-height:112px!important;gap:7px!important;padding:3px 2px!important;font-size:13px!important;line-height:1.22!important}
+.member-reference-menu-grid button i{width:48px!important;height:48px!important;min-width:48px!important}
+.member-reference-menu-grid button i svg{width:34px!important;height:34px!important;stroke-width:1.35!important}
+.member-reference-menu-grid button span{font-size:13px!important;line-height:1.2!important}
+.member-reference-menu-grid .internal-message-badge{min-width:22px!important;height:22px!important;font-size:12px!important;right:calc(50% - 34px)!important;top:-1px!important}
+@media(max-width:380px){
+ .member-reference-profile{width:93%!important;aspect-ratio:1.38/1!important;padding-top:12.7%!important}
+ .member-reference-avatar{width:23%!important;min-width:0!important}
+ .member-reference-identity h2{font-size:15px!important}
+ .member-reference-identity p{font-size:11px!important}
+ .member-reference-menu-grid button i{width:44px!important;height:44px!important;min-width:44px!important}
+ .member-reference-menu-grid button i svg{width:31px!important;height:31px!important}
+ .member-reference-menu-grid button,.member-reference-menu-grid button span{font-size:12px!important}
+ .member-reference-menu-grid button{min-height:104px!important}
+}
