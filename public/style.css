@@ -4941,3 +4941,190 @@ body.withdraw-modal-open{overflow:hidden!important}
  .member-reference-shortcuts{flex-basis:46px!important;min-height:46px!important;height:46px!important}
  .member-reference-shortcuts button{height:46px!important;min-height:46px!important;font-size:11px!important}
 }
+
+
+/* AUTHORITATIVE TK999-style Member page layout — overrides earlier experimental rules. */
+.member-page.member-reference-page{
+  width:100%!important;max-width:none!important;
+  padding:0 0 24px!important;margin:0!important;
+  background:#fff!important;color:#555!important;
+  box-sizing:border-box!important;overflow-x:hidden!important;
+}
+.member-page.member-reference-page .member-reference-heading{
+  width:100%!important;height:90px!important;min-height:90px!important;
+  display:grid!important;grid-template-columns:76px 1fr 76px!important;
+  align-items:center!important;padding:0 18px!important;margin:0!important;
+  background:radial-gradient(circle at 8% 0%,#5a5144 0 18%,transparent 19%),linear-gradient(110deg,#302d2b,#383331)!important;
+  color:#fff!important;box-sizing:border-box!important;
+}
+.member-page.member-reference-page .member-reference-heading button{
+  width:48px!important;height:56px!important;padding:0!important;
+  background:transparent!important;color:#fff!important;
+  font-size:48px!important;font-weight:300!important;line-height:1!important;
+}
+.member-page.member-reference-page .member-reference-heading h1{
+  margin:0!important;text-align:center!important;color:#fff!important;
+  font-size:30px!important;font-weight:800!important;
+}
+.member-page.member-reference-page .member-reference-profile{
+  position:relative!important;isolation:isolate!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  width:93.34vw!important;max-width:none!important;
+  height:auto!important;aspect-ratio:1.384/1!important;min-height:0!important;
+  margin:0 0 32px 6.66vw!important;
+  padding:12.75vw 6.8vw 7.8vw!important;
+  border:0!important;border-radius:23px!important;box-sizing:border-box!important;
+  overflow:hidden!important;color:#55452c!important;
+  background:
+    radial-gradient(ellipse at 82% 42%,#fff4c6 0 8%,#f7e3a0 24%,transparent 48%),
+    radial-gradient(ellipse at 4% 96%,#e5b74e 0 8%,#f4d17a 37%,transparent 61%),
+    radial-gradient(ellipse at 98% 100%,#fff0b4 0 18%,transparent 43%),
+    linear-gradient(112deg,#ffedb6 0%,#f8df9d 25%,#f4d27c 55%,#ffedb5 80%,#f2d17b 100%)!important;
+  box-shadow:0 5px 18px #80612a24!important;
+}
+.member-page.member-reference-page .member-reference-profile:before{
+  content:""!important;position:absolute!important;z-index:-1!important;
+  right:-4vw!important;top:11vw!important;width:29vw!important;height:29vw!important;
+  border-radius:50%!important;border:2.5vw solid #c99c3b20!important;
+  box-shadow:inset 0 0 0 2vw #fff5c02a,0 0 0 1.5vw #d9ae5120!important;
+  pointer-events:none!important;
+}
+.member-page.member-reference-page .member-reference-profile:after{
+  content:"♛"!important;position:absolute!important;z-index:-1!important;
+  right:2.5vw!important;top:14vw!important;
+  font-family:Georgia,serif!important;font-size:21vw!important;line-height:1!important;
+  color:#b98d2b25!important;text-shadow:0 2px 0 #fff5c022!important;
+  pointer-events:none!important;
+}
+.member-page.member-reference-page .member-reference-ribbon{
+  position:absolute!important;z-index:4!important;top:0!important;right:0!important;
+  width:39.5%!important;height:6.8vw!important;min-height:0!important;
+  border-radius:0 0 0 4vw!important;
+  background:linear-gradient(90deg,#f35c63,#d71936)!important;
+  box-shadow:0 2px 8px #9a233344!important;
+}
+.member-page.member-reference-page .member-reference-ribbon:after{
+  content:"☑  Sign In  ›"!important;display:block!important;
+  color:#fff!important;text-align:center!important;
+  font-size:3vw!important;line-height:6.8vw!important;
+}
+.member-page.member-reference-page .member-reference-profile-main{
+  position:relative!important;z-index:2!important;
+  display:flex!important;align-items:center!important;
+  flex:0 0 23.2vw!important;height:23.2vw!important;min-height:0!important;
+  gap:4.4vw!important;margin:0!important;
+}
+.member-page.member-reference-page .member-reference-avatar{
+  display:block!important;flex:0 0 22.5vw!important;
+  width:22.5vw!important;height:22.5vw!important;min-width:22.5vw!important;
+  padding:5px!important;border:5px solid #fff!important;border-radius:50%!important;
+  box-sizing:border-box!important;background:#fff!important;
+}
+.member-page.member-reference-page .member-reference-avatar img{
+  display:block!important;width:100%!important;height:100%!important;
+  border-radius:50%!important;object-fit:cover!important;
+}
+.member-page.member-reference-page .member-reference-identity{
+  min-width:0!important;position:relative!important;z-index:2!important;
+}
+.member-page.member-reference-page .member-reference-identity .member-level{
+  min-width:19vw!important;height:6.2vw!important;padding:0 2vw!important;
+  margin:0 0 2.8vw!important;border:0!important;border-radius:4vw!important;
+  background:linear-gradient(110deg,#77776e,#444641)!important;
+  color:#fff!important;font-size:2.5vw!important;font-weight:800!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+.member-page.member-reference-page .member-reference-identity h2{
+  display:flex!important;align-items:center!important;gap:1.2vw!important;
+  margin:0 0 3vw!important;color:#080808!important;
+  font-size:4vw!important;line-height:1.15!important;white-space:nowrap!important;
+}
+.member-page.member-reference-page .member-reference-identity .member-copy-mark{
+  color:#080808!important;font-size:4vw!important;
+}
+.member-page.member-reference-page .member-reference-identity p{
+  margin:0 0 2.6vw!important;color:#71664f!important;
+  font-size:3.2vw!important;line-height:1.2!important;font-weight:600!important;
+}
+.member-page.member-reference-page .member-reference-balance{
+  position:relative!important;z-index:2!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex:0 0 5.8vw!important;height:5.8vw!important;min-height:0!important;
+  margin:5vw 0 4.8vw!important;padding:0!important;
+}
+.member-page.member-reference-page .member-reference-balance small{display:none!important}
+.member-page.member-reference-page .member-reference-balance strong{
+  margin:0!important;color:#625033!important;font-size:5vw!important;font-weight:800!important;
+}
+.member-page.member-reference-page .member-reference-balance button{
+  width:6vw!important;height:6vw!important;padding:0!important;
+  background:transparent!important;box-shadow:none!important;color:#96948c!important;
+  font-size:6vw!important;
+}
+.member-page.member-reference-page .member-reference-shortcuts{
+  position:relative!important;z-index:5!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  flex:0 0 7.8vw!important;height:7.8vw!important;min-height:0!important;
+  gap:2vw!important;margin:0!important;padding:0!important;
+}
+.member-page.member-reference-page .member-reference-shortcuts button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:7.8vw!important;min-height:0!important;min-width:0!important;
+  margin:0!important;padding:0 1vw!important;border:1px solid #fff!important;
+  border-radius:6vw!important;
+  background:linear-gradient(180deg,#fff9e8 0%,#f9edc9 48%,#efd99a 100%)!important;
+  color:#51442c!important;font-size:3.15vw!important;font-weight:800!important;
+  line-height:1.12!important;white-space:normal!important;
+  box-shadow:0 3px 8px #84652d4d,inset 0 1px 3px #fff!important;
+}
+.member-page.member-reference-page .member-reference-section-title{
+  margin:0 0 4vw 6.66vw!important;padding:0!important;
+  height:5vw!important;border-top:1px solid #e7e7e7!important;
+  color:#555!important;
+}
+.member-page.member-reference-page .member-reference-section-title span{
+  display:inline-block!important;transform:translateY(-50%)!important;
+  padding:1vw 2.5vw!important;border-radius:5vw!important;
+  background:#e6e6e6!important;color:#333!important;font-size:2.8vw!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5.5vw 0!important;margin:0!important;padding:0 1vw!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid button{
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:flex-start!important;
+  min-width:0!important;min-height:0!important;height:auto!important;
+  margin:0!important;padding:0 1px!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;color:#555!important;
+  font-size:3.3vw!important;font-weight:500!important;line-height:1.22!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid button i{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:12vw!important;height:12vw!important;min-width:12vw!important;
+  margin:0 0 3vw!important;border-radius:50%!important;
+  background:radial-gradient(circle at 36% 30%,#fff8e6 0%,#fbf0d3 68%,#f4e5bd 100%)!important;
+  border:1px solid #ead9ae!important;box-shadow:inset 0 1px 2px #fff9e9!important;
+  color:#c6a45f!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid button i svg{
+  width:6.5vw!important;height:6.5vw!important;fill:none!important;
+  stroke:#c6a45f!important;stroke-width:1.25!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid button span{
+  color:#575757!important;font-size:3.3vw!important;font-weight:500!important;
+  line-height:1.22!important;text-align:center!important;
+}
+.member-page.member-reference-page .member-reference-menu-grid .internal-message-badge{
+  position:absolute!important;top:-1vw!important;right:calc(50% - 8vw)!important;
+  min-width:5vw!important;height:5vw!important;border-radius:5vw!important;
+  background:#f12d38!important;color:#fff!important;font-size:2.6vw!important;
+}
+@media(max-width:420px){
+ .member-page.member-reference-page .member-reference-heading{height:58px!important;min-height:58px!important;grid-template-columns:48px 1fr 48px!important}
+ .member-page.member-reference-page .member-reference-heading h1{font-size:20px!important}
+ .member-page.member-reference-page .member-reference-profile{padding-top:12.75vw!important}
+ .member-page.member-reference-page .member-reference-profile-main{flex-basis:23.2vw!important;height:23.2vw!important}
+ .member-page.member-reference-page .member-reference-shortcuts button{font-size:3.05vw!important}
+}
