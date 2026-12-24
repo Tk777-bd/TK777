@@ -425,13 +425,25 @@ async function init() {
     Promise.all([
       api('/promotion-banners').catch(() => null),
       api('/support-settings').catch(() => null),
-      api('/slot-display-images').catch(() => null)
-    ]).then(([promotionBannerData, supportData, slotDisplayData]) => {
+      api('/slot-display-images').catch(() => null),
+      api('/announcement-settings').catch(() => null)
+    ]).then(([promotionBannerData, supportData, slotDisplayData, announcementData]) => {
       promotionBanners = promotionBannerData?.banners || [];
       applySupportSettings(supportData);
       applySlotDisplaySettings(slotDisplayData);
+      applyHomeAnnouncementSettings(announcementData);
     });
   }, 80);
+}
+
+function applyHomeAnnouncementSettings(settings) {
+  const bar = document.getElementById('homeAnnouncementBar');
+  if (!bar || !settings) return;
+  if (settings.enabled === false) { bar.hidden = true; return; }
+  const message = String(settings.text || '').trim();
+  if (!message) return;
+  bar.hidden = false;
+  bar.querySelectorAll('.home-announcement-copy').forEach(node => { node.textContent = message; });
 }
 
 function renderHomeBanners() {
@@ -542,7 +554,7 @@ function home() {
   homeBannerTimer = null;
 
   shell(`
-    <div class="home-announcement" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span>🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
+    <div class="home-announcement" id="homeAnnouncementBar" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span class="home-announcement-copy">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span class="home-announcement-copy" aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
     ${renderHomeBanners()}
 
     <div class="home-money-actions"><button onclick="openHomeDeposit()">＋ Deposit</button><button onclick="openHomeWithdraw()">↗ Withdraw</button></div>
