@@ -113,3 +113,21 @@
  .admin-page .admin-nav-list button{min-height:46px!important;padding:8px 6px!important;font-size:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.admin-page *{transition:none!important;animation:none!important}}
+
+
+/* Mission Control admin styling */
+.admin-page .mission-admin-wrap{display:grid;gap:14px}
+.admin-page .mission-admin-head{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid rgba(244,213,140,.22);border-radius:16px;background:linear-gradient(125deg,#123f3c,#176b58);box-shadow:0 8px 22px #001a1740}
+.admin-page .mission-admin-symbol{display:flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#ffe9a8,#d5a742);color:#5a4111;font-size:25px}
+.admin-page .mission-admin-head h2{margin:0 0 4px;color:#fff;font-size:20px}
+.admin-page .mission-admin-head p{margin:0;color:#d4e8df;font-size:12px;line-height:1.5}
+.admin-page .mission-admin-note{padding:12px 14px;border:1px solid rgba(241,208,125,.28);border-radius:11px;background:rgba(177,132,45,.1);color:#f3dfac;font-size:12px;line-height:1.6}
+.admin-page .mission-admin-card{padding:16px;border:1px solid rgba(133,202,192,.22);border-radius:14px;background:linear-gradient(180deg,rgba(14,52,55,.95),rgba(8,34,43,.96));box-shadow:0 5px 15px #00151c30}
+.admin-page .mission-admin-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.admin-page .mission-admin-card-head h3{margin:0;color:#f5d98f;font-size:15px}
+.admin-page .mission-admin-card label{color:#d4e8e3}
+.admin-page .mission-admin-card small{display:block;color:#8fb1a8;font-size:11px;margin-top:5px}
+.admin-page .mission-admin-toggle{display:flex!important;align-items:center;gap:7px;margin:0!important;color:#c9e7d8!important;font-size:12px}
+.admin-page .mission-admin-toggle input{width:17px;height:17px;accent-color:#2aaf77}
+.admin-page .mission-admin-save{width:100%;margin-top:2px;background:linear-gradient(135deg,#f6df9d,#dcae4b)!important;color:#4d3912!important;border:1px solid #e7c56f!important;font-weight:850!important}
+.admin-page #missionAdminMsg{padding-top:10px;color:#bce5cd!important;font-size:12px}
