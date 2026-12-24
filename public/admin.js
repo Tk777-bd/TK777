@@ -821,15 +821,16 @@ dashboard();
 async function referralSettings(){
  try{
   const v=await api('/admin/referral-settings');
-  $('#view').innerHTML=`<div class="card"><h3>Referral System Settings</h3><p class="muted">রেফার করা নতুন সদস্যকে কমপক্ষে ২০০ টাকা ডিপোজিট করতে হবে এবং গেম টার্নওভার কমপক্ষে ৩,০০০ টাকা হতে হবে। দুটি শর্ত পূরণ হলে রেফারকারী একবার বোনাস পাবেন।</p><label>নতুন সদস্যের সর্বনিম্ন ডিপোজিট শর্ত (টাকা)</label><input class="field" id="refThreshold" type="number" min="1" max="1000000" step="1" value="${v.threshold}"><label>Referral Bonus (Virtual Coin)</label><input class="field" id="refBonus" type="number" min="1" max="1000000" step="1" value="${v.bonus}"><button class="primary" onclick="saveReferralSettings()">Save Referral Settings</button><div id="refSettingsMsg" class="muted"></div></div>`;
+  $('#view').innerHTML=`<div class="card"><h3>Referral System Settings</h3><p class="muted">নিচের তিনটি শর্ত পূরণ হলে রেফারকারী একবার বোনাস পাবেন। পরিবর্তনের পর Save Referral Settings চাপুন।</p><label>নতুন সদস্যের সর্বনিম্ন সফল ডিপোজিট (টাকা)</label><input class="field" id="refThreshold" type="number" min="1" max="1000000" step="1" value="${v.threshold}"><label>নতুন সদস্যের সর্বনিম্ন গেম টার্নওভার (টাকা)</label><input class="field" id="refTurnoverThreshold" type="number" min="1" max="100000000" step="1" value="${v.turnoverThreshold}"><label>রেফার বোনাস (টাকা)</label><input class="field" id="refBonus" type="number" min="1" max="1000000" step="1" value="${v.bonus}"><button class="primary" onclick="saveReferralSettings()">Save Referral Settings</button><div id="refSettingsMsg" class="muted"></div></div>`;
  }catch(e){$('#view').textContent=e.message;}
 }
 async function saveReferralSettings(){
  const msg=$('#refSettingsMsg');
  try{
-  const threshold=Number($('#refThreshold').value),bonus=Number($('#refBonus').value);
-  const r=await api('/admin/referral-settings',{threshold,bonus});
-  msg.textContent='Referral Settings সংরক্ষণ হয়েছে। Threshold: '+r.threshold+' Coin, Bonus: '+r.bonus+' Coin';
+  const threshold=Number($('#refThreshold').value),turnoverThreshold=Number($('#refTurnoverThreshold').value),bonus=Number($('#refBonus').value);
+  if(!Number.isSafeInteger(threshold)||threshold<1||!Number.isSafeInteger(turnoverThreshold)||turnoverThreshold<1||!Number.isSafeInteger(bonus)||bonus<1){msg.textContent='সব ঘরে ১ বা তার বেশি পূর্ণসংখ্যা দিন।';return;}
+  const r=await api('/admin/referral-settings',{threshold,turnoverThreshold,bonus});
+  msg.textContent='Referral Settings সংরক্ষণ হয়েছে। ডিপোজিট: '+r.threshold+' টাকা, টার্নওভার: '+r.turnoverThreshold+' টাকা, বোনাস: '+r.bonus+' টাকা।';
  }catch(e){msg.textContent=e.message;}
 }
 async function vipSettings(){
