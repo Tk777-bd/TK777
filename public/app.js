@@ -542,6 +542,7 @@ function home() {
   homeBannerTimer = null;
 
   shell(`
+    <div class="home-announcement" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span>🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
     ${renderHomeBanners()}
 
     <div class="home-money-actions"><button onclick="openHomeDeposit()">＋ Deposit</button><button onclick="openHomeWithdraw()">↗ Withdraw</button></div>
