@@ -1658,6 +1658,7 @@ const supportIssueOptions=()=>['লগইন সমস্যা','ডিপো�
 async function suggestionPage(){
   if(!me)return showAuth();
   stopSupportChatPolling();
+  const saved=localStorage.getItem('tk777_support_chat_id')||'';
   shell(`
     <div class="page member-subpage suggestion-page">
       <div class="member-subpage-heading"><button type="button" onclick="page('member')" aria-label="Back">‹</button><h2>Suggestion</h2></div>
@@ -1676,8 +1677,14 @@ async function suggestionPage(){
         <textarea class="field" id="suggestionMessage" rows="5" maxlength="2000" placeholder="আপনার পরামর্শ বা সমস্যাটি বিস্তারিত লিখুন..." required></textarea>
         <button class="suggestion-submit" type="submit">Submit Suggestion <span>➤</span></button>
       </form>
-      <p class="suggestion-note">আপনার পাঠানো মতামত Customer Care ইনবক্সে সংরক্ষিত থাকবে।</p>
+      <button class="suggestion-admin-messages" type="button" onclick="openSuggestionAdminMessages()">এডমিনের মেসেজ দেখুন <span>✉</span></button>
+      <p class="suggestion-note">আপনার পাঠানো মতামত এবং এডমিনের উত্তর এখানে দেখা যাবে।</p>
     </div>`,{hideBottomNav:true,hideSupportFloats:true});
+}
+function openSuggestionAdminMessages(){
+  const id=localStorage.getItem('tk777_support_chat_id')||'';
+  if(!id)return toast('এখনো কোনো Suggestion মেসেজ নেই');
+  openSupportChat(id);
 }
 async function submitSuggestion(e){
   e.preventDefault();
