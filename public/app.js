@@ -493,11 +493,13 @@ function openHomeWithdraw() {
     document.head.appendChild(style);
   }
   document.body.appendChild(overlay);
-  window.setTimeout(() => {
+  Promise.resolve(page('withdraw')).catch(error => {
+    const message = document.getElementById('withdrawAccountHint') || document.getElementById('withdrawPasswordMsg');
+    if (message) message.textContent = error?.message || 'Withdrawal পেজ লোড করা যায়নি';
+  }).finally(() => {
     overlay.remove();
     window.tk777WithdrawLoading = false;
-    page('withdraw');
-  }, 1000);
+  });
 }
 
 function showSignupBonusPopup(amount=109,message='নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।') {
@@ -1422,8 +1424,7 @@ async function withdrawPage(){
  <div id="withdrawEligibleForm" hidden><div class="withdraw-form-caption">${esc(withdrawText('amountLabel'))}</div><div class="withdraw-input-row"><label for="withdrawCoinAmount">Amount</label><input id="withdrawCoinAmount" class="field" type="number" min="1" step="1" inputmode="numeric" oninput="updateWithdrawSubmitState()" placeholder="${esc(withdrawAmountPlaceholder)}"></div>
  
  <div id="withdrawPasswordEntry" class="withdraw-input-row withdraw-password-entry" hidden><label for="withdrawPassword">Transaction<br>Password</label><input id="withdrawPassword" class="field" type="password" inputmode="numeric" autocomplete="current-password" maxlength="50" oninput="updateWithdrawSubmitState()" placeholder="Enter password"><button type="button" class="withdraw-eye" onclick="toggleWithdrawPassword('withdrawPassword',this)" aria-label="পাসওয়ার্ড দেখান">${withdrawEyeIcon(false)}</button></div><button class="primary withdraw-reference-submit" disabled onclick="submitWithdrawRequest()">${esc(withdrawText('submitButton'))}</button><p id="withdrawRequestMsg" class="muted" hidden></p></div></div></main><div id="withdrawRequestPopup" class="withdraw-request-popup" hidden><button class="withdraw-request-popup-backdrop" type="button" onclick="closeWithdrawRequestPopup()" aria-label="বন্ধ করুন"></button><section class="withdraw-request-popup-box" role="dialog" aria-modal="true"><p id="withdrawRequestPopupText"></p><button type="button" onclick="closeWithdrawRequestPopup()">OK</button></section></div><div id="withdrawRefreshPopup" class="withdraw-refresh-popup" hidden><div class="withdraw-refresh-popup-backdrop"></div><section class="withdraw-refresh-popup-box" role="dialog" aria-modal="true"><p>${esc(withdrawText('refreshPopupText')||'Transfer To Main Wallet')}</p><button type="button" onclick="confirmWithdrawRefresh()">OK</button></section></div><div id="withdrawAddModal" class="withdraw-add-modal" hidden><div class="withdraw-add-backdrop" onclick="closeWithdrawAddModal()"></div><section class="withdraw-add-dialog" role="dialog" aria-modal="true" aria-labelledby="withdrawAddTitle"><header><button type="button" onclick="closeWithdrawAddModal()" aria-label="বন্ধ করুন">‹</button><h3 id="withdrawAddTitle">Link E-wallet</h3><span></span></header><div class="withdraw-add-body"><p class="withdraw-add-label">Select E-wallet group</p><div id="withdrawAddMethods" class="withdraw-add-methods"></div><div class="withdraw-add-type-box"><p>E-wallet type</p><div id="withdrawAddType" class="withdraw-add-type-pill">bKash</div><label for="withdrawAddNumber">Account number</label><input id="withdrawAddNumber" class="field" type="tel" inputmode="numeric" maxlength="11" placeholder="১১ সংখ্যার নাম্বার বসান"></div><button type="button" class="withdraw-add-confirm" onclick="saveWithdrawAddedAccount()">OK</button><p id="withdrawAddMessage" class="withdraw-add-message"></p></div></section></div><div id="withdrawDuplicateWalletPopup" class="withdraw-duplicate-popup" hidden><button type="button" class="withdraw-duplicate-backdrop" onclick="closeWithdrawDuplicateWalletPopup()" aria-label="বন্ধ করুন"></button><section class="withdraw-duplicate-dialog" role="alertdialog" aria-modal="true"><div class="withdraw-duplicate-icon">!</div><h3>নাম্বারটি আগে থেকেই যুক্ত</h3><p>এই ওয়ালেট নাম্বার টি আগে থেকে অন্য একাউন্ট এর সাথে যুক্ত আছে</p><button type="button" onclick="closeWithdrawDuplicateWalletPopup()">ঠিক আছে</button></section></div></div>`);
- loadWithdrawBankAccounts();
- loadWithdrawPassword();loadWithdrawMinimumAmount();
+ await Promise.all([loadWithdrawBankAccounts(),loadWithdrawPassword(),loadWithdrawMinimumAmount()]);
  updateWithdrawSubmitState();
 }
 function withdrawEyeIcon(show){return !show?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
@@ -1452,7 +1453,7 @@ async function loadWithdrawTurnover(){
 }
 async function loadWithdrawPassword(){
  const gate=document.getElementById('withdrawPasswordGate'),main=document.getElementById('withdrawMainContent'),entry=document.getElementById('withdrawPasswordEntry');if(!gate||!main||!entry)return;
- try{const d=await api('/withdraw-password/status');if(d.passwordSet){gate.hidden=true;main.hidden=false;entry.hidden=false;loadWithdrawTurnover();}else{gate.hidden=false;main.hidden=true;}updateWithdrawSubmitState();}
+ try{const d=await api('/withdraw-password/status');if(d.passwordSet){gate.hidden=true;main.hidden=false;entry.hidden=false;await loadWithdrawTurnover();}else{gate.hidden=false;main.hidden=true;}updateWithdrawSubmitState();}
  catch(e){gate.hidden=false;main.hidden=true;const msg=document.getElementById('withdrawPasswordMsg');if(msg)msg.textContent=e.message||'পাসওয়ার্ড যাচাই করা যায়নি।';}
 }
 async function saveWithdrawPassword(){
