@@ -5315,24 +5315,24 @@ body.withdraw-modal-open{overflow:hidden!important}
 .profit-loss-page .secondary{background:#f4f7f5!important;color:#315b47!important;border:1px solid #e1e9e4!important}
 
 
-/* Very subtle 5% warm-gold tint for the three full-screen member pages */
+/* 10% warm-gold tint for the three full-screen member pages */
 .transaction-history-page,
 .internal-messages-page,
 .profit-loss-page{
-  background:#fdfbf6!important;
+  background:#fcf8ed!important;
 }
 .transaction-history-page .member-subpage-heading,
 .internal-messages-page .member-subpage-heading{
-  background:#fdfbf6!important;
+  background:#fcf8ed!important;
 }
 .transaction-history-page .card,
 .internal-messages-page .internal-message-card,
 .internal-messages-page .internal-message-empty,
 .profit-loss-page .card{
-  background-color:#fffefa!important;
+  background-color:#fffdf7!important;
 }
 
-/* Apply the same very subtle 5% warm-gold page tint to all member button subpages. */
+/* Apply the same 10% warm-gold page tint to all member button subpages. */
 .page.member-subpage{
-  background:#fdfbf6!important;
+  background:#fcf8ed!important;
 }
