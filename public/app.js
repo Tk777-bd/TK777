@@ -1643,6 +1643,40 @@ async function securityCenterPage(){if(!me)return showAuth();shell('<div class="
 async function saveSecurityProfile(kind){const n=document.getElementById('securityDisplayName'),nm=document.getElementById('securityNameMsg'),cm=document.getElementById('securityContactMsg');let body={};if(kind==='name'){body.displayName=String(n.value||'').trim();if(body.displayName.length<2){nm.textContent='কমপক্ষে ২ অক্ষরের নাম লিখুন।';return;}}else{body.whatsapp=document.getElementById('securityWhatsapp').value.trim();body.facebook=document.getElementById('securityFacebook').value.trim();body.gmail=document.getElementById('securityGmail').value.trim();if(!body.whatsapp||!body.facebook||!body.gmail){cm.textContent='WhatsApp, Facebook লিংক ও Gmail—তিনটিই পূরণ করুন।';return;}}try{const d=await api('/security/profile',body);if(kind==='name'){n.value=d.profile.display_name;n.readOnly=true;document.getElementById('saveSecurityName').remove();nm.textContent='নাম সেভ হয়েছে।';}else{document.getElementById('securityWhatsapp').readOnly=true;document.getElementById('securityFacebook').readOnly=true;const g=document.getElementById('securityGmail');g.value=d.profile.gmail_masked||('***'+body.gmail.slice(-3));g.readOnly=true;document.getElementById('saveSecurityContacts').remove();cm.textContent='তথ্য সেভ হয়েছে। আর পরিবর্তন করা যাবে না।';}}catch(e){(kind==='name'?nm:cm).textContent=e.message;}}
 async function changeLoginPassword(){const msg=document.getElementById('securityPasswordMsg'),oldPassword=document.getElementById('securityOldPassword').value,newPassword=document.getElementById('securityNewPassword').value,confirmPassword=document.getElementById('securityConfirmPassword').value;if(!oldPassword||newPassword.length<6||newPassword.length>128){msg.textContent='পুরোনো পাসওয়ার্ড দিন এবং নতুন পাসওয়ার্ড ৬–১২৮ অক্ষরের করুন।';return;}if(newPassword!==confirmPassword){msg.textContent='নতুন পাসওয়ার্ড দুটি মিলছে না।';return;}try{const d=await api('/security/password',{oldPassword,newPassword});msg.textContent=d.message;document.getElementById('securityOldPassword').value='';document.getElementById('securityNewPassword').value='';document.getElementById('securityConfirmPassword').value='';}catch(e){msg.textContent=e.message;}}
 async function changeWithdrawPassword(){const msg=document.getElementById('securityWithdrawMsg'),oldPassword=document.getElementById('securityOldWithdrawPassword').value,newPassword=document.getElementById('securityNewWithdrawPassword').value,confirmPassword=document.getElementById('securityConfirmWithdrawPassword').value;if(!/^[0-9]{6,50}$/.test(oldPassword)||!/^[0-9]{6,50}$/.test(newPassword)){msg.textContent='নিম্ন ৬ টি পাসওয়ার্ড দিন।';return;}if(newPassword!==confirmPassword){msg.textContent='নতুন উইথড্র পাসওয়ার্ড দুটি মিলছে না।';return;}try{const d=await api('/security/withdraw-password',{oldPassword,newPassword});msg.textContent=d.message;document.getElementById('securityOldWithdrawPassword').value='';document.getElementById('securityNewWithdrawPassword').value='';document.getElementById('securityConfirmWithdrawPassword').value='';}catch(e){msg.textContent=e.message;}}
+
+async function missionPage(){
+  if(!me)return showAuth();
+  shell('<div class="page member-subpage mission-page"><div class="member-subpage-heading"><button type="button" onclick="page(\'member\')" aria-label="Back">‹</button><h2>Mission Center</h2></div><section class="mission-hero"><div class="mission-hero-mark">✦</div><div><small>TK777 REWARD CENTER</small><h3>Complete Missions, Earn Rewards</h3><p>সহজ অ্যাকাউন্ট-সম্পর্কিত কাজ সম্পন্ন করে পুরস্কার Claim করুন।</p></div></section><div class="mission-summary"><div><small>Available Missions</small><b id="missionAvailableCount">—</b></div><div><small>Completed</small><b id="missionCompletedCount">—</b></div></div><div class="mission-section-title"><h3>Available Missions</h3><button type="button" onclick="loadMissionPage()" aria-label="Refresh">↻</button></div><div id="missionList" class="mission-list"><div class="card">Mission লোড হচ্ছে...</div></div><p class="mission-footnote">Mission-এর শর্ত ও পুরস্কার Admin Panel থেকে নিয়ন্ত্রিত হয়। প্রতিটি Mission নির্ধারিত নিয়মে একবারই Claim করা যাবে।</p></div>',{fullScreen:true});
+  await loadMissionPage();
+}
+async function loadMissionPage(){
+  const box=document.getElementById('missionList');if(!box)return;
+  box.innerHTML='<div class="card">Mission লোড হচ্ছে...</div>';
+  try{
+    const d=await api('/missions'),missions=d.missions||[];
+    const available=missions.filter(m=>m.active&&!m.claimed).length,completed=missions.filter(m=>m.claimed).length;
+    const ac=document.getElementById('missionAvailableCount'),cc=document.getElementById('missionCompletedCount');
+    if(ac)ac.textContent=String(available);if(cc)cc.textContent=String(completed);
+    box.innerHTML=missions.filter(m=>m.active).map(m=>{
+      const claimed=!!m.claimed,ready=!!m.ready;
+      const icon=m.id==='daily_login'?'☀':'♙';
+      const status=claimed?'<span class="mission-status is-done">COMPLETED</span>':ready?'<span class="mission-status is-ready">READY TO CLAIM</span>':'<span class="mission-status">IN PROGRESS</span>';
+      const action=claimed?'<button class="mission-claim-btn is-claimed" disabled>Claimed ✓</button>':ready?'<button class="mission-claim-btn" onclick="claimMission(\''+m.id+'\')">Claim ৳'+Number(m.reward||0).toLocaleString('en-US')+'</button>':'<button class="mission-claim-btn is-locked" disabled>Complete Task</button>';
+      return '<article class="mission-card"><div class="mission-card-top"><div class="mission-icon">'+icon+'</div><div class="mission-card-copy"><div class="mission-card-title">'+esc(m.title)+'</div><p>'+esc(m.description)+'</p></div>'+status+'</div><div class="mission-progress"><span style="width:'+Number(m.progress||0)+'%"></span></div><div class="mission-card-bottom"><small>'+(claimed?'Reward claimed':ready?'Task completed':'Complete the required profile details')+'</small>'+action+'</div></article>';
+    }).join('')||'<div class="card mission-empty">এখন কোনো Mission চালু নেই। পরে আবার দেখুন।</div>';
+  }catch(e){box.innerHTML='<div class="card mission-empty">'+esc(e.message||'Mission লোড করা যায়নি')+'</div>';}
+}
+async function claimMission(id){
+  const buttons=[...document.querySelectorAll('.mission-claim-btn')],button=buttons.find(b=>b.getAttribute('onclick')?.includes("'"+id+"'"));
+  if(button){button.disabled=true;button.textContent='Claiming…';}
+  try{
+    const d=await api('/missions/claim',{id});
+    if(typeof refreshBalance==='function')await refreshBalance();
+    toast('৳'+Number(d.amount||0).toLocaleString('en-US')+' Mission Reward যোগ হয়েছে');
+    await loadMissionPage();
+  }catch(e){toast(e.message||'Mission Claim করা যায়নি');await loadMissionPage();}
+}
+
 async function rebatePage(){
  if(!me)return showAuth();
  shell('<div class="page member-subpage rebate-page"><div class="member-subpage-heading"><button onclick="page(\'member\')" aria-label="Back">‹</button><h2>Rebate</h2></div><div class="rebate-hero"><div class="rebate-hero-label">আপনার জমা রিবেট</div><div class="rebate-amount" id="rebatePending">৳0.00</div><div class="rebate-hero-note">প্রতি ১,০০০ টাকা বেটে ১০ টাকা রিবেট</div><button class="rebate-claim-btn" id="rebateClaimBtn" onclick="claimRebate()">রিবেট ক্লেইম করুন</button></div><div class="rebate-stats"><div><small>মোট রিবেট অর্জন</small><b id="rebateEarned">৳0.00</b></div><div><small>আগে ক্লেইম করেছেন</small><b id="rebateClaimed">৳0.00</b></div></div><div class="rebate-info"><b>রিবেট কীভাবে হিসাব হবে?</b><p>আপনার প্রতিটি গেমের বেটের ১% হিসেবে রিবেট হিসাব হবে—প্রতি ১,০০০ টাকায় ১০ টাকা। ১ টাকা বেট করলেও ১ পয়সা রিবেট জমা হবে। জমা রিবেট নিজেই ক্লেইম করতে পারবেন।</p></div><button class="secondary" onclick="page(\'member\')">Member Center</button></div>');
@@ -1808,6 +1842,7 @@ function page(name) {
   stopCrashMonitor();
   if (name === 'member') return memberCenter();
   if (name === 'security') return securityCenterPage();
+  if (name === 'mission') return missionPage();
   if (name === 'invite') return inviteFriendsPage();
   if (name === 'deposit') return depositPage();
   if (name === 'withdraw') return withdrawPage();
