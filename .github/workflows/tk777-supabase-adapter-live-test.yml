@@ -76,6 +76,8 @@ jobs:
                 const roundId = "adapter-smoke-" + crypto.randomUUID();
                 await client.query("BEGIN");
                 try {
+                  await db.prepare("SELECT pg_advisory_xact_lock(777, hashtext(?))")
+                    .bind("tk777-adapter-lock-smoke").run();
                   await db.prepare("INSERT INTO users(id,username,email,password_hash,password_salt,balance,role) VALUES(?,?,?,?,?,?,?)")
                     .bind(userId,userId,userId+"@example.invalid","smoke","smoke",0,"user").run();
                   await db.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)")
