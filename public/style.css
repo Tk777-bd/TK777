@@ -1197,7 +1197,7 @@ body{background:#063b39}
 .sa-control-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
   background:linear-gradient(145deg,#d8a0bd,#713b64);border:3px solid #59334d;color:#fff0c8;
   font-size:22px;box-shadow:0 2px 5px #0009}
-.sa-bet-control{min-width:0;text-align:center;color:#f6d98b;font-size:11px;font-weight:800}
+.sa-bet-control{min-width:0;text-align:center;color:#f6d98b;font-size:10px;font-weight:800}
 .sa-bet-control input{width:100%;min-width:0;margin-top:3px;padding:7px 3px;text-align:center;
   border-radius:8px;border:1px solid #a77b45;background:#0b2828;color:#fff;font-weight:800}
 .sa-spin{width:88px;height:88px;padding:4px;border-radius:50%;display:flex;flex-direction:column;
@@ -1504,7 +1504,7 @@ body{background:#063b39}
 .bank-account-page .card{padding:15px}
 .bank-account-count{font-size:13px;font-weight:800;color:#f4d77e;margin-bottom:12px}
 .bank-account-saved{display:flex;align-items:center;gap:11px;padding:12px 8px;border-bottom:1px solid #286258}
-.bank-account-index{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#f0d99f;color:#59451f;font-weight:900}
+.bank-account-index{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#f0d99f;color:#59451f;font-weight:900}
 .bank-account-saved>div{display:grid;gap:3px;flex:1;min-width:0}
 .bank-account-saved b{font-size:12px;color:#f4d77e}
 .bank-account-saved strong{font-size:17px;color:#fff;letter-spacing:1px}
@@ -4552,13 +4552,13 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 
 /* Reference-matched premium teal bottom navigation; isolated to the bottom bar. */
-.bottom.tk777-bottom-nav{height:86px;box-sizing:border-box;padding:7px 5px 8px;display:flex;align-items:center;justify-content:space-around;gap:2px;background:linear-gradient(180deg,#075c56 0%,#064943 48%,#003a37 100%);border:1px solid #159b87;border-bottom:0;border-radius:38px 38px 0 0;box-shadow:0 -5px 18px #00c8a52b,inset 0 1px 5px #8affdf24;}
-.bottom.tk777-bottom-nav button{flex:1;min-width:0;height:100%;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;color:#49e6c5;font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap;}
+.bottom.tk777-bottom-nav{height:70px;box-sizing:border-box;padding:5px 5px 6px;display:flex;align-items:center;justify-content:space-around;gap:2px;background:linear-gradient(180deg,#075c56 0%,#064943 48%,#003a37 100%);border:1px solid #159b87;border-bottom:0;border-radius:29px 29px 0 0;box-shadow:0 -4px 14px #00c8a52b,inset 0 1px 5px #8affdf24;}
+.bottom.tk777-bottom-nav button{flex:1;min-width:0;height:100%;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:0;color:#49e6c5;font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap;}
 .bottom.tk777-bottom-nav button b{width:30px;height:30px;display:grid;place-items:center;font-size:0;line-height:1;}
-.bottom.tk777-bottom-nav button b svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #35f5d077);}
+.bottom.tk777-bottom-nav button b svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #35f5d077);}
 .bottom.tk777-bottom-nav button span{display:block;}
 .bottom.tk777-bottom-nav .tk777-nav-home{color:#ffd34e;}
 .bottom.tk777-bottom-nav .tk777-nav-invite{position:relative;overflow:visible;}
-.bottom.tk777-bottom-nav .tk777-nav-invite b{width:64px;height:64px;margin-top:-31px;margin-bottom:-1px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#39f2d4,#04a994 58%,#006c65 100%);border:3px solid #07544f;box-shadow:0 0 0 2px #13bca3,0 4px 12px #001f1d99;}
-.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:35px;height:35px;stroke:#064d49;stroke-width:2.1;filter:none;}
-@media(max-width:380px){.bottom.tk777-bottom-nav{height:82px;padding-left:3px;padding-right:3px}.bottom.tk777-bottom-nav button{font-size:10px}.bottom.tk777-bottom-nav button b{width:27px;height:27px}.bottom.tk777-bottom-nav button b svg{width:26px;height:26px}.bottom.tk777-bottom-nav .tk777-nav-invite b{width:58px;height:58px;margin-top:-27px}.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:32px;height:32px}}
+.bottom.tk777-bottom-nav .tk777-nav-invite b{width:52px;height:52px;margin-top:-23px;margin-bottom:-1px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#39f2d4,#04a994 58%,#006c65 100%);border:3px solid #07544f;box-shadow:0 0 0 2px #13bca3,0 4px 12px #001f1d99;}
+.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:29px;height:29px;stroke:#064d49;stroke-width:2.1;filter:none;}
+@media(max-width:380px){.bottom.tk777-bottom-nav{height:66px;padding-left:3px;padding-right:3px}.bottom.tk777-bottom-nav button{font-size:9px}.bottom.tk777-bottom-nav button b{width:22px;height:22px}.bottom.tk777-bottom-nav button b svg{width:21px;height:21px}.bottom.tk777-bottom-nav .tk777-nav-invite b{width:48px;height:48px;margin-top:-21px}.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:27px;height:27px}}
