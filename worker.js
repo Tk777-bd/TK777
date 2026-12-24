@@ -1056,10 +1056,23 @@ async function route(req, env) {
     }
 
     if (p === "/api/demo-deposits" && method === "GET" && user) {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
-      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
-      const rows = await env.DB.prepare("SELECT id,method,amount,demo_reference,payment_channel,status,created_at,CASE WHEN status='accepted' THEN received_amount ELSE NULL END AS received_amount,CASE WHEN status='accepted' THEN handling_fee ELSE NULL END AS handling_fee,CASE WHEN status='accepted' THEN bonus_amount ELSE NULL END AS bonus_amount,CASE WHEN status='accepted' THEN received_time ELSE NULL END AS received_time,CASE WHEN status='accepted' THEN promotions ELSE NULL END AS promotions,CASE WHEN status='accepted' THEN remarks ELSE NULL END AS remarks FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
+      for (const col of ["deposit_serial TEXT NOT NULL DEFAULT ''","received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      const missingSerials = await env.DB.prepare("SELECT id FROM demo_deposits WHERE user_id=? AND (deposit_serial IS NULL OR deposit_serial='') ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
+      for (const row of (missingSerials.results || [])) {
+        let serial = "";
+        for (let attempt=0; attempt<8; attempt++) {
+          const bytes=crypto.getRandomValues(new Uint32Array(2));
+          const value=(BigInt(bytes[0])<<32n)|BigInt(bytes[1]);
+          const candidate=(1000000000000000n+(value%9000000000000000n)).toString();
+          const exists=await env.DB.prepare("SELECT id FROM demo_deposits WHERE deposit_serial=? LIMIT 1").bind(candidate).first();
+          if(!exists){serial=candidate;break;}
+        }
+        if(!serial) throw new Error("Deposit serial তৈরি করা যায়নি");
+        await env.DB.prepare("UPDATE demo_deposits SET deposit_serial=? WHERE id=? AND (deposit_serial IS NULL OR deposit_serial='')").bind(serial,row.id).run();
+      }
+      const rows = await env.DB.prepare("SELECT id,deposit_serial,method,amount,payment_channel,status,created_at,CASE WHEN status='accepted' THEN received_amount ELSE NULL END AS received_amount,CASE WHEN status='accepted' THEN handling_fee ELSE NULL END AS handling_fee,CASE WHEN status='accepted' THEN bonus_amount ELSE NULL END AS bonus_amount,CASE WHEN status='accepted' THEN received_time ELSE NULL END AS received_time,CASE WHEN status='accepted' THEN promotions ELSE NULL END AS promotions,CASE WHEN status='accepted' THEN remarks ELSE NULL END AS remarks FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
     }
 
@@ -1072,13 +1085,23 @@ async function route(req, env) {
       if (!["bKash", "Nagad", "Rocket", "Nagad Send Money", "Nagad VIP Cash Out", "bKash VIP Cash Out", "bKash Send Money", "USDT-TRC20"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !/^[A-Za-z0-9_-]{3,80}$/.test(ref)) {
         return json({ error: "সঠিক ডিপজিট তথ্য দিন" }, 400);
       }
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN deposit_serial TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const channel = String(body.channel || "").slice(0,100);
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
-      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,payment_channel) VALUES(?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, channel).run();
+      let depositSerial = "";
+      for (let attempt=0; attempt<8; attempt++) {
+        const bytes=crypto.getRandomValues(new Uint32Array(2));
+        const value=(BigInt(bytes[0])<<32n)|BigInt(bytes[1]);
+        const candidate=(1000000000000000n+(value%9000000000000000n)).toString();
+        const exists=await env.DB.prepare("SELECT id FROM demo_deposits WHERE deposit_serial=? LIMIT 1").bind(candidate).first();
+        if(!exists){depositSerial=candidate;break;}
+      }
+      if(!depositSerial) return json({error:"Deposit ID তৈরি করা যায়নি, আবার চেষ্টা করুন"},500);
+      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,deposit_serial,payment_channel) VALUES(?,?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, depositSerial, channel).run();
       return json({ ok: true });
     }
 
