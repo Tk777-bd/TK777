@@ -161,12 +161,11 @@ function toggleAvatarPicker() {
 function chooseAvatar(index) {
   if (!Number.isInteger(index) || index < 0 || index >= TK777_AVATARS.length) return;
   localStorage.setItem('tk777_profile_avatar',String(index));
-  const current = document.getElementById('topProfileAvatar');
-  if (current) current.outerHTML = avatarImage(index,'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ');
-  const member = document.getElementById('memberProfileAvatar');
-  if (member) member.outerHTML = avatarImage(index,'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ');
-  const account = document.getElementById('accountProfileAvatar');
-  if (account) account.outerHTML = avatarImage(index,'account-large-avatar').replace('<img ','<img id="accountProfileAvatar" ');
+  const col=index%4,row=Math.floor(index/4),x=col*100/3,y=row?88:12;
+  document.querySelectorAll('.top-profile-avatar,.member-large-avatar,.account-large-avatar,.tk999-bonus-avatar-img').forEach(el=>{
+    el.style.backgroundPosition=x+'% '+y+'%';
+  });
+  document.querySelectorAll('.avatar-choice').forEach((el,i)=>el.classList.toggle('selected',i===index));
   const panel = document.getElementById('avatarPicker');
   if (panel) panel.hidden = true;
 }
