@@ -1715,7 +1715,7 @@ async function newPlayerRewardPage(){
   const playerName=esc(me.name||me.username||'Player');
   const balance=Number(me.balance||0).toFixed(2);
   const profileAvatar=avatarImage(selectedAvatar(),'tk999-bonus-avatar-img');
-  shell('<div class="tk999-bonus-page"><header class="tk999-bonus-head"><button type="button" onclick="home()" aria-label="Back">‹</button><b>Bonus</b><span class="tk999-bonus-ticket">▣</span></header><section class="tk999-bonus-profile"><div class="tk999-bonus-avatar-wrap">'+profileAvatar+'</div><div class="tk999-bonus-player"><b>'+playerName+'</b><strong>৳ '+balance+'</strong></div></section><div id="tkNewPlayerRewardCards" class="tk999-bonus-offers"><div class="tk-reward-loading">লোড হচ্ছে...</div></div></div>',{fullScreen:true});
+  shell('<div class="tk999-bonus-page"><header class="tk999-bonus-head"><button type="button" onclick="page(\'member\')" aria-label="Back">‹</button><b>Bonus</b><span class="tk999-bonus-ticket">▣</span></header><section class="tk999-bonus-profile"><div class="tk999-bonus-avatar-wrap">'+profileAvatar+'</div><div class="tk999-bonus-player"><b>'+playerName+'</b><strong>৳ '+balance+'</strong></div></section><div id="tkNewPlayerRewardCards" class="tk999-bonus-offers"><div class="tk-reward-loading">লোড হচ্ছে...</div></div></div>',{fullScreen:true});
   await loadNewPlayerRewards();
 }
 let tkRewardExpiryTimer=null,tkRewardExpiresAt=0;
