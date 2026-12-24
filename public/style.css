@@ -4520,3 +4520,13 @@ body.withdraw-modal-open{overflow:hidden!important}
   width:27px!important;
   height:27px!important;
 }
+
+
+/* Soft light-orange highlight for the two requested admin request buttons only. */
+.admin-nav-list > button.admin-deposit-withdraw-highlight{
+  background:linear-gradient(135deg,#ffe0a8,#ffc978)!important;
+  color:#57380f!important;
+  border:1px solid #efb85f!important;
+  font-weight:800!important;
+  box-shadow:inset 0 1px #ffffffa8,0 2px 7px #b8792522!important;
+}
