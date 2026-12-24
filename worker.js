@@ -270,6 +270,28 @@ async function ensureRebateSchema(env){
   }
 }
 async function applyMaturedDepositTurnover(env,userId){
+  // Supabase/PostgreSQL: credit all matured events atomically in one statement.
+  // This avoids one SELECT plus one transaction per event on every turnover check.
+  if(env?.DB?.dialect==="postgres"){
+    await env.DB.prepare(`
+      WITH credited AS (
+        UPDATE deposit_turnover_events
+        SET status='credited',credited_at=CURRENT_TIMESTAMP
+        WHERE user_id=? AND status='pending' AND eligible_at<=CURRENT_TIMESTAMP
+        RETURNING amount
+      ), totals AS (
+        SELECT COALESCE(SUM(amount),0) AS amount FROM credited
+      )
+      UPDATE deposit_turnovers
+      SET completed_total=LEAST(required_total,completed_total+totals.amount),
+          updated_at=CURRENT_TIMESTAMP
+      FROM totals
+      WHERE user_id=? AND totals.amount>0
+    `).bind(userId,userId).run();
+    return;
+  }
+
+  // Keep the original D1-compatible path unchanged.
   const due=await env.DB.prepare("SELECT id FROM deposit_turnover_events WHERE user_id=? AND status='pending' AND eligible_at<=CURRENT_TIMESTAMP ORDER BY eligible_at LIMIT 100").bind(userId).all();
   for(const event of (due.results||[])){
     await env.DB.batch([
