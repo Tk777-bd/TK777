@@ -5300,3 +5300,16 @@ body.withdraw-modal-open{overflow:hidden!important}
 .rebate-page .rebate-info b{color:#245c43!important}
 .rebate-page .rebate-info p{color:#68766f!important;opacity:1}
 .rebate-page>.secondary{background:#f4f7f5!important;color:#315b47!important;border:1px solid #e1e9e4!important}
+
+
+/* Profit And Loss page - white member theme */
+.profit-loss-page{background:#fff!important;color:#263a32!important;border-radius:16px;padding:14px 12px 20px}
+.profit-loss-page .member-subpage-heading h2{color:#24332f!important}
+.profit-loss-page .member-subpage-heading>button{background:#f2f5f4!important;color:#263b35!important;border:1px solid #e3e9e6!important}
+.profit-loss-page .card{background:#fff!important;color:#34463e!important;border:1px solid #e5ece8!important;box-shadow:0 4px 14px #183d2b0b}
+.profit-loss-page .card small{color:#718078!important}
+.profit-loss-page .card strong{color:#245c43}
+.profit-loss-page .card .history-row{border-bottom:1px solid #edf1ee;color:#34463e}
+.profit-loss-page .card .history-row small{color:#78857e!important}
+.profit-loss-page .card .history-row b{color:#245c43}
+.profit-loss-page .secondary{background:#f4f7f5!important;color:#315b47!important;border:1px solid #e1e9e4!important}
