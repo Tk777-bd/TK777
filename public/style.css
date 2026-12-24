@@ -5586,3 +5586,6 @@ body.withdraw-modal-open{overflow:hidden!important}
   stroke-linejoin:round!important;
 }
 .member-reference-identity h2 .member-username-copy:active{opacity:.65}
+
+/* My Account full-screen layout: no reserved member-navigation space. */
+.shell.tk-shell-fullscreen>.my-account-page{min-height:100dvh;padding-bottom:24px}
