@@ -1429,8 +1429,12 @@ async function route(req, env) {
       const userColumns=await env.DB.prepare("PRAGMA table_info(users)").all();
       const userColumnNames=new Set((userColumns.results||[]).map(x=>x.name));
       const nameColumn=userColumnNames.has("name")?"name":(userColumnNames.has("nickname")?"nickname":"''");
+      const displayExpr=userColumnNames.has("display_name")?"NULLIF(display_name,'')":"NULL";
+      const gmailExpr=userColumnNames.has("gmail")?"gmail":"''";
       const createdExpr=userColumnNames.has("created_at")?"NULLIF(created_at,'')":"NULL";
-      const profile=await env.DB.prepare("SELECT id,username,email,COALESCE(NULLIF(display_name,''),NULLIF("+nameColumn+",''),'') AS display_name,gmail,COALESCE("+createdExpr+",(SELECT MIN(created_at) FROM sessions WHERE user_id=users.id)) AS created_at,role,last_login_at,last_login_device FROM users WHERE id=?").bind(user.id).first();
+      const lastLoginExpr=userColumnNames.has("last_login_at")?"last_login_at":"''";
+      const lastDeviceExpr=userColumnNames.has("last_login_device")?"last_login_device":"''";
+      const profile=await env.DB.prepare("SELECT id,username,email,COALESCE("+displayExpr+",NULLIF("+nameColumn+",''),'') AS display_name,"+gmailExpr+" AS gmail,"+createdExpr+" AS created_at,role,"+lastLoginExpr+" AS last_login_at,"+lastDeviceExpr+" AS last_login_device FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first().catch(()=>({turnover:0})),
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0) AS turnover").bind(user.id,user.id).first().catch(()=>({turnover:0})),
