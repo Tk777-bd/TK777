@@ -1438,13 +1438,13 @@ async function route(req, env) {
       const deposits=Number(depositTotals?.deposits||0),monthlyTurnover=Number(monthTotals?.turnover||0);
       let vipLevel=0;for(const tier of tiers){if(Number(tier.deposit)>0&&Number(tier.turnover)>0&&deposits>=Number(tier.deposit)&&monthlyTurnover>=Number(tier.turnover))vipLevel=Number(tier.level);}
       const nextTier=tiers.find(t=>Number(t.level)===vipLevel+1)||null,gmail=String(profile?.gmail||"");
-      return json({profile:{user_id:profile?.id||"",phone:profile?.username||"",email:profile?.email||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?"***"+gmail.slice(-3):"",account_status:profile?"Active":"",last_login:null,turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
+      return json({profile:{user_id:profile?.id||"",phone:profile?.username||"",email:profile?.email||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?gmail.slice(0,3)+"******":"",account_status:profile?"Active":"",last_login:null,turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
     }
     if (p === "/api/security/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
       const profile=await env.DB.prepare("SELECT display_name,whatsapp_number,facebook_url,gmail FROM users WHERE id=?").bind(user.id).first();
       const contactsSaved=!!(profile?.whatsapp_number&&profile?.facebook_url&&profile?.gmail);
-      if(contactsSaved)profile.gmail_masked="***"+String(profile.gmail).slice(-3);
+      if(contactsSaved)profile.gmail_masked=String(profile.gmail).slice(0,3)+"******";
       delete profile.gmail;
       return json({profile:profile||{},contactsSaved});
     }
@@ -1459,7 +1459,7 @@ async function route(req, env) {
       if(n&&old?.display_name&&n!==old.display_name)return json({error:"নাম একবার সেভ হলে নিজে পরিবর্তন করা যাবে না"},409);
       if(w||f||g){if(old?.whatsapp_number||old?.facebook_url||old?.gmail)return json({error:"যোগাযোগের তথ্য একবার সেভ হলে আর পরিবর্তন করা যাবে না"},409);if(!w||!f||!g)return json({error:"WhatsApp, Facebook লিংক ও Gmail—তিনটিই পূরণ করুন"},400);await env.DB.prepare("UPDATE users SET whatsapp_number=?,facebook_url=?,gmail=? WHERE id=?").bind(w,f,g,user.id).run();}
       if(n&&!old?.display_name)await env.DB.prepare("UPDATE users SET display_name=? WHERE id=?").bind(n,user.id).run();
-      const profile=await env.DB.prepare("SELECT display_name,whatsapp_number,facebook_url FROM users WHERE id=?").bind(user.id).first();const fullGmail=old?.gmail||g;profile.gmail_masked=fullGmail?"***"+String(fullGmail).slice(-3):"";
+      const profile=await env.DB.prepare("SELECT display_name,whatsapp_number,facebook_url FROM users WHERE id=?").bind(user.id).first();const fullGmail=old?.gmail||g;profile.gmail_masked=fullGmail?String(fullGmail).slice(0,3)+"******":"";
       return json({ok:true,profile});
     }
     if (p === "/api/security/password" && user && method === "POST") {
