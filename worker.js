@@ -1090,7 +1090,7 @@ async function route(req, env) {
       await ensureSchemaOnce('referral', ensureReferralSchema, env);
       const rows=await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('referral_threshold','referral_bonus')").all();
       const values=Object.fromEntries((rows.results||[]).map(x=>[x.key,Number(x.value)]));
-      return json({threshold:values.referral_threshold||2000,bonus:values.referral_bonus||108});
+      return json({threshold:values.referral_threshold||200,turnoverThreshold:3000,bonus:values.referral_bonus||108});
     }
     if (p === "/api/admin/referral-settings" && method === "POST") {
       if (!await admin()) return json({error:"Admin access প্রয়োজন"},403);
