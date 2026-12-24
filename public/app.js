@@ -136,12 +136,38 @@ async function loadAccountProfile(){
     if(top){top.textContent=label;top.hidden=false;}
     if(member)member.textContent='🏅 VIP'+Number(accountProfile?.vip_level||0);
     const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),gmail=document.getElementById('memberProfileGmail'),joined=document.getElementById('memberProfileJoined');
-    if(name)name.textContent=accountProfile.phone||'';
+    if(name){
+      name.textContent=accountProfile.phone||'';
+      const copy=document.createElement('button');
+      copy.type='button';
+      copy.className='member-username-copy';
+      copy.setAttribute('aria-label','Copy username');
+      copy.title='Copy username';
+      copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+      copy.addEventListener('click',copyMemberUsername);
+      name.appendChild(copy);
+    }
     if(phone)phone.textContent='Nickname: '+(accountProfile.display_name||'');
     if(gmail)gmail.textContent='Gmail: '+(accountProfile.gmail_masked||'***');
     if(joined){const d=accountProfile.created_at?new Date(String(accountProfile.created_at).replace(' ','T')+'Z'):null;joined.textContent='Joined: '+(d&&!Number.isNaN(d.getTime())?d.toISOString().slice(0,10):'—');}
     return accountProfile;
   } catch(e) { return null; }
+}
+async function copyMemberUsername(){
+  const value=String(accountProfile?.phone||me?.username||'').trim();
+  if(!value)return toast('Username পাওয়া যায়নি');
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+    else{
+      const field=document.createElement('textarea');
+      field.value=value;field.setAttribute('readonly','');
+      field.style.position='fixed';field.style.opacity='0';
+      document.body.appendChild(field);field.select();
+      const copied=document.execCommand('copy');field.remove();
+      if(!copied)throw new Error('copy failed');
+    }
+    toast('Username কপি হয়েছে');
+  }catch(e){toast('কপি করা যায়নি');}
 }
 function selectedAvatar() {
   const n = Number(localStorage.getItem('tk777_profile_avatar') || 0);
