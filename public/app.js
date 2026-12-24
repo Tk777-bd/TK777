@@ -137,7 +137,7 @@ async function loadAccountProfile(){
     if(member)member.textContent='🏅 VIP'+Number(accountProfile?.vip_level||0);
     const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),gmail=document.getElementById('memberProfileGmail'),joined=document.getElementById('memberProfileJoined');
     if(name){
-      name.textContent=accountProfile.phone||me?.username||'';
+      name.textContent=accountProfile.phone||'';
       const copy=document.createElement('button');
       copy.type='button';
       copy.className='member-username-copy';
@@ -147,25 +147,11 @@ async function loadAccountProfile(){
       copy.addEventListener('click',copyMemberUsername);
       name.appendChild(copy);
     }
-    if(phone)phone.textContent='Nickname: '+(accountProfile.display_name||me?.display_name||'');
+    if(phone)phone.textContent='Nickname: '+(accountProfile.display_name||'');
     if(gmail)gmail.textContent='Gmail: '+(accountProfile.gmail_masked||'***');
-    if(joined){
-      const created=accountProfile.created_at||me?.created_at||'';
-      const d=created?new Date(String(created).replace(' ','T')+(String(created).includes('Z')?'':'Z')):null;
-      joined.textContent='Joined: '+(d&&!Number.isNaN(d.getTime())?d.toISOString().slice(0,10):'—');
-    }
+    if(joined){const d=accountProfile.created_at?new Date(String(accountProfile.created_at).replace(' ','T')+'Z'):null;joined.textContent='Joined: '+(d&&!Number.isNaN(d.getTime())?d.toISOString().slice(0,10):'—');}
     return accountProfile;
-  } catch(e) {
-    const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),joined=document.getElementById('memberProfileJoined');
-    if(name)name.textContent=me?.username||'';
-    if(phone)phone.textContent='Nickname: '+(me?.display_name||'');
-    if(joined){
-      const created=me?.created_at||'';
-      const d=created?new Date(String(created).replace(' ','T')+(String(created).includes('Z')?'':'Z')):null;
-      joined.textContent='Joined: '+(d&&!Number.isNaN(d.getTime())?d.toISOString().slice(0,10):'—');
-    }
-    return null;
-  }
+  } catch(e) { return null; }
 }
 async function copyMemberUsername(){
   const value=String(accountProfile?.phone||me?.username||'').trim();
