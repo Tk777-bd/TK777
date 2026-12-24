@@ -255,7 +255,7 @@ function memberCenter() {
         ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
-  `);
+  `, {hideBottomNav:true, hideSupportFloats:true});
   loadAccountProfile();
   loadUnreadMessages();
 }
