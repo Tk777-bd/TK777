@@ -1658,53 +1658,36 @@ const supportIssueOptions=()=>['লগইন সমস্যা','ডিপো�
 async function suggestionPage(){
   if(!me)return showAuth();
   stopSupportChatPolling();
-  const saved=localStorage.getItem('tk777_support_chat_id')||'';
   shell(`
     <div class="page member-subpage suggestion-page">
       <div class="member-subpage-heading"><button type="button" onclick="page('member')" aria-label="Back">‹</button><h2>Suggestion</h2></div>
       <div class="suggestion-hero"><div class="suggestion-hero-icon">✦</div><h3>We value your feedback</h3><p>আপনার পরামর্শ TK777 আরও ভালো করতে সাহায্য করবে।</p></div>
       <form class="suggestion-form" onsubmit="submitSuggestion(event)">
         <label for="suggestionType">পরামর্শের ধরন</label>
-        <select class="field" id="suggestionType" required>
-          <option value="">একটি বিভাগ নির্বাচন করুন</option>
-          <option value="Suggestion">সাধারণ পরামর্শ</option>
-          <option value="Game Feedback">গেম সংক্রান্ত মতামত</option>
-          <option value="Website Feedback">ওয়েবসাইটের উন্নয়ন</option>
-          <option value="Complaint">অভিযোগ</option>
-          <option value="Other">অন্যান্য</option>
-        </select>
+        <select class="field" id="suggestionType" required><option value="">একটি বিভাগ নির্বাচন করুন</option><option value="Suggestion">সাধারণ পরামর্শ</option><option value="Game Feedback">গেম সংক্রান্ত মতামত</option><option value="Website Feedback">ওয়েবসাইটের উন্নয়ন</option><option value="Complaint">অভিযোগ</option><option value="Other">অন্যান্য</option></select>
         <label for="suggestionMessage">আপনার মতামত লিখুন</label>
         <textarea class="field" id="suggestionMessage" rows="5" maxlength="2000" placeholder="আপনার পরামর্শ বা সমস্যাটি বিস্তারিত লিখুন..." required></textarea>
         <button class="suggestion-submit" type="submit">Submit Suggestion <span>➤</span></button>
       </form>
-      <button class="suggestion-admin-messages" type="button" onclick="openSuggestionAdminMessages()">এডমিনের মেসেজ দেখুন <span>✉</span></button>
-      <p class="suggestion-note">আপনার পাঠানো মতামত এবং এডমিনের উত্তর এখানে দেখা যাবে।</p>
     </div>`,{hideBottomNav:true,hideSupportFloats:true});
-}
-function openSuggestionAdminMessages(){
-  const id=localStorage.getItem('tk777_support_chat_id')||'';
-  if(!id)return toast('এখনো কোনো Suggestion মেসেজ নেই');
-  openSupportChat(id);
 }
 async function submitSuggestion(e){
   e.preventDefault();
-  const category=String(document.getElementById('suggestionType')?.value||'').trim();
-  const body=String(document.getElementById('suggestionMessage')?.value||'').trim();
+  const type=document.getElementById('suggestionType'),message=document.getElementById('suggestionMessage');
+  const category=String(type?.value||'').trim(),body=String(message?.value||'').trim();
   if(!category||!body)return toast('বিভাগ নির্বাচন করে আপনার মতামত লিখুন');
   const button=document.querySelector('.suggestion-submit');
   if(button){button.disabled=true;button.textContent='Sending…';}
   try{
     const thread=await api('/support/threads',{username:String(me.username||''),category});
     const id=thread?.thread?.id;
-    if(!id)throw new Error('Suggestion inbox তৈরি করা যায়নি');
+    if(!id)throw new Error('Suggestion জমা দেওয়া যায়নি');
     await api('/support/threads/'+encodeURIComponent(id)+'/messages',{body});
-    localStorage.setItem('tk777_support_chat_id',id);
-    toast('আপনার Suggestion জমা হয়েছে','success');
-    await openSupportChat(id);
-  }catch(err){
-    toast(err.message||'Suggestion পাঠানো যায়নি');
-    if(button){button.disabled=false;button.textContent='Submit Suggestion ➤';}
-  }
+    if(type)type.value='';
+    if(message)message.value='';
+    toast('আপনার মন্তব্য পাঠানো হয়েছে','success');
+  }catch(err){toast(err.message||'Suggestion পাঠানো যায়নি');}
+  finally{if(button){button.disabled=false;button.innerHTML='Submit Suggestion <span>➤</span>';}}
 }
 async function servicePage(){if(!me)return showAuth();stopSupportChatPolling();const saved=localStorage.getItem('tk777_support_chat_id')||'';shell('<div class="page member-subpage support-start-page"><div class="member-subpage-heading"><button onclick="page(\'member\')">‹</button><h2>Customer Service</h2></div><div class="support-welcome-card"><div class="support-avatar">✦</div><h3>TK777 Customer Care</h3><p>আপনার সমস্যাটি জানান। আমাদের সাপোর্ট টিম আপনাকে সাহায্য করবে।</p></div><form class="card support-start-form" onsubmit="createSupportChat(event)"><label for="supportUsername">আপনার ইউজার নাম</label><input class="field" id="supportUsername" value="'+esc(me.username||'')+'" placeholder="আপনার ইউজার নাম লিখুন" required maxlength="40"><label for="supportIssue">সমস্যার ধরন নির্বাচন করুন</label><select class="field" id="supportIssue" required><option value="">সমস্যা নির্বাচন করুন</option>'+supportIssueOptions().map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('')+'</select><button class="primary support-confirm-button" type="submit">Confirm & Open Inbox</button></form>'+(saved?'<button class="secondary support-resume-button" onclick="openSupportChat(\''+esc(saved)+'\')">পূর্বের মেসেজ দেখুন</button>':'')+'<p class="support-small-note">আপনার মেসেজ ও রিপ্লাই এই ইনবক্সে সংরক্ষিত থাকবে।</p></div>',{hideBottomNav:true,hideSupportFloats:true});}
 async function createSupportChat(e){e.preventDefault();const username=String(document.getElementById('supportUsername')?.value||'').trim(),category=String(document.getElementById('supportIssue')?.value||'');if(username!==String(me?.username||''))return toast('আপনার অ্যাকাউন্টের সঠিক ইউজার নাম লিখুন');if(!supportIssueOptions().includes(category))return toast('সমস্যার ধরন নির্বাচন করুন');const b=document.querySelector('.support-confirm-button');if(b){b.disabled=true;b.textContent='Opening Inbox…';}try{const d=await api('/support/threads',{username,category});localStorage.setItem('tk777_support_chat_id',d.thread.id);await openSupportChat(d.thread.id);}catch(err){toast(err.message||'ইনবক্স খোলা যায়নি');if(b){b.disabled=false;b.textContent='Confirm & Open Inbox';}}}
