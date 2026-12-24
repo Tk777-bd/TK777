@@ -3517,3 +3517,4 @@ function superAce(g) {
  
 /* START APPLICATION */
 init();
+// Member Center uses the cropped circular icon sprite from the supplied reference screenshot.
