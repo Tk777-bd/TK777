@@ -2051,8 +2051,8 @@ async function historyPage() {
     const d = await api('/history');
 
     shell(`
-      <div class="page">
-        <h3>Transaction History</h3>
+      <div class="page transaction-history-page">
+        <div class="member-subpage-heading"><button type="button" onclick="page('member')" aria-label="Back">‹</button><h2>Transaction History</h2></div>
         <div class="card">
           ${d.transactions.map(t => `
             <div class="history-row">
