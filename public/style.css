@@ -5268,3 +5268,17 @@ body.withdraw-modal-open{overflow:hidden!important}
 .transaction-history-page .history-row small{
   color:#77818e!important;
 }
+
+
+/* Internal Message page: clean white styling to match member subpages */
+.internal-messages-page{min-height:100vh!important;background:#fff!important;color:#202938!important}
+.internal-messages-page .member-subpage-heading{display:grid!important;grid-template-columns:44px 1fr 44px!important;align-items:center!important;min-height:52px!important;margin:-14px -14px 14px!important;padding:0 10px!important;background:#fff!important;color:#202938!important;border-bottom:1px solid #edf0f4!important}
+.internal-messages-page .member-subpage-heading button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;background:#f3f5f8!important;color:#263445!important;font-size:27px!important}
+.internal-messages-page .member-subpage-heading h2{margin:0!important;text-align:center!important;color:#202938!important;font-size:17px!important}
+.internal-messages-page .internal-message-card,.internal-messages-page .internal-message-card.is-unread{background:#fff!important;color:#30343b!important;border:1px solid #e8edf3!important;border-left:3px solid #e8edf3!important;box-shadow:0 3px 12px rgba(31,54,82,.05)!important}
+.internal-messages-page .internal-message-card.is-unread{border-left-color:#e9b94f!important}
+.internal-messages-page .internal-message-heading b{color:#263445!important}
+.internal-messages-page .internal-message-heading small{color:#77818e!important}
+.internal-messages-page .internal-message-card p{color:#505b68!important}
+.internal-messages-page .internal-message-empty{color:#77818e!important;background:#fff!important}
+.internal-message-at-logo{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:Arial,sans-serif;font-size:31px;line-height:1;font-weight:800;color:currentColor}
