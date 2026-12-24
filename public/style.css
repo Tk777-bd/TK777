@@ -5499,6 +5499,12 @@ body.withdraw-modal-open{overflow:hidden!important}
 .transaction-history-page *{
   color:#176b49!important;
 }
+.transaction-history-page .history-amount.loss{
+  color:#d92d35!important;
+}
+.transaction-history-page .history-amount.profit{
+  color:#16804b!important;
+}
 
 
 /* Mission Center: polished member rewards interface. */
