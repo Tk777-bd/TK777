@@ -5193,3 +5193,25 @@ body.withdraw-modal-open{overflow:hidden!important}
 .suggestion-admin-messages{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:13px 16px;border:1px solid #3279bd;border-radius:10px;background:linear-gradient(110deg,#367fca,#2866ad 58%,#24558f)!important;color:#fff!important;font-size:14px;font-weight:800;box-shadow:0 5px 14px rgba(40,103,173,.2)}
 .suggestion-admin-messages span{font-size:17px}
 .suggestion-note{margin:13px 4px 0;color:#778496;text-align:center;font-size:11px;line-height:1.6}
+
+
+/* Customer Service admin reply field: force a white typing box in every state. */
+.support-admin-page #supportAdminReplyInput,
+.support-admin-page #supportAdminReplyInput:hover,
+.support-admin-page #supportAdminReplyInput:focus,
+.support-admin-page #supportAdminReplyInput:focus-visible,
+.support-admin-page #supportAdminReplyInput:active{
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#172f2b!important;
+  -webkit-text-fill-color:#172f2b!important;
+  border:1px solid #dfe3e7!important;
+  box-shadow:none!important;
+  outline:none!important;
+  opacity:1!important;
+}
+.support-admin-page #supportAdminReplyInput::placeholder{
+  color:#858b91!important;
+  -webkit-text-fill-color:#858b91!important;
+  opacity:1!important;
+}
