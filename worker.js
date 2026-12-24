@@ -151,6 +151,33 @@ const uid = () => crypto.randomUUID();
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 const enc = new TextEncoder();
 
+async function ensureWithdrawalNumberSchema(env) {
+  try { await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN withdrawal_number TEXT NOT NULL DEFAULT ''").run(); } catch (e) {}
+  const missing = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE withdrawal_number IS NULL OR withdrawal_number='' ORDER BY created_at,id").all();
+  for (const row of missing.results || []) {
+    let number = '';
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const value = crypto.getRandomValues(new Uint32Array(1))[0];
+      const candidate = String(1000000000 + (value % 9000000000));
+      const exists = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE withdrawal_number=? LIMIT 1").bind(candidate).first();
+      if (!exists) { number = candidate; break; }
+    }
+    if (!number) throw new Error('Unique Withdrawal number তৈরি করা যায়নি');
+    await env.DB.prepare("UPDATE demo_withdrawals SET withdrawal_number=? WHERE id=? AND (withdrawal_number IS NULL OR withdrawal_number='')").bind(number, row.id).run();
+  }
+  await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_demo_withdrawals_number ON demo_withdrawals(withdrawal_number)").run();
+}
+
+async function generateWithdrawalNumber(env) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const value = crypto.getRandomValues(new Uint32Array(1))[0];
+    const candidate = String(1000000000 + (value % 9000000000));
+    const exists = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE withdrawal_number=? LIMIT 1").bind(candidate).first();
+    if (!exists) return candidate;
+  }
+  throw new Error('Unique Withdrawal number তৈরি করা যায়নি');
+}
+
 /* Cache successful schema setup within each Worker isolate to avoid repeating D1 migrations on every API call. */
 const tk777SchemaInitPromises = new Map();
 async function ensureSchemaOnce(key, initializer, env) {
@@ -1135,7 +1162,8 @@ async function route(req, env) {
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run();
       } catch (e) {}
-      const rows = await env.DB.prepare("SELECT id,method,amount,wallet_number,status,reject_reason,created_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
+      await ensureWithdrawalNumberSchema(env);
+      const rows = await env.DB.prepare("SELECT id,method,amount,wallet_number,withdrawal_number,status,reject_reason,created_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
     }
 
@@ -1198,10 +1226,12 @@ async function route(req, env) {
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run();
       } catch (e) {}
+      await ensureWithdrawalNumberSchema(env);
       const requestId = uid();
+      const withdrawalNumber = await generateWithdrawalNumber(env);
       const reserved = await env.DB.batch([
         env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=? AND NOT EXISTS (SELECT 1 FROM demo_withdrawals WHERE user_id=? AND status='pending')").bind(amount, user.id, amount, user.id),
-        env.DB.prepare("INSERT INTO demo_withdrawals(id,user_id,method,amount,wallet_number,status,coin_reserved) SELECT ?,?,?,?,?, 'pending',1 WHERE changes()=1").bind(requestId, user.id, methodName, amount, walletNumber),
+        env.DB.prepare("INSERT INTO demo_withdrawals(id,user_id,method,amount,wallet_number,withdrawal_number,status,coin_reserved) SELECT ?,?,?,?,?,?, 'pending',1 WHERE changes()=1").bind(requestId, user.id, methodName, amount, walletNumber, withdrawalNumber),
         env.DB.prepare("SELECT changes() AS inserted")
       ]);
       if (Number(reserved[2]?.results?.[0]?.inserted) !== 1) {
@@ -1211,7 +1241,7 @@ async function route(req, env) {
       }
       const after = await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
       await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(), user.id, "withdrawal_hold", -amount, after.balance, "Coin reserved on withdrawal request").run();
-      return json({ ok: true, balance: after.balance });
+      return json({ ok: true, balance: after.balance, withdrawal_number: withdrawalNumber });
     }
 
     if (p === "/api/coin-requests" && method === "GET" && user) {
@@ -2773,7 +2803,7 @@ async function route(req, env) {
         env.DB.prepare("SELECT id,game_id,game_type,bet_amount,multiplier,payout,created_at FROM game_rounds WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(userId).all(),
         env.DB.prepare("SELECT id,game_id,bet_amount,crash_multiplier,status,cashout_multiplier,payout,created_at FROM crash_rounds WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(userId).all(),
         env.DB.prepare("SELECT id,method,amount,demo_reference,status,created_at FROM demo_deposits WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(userId).all(),
-        env.DB.prepare("SELECT id,method,amount,status,created_at,reviewed_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(userId).all(),
+        env.DB.prepare("SELECT id,method,amount,withdrawal_number,status,created_at,reviewed_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(userId).all(),
         env.DB.prepare("SELECT id,amount,status,created_at,reviewed_at FROM coin_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(userId).all()
       ]);
       return json({
@@ -3120,7 +3150,8 @@ async function route(req, env) {
       try {
         await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN reject_reason TEXT NOT NULL DEFAULT ''").run();
       } catch (e) {}
-      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.wallet_number,d.status,d.reject_reason,d.created_at,u.username,u.email,u.balance FROM demo_withdrawals d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
+      await ensureWithdrawalNumberSchema(env);
+      const rows = await env.DB.prepare("SELECT d.id,d.method,d.amount,d.wallet_number,d.withdrawal_number,d.status,d.reject_reason,d.created_at,u.username,u.email,u.balance FROM demo_withdrawals d JOIN users u ON u.id=d.user_id ORDER BY d.created_at DESC LIMIT 200").all();
       return json({ requests: rows.results || [] });
     }
 
