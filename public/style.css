@@ -4562,3 +4562,12 @@ body.withdraw-modal-open{overflow:hidden!important}
 .bottom.tk777-bottom-nav .tk777-nav-invite b{width:52px;height:52px;margin-top:-23px;margin-bottom:-1px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#39f2d4,#04a994 58%,#006c65 100%);border:3px solid #07544f;box-shadow:0 0 0 2px #13bca3,0 4px 12px #001f1d99;}
 .bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:29px;height:29px;stroke:#064d49;stroke-width:2.1;filter:none;}
 @media(max-width:380px){.bottom.tk777-bottom-nav{height:66px;padding-left:3px;padding-right:3px}.bottom.tk777-bottom-nav button{font-size:9px}.bottom.tk777-bottom-nav button b{width:22px;height:22px}.bottom.tk777-bottom-nav button b svg{width:21px;height:21px}.bottom.tk777-bottom-nav .tk777-nav-invite b{width:48px;height:48px;margin-top:-21px}.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:27px;height:27px}}
+
+/* Compact floating bottom navigation with clear side and bottom spacing. */
+.bottom.tk777-bottom-nav{width:min(490px,calc(100% - 28px))!important;left:50%!important;bottom:9px!important;height:64px!important;padding:4px 8px 5px!important;border:1px solid #159b87!important;border-radius:30px!important;border-bottom:1px solid #159b87!important;box-shadow:0 4px 18px #001f1d88,0 0 12px #00c8a52b,inset 0 1px 5px #8affdf24!important;}
+.bottom.tk777-bottom-nav button{font-size:10px!important;gap:1px!important;}
+.bottom.tk777-bottom-nav button b{width:25px!important;height:25px!important;}
+.bottom.tk777-bottom-nav button b svg{width:22px!important;height:22px!important;}
+.bottom.tk777-bottom-nav .tk777-nav-invite b{width:48px!important;height:48px!important;margin-top:-18px!important;margin-bottom:0!important;}
+.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:27px!important;height:27px!important;}
+@media(max-width:380px){.bottom.tk777-bottom-nav{width:calc(100% - 24px)!important;height:60px!important;bottom:8px!important;padding:3px 5px 4px!important}.bottom.tk777-bottom-nav button{font-size:9px!important}.bottom.tk777-bottom-nav button b{width:22px!important;height:22px!important}.bottom.tk777-bottom-nav button b svg{width:20px!important;height:20px!important}.bottom.tk777-bottom-nav .tk777-nav-invite b{width:44px!important;height:44px!important;margin-top:-16px!important}.bottom.tk777-bottom-nav .tk777-nav-invite b svg{width:25px!important;height:25px!important}}
