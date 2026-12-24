@@ -268,7 +268,7 @@ function memberCenter() {
       </section>
       <div class="member-section-title member-reference-section-title"><span>Member Center</span></div>
       <div class="member-menu-grid member-reference-menu-grid">
-        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
+        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true" style="background-image:url('/assets/member-icons-sprite.webp');background-size:400% 400%;background-position:'+((i%4)*100/3)+'% '+(Math.floor(i/4)*100/3)+'%;background-repeat:no-repeat;background-color:transparent;border:0;box-shadow:none"></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
   `, {hideBottomNav:true, hideSupportFloats:true});
