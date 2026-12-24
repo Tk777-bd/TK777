@@ -288,6 +288,9 @@ async function profitLossPage() {
 
 function shell(content, options = {}) {
   const fullScreen = !!options.fullScreen;
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
   $('#app').innerHTML = `
     <div class="shell${fullScreen ? ' tk-shell-fullscreen' : ''}">
       ${fullScreen ? '' : `<header class="top">
@@ -310,6 +313,11 @@ function shell(content, options = {}) {
       </nav>`}
       ${!fullScreen && !isPlayingGame && !options.hideSupportFloats ? `<button class="customer-service-float" type="button" onclick="openCustomerServicePopup()" aria-label="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M19 19a5 5 0 0 1-5 3h-2"/></svg></button><button class="telegram-support-float" type="button" onclick="openTelegramSupport()" aria-label="Telegram Support">${supportSettings.telegram_image_url ? `<img src="${esc(supportSettings.telegram_image_url)}" alt="Support">` : '<span>➤</span>'}</button>` : ''}
     </div>`;
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  });
 }
 
 function openCustomerServicePopup() {
