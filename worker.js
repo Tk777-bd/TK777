@@ -1351,7 +1351,7 @@ async function route(req, env) {
     }
     if (p === "/api/account/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
-      const profile=await env.DB.prepare("SELECT username,display_name,gmail,created_at FROM users WHERE id=?").bind(user.id).first();
+      const profile=await env.DB.prepare("SELECT id,username,email,display_name,gmail,created_at,role FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0) AS turnover").bind(user.id,user.id).first(),
@@ -1363,7 +1363,7 @@ async function route(req, env) {
       const deposits=Number(depositTotals?.deposits||0),monthlyTurnover=Number(monthTotals?.turnover||0);
       let vipLevel=0;for(const tier of tiers){if(Number(tier.deposit)>0&&Number(tier.turnover)>0&&deposits>=Number(tier.deposit)&&monthlyTurnover>=Number(tier.turnover))vipLevel=Number(tier.level);}
       const nextTier=tiers.find(t=>Number(t.level)===vipLevel+1)||null,gmail=String(profile?.gmail||"");
-      return json({profile:{phone:profile?.username||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?"***"+gmail.slice(-3):"",turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
+      return json({profile:{user_id:profile?.id||"",phone:profile?.username||"",email:profile?.email||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?"***"+gmail.slice(-3):"",account_status:profile?"Active":"",last_login:null,turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
     }
     if (p === "/api/security/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
