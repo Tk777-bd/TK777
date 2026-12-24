@@ -5336,3 +5336,30 @@ body.withdraw-modal-open{overflow:hidden!important}
 .page.member-subpage{
   background:#fcf8ed!important;
 }
+
+/* Security Center: 10% warm-gold page tint with clean white content cards. */
+.security-center-page{
+  background:#fcf8ed!important;
+  color:#263a32!important;
+}
+.security-center-page .member-subpage-heading h2{
+  color:#24332f!important;
+}
+.security-center-page .member-subpage-heading>button{
+  background:#f2f5f4!important;
+  color:#263b35!important;
+  border:1px solid #e3e9e6!important;
+}
+.security-center-page>.card{
+  background:#fffdf7!important;
+  color:#34463e!important;
+  border:1px solid #eee7d8!important;
+  box-shadow:0 4px 14px rgba(72,58,25,.06)!important;
+}
+.security-center-page>.card h3,
+.security-center-page>.card label{
+  color:#263a32!important;
+}
+.security-center-page>.card .muted{
+  color:#788078!important;
+}
