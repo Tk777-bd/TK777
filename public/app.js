@@ -214,7 +214,7 @@ function memberCenter() {
     '<circle cx="9" cy="7.5" r="3"/><path d="M3.5 19.5c.5-3.5 2.3-5.3 5.5-5.3 2 0 3.4.7 4.3 2.2"/><circle cx="18" cy="17" r="4"/><path d="M18 14.8v4.4m-2.2-2.2h4.4"/>',
     '<path d="M12 8v13M4.5 12h15"/><path d="M12 8C9 8 6.5 6.8 6.5 4.8c0-1.2.8-2 2-2 2 0 3.5 3 3.5 5.2Zm0 0c3 0 5.5-1.2 5.5-3.2 0-1.2-.8-2-2-2-2 0-3.5 3-3.5 5.2Z"/><path d="M4.5 12v8.5h15V12"/>',
     '<ellipse cx="12" cy="18" rx="7.5" ry="2.5"/><path d="M4.5 15c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5M6 12c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2M8 9.2c0 1 1.8 1.8 4 1.8s4-.8 4-1.8"/><path d="M12 3v5m-2-2 2-2 2 2M18.5 6.5l2 2-2 2"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="M16.5 7.5c-.8-.8-2-1.2-4.5-1.2-2.3 0-4 .8-4 2.5 0 1.6 1.5 2.2 4 2.7s4 1.1 4 2.8-1.7 2.7-4.2 2.7c-2.2 0-3.8-.5-5-1.7M12 4.5v15"/>',
+    '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m4.5 7 7.5 6 7.5-6M4.5 17l5-4m10 4-5-4"/>',
     '<path d="M4 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4Z"/><path d="M7 9h8M7 12h5"/><path d="m18 2 1.2 2.2 2.3.4-1.7 1.6.4 2.3L18 7.4l-2.2 1.1.4-2.3-1.7-1.6 2.3-.4Z"/>',
     '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 5h4M10 18.5h4M12 8v6m-2.5-2.5L12 14l2.5-2.5"/>',
     '<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12H3v5h3v-5Zm16 0h1v5h-3v-5Z"/><path d="M17 18c-1 2-2.5 3-5 3h-1"/><circle cx="10" cy="21" r="1"/><text x="12" y="13" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none">24/7</text>',
@@ -255,7 +255,7 @@ function memberCenter() {
       </section>
       <div class="member-section-title member-reference-section-title"><span>Member Center</span></div>
       <div class="member-menu-grid member-reference-menu-grid">
-        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true">'+(route==='messages'?'<span class="internal-message-at-logo">@</span>':'<svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg>')+'</i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
+        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true">'+'<svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg>'+'</i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
   `, {hideBottomNav:true, hideSupportFloats:true});
