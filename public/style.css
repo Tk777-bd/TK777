@@ -4843,3 +4843,32 @@ body.withdraw-modal-open{overflow:hidden!important}
  .member-reference-balance{margin:12px 0 18px!important}
  .member-reference-shortcuts button{min-height:46px!important;font-size:11px!important}
 }
+
+/* Align the gold member profile frame to the supplied reference: 46px left inset, flush right edge. */
+.member-reference-profile{
+  width:calc(100% - 46px)!important;
+  max-width:none!important;
+  margin:14px 0 18px 46px!important;
+  aspect-ratio:1.38/1!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  background:
+    radial-gradient(ellipse at 82% 40%,#fff8d9 0%,#f9e7aa 22%,transparent 45%),
+    radial-gradient(ellipse at 12% 100%,#e8b84e 0%,#f4d17a 35%,transparent 58%),
+    linear-gradient(112deg,#ffeebc 0%,#f7df9d 22%,#f1d17d 53%,#ffedb5 79%,#f2d17b 100%)!important;
+}
+.member-reference-profile:before{
+  right:-18px!important;top:72px!important;
+  width:190px!important;height:190px!important;
+  border:15px solid #c99c3b24!important;
+  box-shadow:inset 0 0 0 14px #fff5c02c,0 0 0 10px #d9ae5124!important;
+}
+.member-reference-profile:after{
+  content:"♛"!important;
+  right:24px!important;top:104px!important;
+  font-family:Georgia,serif!important;font-size:126px!important;
+  color:#b98d2b25!important;text-shadow:0 2px 0 #fff5c022!important;
+}
+@media(max-width:420px){
+ .member-reference-profile{width:calc(100% - 46px)!important;margin-left:46px!important}
+}
