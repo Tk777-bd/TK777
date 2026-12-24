@@ -5171,3 +5171,19 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 /* Ensure the member profile balance refresh control visibly spins while refreshing */
 .member-reference-balance button.is-refreshing{animation:tkBalanceSpin .7s linear infinite!important;}
+
+
+/* TK777 member Suggestion page */
+.suggestion-page{padding-bottom:28px!important}
+.suggestion-hero{position:relative;overflow:hidden;margin:16px 0 18px;padding:24px 18px 22px;border:1px solid rgba(224,184,91,.34);border-radius:18px;background:radial-gradient(circle at 85% 15%,rgba(238,194,99,.2),transparent 38%),linear-gradient(135deg,#292016,#100e0c 72%);text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.suggestion-hero-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 10px;border:1px solid rgba(245,211,137,.55);border-radius:50%;background:linear-gradient(145deg,#f4d58e,#a87528);color:#24180a;font-size:27px;box-shadow:0 0 20px rgba(225,177,83,.22)}
+.suggestion-hero h3{margin:0 0 7px;color:#f3d99e;font-size:18px}
+.suggestion-hero p{margin:0;color:#d2c5ae;font-size:13px;line-height:1.6}
+.suggestion-form{display:grid;gap:10px;padding:18px;border:1px solid rgba(216,177,96,.24);border-radius:16px;background:linear-gradient(160deg,#211a13,#12100e);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.suggestion-form label{margin-top:4px;color:#e8d5ad;font-size:13px;font-weight:700}
+.suggestion-form .field{width:100%;box-sizing:border-box;border:1px solid rgba(218,184,117,.3)!important;border-radius:10px!important;background:#0e0d0b!important;color:#f7f0e2!important;padding:12px!important;font:inherit}
+.suggestion-form textarea{min-height:124px;resize:vertical}
+.suggestion-form .field::placeholder{color:#8f8576}
+.suggestion-submit{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:13px 16px;border:1px solid #f2d28a;border-radius:11px;background:linear-gradient(110deg,#f0d18a,#bd8735 55%,#e6c276);color:#211608;font-size:14px;font-weight:800;box-shadow:0 5px 15px rgba(194,145,60,.2)}
+.suggestion-submit:disabled{opacity:.65}
+.suggestion-note{margin:13px 4px 0;color:#a99d8b;text-align:center;font-size:11px;line-height:1.6}
