@@ -281,9 +281,8 @@ async function profitLossPage() {
         <div class="card">
           ${rounds.map(r=>'<div class="history-row"><span>'+esc(r.game_id)+'<small>Bet '+Number(r.bet_amount||0)+' · '+Number(r.multiplier||0)+'x</small></span><b>'+money(r.payout||0)+'</b></div>').join('') || 'এখনো কোনো গেম রেকর্ড নেই'}
         </div>
-        <button class="secondary" onclick="page('member')">Member Center</button>
       </div>
-    `);
+    `, {fullScreen:true});
   } catch(e) { toast(e.message); }
 }
 
@@ -1646,7 +1645,7 @@ async function claimRebate(){
 async function loadUnreadMessages(){const badge=document.getElementById('internalMessageBadge');if(!badge||!me)return;try{const d=await api('/messages'),n=Number(d.unread||0);badge.textContent=n>99?'99+':String(n);badge.hidden=n===0;}catch(e){}}
 async function internalMessagesPage(){
  if(!me)return showAuth();
- shell('<div class="page member-subpage internal-messages-page"><div class="member-subpage-heading"><button onclick="page(\'member\')" aria-label="Back">‹</button><h2>Internal Message</h2></div><div id="internalMessageList" class="internal-message-list"><div class="card">মেসেজ লোড হচ্ছে...</div></div></div>');
+ shell('<div class="page member-subpage internal-messages-page"><div class="member-subpage-heading"><button onclick="page(\'member\')" aria-label="Back">‹</button><h2>Internal Message</h2></div><div id="internalMessageList" class="internal-message-list"><div class="card">মেসেজ লোড হচ্ছে...</div></div></div>', {fullScreen:true});
  const box=document.getElementById('internalMessageList');
  try{const d=await api('/messages'),rows=d.messages||[];box.innerHTML=rows.map(m=>'<article class="internal-message-card '+(m.read_at?'is-read':'is-unread')+'"><div class="internal-message-heading"><b>'+esc(m.title)+'</b><small>'+esc(m.created_at||'')+'</small></div><p>'+esc(m.body)+'</p></article>').join('')||'<div class="card internal-message-empty">এখনো কোনো মেসেজ আসেনি।</div>';await api('/messages/read',{read:true});const badge=document.getElementById('internalMessageBadge');if(badge)badge.hidden=true;}
  catch(e){box.innerHTML='<div class="card">'+esc(e.message)+'</div>';}
@@ -2082,7 +2081,7 @@ async function historyPage() {
           `).join('') || 'কোনো গেম খেলা হয়নি'}
         </div>
       </div>
-    `);
+    `, {fullScreen:true});
   } catch (e) {
     toast(e.message);
   }
