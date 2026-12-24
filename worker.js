@@ -168,6 +168,13 @@ async function ensureWithdrawalNumberSchema(env) {
   await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_demo_withdrawals_number ON demo_withdrawals(withdrawal_number)").run();
 }
 
+async function ensureWithdrawalRequestSchema(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
+  try { await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN coin_reserved INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+  try { await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run(); } catch (e) {}
+  await ensureWithdrawalNumberSchema(env);
+}
+
 async function generateWithdrawalNumber(env) {
   for (let attempt = 0; attempt < 30; attempt++) {
     const value = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -1191,14 +1198,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/withdraw-requests" && method === "GET" && user) {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
-      try {
-        await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN coin_reserved INTEGER NOT NULL DEFAULT 0").run();
-      } catch (e) {}
-      try {
-        await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run();
-      } catch (e) {}
-      await ensureWithdrawalNumberSchema(env);
+      await ensureSchemaOnce("withdrawal-requests", ensureWithdrawalRequestSchema, env);
       const rows = await env.DB.prepare("SELECT id,method,amount,wallet_number,withdrawal_number,status,reject_reason,created_at FROM demo_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       return json({ requests: rows.results || [] });
     }
@@ -1255,14 +1255,7 @@ async function route(req, env) {
           : "ডিপোজিট টার্নওভার সম্পন্ন হয়নি। বাকি "+depositRemaining.toFixed(2)+" টাকা।";
         return json({error:message,turnoverRemaining,bonusRemaining,depositRemaining},400);
       }
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
-      try {
-        await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN coin_reserved INTEGER NOT NULL DEFAULT 0").run();
-      } catch (e) {}
-      try {
-        await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN wallet_number TEXT NOT NULL DEFAULT ''").run();
-      } catch (e) {}
-      await ensureWithdrawalNumberSchema(env);
+      await ensureSchemaOnce("withdrawal-requests", ensureWithdrawalRequestSchema, env);
       const requestId = uid();
       const withdrawalNumber = await generateWithdrawalNumber(env);
       const reserved = await env.DB.batch([
