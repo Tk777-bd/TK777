@@ -4896,3 +4896,48 @@ body.withdraw-modal-open{overflow:hidden!important}
 .member-reference-menu-grid button:has(i) span{
   color:#575757!important;font-weight:500!important;
 }
+
+/* Keep the three profile actions visible and aligned like the supplied member screenshot. */
+.member-reference-profile{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  padding:70px 7% 24px!important;
+  overflow:hidden!important;
+}
+.member-reference-profile-main{
+  position:relative!important;z-index:2!important;
+  flex:0 0 158px!important;min-height:158px!important;height:158px!important;
+}
+.member-reference-balance{
+  position:relative!important;z-index:2!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex:0 0 42px!important;min-height:42px!important;
+  margin:3px 0 15px!important;
+}
+.member-reference-shortcuts{
+  position:relative!important;z-index:5!important;
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  flex:0 0 52px!important;min-height:52px!important;height:52px!important;
+  gap:9px!important;margin:0!important;
+}
+.member-reference-shortcuts button{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:6!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:52px!important;min-height:52px!important;
+  padding:6px 4px!important;border-radius:28px!important;
+  background:linear-gradient(180deg,#fff9e9 0%,#f6e5b6 55%,#efd99b 100%)!important;
+  border:1px solid #fff!important;color:#51442c!important;
+  font-size:13px!important;line-height:1.12!important;font-weight:800!important;
+  box-shadow:0 3px 8px #84652d4d,inset 0 1px 3px #fff!important;
+}
+@media(max-width:420px){
+ .member-reference-profile{padding:62px 6% 20px!important}
+ .member-reference-profile-main{flex-basis:145px!important;min-height:145px!important;height:145px!important}
+ .member-reference-balance{flex-basis:38px!important;min-height:38px!important;margin:4px 0 12px!important}
+ .member-reference-shortcuts{flex-basis:46px!important;min-height:46px!important;height:46px!important}
+ .member-reference-shortcuts button{height:46px!important;min-height:46px!important;font-size:11px!important}
+}
