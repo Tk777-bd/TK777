@@ -1719,7 +1719,7 @@ async function claimMission(id){
 
 async function rebatePage(){
  if(!me)return showAuth();
- shell('<div class="page member-subpage rebate-page"><div class="member-subpage-heading"><button onclick="page(\'member\')" aria-label="Back">‹</button><h2>Rebate</h2></div><div class="rebate-hero"><div class="rebate-hero-label">আপনার জমা রিবেট</div><div class="rebate-amount" id="rebatePending">৳0.00</div><div class="rebate-hero-note">প্রতি ১,০০০ টাকা বেটে ১০ টাকা রিবেট</div><button class="rebate-claim-btn" id="rebateClaimBtn" onclick="claimRebate()">রিবেট ক্লেইম করুন</button></div><div class="rebate-stats"><div><small>মোট রিবেট অর্জন</small><b id="rebateEarned">৳0.00</b></div><div><small>আগে ক্লেইম করেছেন</small><b id="rebateClaimed">৳0.00</b></div></div></div>');
+ shell('<div class="page member-subpage rebate-page"><div class="member-subpage-heading"><button onclick="page(\'member\')" aria-label="Back">‹</button><h2>Rebate</h2></div><div class="rebate-hero"><div class="rebate-hero-label">আপনার জমা রিবেট</div><div class="rebate-amount" id="rebatePending">৳0.00</div><div class="rebate-hero-note">প্রতি ১,০০০ টাকা বেটে ১০ টাকা রিবেট</div><button class="rebate-claim-btn" id="rebateClaimBtn" onclick="claimRebate()">রিবেট ক্লেইম করুন</button></div><div class="rebate-stats"><div><small>মোট রিবেট অর্জন</small><b id="rebateEarned">৳0.00</b></div><div><small>আগে ক্লেইম করেছেন</small><b id="rebateClaimed">৳0.00</b></div></div></div>',{fullScreen:true,hideBottomNav:true});
  await loadRebate();
 }
 async function loadRebate(){
