@@ -271,8 +271,8 @@ async function profitLossPage() {
     const returned = rounds.reduce((sum,r)=>sum+Number(r.payout||0),0);
     const net = returned - wagered;
     shell(`
-      <div class="page">
-        <h3>Profit And Loss</h3>
+      <div class="page member-subpage profit-loss-page">
+        <div class="member-subpage-heading"><button onclick="page('member')" aria-label="Back">‹</button><h2>Profit And Loss</h2></div>
         <div class="card profit-summary">
           <small>Total Bet</small><strong>${money(wagered)}</strong>
           <small>Total Payout</small><strong>${money(returned)}</strong>
