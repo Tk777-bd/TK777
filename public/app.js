@@ -198,55 +198,65 @@ function showWithdrawRefreshPopup(){const modal=document.getElementById('withdra
 async function confirmWithdrawRefresh(){const modal=document.getElementById('withdrawRefreshPopup');if(modal)modal.hidden=true;await refreshBalance(document.getElementById('withdrawRefreshBalanceButton'));}
 
 function memberCenter() {
+  const memberIcons = [
+    '<path d="M12 3 14.2 5.2 17.3 4.8 18.2 7.8 21 9.2 20 12.2 21 15.1 18.2 16.6 17.3 19.5 14.2 19.1 12 21.3 9.8 19.1 6.7 19.5 5.8 16.6 3 15.1 4 12.2 3 9.2 5.8 7.8 6.7 4.8 9.8 5.2Z"/><path d="m9 12 2 2 4-4"/><path d="M8 21v2l4-2 4 2v-2"/>',
+    '<path d="m4 8 5-4 4 4 4-4 5 4-3 4-3-2-3 3-3-3-3 2Z"/><path d="m4 8 2 12 6 3 6-3 2-12"/><path d="m8 13 4 4 4-4"/>',
+    '<rect x="5" y="3" width="14" height="19" rx="1"/><path d="M8 7h8M8 11h8M8 15h3"/><path d="M19 8h3v14H8v-2"/>',
+    '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="m19 14 3 3-3 3M22 17h-5"/>',
+    '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/><path d="m18 18 3 3 3-3M21 21v-7"/>',
+    '<rect x="3" y="6" width="19" height="13" rx="2"/><circle cx="12.5" cy="12.5" r="3.5"/><path d="M6 9h1M18 16h1M7 22h14"/>',
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/>',
+    '<path d="M12 2 21 6v6c0 5-3.8 8.5-9 11-5.2-2.5-9-6-9-11V6Z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 17c1-2 2.3-3 4-3s3 .9 4 3"/>',
+    '<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6"/><path d="M20 9v8M16 13h8"/>',
+    '<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M12 8v13M4 12h16"/><path d="M12 8C7 8 6 3 9 3c2 0 3 5 3 5Zm0 0c5 0 6-5 3-5-2 0-3 5-3 5Z"/>',
+    '<ellipse cx="12" cy="18" rx="8" ry="3"/><path d="M4 14c0 2 3.5 3 8 3s8-1 8-3M6 10c0 2 2.7 3 6 3s6-1 6-3M12 3v7M9 6l3-3 3 3"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M7 16c1-3 3-5 5-5s4 2 5 5"/><path d="M9 8h.01M15 8h.01"/>',
+    '<path d="M4 5h16v13H9l-5 4Z"/><path d="M8 10h8M8 14h5"/><path d="m17 3 2 2 3-3"/>',
+    '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 6h4M10 17h4M12 12v4m-2-2 2 2 2-2"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 4v5h5M20 20v-5h-5"/>',
+    '<path d="M5 12h14M13 6l6 6-6 6"/><path d="M19 5a9 9 0 1 0 0 14"/>'
+  ];
+  const memberItems = [
+    ['reward','My Rewards'],['history','Bet History'],['profitloss','Profit And Loss'],['depositRecord','Deposit Record'],
+    ['withdrawRecord','Withdrawal Record'],['history','Transaction History'],['account','My Account'],['security','Security Center'],
+    ['invite','Invite Friends'],['mission','Mission'],['rebate','Rebate'],['messages','Internal Message'],
+    ['suggestion','Suggestion'],['download','Download App'],['service','Customer Service'],['logout','Logout']
+  ];
   shell(`
-    <div class="member-page">
-      <section class="member-profile-card">
-        <div class="member-profile-main">
-          <button class="member-avatar-button" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">
+    <div class="member-page member-reference-page">
+      <div class="member-reference-heading"><button type="button" onclick="home()" aria-label="Back">‹</button><h1>My Account</h1><span></span></div>
+      <section class="member-profile-card member-reference-profile">
+        <div class="member-reference-ribbon" aria-hidden="true"></div>
+        <div class="member-profile-main member-reference-profile-main">
+          <button class="member-avatar-button member-reference-avatar" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">
             ${avatarImage(selectedAvatar(),'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ')}
           </button>
-          <div class="member-identity">
+          <div class="member-identity member-reference-identity">
             <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">VIP LEVEL —</button>
             <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
             <p id="memberProfilePhone">ইউজার নাম: ${esc(me.username || '')}</p>
             <p id="memberProfileGmail">Gmail: ***</p>
           </div>
         </div>
-        <div class="member-balance">
+        <div class="member-balance member-reference-balance">
           <div><small>AVAILABLE BALANCE</small><strong id="memberBalanceValue">${money(me.balance)}</strong></div>
           <button type="button" onclick="refreshBalance(this)" aria-label="Refresh balance"><span class="member-balance-refresh-icon">↻</span></button>
         </div>
-        <div class="member-shortcuts">
+        <div class="member-shortcuts member-reference-shortcuts">
           <button onclick="openHomeDeposit()">Deposit</button>
           <button onclick="openHomeWithdraw()">Withdrawal</button>
           <button onclick="page('bank')">Bank Account</button>
         </div>
       </section>
-      <div class="member-section-title"><span>Member Center</span></div>
-      <div class="member-menu-grid">
-        <button onclick="page('reward')"><i>🏆</i><span>My Rewards</span></button>
-        <button onclick="page('history')"><i>✥</i><span>Bet History</span></button>
-        <button onclick="page('profitloss')"><i>▤</i><span>Profit And Loss</span></button>
-        <button onclick="page('depositRecord')"><i>📋</i><span>Deposit Record</span></button>
-        <button onclick="page('withdrawRecord')"><i>📥</i><span>Withdrawal Record</span></button>
-        <button onclick="page('history')"><i>▣</i><span>Transaction History</span></button>
-        <button onclick="page('account')"><i>♙</i><span>My Account</span></button>
-        <button onclick="page('security')"><i>♢</i><span>Security Center</span></button>
-        <button onclick="page('invite')"><i>♧</i><span>Invite Friends</span></button>
-        <button onclick="page('mission')"><i>🎁</i><span>Mission</span></button>
-        <button onclick="page('rebate')"><i>◉</i><span>Rebate</span></button>
-        <button class="internal-message-menu" onclick="page('messages')"><i>✉</i><span>Internal Message</span><em id="internalMessageBadge" class="internal-message-badge" hidden>0</em></button>
-        <button onclick="page('suggestion')"><i>☏</i><span>Suggestion</span></button>
-        <button onclick="page('download')"><i>⇩</i><span>Download App</span></button>
-        <button onclick="page('service')"><i>◷</i><span>Customer Service</span></button>
-        <button onclick="logout()"><i>⇥</i><span>Logout</span></button>
+      <div class="member-section-title member-reference-section-title"><span>Member Center</span></div>
+      <div class="member-menu-grid member-reference-menu-grid">
+        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
   `);
   loadAccountProfile();
   loadUnreadMessages();
 }
-
 async function profitLossPage() {
   if (!me) return showAuth();
   try {
