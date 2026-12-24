@@ -4538,3 +4538,14 @@ body.withdraw-modal-open{overflow:hidden!important}
   color:#57380f!important;
   border:1px solid #efb85f!important;
 }
+
+
+/* Home scrolling announcement: self-contained, does not alter banner sizing */
+.home-announcement{height:42px;min-height:42px;margin:10px 12px 8px;padding:0 12px;display:flex;align-items:center;gap:10px;overflow:hidden;border:1px solid #1b8174;border-radius:999px;background:linear-gradient(180deg,#06413e,#032d2d);box-shadow:inset 0 1px 5px #0007,0 2px 5px #0003;color:#f5d37a}
+.home-announcement-icon{flex:0 0 auto;font-size:19px;line-height:1;filter:drop-shadow(0 1px 3px #0008)}
+.home-announcement-viewport{min-width:0;flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+.home-announcement-track{display:flex;width:max-content;align-items:center;animation:tk777AnnouncementScroll 22s linear infinite;will-change:transform}
+.home-announcement-track span{flex:0 0 auto;padding-right:42px;font-size:13px;font-weight:700;letter-spacing:.1px;text-shadow:0 1px 2px #0008}
+.home-announcement:hover .home-announcement-track{animation-play-state:paused}
+@keyframes tk777AnnouncementScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.home-announcement-track{animation-duration:45s}}
