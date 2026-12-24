@@ -340,54 +340,65 @@ async function ensureReferralSchema(env) {
   try { await env.DB.prepare("ALTER TABLE referrals ADD COLUMN turnover INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
 
   // PostgreSQL mode uses native database triggers installed by the Supabase migration.
-  // The D1 compatibility adapter intentionally rejects SQLite trigger DDL.
   if (env.DB.dialect === "postgres") return;
 
   await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_balance").run();
   await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_turnover").run();
   await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_link").run();
+  await env.DB.prepare("DROP TRIGGER IF EXISTS referral_reward_on_deposit").run();
+
+  const awardSql = (userExpr) => `
+    UPDATE referrals SET reward_paid=1
+    WHERE referred_user_id=${userExpr} AND reward_paid=0
+      AND turnover >= 3000
+      AND COALESCE((SELECT SUM(received_amount) FROM demo_deposits
+        WHERE user_id=${userExpr} AND status='accepted'),0)
+        >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER);
+    UPDATE users SET balance=balance + CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER)
+    WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=${userExpr} AND reward_paid=1)
+      AND changes()=1;
+    INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note)
+    SELECT lower(hex(randomblob(16))),u.id,'referral_bonus',
+      CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER),
+      u.balance,'Referral reward: referred player deposited 200 and completed 3000 turnover'
+    FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=${userExpr} AND reward_paid=1)
+      AND NOT EXISTS (SELECT 1 FROM tk_transactions WHERE user_id=u.id AND type='referral_bonus'
+        AND note='Referral reward: referred player deposited 200 and completed 3000 turnover'
+        AND created_at >= (SELECT created_at FROM referrals WHERE referred_user_id=${userExpr}));
+    INSERT OR IGNORE INTO internal_messages(id,user_id,title,body,type,source_key)
+    SELECT lower(hex(randomblob(16))),${userExpr},'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||${userExpr}
+    WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=${userExpr} AND reward_paid=1);
+  `;
 
   await env.DB.prepare(`
-    CREATE TRIGGER IF NOT EXISTS referral_reward_on_balance
-    AFTER UPDATE OF balance ON users
-    WHEN OLD.balance < CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
-      AND NEW.balance >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
-      AND EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=0)
+    CREATE TRIGGER referral_reward_on_deposit
+    AFTER UPDATE OF status ON demo_deposits
+    WHEN NEW.status='accepted' AND OLD.status<>'accepted'
+      AND EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.user_id AND reward_paid=0)
     BEGIN
-      UPDATE referrals SET reward_paid=1 WHERE referred_user_id=NEW.id AND reward_paid=0;
-      UPDATE users SET balance=balance + CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER)
-      WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
-      INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note)
-      SELECT lower(hex(randomblob(16))),u.id,'referral_bonus',
-        CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER),
-        u.balance,'Referral reward: referred player reached balance threshold'
-      FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
-      INSERT OR IGNORE INTO internal_messages(id,user_id,title,body,type,source_key)
-      SELECT lower(hex(randomblob(16))),NEW.id,'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||NEW.id
-      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.id AND reward_paid=1);
+      ${awardSql('NEW.user_id')}
     END
   `).run();
 
   await env.DB.prepare(`
-    CREATE TRIGGER IF NOT EXISTS referral_reward_on_link
-    AFTER INSERT ON referrals
-    WHEN EXISTS (
-      SELECT 1 FROM users
-      WHERE id=NEW.referred_user_id
-        AND balance >= CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER)
-    )
+    CREATE TRIGGER referral_reward_on_turnover
+    AFTER INSERT ON game_rounds
+    WHEN EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.user_id AND reward_paid=0)
     BEGIN
-      UPDATE referrals SET reward_paid=1 WHERE referred_user_id=NEW.referred_user_id AND reward_paid=0;
-      UPDATE users SET balance=balance + CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER)
-      WHERE id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
-      INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note)
-      SELECT lower(hex(randomblob(16))),u.id,'referral_bonus',
-        CAST((SELECT value FROM settings WHERE key='referral_bonus') AS INTEGER),
-        u.balance,'Referral reward: referred player reached balance threshold'
-      FROM users u WHERE u.id=(SELECT referrer_user_id FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
-      INSERT OR IGNORE INTO internal_messages(id,user_id,title,body,type,source_key)
-      SELECT lower(hex(randomblob(16))),NEW.referred_user_id,'রেফারেল সম্পন্ন','আপনার রেফারেল কার্যক্রম সফলভাবে সম্পন্ন হয়েছে।','referral','referred-'||NEW.referred_user_id
-      WHERE EXISTS (SELECT 1 FROM referrals WHERE referred_user_id=NEW.referred_user_id AND reward_paid=1);
+      UPDATE referrals SET turnover=turnover+MAX(0,NEW.bet_amount)
+      WHERE referred_user_id=NEW.user_id AND reward_paid=0;
+      ${awardSql('NEW.user_id')}
+    END
+  `).run();
+
+  await env.DB.prepare(`
+    CREATE TRIGGER referral_reward_on_link
+    AFTER INSERT ON referrals
+    WHEN EXISTS (SELECT 1 FROM demo_deposits d WHERE d.user_id=NEW.referred_user_id AND d.status='accepted'
+      GROUP BY d.user_id HAVING SUM(d.received_amount)>=CAST((SELECT value FROM settings WHERE key='referral_threshold') AS INTEGER))
+      AND NEW.turnover>=3000
+    BEGIN
+      ${awardSql('NEW.referred_user_id')}
     END
   `).run();
 }
