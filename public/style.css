@@ -5492,3 +5492,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 .security-center-page input::placeholder,
 .security-center-page textarea::placeholder{color:#9aa79f!important;opacity:1!important}
 .security-center-page>.card .muted{color:#7d8981!important;line-height:1.55}
+
+
+/* Transaction History: make all page text green without changing layout or backgrounds. */
+.transaction-history-page,
+.transaction-history-page *{
+  color:#176b49!important;
+}
