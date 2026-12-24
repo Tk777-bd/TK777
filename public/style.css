@@ -5282,3 +5282,21 @@ body.withdraw-modal-open{overflow:hidden!important}
 .internal-messages-page .internal-message-card p{color:#505b68!important}
 .internal-messages-page .internal-message-empty{color:#77818e!important;background:#fff!important}
 .internal-message-at-logo{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:Arial,sans-serif;font-size:31px;line-height:1;font-weight:800;color:currentColor}
+
+
+/* Rebate page - clean white member theme */
+.rebate-page{background:#fff!important;color:#24332f!important;border-radius:16px;padding:14px 12px 20px}
+.rebate-page .member-subpage-heading h2{color:#24332f!important}
+.rebate-page .member-subpage-heading>button{background:#f2f5f4!important;color:#263b35!important;border:1px solid #e3e9e6!important}
+.rebate-page .rebate-hero{background:linear-gradient(145deg,#f7fbf9,#edf6f1)!important;border:1px solid #dcebe3!important;box-shadow:0 7px 22px #183d2b12!important;color:#203b30!important}
+.rebate-page .rebate-hero-label{color:#527365!important}
+.rebate-page .rebate-amount{color:#176b49!important}
+.rebate-page .rebate-hero-note{color:#668174!important}
+.rebate-page .rebate-claim-btn{background:linear-gradient(135deg,#f5d985,#eab94e)!important;color:#493714!important;box-shadow:0 4px 10px #b58b3026}
+.rebate-page .rebate-stats>div{background:#fff!important;border:1px solid #e5ece8!important;color:#263a32!important;box-shadow:0 4px 14px #183d2b0b}
+.rebate-page .rebate-stats small{color:#718078!important}
+.rebate-page .rebate-stats b{color:#176b49!important}
+.rebate-page .rebate-info{background:#fff!important;border:1px solid #e5ece8!important;color:#34463e!important;box-shadow:0 4px 14px #183d2b08}
+.rebate-page .rebate-info b{color:#245c43!important}
+.rebate-page .rebate-info p{color:#68766f!important;opacity:1}
+.rebate-page>.secondary{background:#f4f7f5!important;color:#315b47!important;border:1px solid #e1e9e4!important}
