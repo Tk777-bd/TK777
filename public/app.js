@@ -200,22 +200,38 @@ async function confirmWithdrawRefresh(){const modal=document.getElementById('wit
 
 function memberCenter() {
   const memberIcons = [
-    '<path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4m-4 2h8l-1-2H9Z"/><path d="m12 5 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 7.3 11 7Z"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="m12 3 2.2 6.1-2.2 2.9-2.2-2.9ZM21 12l-6.1 2.2-2.9-2.2 2.9-2.2ZM12 21l-2.2-6.1 2.2-2.9 2.2 2.9ZM3 12l6.1-2.2 2.9 2.2-2.9 2.2Z"/>',
-    '<path d="M5 3.5h11l3 3V21H5Z"/><path d="M16 3.8v3h3M8 10h8M8 13h8M8 16h5"/><path d="M11.5 9v8m2-6c-.4-.7-1.1-1-2-1-1.2 0-2 .6-2 1.4 0 2 4.2 1 4.2 3 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1"/>',
-    '<path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M8 7h8M8 10h6"/><circle cx="17" cy="17" r="4" fill="#fff4d8"/><path d="M17 19v-4m-1.7 1.7L17 15l1.7 1.7"/>',
-    '<path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M8 7h8M8 10h6"/><circle cx="17" cy="17" r="4" fill="#fff4d8"/><path d="M17 15v4m-1.7-1.7L17 19l1.7-1.7"/>',
-    '<rect x="3" y="5" width="18" height="13" rx="1.5"/><path d="M6 8h12M6 15h4M8 18v2m8-2v2M6 21h12"/><circle cx="14" cy="12" r="3.2" fill="#fff4d8"/><path d="M14 10v4m-1.5-2h3"/>',
-    '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.7-3.6 3-5.5 7-5.5s6.3 1.9 7 5.5"/>',
-    '<path d="M12 2.5 20 6v5.5c0 4.5-3 7.7-8 10-5-2.3-8-5.5-8-10V6Z"/><circle cx="12" cy="9" r="2.3"/><path d="M7.8 16.5c.6-2 2-3 4.2-3s3.6 1 4.2 3"/>',
-    '<circle cx="9" cy="7.5" r="3"/><path d="M3.5 19.5c.5-3.5 2.3-5.3 5.5-5.3 2 0 3.4.7 4.3 2.2"/><circle cx="18" cy="17" r="4"/><path d="M18 14.8v4.4m-2.2-2.2h4.4"/>',
-    '<path d="M12 8v13M4.5 12h15"/><path d="M12 8C9 8 6.5 6.8 6.5 4.8c0-1.2.8-2 2-2 2 0 3.5 3 3.5 5.2Zm0 0c3 0 5.5-1.2 5.5-3.2 0-1.2-.8-2-2-2-2 0-3.5 3-3.5 5.2Z"/><path d="M4.5 12v8.5h15V12"/>',
-    '<ellipse cx="12" cy="18" rx="7.5" ry="2.5"/><path d="M4.5 15c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5M6 12c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2M8 9.2c0 1 1.8 1.8 4 1.8s4-.8 4-1.8"/><path d="M12 3v5m-2-2 2-2 2 2M18.5 6.5l2 2-2 2"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="M16.5 7.5c-.8-.8-2-1.2-4.5-1.2-2.3 0-4 .8-4 2.5 0 1.6 1.5 2.2 4 2.7s4 1.1 4 2.8-1.7 2.7-4.2 2.7c-2.2 0-3.8-.5-5-1.7M12 4.5v15"/>',
-    '<path d="M4 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4Z"/><path d="M7 9h8M7 12h5"/><path d="m18 2 1.2 2.2 2.3.4-1.7 1.6.4 2.3L18 7.4l-2.2 1.1.4-2.3-1.7-1.6 2.3-.4Z"/>',
-    '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 5h4M10 18.5h4M12 8v6m-2.5-2.5L12 14l2.5-2.5"/>',
-    '<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12H3v5h3v-5Zm16 0h1v5h-3v-5Z"/><path d="M17 18c-1 2-2.5 3-5 3h-1"/><circle cx="10" cy="21" r="1"/><text x="12" y="13" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none">24/7</text>',
-    '<circle cx="12" cy="12" r="9"/><path d="M4.5 12h12m-4-4 4 4-4 4"/><path d="M7 5.5 4.5 8 7 10.5"/>'
+    /* My Rewards: outlined trophy and star */
+    '<path d="M8 3.5h8v5.2a4 4 0 0 1-8 0Z"/><path d="M8 5H4.5v2.2a4 4 0 0 0 4 4M16 5h3.5v2.2a4 4 0 0 1-4 4M12 12.8v4.1m-4 3.2h8l-1-3.2H9Z"/><path d="m12 4.5.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z"/>',
+    /* Bet History: four rotating blades */
+    '<path d="M11.2 2.8h2.1l-.8 7.1-1.3 1.3Z"/><path d="M21.2 10.8v2.1l-7.1-.8-1.3-1.3Z"/><path d="M12.8 21.2h-2.1l.8-7.1 1.3-1.3Z"/><path d="M2.8 13.2v-2.1l7.1.8 1.3 1.3Z"/><path d="m12 12 1.7 1.7"/>',
+    /* Profit and Loss: statement sheet with folded corner and currency */
+    '<path d="M6 2.8h10l3 3V21H6Z"/><path d="M16 2.8v3h3M8.5 15.8h8M8.5 18.2h6"/><path d="M13.1 8.2c-.5-.5-1.1-.7-1.8-.7-1.1 0-1.8.5-1.8 1.2 0 1.8 4.1.9 4.1 2.8 0 .8-.8 1.4-2 1.4-.9 0-1.7-.3-2.2-.9M11.5 6.8v7.1"/>',
+    /* Deposit Record: clipboard with upward arrow */
+    '<path d="M8 4.5h8M9 3h6v3H9Z"/><path d="M7 5.5H5.5v15h10"/><path d="M8 9h6M8 12h5M8 15h4"/><circle cx="17.5" cy="16.5" r="4.2" fill="#fff4d8"/><path d="M17.5 19v-5m-2 2 2-2 2 2"/>',
+    /* Withdrawal Record: clipboard with downward arrow */
+    '<path d="M8 4.5h8M9 3h6v3H9Z"/><path d="M7 5.5H5.5v15h10"/><path d="M8 9h6M8 12h5M8 15h4"/><circle cx="17.5" cy="16.5" r="4.2" fill="#fff4d8"/><path d="M17.5 14v5m-2-2 2 2 2-2"/>',
+    /* Transaction History: monitor with magnifier and clock */
+    '<rect x="3" y="4" width="18" height="13" rx="1.2"/><path d="M6 7h12M6 14h3M8 17v2m8-2v2M6 21h12"/><circle cx="14.5" cy="11" r="3.5" fill="#fff4d8"/><path d="M17 13.5 19 15.5M14.5 9v2.2l1.5 1"/>',
+    /* My Account: person inside circular outline */
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="8.5" r="3.1"/><path d="M5.8 19c.8-3.2 2.9-4.8 6.2-4.8s5.4 1.6 6.2 4.8"/>',
+    /* Security Center: shield with person */
+    '<path d="M12 2.5 20 5.8v5.6c0 4.5-3.2 7.9-8 10.1-4.8-2.2-8-5.6-8-10.1V5.8Z"/><circle cx="12" cy="9" r="2.1"/><path d="M8.2 15.8c.6-1.8 1.9-2.7 3.8-2.7s3.2.9 3.8 2.7"/>',
+    /* Invite Friends: user with plus badge */
+    '<circle cx="10" cy="7.5" r="3"/><path d="M4 19.5c.5-3.6 2.5-5.5 6-5.5 2.2 0 3.8.8 4.8 2.5"/><circle cx="18" cy="17.5" r="3.5" fill="#fff4d8"/><path d="M18 15.5v4m-2-2h4"/>',
+    /* Mission: gift box with bow */
+    '<path d="M4 9h16v11H4Z"/><path d="M3 6.5h18V9H3Z M12 6.5V20"/><path d="M12 6.5C8.5 6.5 6 5.5 6 3.8c0-1 .7-1.8 1.7-1.8 2 0 3.5 2.2 4.3 4.5Zm0 0c3.5 0 6-1 6-2.7 0-1-.7-1.8-1.7-1.8-2 0-3.5 2.2-4.3 4.5Z"/>',
+    /* Rebate: coin stack with dollar and circular return arrow */
+    '<path d="M7 15.5c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5M7 18c0 1.5 2.2 2.5 5 2.5s5-1 5-2.5M9 13c0 1.2 1.3 2 3 2s3-.8 3-2"/><ellipse cx="12" cy="12.8" rx="3" ry="1.8"/><path d="M12 7v4m-1.5-2.8c.4-.5.9-.7 1.5-.7 1 0 1.6.4 1.6 1s-.6.8-1.6 1-1.5.5-1.5 1.1.6 1 1.6 1c.7 0 1.2-.2 1.6-.6"/><path d="M5 10a8 8 0 0 1 13-3l1.5 1.5M19.5 5.5v3h-3"/>',
+    /* Internal Message: @ symbol */
+    '<path d="M19.5 12a7.5 7.5 0 1 1-2.1-5.2"/><path d="M17.5 12.2c0 2-1 3.1-2.2 3.1-1.3 0-2.1-1.1-2.1-2.8 0-1.9 1-3.2 2.4-3.2 1.2 0 2 .9 2 2.3v2.1c0 1 .5 1.6 1.4 1.6 1.4 0 2.5-1.5 2.5-3.5"/>',
+    /* Suggestion: message bubble with star */
+    '<path d="M4 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4Z"/><path d="M7 9h8M7 12h5"/><path d="m18.5 2 1.1 2.1 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.4Z"/>',
+    /* Download App: phone with download arrow */
+    '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M9.5 5h5M10 18.5h4M12 8v6m-2.7-2.7L12 14l2.7-2.7"/>',
+    /* Customer Service: headset and 24/7 dial */
+    '<path d="M4 12v-1a8 8 0 0 1 16 0v1M4 12H3v5h4v-5Zm16 0h1v5h-4v-5Z"/><path d="M17 18c-1.1 2-2.7 3-5 3h-1"/><circle cx="12" cy="12" r="5.1"/><text x="12" y="13.5" text-anchor="middle" font-size="4.2" font-weight="700" fill="currentColor" stroke="none">24/7</text>',
+    /* Logout: bold exit arrow inside circular arrow */
+    '<path d="M12 3a9 9 0 1 1-8.2 5.3M3.8 8.3 4 4.5l3.7.5"/><path d="M4.5 12h12m-4.2-4.2 4.2 4.2-4.2 4.2"/>'
   ];
   const memberItems = [
     ['reward','My Rewards'],['history','Bet History'],['profitloss','Profit And Loss'],['depositRecord','Deposit Record'],
