@@ -918,10 +918,10 @@ function pushAdminNotification(key,title,detail,section){
 async function pollAdminNotifications(){
  if(!token)return;
  try{
-  const [dep,wd,sup]=await Promise.all([api('/admin/demo-deposits'),api('/admin/withdraw-requests'),api('/admin/support/threads')]);
-  const pendingDep=(dep.requests||[]).filter(x=>x.status==='pending');
-  const pendingWd=(wd.requests||[]).filter(x=>x.status==='pending');
-  const unreadSup=(sup.threads||[]).filter(x=>Number(x.unread_admin||0)>0);
+  const feed=await api('/admin/notifications');
+  const pendingDep=feed.deposits||[];
+  const pendingWd=feed.withdrawals||[];
+  const unreadSup=feed.support||[];
   const current=new Set();
   for(const x of pendingDep){const k='deposit:'+x.id;current.add(k);if(adminNotificationSeeded&&!adminNotificationSeen.has(k))pushAdminNotification(k,'নতুন Deposit Request',String(x.username||'User')+' · '+Number(x.amount||0)+' টাকা','demoDepositRequests');}
   for(const x of pendingWd){const k='withdraw:'+x.id;current.add(k);if(adminNotificationSeeded&&!adminNotificationSeen.has(k))pushAdminNotification(k,'নতুন Withdrawal Request',String(x.username||'User')+' · '+Number(x.amount||0)+' টাকা','withdrawRequests');}
