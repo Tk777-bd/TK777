@@ -1480,6 +1480,15 @@ async function route(req, env) {
       });
     }
 
+    if (p === "/api/announcement-settings" && method === "GET") {
+      const rows = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('home_announcement_text','home_announcement_enabled')").all();
+      const values = Object.fromEntries((rows.results || []).map(row => [row.key, row.value]));
+      return json({
+        text: String(values.home_announcement_text || "🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।").slice(0, 300),
+        enabled: values.home_announcement_enabled !== "0"
+      });
+    }
+
     if (p === "/api/support-settings" && method === "GET") {
       const rows = await env.DB.prepare(
         "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','cashout_notice_settings','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket','deposit_page_settings')"
