@@ -1602,13 +1602,21 @@ async function claimReferralMilestone(milestone){
 }
 
 async function myAccountPage(){
-  shell('<div class="page member-subpage my-account-page"><div class="member-subpage-heading"><button onclick="page(\'member\')">‹</button><h2>My Account</h2></div><div class="account-profile-card"><button class="account-avatar-button" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">'+avatarImage(selectedAvatar(),'account-large-avatar').replace('<img ','<img id="accountProfileAvatar" ')+'</button><h2 id="accountDisplayName">লোড হচ্ছে...</h2><p class="account-user-phone" id="accountPhone">ইউজার নাম: —</p><p id="accountGmail">Gmail: ***</p></div><button class="secondary" onclick="page(\'member\')">Member Center</button></div>');
+  shell('<div class="page member-subpage my-account-page"><div class="member-subpage-heading"><button onclick="page(\'member\')">‹</button><h2>My Account</h2></div><div class="account-profile-card"><button class="account-avatar-button" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">'+avatarImage(selectedAvatar(),'account-large-avatar')+'</button><h2 id="accountDisplayName">লোড হচ্ছে...</h2></div><section class="my-account-details"><h3>Account Details</h3><div class="my-account-detail-row"><span>Full Name</span><b id="accountDetailName">—</b></div><div class="my-account-detail-row"><span>Username / Mobile</span><b id="accountDetailPhone">—</b></div><div class="my-account-detail-row"><span>User ID</span><b id="accountDetailId">—</b></div><div class="my-account-detail-row"><span>Registered Email</span><b id="accountDetailEmail">—</b></div><div class="my-account-detail-row"><span>Gmail</span><b id="accountDetailGmail">—</b></div><div class="my-account-detail-row"><span>Registration Date</span><b id="accountDetailJoined">—</b></div><div class="my-account-detail-row"><span>Account Status</span><b id="accountDetailStatus">—</b></div><div class="my-account-detail-row"><span>Last Login</span><b id="accountDetailLastLogin">—</b></div></section><button class="secondary" onclick="page(\'member\')">Member Center</button></div>');
   const profile=await loadAccountProfile();
   if(!profile){const n=document.getElementById('accountDisplayName');if(n)n.textContent='প্রোফাইল লোড করা যায়নি';return;}
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  const joined=profile.created_at?new Date(String(profile.created_at).replace(' ','T')+'Z'):null;
+  const joinedText=joined&&!Number.isNaN(joined.getTime())?joined.toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'short',year:'numeric'}):'তথ্য পাওয়া যায়নি';
   set('accountDisplayName',profile.display_name||'নাম সেট করা হয়নি');
-  set('accountPhone','ইউজার নাম: '+(profile.phone||''));
-  set('accountGmail','Gmail: '+(profile.gmail_masked||'***'));
+  set('accountDetailName',profile.display_name||'সেট করা হয়নি');
+  set('accountDetailPhone',profile.phone||'তথ্য পাওয়া যায়নি');
+  set('accountDetailId',profile.user_id||'তথ্য পাওয়া যায়নি');
+  set('accountDetailEmail',profile.email||'তথ্য পাওয়া যায়নি');
+  set('accountDetailGmail',profile.gmail_masked||'সেট করা হয়নি');
+  set('accountDetailJoined',joinedText);
+  set('accountDetailStatus',profile.account_status||'তথ্য পাওয়া যায়নি');
+  set('accountDetailLastLogin',profile.last_login||'রেকর্ড সংরক্ষিত নেই');
 }
 
 async function vipLevelPage(){
