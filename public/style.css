@@ -5363,3 +5363,38 @@ body.withdraw-modal-open{overflow:hidden!important}
 .security-center-page>.card .muted{
   color:#788078!important;
 }
+
+/* My Account: 10% warm-gold page background with a matching white profile card. */
+.my-account-page{
+  background:#fcf8ed!important;
+  color:#263a32!important;
+}
+.my-account-page .member-subpage-heading h2{
+  color:#24332f!important;
+}
+.my-account-page .member-subpage-heading>button{
+  background:#f2f5f4!important;
+  color:#263b35!important;
+  border:1px solid #e3e9e6!important;
+}
+.my-account-page .account-profile-card{
+  background:#fffdf7!important;
+  color:#34463e!important;
+  border:1px solid #eee7d8!important;
+  box-shadow:0 4px 14px rgba(72,58,25,.06)!important;
+}
+.my-account-page .account-profile-card h2{
+  color:#263a32!important;
+}
+.my-account-page .account-profile-card p,
+.my-account-page .account-user-phone{
+  color:#68766f!important;
+}
+.my-account-page .account-avatar-button{
+  box-shadow:0 0 0 4px rgba(215,170,75,.14),0 4px 12px rgba(72,58,25,.10)!important;
+}
+.my-account-page>.secondary{
+  background:#fffdf7!important;
+  color:#315b47!important;
+  border:1px solid #e5e0d2!important;
+}
