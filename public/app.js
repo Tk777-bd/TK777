@@ -199,55 +199,66 @@ function showWithdrawRefreshPopup(){const modal=document.getElementById('withdra
 async function confirmWithdrawRefresh(){const modal=document.getElementById('withdrawRefreshPopup');if(modal)modal.hidden=true;await refreshBalance(document.getElementById('withdrawRefreshBalanceButton'));}
 
 function memberCenter() {
+  const memberIcons = [
+    '<path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4m-4 2h8l-1-2H9Z"/><path d="m12 5 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 7.3 11 7Z"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="m12 3 2.2 6.1-2.2 2.9-2.2-2.9ZM21 12l-6.1 2.2-2.9-2.2 2.9-2.2ZM12 21l-2.2-6.1 2.2-2.9 2.2 2.9ZM3 12l6.1-2.2 2.9 2.2-2.9 2.2Z"/>',
+    '<path d="M5 3.5h11l3 3V21H5Z"/><path d="M16 3.8v3h3M8 10h8M8 13h8M8 16h5"/><path d="M11.5 9v8m2-6c-.4-.7-1.1-1-2-1-1.2 0-2 .6-2 1.4 0 2 4.2 1 4.2 3 0 .9-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1"/>',
+    '<path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M8 7h8M8 10h6"/><circle cx="17" cy="17" r="4" fill="#fff4d8"/><path d="M17 19v-4m-1.7 1.7L17 15l1.7 1.7"/>',
+    '<path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M8 7h8M8 10h6"/><circle cx="17" cy="17" r="4" fill="#fff4d8"/><path d="M17 15v4m-1.7-1.7L17 19l1.7-1.7"/>',
+    '<rect x="3" y="5" width="18" height="13" rx="1.5"/><path d="M6 8h12M6 15h4M8 18v2m8-2v2M6 21h12"/><circle cx="14" cy="12" r="3.2" fill="#fff4d8"/><path d="M14 10v4m-1.5-2h3"/>',
+    '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.7-3.6 3-5.5 7-5.5s6.3 1.9 7 5.5"/>',
+    '<path d="M12 2.5 20 6v5.5c0 4.5-3 7.7-8 10-5-2.3-8-5.5-8-10V6Z"/><circle cx="12" cy="9" r="2.3"/><path d="M7.8 16.5c.6-2 2-3 4.2-3s3.6 1 4.2 3"/>',
+    '<circle cx="9" cy="7.5" r="3"/><path d="M3.5 19.5c.5-3.5 2.3-5.3 5.5-5.3 2 0 3.4.7 4.3 2.2"/><circle cx="18" cy="17" r="4"/><path d="M18 14.8v4.4m-2.2-2.2h4.4"/>',
+    '<path d="M12 8v13M4.5 12h15"/><path d="M12 8C9 8 6.5 6.8 6.5 4.8c0-1.2.8-2 2-2 2 0 3.5 3 3.5 5.2Zm0 0c3 0 5.5-1.2 5.5-3.2 0-1.2-.8-2-2-2-2 0-3.5 3-3.5 5.2Z"/><path d="M4.5 12v8.5h15V12"/>',
+    '<ellipse cx="12" cy="18" rx="7.5" ry="2.5"/><path d="M4.5 15c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5M6 12c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2M8 9.2c0 1 1.8 1.8 4 1.8s4-.8 4-1.8"/><path d="M12 3v5m-2-2 2-2 2 2M18.5 6.5l2 2-2 2"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M16.5 7.5c-.8-.8-2-1.2-4.5-1.2-2.3 0-4 .8-4 2.5 0 1.6 1.5 2.2 4 2.7s4 1.1 4 2.8-1.7 2.7-4.2 2.7c-2.2 0-3.8-.5-5-1.7M12 4.5v15"/>',
+    '<path d="M4 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4Z"/><path d="M7 9h8M7 12h5"/><path d="m18 2 1.2 2.2 2.3.4-1.7 1.6.4 2.3L18 7.4l-2.2 1.1.4-2.3-1.7-1.6 2.3-.4Z"/>',
+    '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 5h4M10 18.5h4M12 8v6m-2.5-2.5L12 14l2.5-2.5"/>',
+    '<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 12H3v5h3v-5Zm16 0h1v5h-3v-5Z"/><path d="M17 18c-1 2-2.5 3-5 3h-1"/><circle cx="10" cy="21" r="1"/><text x="12" y="13" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none">24/7</text>',
+    '<circle cx="12" cy="12" r="9"/><path d="M4.5 12h12m-4-4 4 4-4 4"/><path d="M7 5.5 4.5 8 7 10.5"/>'
+  ];
+  const memberItems = [
+    ['reward','My Rewards'],['history','Bet History'],['profitloss','Profit And Loss'],['depositRecord','Deposit Record'],
+    ['withdrawRecord','Withdrawal Record'],['history','Transaction History'],['account','My Account'],['security','Security Center'],
+    ['invite','Invite Friends'],['mission','Mission'],['rebate','Rebate'],['messages','Internal Message'],
+    ['suggestion','Suggestion'],['download','Download App'],['service','Customer Service'],['logout','Logout']
+  ];
   shell(`
-    <div class="member-page">
-      <section class="member-profile-card">
-        <div class="member-profile-main">
-          <button class="member-avatar-button" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">
+    <div class="member-page member-reference-page">
+      <div class="member-reference-heading"><button type="button" onclick="home()" aria-label="Back">‹</button><h1>My Account</h1><span></span></div>
+      <section class="member-profile-card member-reference-profile">
+        <div class="member-reference-ribbon" aria-hidden="true"></div>
+        <div class="member-profile-main member-reference-profile-main">
+          <button class="member-avatar-button member-reference-avatar" onclick="toggleAvatarPicker()" aria-label="প্রোফাইল ছবি পরিবর্তন">
             ${avatarImage(selectedAvatar(),'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ')}
           </button>
-          <div class="member-identity">
-            <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">VIP LEVEL —</button>
-            <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
-            <p id="memberProfilePhone">ইউজার নাম: ${esc(me.username || '')}</p>
-            <p id="memberProfileGmail">Gmail: ***</p>
+          <div class="member-identity member-reference-identity">
+            <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">🏅 VIP0</button>
+            <h2 id="memberProfileName">${esc(me.username || 'Member')} <span class="member-copy-mark" aria-hidden="true">▣</span></h2>
+            <p id="memberProfilePhone">Nickname: —</p>
+            <p id="memberProfileJoined" class="member-profile-joined">Joined: —</p>
+            <p id="memberProfileGmail" hidden>Gmail: ***</p>
           </div>
         </div>
-        <div class="member-balance">
+        <div class="member-balance member-reference-balance">
           <div><small>AVAILABLE BALANCE</small><strong id="memberBalanceValue">${money(me.balance)}</strong></div>
           <button type="button" onclick="refreshBalance(this)" aria-label="Refresh balance"><span class="member-balance-refresh-icon">↻</span></button>
         </div>
-        <div class="member-shortcuts">
+        <div class="member-shortcuts member-reference-shortcuts">
           <button onclick="openHomeDeposit()">Deposit</button>
           <button onclick="openHomeWithdraw()">Withdrawal</button>
           <button onclick="page('bank')">Bank Account</button>
         </div>
       </section>
-      <div class="member-section-title"><span>Member Center</span></div>
-      <div class="member-menu-grid">
-        <button onclick="page('reward')"><i>🏆</i><span>My Rewards</span></button>
-        <button onclick="page('history')"><i>✥</i><span>Bet History</span></button>
-        <button onclick="page('profitloss')"><i>▤</i><span>Profit And Loss</span></button>
-        <button onclick="page('depositRecord')"><i>📋</i><span>Deposit Record</span></button>
-        <button onclick="page('withdrawRecord')"><i>📥</i><span>Withdrawal Record</span></button>
-        <button onclick="page('history')"><i>▣</i><span>Transaction History</span></button>
-        <button onclick="page('account')"><i>♙</i><span>My Account</span></button>
-        <button onclick="page('security')"><i>♢</i><span>Security Center</span></button>
-        <button onclick="page('invite')"><i>♧</i><span>Invite Friends</span></button>
-        <button onclick="page('mission')"><i>🎁</i><span>Mission</span></button>
-        <button onclick="page('rebate')"><i>◉</i><span>Rebate</span></button>
-        <button class="internal-message-menu" onclick="page('messages')"><i>✉</i><span>Internal Message</span><em id="internalMessageBadge" class="internal-message-badge" hidden>0</em></button>
-        <button onclick="page('suggestion')"><i>☏</i><span>Suggestion</span></button>
-        <button onclick="page('download')"><i>⇩</i><span>Download App</span></button>
-        <button onclick="page('service')"><i>◷</i><span>Customer Service</span></button>
-        <button onclick="logout()"><i>⇥</i><span>Logout</span></button>
+      <div class="member-section-title member-reference-section-title"><span>Member Center</span></div>
+      <div class="member-menu-grid member-reference-menu-grid">
+        ${memberItems.map(([route,label],i)=>'<button class="'+(route==='messages'?'internal-message-menu':'')+'" onclick="'+(route==='logout'?'logout()':"page('"+route+"')")+'"><i aria-hidden="true"><svg viewBox="0 0 24 24">'+memberIcons[i]+'</svg></i><span>'+label+'</span>'+(route==='messages'?'<em id="internalMessageBadge" class="internal-message-badge" hidden>0</em>':'')+'</button>').join('')}
       </div>
     </div>
   `, {hideBottomNav:true, hideSupportFloats:true});
   loadAccountProfile();
   loadUnreadMessages();
 }
-
 async function profitLossPage() {
   if (!me) return showAuth();
   try {
@@ -3490,4 +3501,3 @@ function superAce(g) {
  
 /* START APPLICATION */
 init();
-// Member Center uses the cropped circular icon sprite from the supplied reference screenshot.
