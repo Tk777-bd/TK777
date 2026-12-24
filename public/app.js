@@ -2110,8 +2110,8 @@ async function historyPage() {
                 ${esc(t.note)}
                 <small>${esc(t.created_at)}</small>
               </span>
-              <b class="${t.amount >= 0 ? 'gold' : 'loss'}">
-                ${t.amount > 0 ? '+' : ''}${t.amount}
+              <b>
+                <strong class="history-amount ${Number(t.amount) < 0 ? 'loss' : 'profit'}">${t.amount > 0 ? '+' : ''}${t.amount}</strong>
                 <small>ক্রেডিট</small>
                 <small>Balance ${money(t.balance_after)}</small>
               </b>
@@ -2127,7 +2127,7 @@ async function historyPage() {
                 ${esc(r.game_id)}
                 <small>Bet ${r.bet_amount} · ${r.multiplier}x</small>
               </span>
-              <b>${r.payout} <small>পেআউট</small></b>
+              <b><strong class="history-amount ${Number(r.payout) - Number(r.bet_amount) < 0 ? 'loss' : 'profit'}">${r.payout}</strong> <small>পেআউট</small></b>
             </div>
           `).join('') || 'কোনো গেম খেলা হয়নি'}
         </div>
