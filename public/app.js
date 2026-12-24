@@ -134,10 +134,11 @@ async function loadAccountProfile(){
     const top=document.getElementById('topVipBadge'),member=document.getElementById('memberVipBadge');
     if(top){top.textContent=label;top.hidden=false;}
     if(member)member.textContent=label;
-    const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),gmail=document.getElementById('memberProfileGmail');
-    if(name)name.textContent=accountProfile.display_name||'নাম সেট করা হয়নি';
-    if(phone)phone.textContent='ইউজার নাম: '+(accountProfile.phone||'');
+    const name=document.getElementById('memberProfileName'),phone=document.getElementById('memberProfilePhone'),gmail=document.getElementById('memberProfileGmail'),joined=document.getElementById('memberProfileJoined');
+    if(name)name.textContent=accountProfile.phone||'';
+    if(phone)phone.textContent='Nickname: '+(accountProfile.display_name||'');
     if(gmail)gmail.textContent='Gmail: '+(accountProfile.gmail_masked||'***');
+    if(joined){const d=accountProfile.created_at?new Date(String(accountProfile.created_at).replace(' ','T')+'Z'):null;joined.textContent='Joined: '+(d&&!Number.isNaN(d.getTime())?d.toISOString().slice(0,10):'—');}
     return accountProfile;
   } catch(e) { return null; }
 }
@@ -232,10 +233,11 @@ function memberCenter() {
             ${avatarImage(selectedAvatar(),'member-large-avatar').replace('<img ','<img id="memberProfileAvatar" ')}
           </button>
           <div class="member-identity member-reference-identity">
-            <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">VIP LEVEL —</button>
-            <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
-            <p id="memberProfilePhone">ইউজার নাম: ${esc(me.username || '')}</p>
-            <p id="memberProfileGmail">Gmail: ***</p>
+            <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">🏅 VIP0</button>
+            <h2 id="memberProfileName">${esc(me.username || 'Member')} <span class="member-copy-mark" aria-hidden="true">▣</span></h2>
+            <p id="memberProfilePhone">Nickname: —</p>
+            <p id="memberProfileJoined" class="member-profile-joined">Joined: —</p>
+            <p id="memberProfileGmail" hidden>Gmail: ***</p>
           </div>
         </div>
         <div class="member-balance member-reference-balance">
