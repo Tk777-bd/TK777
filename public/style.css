@@ -5122,9 +5122,12 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 
 
-/* Keep the Member page brown backdrop flat and limited to the header only. */
+/* Restore the curved brown header silhouette from the supplied reference. */
 .member-page.member-reference-page:before{
-  height:58px!important;
+  height:61vw!important;
   bottom:auto!important;
-  background:#302d2b!important;
+  background:
+    radial-gradient(ellipse 29vw 35vw at -2vw 12vw,#3a3531 0 68%,transparent 70%),
+    radial-gradient(ellipse 10vw 12vw at 92vw 9vw,#39332f 0 68%,transparent 71%),
+    linear-gradient(180deg,#302d2b 0 23vw,transparent 23vw)!important;
 }
