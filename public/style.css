@@ -5313,3 +5313,21 @@ body.withdraw-modal-open{overflow:hidden!important}
 .profit-loss-page .card .history-row small{color:#78857e!important}
 .profit-loss-page .card .history-row b{color:#245c43}
 .profit-loss-page .secondary{background:#f4f7f5!important;color:#315b47!important;border:1px solid #e1e9e4!important}
+
+
+/* Very subtle 5% warm-gold tint for the three full-screen member pages */
+.transaction-history-page,
+.internal-messages-page,
+.profit-loss-page{
+  background:#fdfbf6!important;
+}
+.transaction-history-page .member-subpage-heading,
+.internal-messages-page .member-subpage-heading{
+  background:#fdfbf6!important;
+}
+.transaction-history-page .card,
+.internal-messages-page .internal-message-card,
+.internal-messages-page .internal-message-empty,
+.profit-loss-page .card{
+  background-color:#fffefa!important;
+}
