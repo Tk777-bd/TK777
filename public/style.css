@@ -5215,3 +5215,56 @@ body.withdraw-modal-open{overflow:hidden!important}
   -webkit-text-fill-color:#858b91!important;
   opacity:1!important;
 }
+
+
+/* Transaction History page: white background and matching member subpage header. */
+.transaction-history-page{
+  min-height:100vh!important;
+  background:#fff!important;
+  color:#202938!important;
+}
+.transaction-history-page .member-subpage-heading{
+  display:grid!important;
+  grid-template-columns:44px 1fr 44px!important;
+  align-items:center!important;
+  min-height:52px!important;
+  margin:-14px -14px 14px!important;
+  padding:0 10px!important;
+  background:#fff!important;
+  color:#202938!important;
+  border-bottom:1px solid #edf0f4!important;
+}
+.transaction-history-page .member-subpage-heading button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:36px!important;
+  height:36px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  background:#f3f5f8!important;
+  color:#263445!important;
+  font-size:27px!important;
+}
+.transaction-history-page .member-subpage-heading h2{
+  margin:0!important;
+  text-align:center!important;
+  color:#202938!important;
+  font-size:17px!important;
+}
+.transaction-history-page>h3{
+  color:#202938!important;
+}
+.transaction-history-page .card{
+  background:#fff!important;
+  color:#30343b!important;
+  border:1px solid #e8edf3!important;
+  box-shadow:0 3px 12px rgba(31,54,82,.05)!important;
+}
+.transaction-history-page .history-row{
+  color:#30343b!important;
+  border-bottom:1px solid #edf0f3!important;
+}
+.transaction-history-page .history-row small{
+  color:#77818e!important;
+}
