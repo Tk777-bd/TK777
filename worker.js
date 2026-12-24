@@ -767,7 +767,7 @@ async function route(req, env) {
     let loginRateLimitAvailable = true;
     try {
       if (env.DB.dialect === "postgres") {
-        const table = await env.DB.prepare("SELECT to_regclass('public.login_rate_limits') AS relation").first();
+        const table = await env.DB.prepare("SELECT to_regclass('tk777_live.login_rate_limits') AS relation").first();
         loginRateLimitAvailable = !!table?.relation;
       } else {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS login_rate_limits (rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0)").run();
