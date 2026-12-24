@@ -733,7 +733,7 @@ async function route(req, env) {
       await env.DB.prepare("INSERT INTO signup_bonus_turnovers(user_id,bonus_amount,required_turnover,completed_turnover) VALUES(?,?,?,0)").bind(id,signupBonusAmount,signupBonusAmount*3).run();
       await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),id,"signup_bonus",signupBonusAmount,signupBonusAmount,"New player registration bonus").run();
       if(referrer && String(referrer.user_id)!==String(id)) await env.DB.prepare("INSERT OR IGNORE INTO referrals(referred_user_id,referrer_user_id) VALUES(?,?)").bind(id,referrer.user_id).run();
-      return await loginUser(id, env, { signupBonusAwarded: true, signupBonusAmount, signupBonusMessage: signupPopupMessage });
+      return await loginUser(id, env, { signupBonusAwarded: true, signupBonusAmount, signupBonusMessage: signupPopupMessage }, req);
     } catch (e) {
       const message = String(e?.message || e || "");
       console.error("TK777 registration failed", { message });
@@ -801,7 +801,7 @@ async function route(req, env) {
       const passwordHash = await passHash(password, salt);
       await env.DB.prepare("UPDATE users SET password_hash=?,password_salt=?,password='' WHERE id=?").bind(passwordHash, salt, u.id).run();
     }
-    return await loginUser(u.id, env);
+    return await loginUser(u.id, env, {}, req);
   }
 
   /* ADMIN BOOTSTRAP */
@@ -1426,7 +1426,7 @@ async function route(req, env) {
     }
     if (p === "/api/account/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
-      const profile=await env.DB.prepare("SELECT id,username,email,display_name,gmail,created_at,role FROM users WHERE id=?").bind(user.id).first();
+      const profile=await env.DB.prepare("SELECT id,username,email,display_name,gmail,created_at,role,last_login_at,last_login_device FROM users WHERE id=?").bind(user.id).first();
       const [allTotals,monthTotals,depositTotals,rawVip]=await Promise.all([
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=?),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=?),0) AS turnover").bind(user.id,user.id).first(),
         env.DB.prepare("SELECT COALESCE((SELECT SUM(bet_amount) FROM game_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0)+COALESCE((SELECT SUM(bet_amount) FROM crash_rounds WHERE user_id=? AND created_at>=strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','-6 hours') AND created_at<strftime('%Y-%m-01 00:00:00','now','+6 hours','start of month','+1 month','-6 hours')),0) AS turnover").bind(user.id,user.id).first(),
@@ -1438,7 +1438,7 @@ async function route(req, env) {
       const deposits=Number(depositTotals?.deposits||0),monthlyTurnover=Number(monthTotals?.turnover||0);
       let vipLevel=0;for(const tier of tiers){if(Number(tier.deposit)>0&&Number(tier.turnover)>0&&deposits>=Number(tier.deposit)&&monthlyTurnover>=Number(tier.turnover))vipLevel=Number(tier.level);}
       const nextTier=tiers.find(t=>Number(t.level)===vipLevel+1)||null,gmail=String(profile?.gmail||"");
-      return json({profile:{user_id:profile?.id||"",phone:profile?.username||"",email:profile?.email||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?gmail.slice(0,3)+"******":"",account_status:profile?"Active":"",last_login:null,turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
+      return json({profile:{user_id:profile?.id||"",phone:profile?.username||"",email:profile?.email||"",display_name:profile?.display_name||"",created_at:profile?.created_at||"",gmail_masked:gmail?gmail.slice(0,3)+"******":"",account_status:profile?"Active":"",last_login:profile?.last_login_at||"",last_login_device:profile?.last_login_device||"",turnover:Number(allTotals?.turnover||0),monthly_turnover:monthlyTurnover,monthly_deposit:deposits,vip_level:vipLevel,vip_tiers:tiers,next_vip:nextTier}});
     }
     if (p === "/api/security/profile" && user && method === "GET") {
       for (const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
@@ -3535,11 +3535,25 @@ async function route(req, env) {
   return assetResponse;
 }
 
-async function loginUser(id, env, extra = {}) {
+async function loginUser(id, env, extra = {}, req = null) {
   await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
   await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
   const account=await env.DB.prepare("SELECT role,suspended,suspension_message FROM users WHERE id=?").bind(id).first();
   if(account&&account.role!=="admin"&&Number(account.suspended)===1)return json({error:"আপনার অ্যাকাউন্টটি Suspend করা হয়েছে। কারণ: "+String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।"),suspensionMessage:String(account.suspension_message||"অ্যাডমিনের সাথে যোগাযোগ করুন।")},403);
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN last_login_at TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
+  await env.DB.prepare("ALTER TABLE users ADD COLUMN last_login_device TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
+  const ua=String(req?.headers?.get("User-Agent")||"");
+  let device="অজানা ডিভাইস";
+  if(/iPhone/i.test(ua)) device="iPhone";
+  else if(/iPad/i.test(ua)) device="iPad";
+  else if(/Android/i.test(ua)){
+    const model=ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|[;)])/i)?.[1]?.trim();
+    device=model&&!/^(wv|k|mobile|linux)$/i.test(model)?"Android ফোন ("+model+")":"Android ফোন";
+  } else if(/Windows NT/i.test(ua)) device="Windows কম্পিউটার";
+  else if(/Macintosh|Mac OS X/i.test(ua)) device="Mac";
+  else if(/Linux/i.test(ua)) device="Linux কম্পিউটার";
+  await env.DB.prepare("UPDATE users SET last_login_at=?,last_login_device=? WHERE id=?").bind(new Date().toISOString(),device,id).run();
+
   const token = b64(crypto.getRandomValues(new Uint8Array(32)));
 
   await env.DB.prepare(`
