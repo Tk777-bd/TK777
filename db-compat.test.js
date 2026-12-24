@@ -23,6 +23,12 @@ test("preserves explicit ON CONFLICT upsert clauses", () => {
   assert.doesNotMatch(translated.sql, /DO NOTHING/);
 });
 
+test("preserves PostgreSQL transaction-scoped advisory locks", () => {
+  const translated = translateD1Sql("SELECT pg_advisory_xact_lock(777, hashtext(?))");
+  assert.equal(translated.sql, "SELECT pg_advisory_xact_lock(777, hashtext($1))");
+  assert.equal(translated.count, 1);
+});
+
 test("translates SQLite date expressions used by TK777", () => {
   const expiry = translateD1Sql("SELECT CAST(strftime('%s',datetime(created_at,'+'||?||' days')) AS INTEGER) FROM signup_bonus_turnovers WHERE user_id=?");
   assert.match(expiry.sql, /EXTRACT\(EPOCH FROM \(created_at::timestamp \+ \(\(\$1::text \|\| ' days'\)::interval\)\)\)::bigint/);
