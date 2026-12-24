@@ -226,6 +226,7 @@ function playAviatorCrash(atMs) {
 function scheduleAviatorRoundAudio(state) {
   const session = String(state.sessionId || state.startMs || '');
   if (!session || aviatorAudioSessionId === session) return;
+  if (!aviatorAudioContext || !aviatorAudioUnlocked || aviatorAudioContext.state !== 'running') return;
   aviatorAudioSessionId = session;
   const startMs = Number(state.startMs);
   if (!Number.isFinite(startMs)) return;
