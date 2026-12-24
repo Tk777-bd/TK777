@@ -5557,16 +5557,21 @@ body.withdraw-modal-open{overflow:hidden!important}
 .suggestion-page .suggestion-form .field:disabled{opacity:.7;cursor:not-allowed}
 
 /* Persistent username copy control in member profile */
+.member-reference-identity h2 #memberProfileName{
+  display:inline-flex!important;
+  align-items:center!important;
+  white-space:nowrap!important;
+}
 .member-reference-identity h2 .member-username-copy{
   display:inline-flex!important;
-  flex:0 0 auto!important;
+  flex:0 0 16px!important;
   align-items:center!important;
   justify-content:center!important;
-  width:18px!important;
-  height:18px!important;
-  min-width:18px!important;
+  width:16px!important;
+  height:16px!important;
+  min-width:16px!important;
   margin:0 0 0 4px!important;
-  padding:1px!important;
+  padding:0!important;
   border:0!important;
   border-radius:3px!important;
   background:transparent!important;
@@ -5577,8 +5582,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .member-reference-identity h2 .member-username-copy svg{
   display:block!important;
-  width:14px!important;
-  height:14px!important;
+  width:16px!important;
+  height:16px!important;
   fill:none!important;
   stroke:currentColor!important;
   stroke-width:1.35!important;
