@@ -124,7 +124,16 @@ function stopCrashMonitor() {
   crashPhase = 'countdown';
 }
 
-const TK777_AVATARS = ['😎','🧑🏻‍🚀','🐼','🐧','🐯'];
+const TK777_AVATARS = [
+  {gender:'female',skin:'#f1c6a5',hair:'#30201d',shirt:'#8b5cf6',style:0,bg:['#ffe4ec','#e9b5cf']},
+  {gender:'male',skin:'#d9a47f',hair:'#211b19',shirt:'#2878bd',style:1,bg:['#d8efff','#8fc5ec']},
+  {gender:'female',skin:'#e8b995',hair:'#6b3827',shirt:'#e05d85',style:1,bg:['#fff0d6','#eac08b']},
+  {gender:'male',skin:'#f0c7a4',hair:'#5a3427',shirt:'#278b77',style:0,bg:['#d9f5ec','#8bc9b4']},
+  {gender:'female',skin:'#c98e6e',hair:'#171717',shirt:'#c44d91',style:2,bg:['#f4e1ff','#c8a2e5']},
+  {gender:'male',skin:'#e8b994',hair:'#30231d',shirt:'#d58a2e',style:2,bg:['#fff0d4','#e5bd79']},
+  {gender:'female',skin:'#f2c9aa',hair:'#9a542d',shirt:'#3978c8',style:0,bg:['#e3edff','#a9c4f2']},
+  {gender:'male',skin:'#b97959',hair:'#171312',shirt:'#5367a8',style:1,bg:['#e2e7ff','#a9b4e8']}
+];
 let accountProfile = null;
 async function loadAccountProfile(){
   try {
@@ -147,11 +156,19 @@ function selectedAvatar() {
   return Number.isInteger(n) && n >= 0 && n < TK777_AVATARS.length ? n : 0;
 }
 function avatarImage(index, extraClass) {
-  const emoji = TK777_AVATARS[index] || TK777_AVATARS[0];
-  const colors = [['#ffe36a','#e69b22'],['#8bd9ff','#3475bd'],['#f7f7f7','#aab8c7'],['#a6f2e1','#299b89'],['#ffbf72','#d65c2b']];
-  const pair = colors[index] || colors[0];
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="'+pair[0]+'"/><stop offset="1" stop-color="'+pair[1]+'"/></linearGradient></defs><circle cx="50" cy="50" r="49" fill="url(#g)"/><circle cx="50" cy="50" r="45" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="3"/><text x="50" y="68" text-anchor="middle" font-size="62">'+emoji+'</text></svg>';
-  return '<img class="'+(extraClass || '')+'" alt="Profile avatar" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">';
+  const a = TK777_AVATARS[index] || TK777_AVATARS[0];
+  const [bg1,bg2] = a.bg;
+  const hairBack = a.gender==='female'
+    ? '<path d="M19 48Q14 14 50 13Q86 14 81 49L79 78Q70 93 50 93Q30 93 21 78Z" fill="'+a.hair+'"/>'
+    : '<path d="M20 43Q19 14 50 15Q81 14 80 43L75 55H25Z" fill="'+a.hair+'"/>';
+  const hairFront = a.style===0
+    ? '<path d="M20 44Q17 12 50 15Q80 14 80 43Q67 32 54 34Q37 27 20 44Z" fill="'+a.hair+'"/>'
+    : a.style===1
+      ? '<path d="M19 43Q20 12 51 15Q77 14 81 42Q67 33 58 29Q39 39 19 43Z" fill="'+a.hair+'"/>'
+      : '<path d="M20 44Q19 14 50 14Q81 14 80 44L69 35Q54 43 43 34Q31 43 20 44Z" fill="'+a.hair+'"/>';
+  const earrings = a.gender==='female' ? '<circle cx="25" cy="59" r="2.4" fill="#ffe7a8"/><circle cx="75" cy="59" r="2.4" fill="#ffe7a8"/>' : '';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+bg1+'"/><stop offset="1" stop-color="'+bg2+'"/></linearGradient><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+a.skin+'"/><stop offset="1" stop-color="'+a.skin+'"/></linearGradient></defs><circle cx="50" cy="50" r="49" fill="url(#bg)"/><circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><path d="M13 100Q17 76 39 73H61Q83 76 87 100Z" fill="'+a.shirt+'"/><path d="M39 70H61V83Q50 91 39 83Z" fill="url(#skin)"/>'+hairBack+'<ellipse cx="50" cy="52" rx="26" ry="31" fill="url(#skin)"/><path d="M27 48Q29 24 50 24Q72 24 74 48Q68 40 62 38Q49 42 37 37Q31 42 27 48Z" fill="'+a.hair+'"/><path d="M35 53Q40 50 44 53" fill="none" stroke="#51352c" stroke-width="2" stroke-linecap="round"/><path d="M56 53Q61 50 65 53" fill="none" stroke="#51352c" stroke-width="2" stroke-linecap="round"/><ellipse cx="40" cy="59" rx="2.2" ry="2.8" fill="#302522"/><ellipse cx="60" cy="59" rx="2.2" ry="2.8" fill="#302522"/><path d="M46 70Q50 73 54 70" fill="none" stroke="#a75d59" stroke-width="2" stroke-linecap="round"/><path d="M29 61Q31 66 35 66M71 61Q69 66 65 66" fill="none" stroke="#df9e8c" stroke-width="2" stroke-linecap="round"/>'+earrings+hairFront+'</svg>';
+  return '<img class="'+(extraClass || '')+'" alt="'+(a.gender==='female'?'Female':'Male')+' character avatar" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">';
 }
 function toggleAvatarPicker() {
   const panel = document.getElementById('avatarPicker');
