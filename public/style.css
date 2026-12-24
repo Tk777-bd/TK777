@@ -5562,13 +5562,13 @@ body.withdraw-modal-open{overflow:hidden!important}
   flex:0 0 auto!important;
   align-items:center!important;
   justify-content:center!important;
-  width:25px!important;
-  height:25px!important;
-  min-width:25px!important;
-  margin:0!important;
-  padding:4px!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  margin:0 0 0 4px!important;
+  padding:1px!important;
   border:0!important;
-  border-radius:5px!important;
+  border-radius:3px!important;
   background:transparent!important;
   color:#263b32!important;
   box-shadow:none!important;
@@ -5577,11 +5577,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .member-reference-identity h2 .member-username-copy svg{
   display:block!important;
-  width:18px!important;
-  height:18px!important;
+  width:14px!important;
+  height:14px!important;
   fill:none!important;
   stroke:currentColor!important;
-  stroke-width:1.8!important;
+  stroke-width:1.35!important;
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
 }
