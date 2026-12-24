@@ -143,7 +143,7 @@ async function loadAccountProfile(){
       copy.className='member-username-copy';
       copy.setAttribute('aria-label','Copy username');
       copy.title='Copy username';
-      copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+      copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M16 8V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"></path></svg>';
       copy.addEventListener('click',copyMemberUsername);
       name.appendChild(copy);
     }
