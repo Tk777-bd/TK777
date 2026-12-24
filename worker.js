@@ -493,6 +493,10 @@ async function finishCrashSession(env, session) {
   // Ensure the rebate trigger exists before recording a settled Aviator round.
   await ensureSchemaOnce('rebate', ensureRebateSchema, env);
   await env.DB.batch([
+    // Serialize Aviator settlement and cash-out for this round in PostgreSQL.
+    ...(env.DB.dialect === "postgres"
+      ? [env.DB.prepare("SELECT pg_advisory_xact_lock(777, hashtext(?))").bind("tk777-crash:" + session.id)]
+      : []),
     env.DB.prepare(`
       INSERT OR IGNORE INTO game_rounds
       (id,user_id,game_id,game_type,bet_amount,multiplier,payout)
@@ -2733,6 +2737,10 @@ async function route(req, env) {
       // Ensure the rebate trigger exists before recording a cashed-out Aviator round.
       await ensureSchemaOnce('rebate', ensureRebateSchema, env);
       await env.DB.batch([
+        // Use the same transaction-scoped lock as crash settlement to prevent a cash-out/settlement deadlock.
+        ...(env.DB.dialect === "postgres"
+          ? [env.DB.prepare("SELECT pg_advisory_xact_lock(777, hashtext(?))").bind("tk777-crash:" + session.id)]
+          : []),
         env.DB.prepare(`
           UPDATE crash_rounds
           SET status='cashed_out',
