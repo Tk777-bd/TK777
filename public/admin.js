@@ -821,7 +821,7 @@ dashboard();
 async function referralSettings(){
  try{
   const v=await api('/admin/referral-settings');
-  $('#view').innerHTML=`<div class="card"><h3>Referral System Settings</h3><p class="muted">রেফার করা নতুন সদস্যের ব্যালেন্স নির্ধারিত সীমায় পৌঁছালে রেফারকারী একবার বোনাস পাবেন।</p><label>নতুন সদস্যের ব্যালেন্স শর্ত (টাকা)</label><input class="field" id="refThreshold" type="number" min="1" max="1000000" step="1" value="${v.threshold}"><label>Referral Bonus (Virtual Coin)</label><input class="field" id="refBonus" type="number" min="1" max="1000000" step="1" value="${v.bonus}"><button class="primary" onclick="saveReferralSettings()">Save Referral Settings</button><div id="refSettingsMsg" class="muted"></div></div>`;
+  $('#view').innerHTML=`<div class="card"><h3>Referral System Settings</h3><p class="muted">রেফার করা নতুন সদস্যের ব্যালেন্স কমপক্ষে নির্ধারিত সীমা এবং গেম টার্নওভার কমপক্ষে ৩,০০০ টাকা হলে রেফারকারী একবার বোনাস পাবেন।</p><label>নতুন সদস্যের ব্যালেন্স শর্ত (টাকা)</label><input class="field" id="refThreshold" type="number" min="1" max="1000000" step="1" value="${v.threshold}"><label>Referral Bonus (Virtual Coin)</label><input class="field" id="refBonus" type="number" min="1" max="1000000" step="1" value="${v.bonus}"><button class="primary" onclick="saveReferralSettings()">Save Referral Settings</button><div id="refSettingsMsg" class="muted"></div></div>`;
  }catch(e){$('#view').textContent=e.message;}
 }
 async function saveReferralSettings(){
