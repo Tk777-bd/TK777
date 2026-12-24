@@ -5122,12 +5122,9 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 
 
-/* Keep the dark brown Member header strictly above the profile card. */
+/* Keep the Member page brown backdrop flat and limited to the header only. */
 .member-page.member-reference-page:before{
-  height:13vw!important;
+  height:58px!important;
   bottom:auto!important;
-  background:
-    radial-gradient(ellipse 29vw 35vw at -2vw 12vw,#3a3531 0 68%,transparent 70%),
-    radial-gradient(ellipse 10vw 12vw at 92vw 9vw,#39332f 0 68%,transparent 71%),
-    linear-gradient(180deg,#302d2b 0 100%)!important;
+  background:#302d2b!important;
 }
