@@ -667,6 +667,13 @@ async function crashState(env, gameId) {
 
 /* ---------------- MAIN ROUTES ---------------- */
 
+
+async function ensureMissionSchema(env){
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS mission_claims (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,mission_key TEXT NOT NULL,period_key TEXT NOT NULL,amount REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,mission_key,period_key))").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_mission_claims_user_created ON mission_claims(user_id,created_at DESC)").run();
+  for(const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   const p = url.pathname;
@@ -875,6 +882,74 @@ async function route(req, env) {
     const admin = () => requireAdmin(req, env);
 
 
+
+
+    /* MISSIONS: login/profile tasks only; no deposit or wagering requirements. */
+    if (p === "/api/missions" && method === "GET" && user) {
+      await ensureSchemaOnce("missions",ensureMissionSchema,env);
+      const defaults=[
+        {id:"daily_login",title:"Daily Login",description:"প্রতিদিন TK777-তে লগইন করে Mission পেজ থেকে Claim করুন।",reward:2,active:true,type:"daily_login"},
+        {id:"profile_complete",title:"Complete Your Profile",description:"Security Center-এ নাম ও যোগাযোগের তথ্য সম্পন্ন করুন।",reward:10,active:true,type:"profile_complete"}
+      ];
+      const setting=await env.DB.prepare("SELECT value FROM settings WHERE key='mission_config'").first();
+      let config=defaults;
+      try{const parsed=JSON.parse(String(setting?.value||""));if(Array.isArray(parsed))config=defaults.map(d=>{const x=parsed.find(v=>v.id===d.id)||{};return {...d,title:String(x.title||d.title).slice(0,60),description:String(x.description||d.description).slice(0,180),reward:Math.max(0,Math.min(1000,Math.floor(Number(x.reward??d.reward)||0))),active:x.active!==false};});}catch{}
+      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const dailyKey=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;
+      const profile=await env.DB.prepare("SELECT display_name,whatsapp_number,facebook_url,gmail FROM users WHERE id=?").bind(user.id).first();
+      const claims=await env.DB.prepare("SELECT mission_key,period_key FROM mission_claims WHERE user_id=? AND (mission_key='profile_complete' OR (mission_key='daily_login' AND period_key=?))").bind(user.id,dailyKey).all();
+      const claimed=new Set((claims.results||[]).map(x=>x.mission_key));
+      const profileReady=!!(profile?.display_name&&profile?.whatsapp_number&&profile?.facebook_url&&profile?.gmail);
+      const missions=config.map(m=>{const done=claimed.has(m.id),ready=m.id==="daily_login"?true:profileReady;return {...m,progress:done?100:ready?100:0,claimed:done,ready,period:m.id==="daily_login"?dailyKey:"once"};});
+      return json({missions});
+    }
+    if (p === "/api/missions/claim" && method === "POST" && user) {
+      await ensureSchemaOnce("missions",ensureMissionSchema,env);
+      const body=await req.json(),missionId=String(body.id||"");
+      const defaults=[
+        {id:"daily_login",title:"Daily Login",description:"প্রতিদিন TK777-তে লগইন করে Mission পেজ থেকে Claim করুন।",reward:2,active:true},
+        {id:"profile_complete",title:"Complete Your Profile",description:"Security Center-এ নাম ও যোগাযোগের তথ্য সম্পন্ন করুন।",reward:10,active:true}
+      ];
+      const setting=await env.DB.prepare("SELECT value FROM settings WHERE key='mission_config'").first();
+      let config=defaults;try{const parsed=JSON.parse(String(setting?.value||""));if(Array.isArray(parsed))config=defaults.map(d=>({...d,...(parsed.find(v=>v.id===d.id)||{})}));}catch{}
+      const mission=config.find(x=>x.id===missionId);
+      if(!mission||mission.active===false)return json({error:"এই Mission বর্তমানে চালু নেই"},404);
+      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const periodKey=missionId==="daily_login"?parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value:"once";
+      if(missionId==="profile_complete"){
+        const profile=await env.DB.prepare("SELECT display_name,whatsapp_number,facebook_url,gmail FROM users WHERE id=?").bind(user.id).first();
+        if(!(profile?.display_name&&profile?.whatsapp_number&&profile?.facebook_url&&profile?.gmail))return json({error:"আগে Security Center-এ নাম ও যোগাযোগের তথ্য সম্পন্ন করুন"},400);
+      }
+      const amount=Math.max(0,Math.min(1000,Math.floor(Number(mission.reward)||0))),claimId=uid(),title=String(mission.title||missionId).slice(0,60),note="Mission reward: "+title;
+      const result=await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO mission_claims(id,user_id,mission_key,period_key,amount) VALUES(?,?,?,?,?)").bind(claimId,user.id,missionId,periodKey,amount),
+        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(amount,user.id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,?,'mission_bonus',?,balance,? FROM users WHERE id=? AND changes()=1").bind(uid(),user.id,amount,note,user.id)
+      ]);
+      if(Number(result?.[0]?.meta?.changes||0)!==1)return json({error:"এই Mission আগেই Claim করা হয়েছে"},409);
+      const balance=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
+      await createInternalMessage(env,user.id,"Mission Reward পেয়েছেন",amount+" টাকা বোনাস যোগ হয়েছে: "+title,"bonus","mission-"+missionId+"-"+periodKey+"-"+user.id);
+      return json({ok:true,amount,balance:Number(balance?.balance||0)});
+    }
+    if (p === "/api/admin/missions" && (method === "GET" || method === "POST")) {
+      if (!await admin()) return json({error:"Admin access প্রয়োজন"},403);
+      await ensureSchemaOnce("missions",ensureMissionSchema,env);
+      const defaults=[
+        {id:"daily_login",title:"Daily Login",description:"প্রতিদিন TK777-তে লগইন করে Mission পেজ থেকে Claim করুন।",reward:2,active:true},
+        {id:"profile_complete",title:"Complete Your Profile",description:"Security Center-এ নাম ও যোগাযোগের তথ্য সম্পন্ন করুন।",reward:10,active:true}
+      ];
+      if(method==="GET"){
+        const row=await env.DB.prepare("SELECT value FROM settings WHERE key='mission_config'").first();let missions=defaults;
+        try{const parsed=JSON.parse(String(row?.value||""));if(Array.isArray(parsed))missions=defaults.map(d=>{const x=parsed.find(v=>v.id===d.id)||{};return {...d,title:String(x.title||d.title).slice(0,60),description:String(x.description||d.description).slice(0,180),reward:Math.max(0,Math.min(1000,Math.floor(Number(x.reward??d.reward)||0))),active:x.active!==false};});}catch{}
+        return json({missions});
+      }
+      const body=await req.json(),incoming=Array.isArray(body.missions)?body.missions:[];
+      if(incoming.length!==2)return json({error:"দুটি Mission-এর সেটিং দিন"},400);
+      const clean=defaults.map(d=>{const x=incoming.find(v=>v.id===d.id);if(!x)return null;const reward=Number(x.reward);if(!Number.isInteger(reward)||reward<0||reward>1000)throw new Error("Reward ০ থেকে ১০০০ টাকার মধ্যে পূর্ণসংখ্যা হতে হবে");return {...d,title:String(x.title||"").trim().slice(0,60),description:String(x.description||"").trim().slice(0,180),reward,active:x.active===true};});
+      if(clean.some(x=>!x||!x.title||!x.description))return json({error:"Mission-এর নাম ও বিবরণ পূরণ করুন"},400);
+      await env.DB.prepare("INSERT INTO settings(key,value) VALUES('mission_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(clean)).run();
+      return json({ok:true,missions:clean});
+    }
 
     if(p==="/api/support/threads"&&method==="POST"){
       if(!user)return json({error:"লগইন করুন"},401);
