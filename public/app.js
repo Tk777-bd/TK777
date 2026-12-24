@@ -1650,7 +1650,7 @@ async function myAccountPage(){
   set('accountDetailGmail',profile.gmail_masked||'সেট করা হয়নি');
   set('accountDetailJoined',joinedText);
   set('accountDetailStatus',profile.account_status||'তথ্য পাওয়া যায়নি');
-  set('accountDetailLastLogin',profile.last_login||'রেকর্ড সংরক্ষিত নেই');
+  set('accountDetailLastLogin',profile.last_login_device||'পরবর্তী লগইনের পর ডিভাইসের নাম দেখাবে');
 }
 
 async function vipLevelPage(){
