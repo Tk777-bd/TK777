@@ -5331,3 +5331,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 .profit-loss-page .card{
   background-color:#fffefa!important;
 }
+
+/* Apply the same very subtle 5% warm-gold page tint to all member button subpages. */
+.page.member-subpage{
+  background:#fdfbf6!important;
+}
