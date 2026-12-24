@@ -335,9 +335,11 @@ async function ensureReferralSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_codes (code TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (referred_user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,referrer_user_id TEXT NOT NULL REFERENCES users(id),reward_paid INTEGER NOT NULL DEFAULT 0,turnover INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_milestone_claims (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,milestone INTEGER NOT NULL,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,milestone))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,received_amount REAL NOT NULL DEFAULT 0,handling_fee REAL NOT NULL DEFAULT 0,bonus_amount REAL NOT NULL DEFAULT 0,received_time TEXT,promotions TEXT NOT NULL DEFAULT '',remarks TEXT NOT NULL DEFAULT '')"),
     env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','200'),('referral_bonus','108')")
   ]);
   try { await env.DB.prepare("ALTER TABLE referrals ADD COLUMN turnover INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+  try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN received_amount REAL NOT NULL DEFAULT 0").run(); } catch (e) {}
 
   // PostgreSQL mode uses native database triggers installed by the Supabase migration.
   if (env.DB.dialect === "postgres") return;
@@ -1033,7 +1035,7 @@ async function route(req, env) {
       const qualified=Number(stats?.qualified||0);
       const milestoneTiers=[{milestone:3,amount:30},{milestone:7,amount:40},{milestone:12,amount:50},{milestone:20,amount:100},{milestone:50,amount:300},{milestone:100,amount:500},{milestone:200,amount:1000},{milestone:500,amount:3000},{milestone:1000,amount:5000}];
       const milestones=milestoneTiers.map(x=>({...x,claimed:claimedSet.has(x.milestone),available:qualified>=x.milestone}));
-      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||200,bonus:values.referral_bonus||108,milestones});
+      return json({code,total:Number(stats?.total||0),qualified,earned:Number(rewards?.total||0),turnover:Number(progress?.turnover||0),threshold:values.referral_threshold||200,turnoverThreshold:3000,bonus:values.referral_bonus||108,milestones});
     }
     if (p === "/api/referral/records" && method === "GET") {
       if (!user) return json({ error: "লগইন করুন" }, 401);
