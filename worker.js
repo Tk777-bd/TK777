@@ -1362,7 +1362,26 @@ async function route(req, env) {
       }
       if(!depositSerial) return json({error:"Deposit ID তৈরি করা যায়নি, আবার চেষ্টা করুন"},500);
       await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,deposit_serial,payment_channel,wallet_number,bonus_offer_id) VALUES(?,?,?,?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, depositSerial, channel, walletNumber, bonusOfferId).run();
-      return json({ ok: true });
+      let adminPushSent=0,adminPushFailed=0;
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+        if(env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY){
+          const admins=await env.DB.prepare("SELECT s.endpoint,s.p256dh,s.auth FROM user_push_subscriptions s JOIN users u ON u.id=s.user_id WHERE u.role='admin'").all();
+          for(const target of (admins.results||[])){
+            try{
+              const result=await WebPush.send({
+                subscription:{endpoint:target.endpoint,keys:{p256dh:target.p256dh,auth:target.auth}},
+                payload:JSON.stringify({title:"নতুন Deposit Request",body:"নতুন ডিপজিট জমা হয়েছে · "+amount+" টাকা",url:"/admin/"}),
+                vapid:{subject:"mailto:dhmatelecom1@gmail.com",publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY},
+                ttl:86400,urgency:"high"
+              });
+              if(result.kind==="sent")adminPushSent++;
+              else if(result.kind==="gone")await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE endpoint=?").bind(target.endpoint).run();
+            }catch(error){adminPushFailed++;console.error("TK777 admin deposit push failed",error?.status||error?.message||"unknown");}
+          }
+        }
+      } catch(error){console.error("TK777 admin deposit push setup failed",error?.message||"unknown");}
+      return json({ ok: true, adminPushSent, adminPushFailed });
     }
 
     if (p === "/api/withdraw-turnover" && method === "GET") {
