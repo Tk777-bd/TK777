@@ -887,7 +887,7 @@ async function saveAgentNumberNotice(){
  try{await api('/admin/settings',{key:'cashout_notice_settings',value:JSON.stringify(value)});msg.textContent='Agent Number Notice সেটিংস সংরক্ষণ হয়েছে।';}catch(e){msg.textContent=e.message;}
 }
 async function userNotification(){
- $('#view').innerHTML='<div class="card"><h3>User Notification</h3><p class="muted">এখানে লেখা ও Confirm করলে লগইন করা ইউজারদের সাইটে নোটিফিকেশন যাবে।</p><label>Notification Title</label><input class="field" id="userNoticeTitle" maxlength="80" placeholder="TK777 Notice"><label>Message</label><textarea class="field" id="userNoticeBody" maxlength="300" rows="4" placeholder="ইউজারদের জন্য মেসেজ লিখুন"></textarea><button type="button" style="background:#fff!important;color:#222!important;border:1px solid #ccc!important;font-weight:800!important" onclick="sendUserNotification()">Confirm</button><div id="userNoticeMsg" class="muted"></div></div>';
+ $('#view').innerHTML='<div class="card"><h3>User Notification</h3><p class="muted">এখানে লেখা ও Confirm করলে Push চালু করা ইউজারদের মোবাইলে নোটিফিকেশন যাবে।</p><label>Notification Title</label><input class="field" id="userNoticeTitle" maxlength="80" placeholder="TK777 Notice"><label>Message</label><textarea class="field" id="userNoticeBody" maxlength="300" rows="4" placeholder="ইউজারদের জন্য মেসেজ লিখুন"></textarea><button type="button" style="background:#fff!important;color:#222!important;border:1px solid #ccc!important;font-weight:800!important" onclick="sendUserNotification()">Confirm</button><div id="userNoticeMsg" class="muted"></div></div>';
 }
 async function sendUserNotification(){
  const title=$('#userNoticeTitle').value.trim(),body=$('#userNoticeBody').value.trim(),msg=$('#userNoticeMsg');
