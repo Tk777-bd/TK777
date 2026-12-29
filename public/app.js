@@ -1352,6 +1352,7 @@ function authMode(m) {
       token = r.token;
       localStorage.setItem('tk777_token',token);
       me = r.user;
+      startUserNotifications();
       home();
       if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup(r.signupBonusAmount??109,r.signupBonusMessage||'নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।');
     } catch (err) {
