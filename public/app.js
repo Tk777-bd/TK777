@@ -2018,7 +2018,8 @@ function depositBonusAmount(offer,amount){
 }
 function depositBonusMarkup(){
  const cfg=depositBonusSettings||{},amount=Number(selectedDepositAmount)||0;
- const offers=(cfg.enabled===true&&Array.isArray(cfg.offers)?cfg.offers:[]).filter(o=>o&&o.enabled!==false&&amount>=Math.max(0,Number(o.minDeposit)||0)&&amount<=Math.max(Number(o.minDeposit)||0,Number(o.maxDeposit)||1000000000));
+ const offers=(cfg.enabled===true&&amount>0&&Array.isArray(cfg.offers)?cfg.offers:[]).filter(o=>o&&o.enabled!==false&&amount>=Math.max(0,Number(o.minDeposit)||0)&&amount<=Math.max(Number(o.minDeposit)||0,Number(o.maxDeposit)||1000000000));
+ if(selectedDepositBonusId&&!offers.some(o=>o.id===selectedDepositBonusId))selectedDepositBonusId='';
  const cards=offers.map(o=>{
   const bonus=depositBonusAmount(o,amount),selected=selectedDepositBonusId===o.id;
   const rate=Number(o.percent)>0?Number(o.percent).toLocaleString('en-US')+'%':(Number(o.fixedAmount)>0?'Fixed bonus':'Bonus');
@@ -2055,6 +2056,8 @@ function syncDepositAmount(v){
  document.querySelectorAll('.tk-deposit-amount').forEach(x=>x.classList.toggle('selected',Number(x.textContent.replace(/,/g,''))===selectedDepositAmount));
  const next=document.querySelector('.tk-deposit-next');
  if(next)next.classList.toggle('ready',!!selectedDepositChannel&&Number.isSafeInteger(selectedDepositAmount)&&selectedDepositAmount>0);
+ const bonusSection=document.querySelector('.tk-deposit-bonus-section');
+ if(bonusSection)bonusSection.outerHTML=depositBonusMarkup();
 }
 function openDepositPaymentPage(){
  const amount=Number(document.getElementById('tkDepositAmount')?.value||selectedDepositAmount);
