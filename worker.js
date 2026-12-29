@@ -679,6 +679,25 @@ async function ensureMissionSchema(env){
   for(const [c,d] of [["display_name","TEXT NOT NULL DEFAULT ''"],["whatsapp_number","TEXT NOT NULL DEFAULT ''"],["facebook_url","TEXT NOT NULL DEFAULT ''"],["gmail","TEXT NOT NULL DEFAULT ''"]]) await env.DB.prepare("ALTER TABLE users ADD COLUMN "+c+" "+d).run().catch(()=>{});
 }
 
+
+async function ensureSmsReceiverSchema(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS sms_receiver_devices (device_id TEXT PRIMARY KEY,token_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,approved_at TEXT,last_seen_at TEXT,revoked_at TEXT)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sms_receiver_devices_status ON sms_receiver_devices(status,created_at)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS sms_receiver_events (id TEXT PRIMARY KEY,device_id TEXT NOT NULL,provider TEXT NOT NULL,amount REAL NOT NULL,trx_id TEXT NOT NULL,sender TEXT NOT NULL DEFAULT '',received_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending_review',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(provider,trx_id))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sms_receiver_events_created ON sms_receiver_events(created_at DESC)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sms_receiver_events_device ON sms_receiver_events(device_id,created_at DESC)")
+  ]);
+}
+
+async function verifySmsReceiverDevice(req, env, deviceId) {
+  const token = String(req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!token || token.length < 40 || token.length > 160) return null;
+  const row = await env.DB.prepare("SELECT device_id,token_hash,status FROM sms_receiver_devices WHERE device_id=? LIMIT 1").bind(deviceId).first();
+  if (!row || row.token_hash !== await hash(token)) return null;
+  return row;
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   const p = url.pathname;
@@ -693,6 +712,91 @@ async function route(req, env) {
   if (p === "/api/health") {
     await env.DB.prepare("SELECT 1 AS ok").first();
     return json({ ok: true, site: "TK777", database: "connected", database_mode: env?.DATABASE_MODE === "supabase" ? "supabase" : "d1" });
+  }
+
+
+  /* TK777 SMS RECEIVER: device enrollment, approval and transaction signals. */
+  if (p.startsWith("/api/sms-receiver/") || p.startsWith("/api/admin/sms-receiver/")) {
+    await ensureSchemaOnce("sms_receiver", ensureSmsReceiverSchema, env);
+  }
+
+  if (p === "/api/sms-receiver/register" && method === "POST") {
+    let body;
+    try { body = await req.json(); } catch { return json({error:"সঠিক তথ্য পাঠান"},400); }
+    const deviceId = String(body.deviceId || "").trim().toLowerCase();
+    const deviceToken = String(body.deviceToken || "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(deviceId) ||
+        !/^[A-Za-z0-9_-]{40,160}$/.test(deviceToken)) {
+      return json({error:"Device ID বা Device Token সঠিক নয়"},400);
+    }
+    const tokenHash = await hash(deviceToken);
+    const existing = await env.DB.prepare("SELECT token_hash,status FROM sms_receiver_devices WHERE device_id=? LIMIT 1").bind(deviceId).first();
+    if (existing && existing.token_hash !== tokenHash) return json({error:"এই Device ID অন্য পরিচয় দিয়ে নিবন্ধিত"},409);
+    if (!existing) {
+      await env.DB.prepare("INSERT INTO sms_receiver_devices(device_id,token_hash,status) VALUES(?,?,'pending')").bind(deviceId,tokenHash).run();
+    }
+    const row = await env.DB.prepare("SELECT status,created_at,approved_at FROM sms_receiver_devices WHERE device_id=?").bind(deviceId).first();
+    return json({ok:true,deviceId,status:row?.status || "pending",message:row?.status === "approved" ? "ডিভাইস অনুমোদিত" : "অ্যাডমিন অনুমোদনের অপেক্ষায়"});
+  }
+
+  if (p === "/api/sms-receiver/status" && method === "GET") {
+    const deviceId = String(url.searchParams.get("deviceId") || "").trim().toLowerCase();
+    if (!/^[0-9a-f-]{36}$/.test(deviceId)) return json({error:"Device ID সঠিক নয়"},400);
+    const device = await verifySmsReceiverDevice(req,env,deviceId);
+    if (!device) return json({error:"Device authentication failed"},401);
+    await env.DB.prepare("UPDATE sms_receiver_devices SET last_seen_at=CURRENT_TIMESTAMP WHERE device_id=?").bind(deviceId).run();
+    return json({ok:true,deviceId,status:device.status,canUpload:device.status === "approved"});
+  }
+
+  if (p === "/api/sms-receiver/events" && method === "POST") {
+    let body;
+    try { body = await req.json(); } catch { return json({error:"সঠিক SMS তথ্য পাঠান"},400); }
+    const deviceId = String(body.deviceId || "").trim().toLowerCase();
+    const device = await verifySmsReceiverDevice(req,env,deviceId);
+    if (!device) return json({error:"Device authentication failed"},401);
+    if (device.status !== "approved") return json({error:"ডিভাইস এখনো অ্যাডমিন অনুমোদন পায়নি"},403);
+    const provider = String(body.provider || "");
+    const amount = Number(body.amount);
+    const trxId = String(body.trxId || "").trim().toUpperCase();
+    const sender = String(body.sender || "").slice(0,100);
+    const receivedAt = String(body.receivedAt || "");
+    if (!["bKash","Nagad"].includes(provider) || !Number.isFinite(amount) || amount <= 0 || amount > 10000000 ||
+        !/^[A-Z0-9]{6,32}$/.test(trxId) || !/^\\d{10,16}$/.test(receivedAt)) {
+      return json({error:"SMS তথ্য যাচাই করা যায়নি"},400);
+    }
+    const inserted = await env.DB.prepare("INSERT INTO sms_receiver_events(id,device_id,provider,amount,trx_id,sender,received_at,status) VALUES(?,?,?,?,?,?,?,'pending_review') ON CONFLICT(provider,trx_id) DO NOTHING")
+      .bind(uid(),deviceId,provider,amount,trxId,sender,new Date(Number(receivedAt)).toISOString()).run();
+    const duplicate = Number(inserted?.meta?.changes || 0) === 0;
+    return json({ok:true,duplicate,status:duplicate ? "duplicate" : "pending_review"});
+  }
+
+  if (p === "/api/admin/sms-receiver/devices" && method === "GET") {
+    if (!await requireAdmin(req,env)) return json({error:"Admin access প্রয়োজন"},403);
+    const rows = await env.DB.prepare("SELECT device_id,status,created_at,approved_at,last_seen_at,revoked_at FROM sms_receiver_devices ORDER BY created_at DESC LIMIT 200").all();
+    return json({devices:rows.results || []});
+  }
+
+  if (p === "/api/admin/sms-receiver/devices" && method === "POST") {
+    if (!await requireAdmin(req,env)) return json({error:"Admin access প্রয়োজন"},403);
+    let body;
+    try { body = await req.json(); } catch { return json({error:"সঠিক তথ্য দিন"},400); }
+    const deviceId = String(body.deviceId || "").trim().toLowerCase();
+    const action = String(body.action || "").toLowerCase();
+    if (!/^[0-9a-f-]{36}$/.test(deviceId) || !["approve","revoke"].includes(action)) return json({error:"Device ID বা action সঠিক নয়"},400);
+    const existing = await env.DB.prepare("SELECT device_id FROM sms_receiver_devices WHERE device_id=?").bind(deviceId).first();
+    if (!existing) return json({error:"ডিভাইস পাওয়া যায়নি"},404);
+    if (action === "approve") {
+      await env.DB.prepare("UPDATE sms_receiver_devices SET status='approved',approved_at=CURRENT_TIMESTAMP,revoked_at=NULL WHERE device_id=?").bind(deviceId).run();
+    } else {
+      await env.DB.prepare("UPDATE sms_receiver_devices SET status='revoked',revoked_at=CURRENT_TIMESTAMP WHERE device_id=?").bind(deviceId).run();
+    }
+    return json({ok:true,deviceId,status:action === "approve" ? "approved" : "revoked"});
+  }
+
+  if (p === "/api/admin/sms-receiver/events" && method === "GET") {
+    if (!await requireAdmin(req,env)) return json({error:"Admin access প্রয়োজন"},403);
+    const rows = await env.DB.prepare("SELECT id,device_id,provider,amount,trx_id,sender,received_at,status,created_at FROM sms_receiver_events ORDER BY created_at DESC LIMIT 200").all();
+    return json({events:rows.results || []});
   }
 
   /* REGISTER: new accounts use mobile number + password; existing email accounts remain unchanged */
