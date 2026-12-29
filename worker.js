@@ -1288,6 +1288,17 @@ async function route(req, env) {
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const channel = String(body.channel || "").slice(0,100);
+      const walletNumber = String(body.wallet_number || "").replace(/[^0-9A-Za-z+_-]/g,"").slice(0,40);
+      const bonusOfferId = String(body.bonus_offer_id || "").slice(0,80);
+      if (!walletNumber) return json({error:"নির্বাচিত Wallet Number পাওয়া যায়নি"},400);
+      if (bonusOfferId) {
+        const bonusRow = await env.DB.prepare("SELECT value FROM settings WHERE key='deposit_bonus_settings'").first();
+        let bonusConfig = {}; try { bonusConfig = JSON.parse(String(bonusRow?.value || "{}")); } catch (_) {}
+        const offer = (Array.isArray(bonusConfig.offers)?bonusConfig.offers:[]).find(x=>x && x.id===bonusOfferId && x.enabled!==false);
+        const minDeposit = Math.max(0,Number(offer?.minDeposit)||0);
+        const maxDeposit = Math.max(minDeposit,Number(offer?.maxDeposit)||1000000000);
+        if (bonusConfig.enabled!==true || !offer || amount<minDeposit || amount>maxDeposit) return json({error:"এই ডিপোজিটের জন্য বোনাসটি প্রযোজ্য নয়"},400);
+      }
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
       let depositSerial = "";
@@ -1299,7 +1310,7 @@ async function route(req, env) {
         if(!exists){depositSerial=candidate;break;}
       }
       if(!depositSerial) return json({error:"Deposit ID তৈরি করা যায়নি, আবার চেষ্টা করুন"},500);
-      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,deposit_serial,payment_channel) VALUES(?,?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, depositSerial, channel).run();
+      await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,deposit_serial,payment_channel,wallet_number,bonus_offer_id) VALUES(?,?,?,?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, depositSerial, channel, walletNumber, bonusOfferId).run();
       return json({ ok: true });
     }
 
