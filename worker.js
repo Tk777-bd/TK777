@@ -1298,11 +1298,8 @@ async function route(req, env) {
         const minDeposit = Math.max(0,Number(offer?.minDeposit)||0);
         const maxDeposit = Math.max(minDeposit,Number(offer?.maxDeposit)||1000000000);
         if (bonusConfig.enabled!==true || !offer || amount<minDeposit || amount>maxDeposit) return json({error:"এই ডিপোজিটের জন্য বোনাসটি প্রযোজ্য নয়"},400);
-        const maxClaims = Math.max(0,Number(offer.maxClaimsPerUser)||0);
-        if (maxClaims>0) {
-          const usage = await env.DB.prepare("SELECT COUNT(*) AS total FROM demo_deposits WHERE user_id=? AND bonus_offer_id=? AND status IN ('pending','accepted')").bind(user.id,bonusOfferId).first();
-          if (Number(usage?.total||0)>=maxClaims) return json({error:"এই বোনাসটি আপনি সর্বোচ্চ "+maxClaims+" বার নিতে পারবেন"},400);
-        }
+        const usage = await env.DB.prepare("SELECT COUNT(*) AS total FROM demo_deposits WHERE user_id=? AND bonus_offer_id=? AND status='accepted'").bind(user.id,bonusOfferId).first();
+        if (Number(usage?.total||0)>=1) return json({error:"এই বোনাসটি আপনি ইতিমধ্যে একবার নিয়েছেন"},400);
       }
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
@@ -3329,7 +3326,7 @@ async function route(req, env) {
       const txId = uid();
       const bonusTxId = uid();
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=?,received_time=CURRENT_TIMESTAMP,promotions=?,bonus_offer_id=?,remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,bonusAmount,bonusTitle,bonusOfferId,id),
+        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=?,received_time=CURRENT_TIMESTAMP,promotions=?,bonus_offer_id=?,remarks='' WHERE id=? AND status='pending' AND (?='' OR NOT EXISTS (SELECT 1 FROM demo_deposits used WHERE used.user_id=demo_deposits.user_id AND used.bonus_offer_id=? AND used.status='accepted' AND used.id<>?))").bind(receivedAmount,bonusAmount,bonusTitle,bonusOfferId,id,bonusOfferId,bonusOfferId,id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount+bonusAmount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance-?,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,bonusAmount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit_bonus',?,balance,'Deposit bonus: ' || ? FROM users WHERE id=? AND ?>0").bind(bonusTxId,bonusAmount,bonusTitle,pending.user_id,bonusAmount),
