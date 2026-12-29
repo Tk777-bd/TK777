@@ -1030,6 +1030,22 @@ async function route(req, env) {
       await env.DB.prepare("UPDATE support_messages SET read_by_user=1 WHERE thread_id=? AND sender_type='admin'").bind(id).run();
       return json({thread,messages:rows.results||[]});
     }
+    if(p==="/api/admin/user-notifications"&&method==="POST"){
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      const b=await req.json(),title=String(b.title||"").trim(),body=String(b.body||"").trim();
+      if(!title||title.length>80||!body||body.length>300)return json({error:"শিরোনাম ১–৮০ এবং মেসেজ ১–৩০০ অক্ষরের মধ্যে লিখুন"},400);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      const id=uid();
+      await env.DB.prepare("INSERT INTO user_notifications(id,title,body) VALUES(?,?,?)").bind(id,title,body).run();
+      return json({ok:true,id});
+    }
+    if(p==="/api/user-notifications"&&method==="GET"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      const rows=await env.DB.prepare("SELECT id,title,body,created_at FROM user_notifications ORDER BY created_at DESC,rowid DESC LIMIT 10").all();
+      return json({notifications:rows.results||[]});
+    }
+
     if(p==="/api/admin/notifications"&&method==="GET"){
       if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
       const deposits=await env.DB.prepare("SELECT d.id,d.amount,u.username FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.status='pending' ORDER BY d.created_at DESC LIMIT 30").all();
