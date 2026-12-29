@@ -1061,9 +1061,9 @@ async function route(req, env) {
           try{
             const result=await WebPush.send({
               subscription:{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},
-              payload:JSON.stringify({title,body,url:"/"}),
+              payload:JSON.stringify({id,title,body,url:"/",tag:"tk777-notice-"+id}),
               vapid:{subject:"mailto:dhmatelecom1@gmail.com",publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY},
-              ttl:86400,urgency:"high"
+              ttl:86400,urgency:"normal"
             });
             if(result.kind==="sent")pushSent++;
             else if(result.kind==="gone"){pushGone++;await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();}
