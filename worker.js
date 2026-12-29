@@ -3311,7 +3311,7 @@ async function route(req, env) {
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       const bonusAmount = Math.round(Math.max(0,Number(body.bonus_amount)||0)*100)/100;
       const bonusTitle = String(body.bonus_title||"").trim().slice(0,120);
-      const bonusOfferId = String(body.bonus_offer_id||pending.bonus_offer_id||"").slice(0,80);
+      const bonusOfferId = (Object.prototype.hasOwnProperty.call(body,"bonus_offer_id")?String(body.bonus_offer_id||""):String(pending.bonus_offer_id||"")).slice(0,80);
       const bonusTurnoverMultiplier = Math.max(0,Math.min(1000,Number(body.bonus_turnover_multiplier)||0));
       if (bonusAmount>1000000000 || (bonusAmount>0 && !bonusTitle)) return json({error:"বোনাসের নাম ও সঠিক পরিমাণ দিন"},400);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
