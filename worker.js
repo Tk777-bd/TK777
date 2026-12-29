@@ -1036,14 +1036,16 @@ async function route(req, env) {
       const b=await req.json(),sub=b.subscription||b;
       const endpoint=String(sub.endpoint||"").trim(),p256dh=String(sub.keys?.p256dh||"").trim(),auth=String(sub.keys?.auth||"").trim();
       if(!endpoint.startsWith("https://")||!p256dh||!auth)return json({error:"সঠিক Push subscription পাওয়া যায়নি"},400);
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
-      await env.DB.prepare("INSERT INTO user_push_subscriptions(id,user_id,endpoint,p256dh,auth) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth").bind(uid(),String(user.id),endpoint,p256dh,auth).run();
-      return json({ok:true});
+      const subscriptionTable=user.role==="admin"?"admin_push_subscriptions":"user_push_subscriptions";
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS "+subscriptionTable+"(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("INSERT INTO "+subscriptionTable+"(id,user_id,endpoint,p256dh,auth) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth").bind(uid(),String(user.id),endpoint,p256dh,auth).run();
+      return json({ok:true,role:user.role});
     }
     if(p==="/api/user-push-subscription"&&method==="DELETE"){
       if(!user)return json({error:"লগইন করুন"},401);
       const b=await req.json().catch(()=>({})),endpoint=String(b.endpoint||"");
-      if(endpoint)await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE user_id=? AND endpoint=?").bind(String(user.id),endpoint).run();
+      const subscriptionTable=user.role==="admin"?"admin_push_subscriptions":"user_push_subscriptions";
+      if(endpoint)await env.DB.prepare("DELETE FROM "+subscriptionTable+" WHERE user_id=? AND endpoint=?").bind(String(user.id),endpoint).run();
       return json({ok:true});
     }
     if(p==="/api/admin/user-notifications"&&method==="POST"){
@@ -1364,9 +1366,9 @@ async function route(req, env) {
       await env.DB.prepare("INSERT INTO demo_deposits(id,user_id,method,amount,demo_reference,deposit_serial,payment_channel,wallet_number,bonus_offer_id) VALUES(?,?,?,?,?,?,?,?,?)").bind(uid(), user.id, methodName, amount, ref, depositSerial, channel, walletNumber, bonusOfferId).run();
       let adminPushSent=0,adminPushFailed=0;
       try {
-        await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         if(env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY){
-          const admins=await env.DB.prepare("SELECT s.endpoint,s.p256dh,s.auth FROM user_push_subscriptions s JOIN users u ON u.id=s.user_id WHERE u.role='admin'").all();
+          const admins=await env.DB.prepare("SELECT endpoint,p256dh,auth FROM admin_push_subscriptions").all();
           for(const target of (admins.results||[])){
             try{
               const result=await WebPush.send({
@@ -1376,7 +1378,7 @@ async function route(req, env) {
                 ttl:86400,urgency:"normal"
               });
               if(result.kind==="sent")adminPushSent++;
-              else if(result.kind==="gone")await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE endpoint=?").bind(target.endpoint).run();
+              else if(result.kind==="gone")await env.DB.prepare("DELETE FROM admin_push_subscriptions WHERE endpoint=?").bind(target.endpoint).run();
             }catch(error){adminPushFailed++;console.error("TK777 admin deposit push failed",error?.status||error?.message||"unknown");}
           }
         }
