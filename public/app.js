@@ -420,9 +420,31 @@ function applySlotDisplaySettings(data) {
   displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
 }
 
+const TK777_VAPID_PUBLIC_KEY='BBE4-wpWZ4v3ki7GwlZwfzNAULqGphMLjY3syYCqp6cqFkYatHbCyR0t57dCdeaq3IQjEsdD53ZIgW5ey9IQcnI';
+let tkUserPushReady=false,tkUserPushRegistration=null;
+function tk777Base64UrlToBytes(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ return Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+}
 async function requestUserNotificationPermission(){
- if(!('Notification'in window))return;
- if(Notification.permission==='default'){try{await Notification.requestPermission();}catch(_){}}
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+ try{
+  if(Notification.permission==='default'){
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')return;
+  }else if(Notification.permission!=='granted')return;
+  const registration=tkUserPushRegistration||await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:tk777Base64UrlToBytes(TK777_VAPID_PUBLIC_KEY)
+   });
+  }
+  await api('/user-push-subscription',{subscription:subscription.toJSON()});
+  tkUserPushReady=true;
+ }catch(error){console.warn('TK777 push subscription unavailable',error?.message||error);}
 }
 async function pollUserNotifications(){
  if(!me||!token)return;
@@ -432,7 +454,7 @@ async function pollUserNotifications(){
   if(!tkUserNoticeSeeded){for(const n of items)tkUserNoticeSeen.add(String(n.id));tkUserNoticeSeeded=true;return;}
   fresh.reverse().forEach(n=>{
    tkUserNoticeSeen.add(String(n.id));
-   if('Notification'in window&&Notification.permission==='granted'){
+   if(!tkUserPushReady&&'Notification'in window&&Notification.permission==='granted'){
     try{new Notification(String(n.title||'TK777'),{body:String(n.body||''),tag:'tk777-user-'+n.id,icon:'/tk777-icon.svg'});}catch(_){}
    }
   });
@@ -440,7 +462,10 @@ async function pollUserNotifications(){
 }
 function startUserNotifications(){
  if(tkUserNoticeTimer)clearInterval(tkUserNoticeTimer);
- tkUserNoticeSeeded=false;tkUserNoticeSeen=new Set();
+ tkUserNoticeSeeded=false;tkUserNoticeSeen=new Set();tkUserPushReady=false;
+ if('serviceWorker'in navigator){
+  navigator.serviceWorker.register('/service-worker.js').then(reg=>{tkUserPushRegistration=reg;}).catch(error=>console.warn('TK777 service worker unavailable',error?.message||error));
+ }
  document.addEventListener('click',function tk777AskUserNoticePermission(){requestUserNotificationPermission();},{once:true});
  pollUserNotifications();tkUserNoticeTimer=setInterval(pollUserNotifications,8000);
 }
