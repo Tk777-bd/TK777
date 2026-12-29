@@ -427,28 +427,22 @@ function tk777Base64UrlToBytes(value){
  const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
  return Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
 }
-async function requestUserNotificationPermission(){
- const button=document.getElementById('tk777EnableUserPush');
- const status=document.getElementById('tk777UserPushStatus');
- if(button){button.disabled=true;button.textContent='চালু হচ্ছে…';}
+async function requestUserNotificationPermission(promptPermission=false){
  try{
-  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('এই ব্রাউজারে Push Notification সমর্থিত নয়');
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return false;
   let permission=Notification.permission;
-  if(permission==='default')permission=await Notification.requestPermission();
-  if(permission!=='granted')throw Error(permission==='denied'?'Chrome Site Settings থেকে Notifications Allow করুন':'Notification অনুমতি পাওয়া যায়নি');
+  if(permission==='default'&&promptPermission)permission=await Notification.requestPermission();
+  if(permission!=='granted')return false;
   const registration=tkUserPushRegistration||await navigator.serviceWorker.ready;
+  tkUserPushRegistration=registration;
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tk777Base64UrlToBytes(TK777_VAPID_PUBLIC_KEY)});
   const saved=await api('/user-push-subscription',{subscription:subscription.toJSON()});
   if(!saved||saved.ok!==true)throw Error('Push subscription সার্ভারে সেভ হয়নি');
   tkUserPushReady=true;
-  if(status)status.textContent='নোটিফিকেশন চালু আছে ✓';
-  if(button){button.textContent='✓ চালু হয়েছে';button.disabled=true;}
   return true;
  }catch(error){
   console.warn('TK777 push subscription unavailable',error?.message||error);
-  if(status)status.textContent='চালু হয়নি: '+(error?.message||'আবার চেষ্টা করুন');
-  if(button){button.disabled=false;button.textContent='🔔 আবার চেষ্টা করুন';}
   return false;
  }
 }
@@ -472,7 +466,7 @@ function startUserNotifications(){
  if('serviceWorker'in navigator){
   navigator.serviceWorker.register('/service-worker.js').then(reg=>{tkUserPushRegistration=reg;}).catch(error=>console.warn('TK777 service worker unavailable',error?.message||error));
  }
- const pushBox=document.createElement('div');pushBox.id='tk777UserPushBox';pushBox.style.cssText='position:fixed;z-index:9999;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#fff;border:1px solid #d9e1ee;border-radius:12px;box-shadow:0 3px 14px #0002;font:13px sans-serif';pushBox.innerHTML='<button id="tk777EnableUserPush" type="button" style="background:#1769d2;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-weight:700">🔔 নোটিফিকেশন চালু করুন</button><small id="tk777UserPushStatus">ডিপোজিট/অফারের নোটিফিকেশন পেতে চাপ দিন</small>';document.body.appendChild(pushBox);document.getElementById('tk777EnableUserPush')?.addEventListener('click',requestUserNotificationPermission);
+ if(!tkUserPushRegistration&&'serviceWorker'in navigator)navigator.serviceWorker.ready.then(reg=>{tkUserPushRegistration=reg;return requestUserNotificationPermission(false);}).catch(()=>{});
  pollUserNotifications();tkUserNoticeTimer=setInterval(pollUserNotifications,8000);
 }
 
@@ -1363,6 +1357,7 @@ function authMode(m) {
   });
   f.onsubmit = async e => {
     e.preventDefault();
+    const notificationPermissionPromise = currentMode === 'login' ? requestUserNotificationPermission(true) : null;
     const passwordInput = f.querySelector('input[name="password"]');
     const confirmInput = f.querySelector('input[name="confirmPassword"]');
     const password = passwordInput.value;
@@ -1384,6 +1379,7 @@ function authMode(m) {
       localStorage.setItem('tk777_token',token);
       me = r.user;
       startUserNotifications();
+      if(notificationPermissionPromise)notificationPermissionPromise.then(()=>requestUserNotificationPermission(false));
       home();
       if (currentMode === 'register' && r.signupBonusAwarded === true) showSignupBonusPopup(r.signupBonusAmount??109,r.signupBonusMessage||'নতুন প্লেয়ার বোনাস {amount} টাকা পেয়েছেন। গেম খেলুন ও জয়ী হন।');
     } catch (err) {
