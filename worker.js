@@ -1371,7 +1371,7 @@ async function route(req, env) {
             try{
               const result=await WebPush.send({
                 subscription:{endpoint:target.endpoint,keys:{p256dh:target.p256dh,auth:target.auth}},
-                payload:JSON.stringify({title:"নতুন Deposit Request",body:"নতুন ডিপজিট জমা হয়েছে · "+amount+" টাকা",url:"/admin/"}),
+                payload:JSON.stringify({title:"নতুন Deposit Request",body:"নতুন ডিপজিট জমা হয়েছে · "+amount+" টাকা",url:"/admin.html"}),
                 vapid:{subject:"mailto:dhmatelecom1@gmail.com",publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY},
                 ttl:86400,urgency:"high"
               });
