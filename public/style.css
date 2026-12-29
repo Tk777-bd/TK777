@@ -5616,3 +5616,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-deposit-bonus-none{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:12px 10px;margin-top:8px;border:1px solid #eee;border-radius:8px;background:#fff;color:#555;font-size:12px}
 .tk-deposit-bonus-none.selected{border-color:#f0b9bf;background:#fff8f8;color:#333}
 .tk-deposit-bonus-none span{font-size:18px;color:#e63d4c}
+
+/* Compact payment-channel cards only; preserve existing channel styling */
+.tk-deposit-channel-list{gap:7px;margin:0 3px 14px}
+.tk-deposit-channel{height:78px;min-height:78px;padding:5px 4px;border-width:1px;border-radius:10px}
+.tk-deposit-channel.selected{border-width:2px}
+.tk-deposit-channel b{font-size:11px;line-height:1.2}
+.tk-deposit-channel>i{top:3px;left:3px;font-size:10px;padding:1px 3px}
+.tk-deposit-channel em{padding:1px 5px;font-size:12px}
