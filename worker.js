@@ -1298,6 +1298,11 @@ async function route(req, env) {
         const minDeposit = Math.max(0,Number(offer?.minDeposit)||0);
         const maxDeposit = Math.max(minDeposit,Number(offer?.maxDeposit)||1000000000);
         if (bonusConfig.enabled!==true || !offer || amount<minDeposit || amount>maxDeposit) return json({error:"এই ডিপোজিটের জন্য বোনাসটি প্রযোজ্য নয়"},400);
+        const maxClaims = Math.max(0,Number(offer.maxClaimsPerUser)||0);
+        if (maxClaims>0) {
+          const usage = await env.DB.prepare("SELECT COUNT(*) AS total FROM demo_deposits WHERE user_id=? AND bonus_offer_id=? AND status IN ('pending','accepted')").bind(user.id,bonusOfferId).first();
+          if (Number(usage?.total||0)>=maxClaims) return json({error:"এই বোনাসটি আপনি সর্বোচ্চ "+maxClaims+" বার নিতে পারবেন"},400);
+        }
       }
       const duplicate = await env.DB.prepare("SELECT id FROM demo_deposits WHERE lower(trim(demo_reference))=lower(trim(?)) LIMIT 1").bind(ref).first();
       if (duplicate) return json({ error: "এই TrxID নম্বরটি আগে জমা দেওয়া হয়েছে। অন্য TrxID দিন।" }, 409);
@@ -1692,6 +1697,7 @@ async function route(req, env) {
         cashout_notice: (()=>{try{const x=JSON.parse(String(values.cashout_notice_settings||'{}'));return {enabled:x.enabled!==false,title:String(x.title||'ক্যাশ আউট বন্ধ আছে').slice(0,120),message:String(x.message||'সেন্ড মানি করুন').slice(0,160),duration:Math.max(1,Math.min(60,Number(x.duration)||4.5))};}catch{return {enabled:true,title:'ক্যাশ আউট বন্ধ আছে',message:'সেন্ড মানি করুন',duration:4.5};}})(),
         deposit_page_settings: (()=>{try{const x=JSON.parse(String(values.deposit_page_settings||'{}'));return x&&typeof x==='object'?x:null;}catch{return null;}})(),
         deposit_bonus_settings: (()=>{try{const x=JSON.parse(String(values.deposit_bonus_settings||'{}'));return x&&typeof x==='object'?x:{enabled:false,offers:[]};}catch{return {enabled:false,offers:[]};}})(),
+        deposit_bonus_usage: await (async()=>{const usage={};if(user){try{const rows=await env.DB.prepare("SELECT bonus_offer_id,COUNT(*) AS used FROM demo_deposits WHERE user_id=? AND status='accepted' AND bonus_offer_id<>'' GROUP BY bonus_offer_id").bind(user.id).all();for(const row of rows.results||[])usage[row.bonus_offer_id]=Number(row.used||0);}catch(_){}}return usage;})(),
         withdraw_content: parseWithdrawContent(values.withdraw_content),
         minimum_withdraw_amount: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount)||100)),
         withdrawal_limits: {
@@ -3591,7 +3597,7 @@ async function route(req, env) {
           for (const offer of parsed.offers) {
             if (!offer || typeof offer.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(offer.id) || ids.has(offer.id) || typeof offer.title !== "string" || offer.title.length > 120 || typeof offer.description !== "string" || offer.description.length > 300) throw new Error();
             ids.add(offer.id);
-            for (const k of ["percent","fixedAmount","minDeposit","maxDeposit","minBonus","maxBonus","turnoverMultiplier"]) if (!Number.isFinite(Number(offer[k]||0)) || Number(offer[k]||0)<0 || Number(offer[k]||0)>1000000000) throw new Error();
+            for (const k of ["percent","fixedAmount","minDeposit","maxDeposit","minBonus","maxBonus","turnoverMultiplier","maxClaimsPerUser"]) if (!Number.isFinite(Number(offer[k]||0)) || Number(offer[k]||0)<0 || Number(offer[k]||0)>1000000000) throw new Error();
           }
         } catch { return json({error:"Deposit Bonus Settings সঠিক নয়"},400); }
       }
