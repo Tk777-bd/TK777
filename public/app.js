@@ -2027,9 +2027,9 @@ function depositBonusAmount(offer,amount){
 function depositBonusMarkup(){
  const cfg=depositBonusSettings||{},amount=Number(selectedDepositAmount)||0;
  const offers=(cfg.enabled===true&&amount>0&&Array.isArray(cfg.offers)?cfg.offers:[]).filter(o=>{if(!o||o.enabled===false||amount<Math.max(0,Number(o.minDeposit)||0)||amount>Math.max(Number(o.minDeposit)||0,Number(o.maxDeposit)||1000000000))return false;const limit=Math.max(0,Number(o.maxClaimsPerUser)||0);return !limit||Number(depositBonusUsage[o.id]||0)<limit;});
- if(selectedDepositBonusId&&!offers.some(o=>o.id===selectedDepositBonusId))selectedDepositBonusId='';
+ if(selectedDepositBonusId&&!offers.some(o=>String(o.id)===String(selectedDepositBonusId)))selectedDepositBonusId='';
  const cards=offers.map(o=>{
-  const bonus=depositBonusAmount(o,amount),selected=selectedDepositBonusId===o.id;
+  const bonus=depositBonusAmount(o,amount),selected=String(selectedDepositBonusId)===String(o.id);
   const rate=Number(o.percent)>0?Number(o.percent).toLocaleString('en-US')+'%':(Number(o.fixedAmount)>0?'Fixed bonus':'Bonus');
   return '<button type="button" class="tk-deposit-bonus-card '+(selected?'selected':'')+'" onclick="selectDepositBonus('+JSON.stringify(String(o.id)).replace(/"/g,'&quot;')+')"><span class="tk-deposit-bonus-radio">'+(selected?'●':'○')+'</span><span class="tk-deposit-bonus-copy"><b>'+esc(o.title||'Deposit Bonus')+' '+esc(rate)+'</b><small>'+esc(o.description||'')+'</small>'+(selected?'<em>বোনাস নির্বাচিত হয়েছে</em>':'')+'</span></button>';
  }).join('');
