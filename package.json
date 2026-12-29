@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "pg": "8.16.3",
-    "@portable/web-push": "^1.0.0"
+    "@portable/web-push": "^0.2.0"
   },
   "engines": {
     "node": ">=22 <23"
