@@ -2025,8 +2025,7 @@ function depositBonusEligible(offer,amount){
  const min=Math.max(0,Number(offer.minDeposit)||0);
  const max=Number(offer.maxDeposit)>0?Number(offer.maxDeposit):1000000000;
  if(value<min||value>max)return false;
- const limit=Math.max(0,Number(offer.maxClaimsPerUser)||0);
- return !limit||Number(depositBonusUsage[String(offer.id)]||0)<limit;
+ return Number(depositBonusUsage[String(offer.id)]||0)<1;
 }
 function depositBonusAmount(offer,amount){
  let value=Number(offer.fixedAmount)>0?Number(offer.fixedAmount):amount*Math.max(0,Number(offer.percent)||0)/100;
@@ -2037,7 +2036,7 @@ function depositBonusAmount(offer,amount){
 }
 function depositBonusMarkup(){
  const cfg=depositBonusSettings||{},amount=Number(selectedDepositAmount)||0;
- const offers=(cfg.enabled===true&&amount>0&&Array.isArray(cfg.offers)?cfg.offers:[]).filter(o=>{if(!o||o.enabled===false||amount<Math.max(0,Number(o.minDeposit)||0)||amount>Math.max(Number(o.minDeposit)||0,Number(o.maxDeposit)||1000000000))return false;const limit=Math.max(0,Number(o.maxClaimsPerUser)||0);return !limit||Number(depositBonusUsage[o.id]||0)<limit;});
+ const offers=(cfg.enabled===true&&amount>0&&Array.isArray(cfg.offers)?cfg.offers:[]).filter(o=>{if(!o||o.enabled===false||amount<Math.max(0,Number(o.minDeposit)||0)||amount>Math.max(Number(o.minDeposit)||0,Number(o.maxDeposit)||1000000000))return false;return Number(depositBonusUsage[String(o.id)]||0)<1;});
  if(selectedDepositBonusId&&!offers.some(o=>String(o.id)===String(selectedDepositBonusId)))selectedDepositBonusId='';
  const cards=offers.map(o=>{
   const selected=String(selectedDepositBonusId)===String(o.id);
