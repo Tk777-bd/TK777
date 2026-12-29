@@ -1286,7 +1286,7 @@ async function route(req, env) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN deposit_serial TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
-      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''","wallet_number TEXT NOT NULL DEFAULT ''","bonus_offer_id TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const channel = String(body.channel || "").slice(0,100);
       const walletNumber = String(body.wallet_number || "").replace(/[^0-9A-Za-z+_-]/g,"").slice(0,40);
       const bonusOfferId = String(body.bonus_offer_id || "").slice(0,80);
@@ -3306,26 +3306,32 @@ async function route(req, env) {
         if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
         return json({ ok: true, status });
       }
-      const pending = await env.DB.prepare("SELECT d.user_id,d.amount,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
+      const pending = await env.DB.prepare("SELECT d.user_id,d.amount,d.bonus_offer_id,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
+      const bonusAmount = Math.round(Math.max(0,Number(body.bonus_amount)||0)*100)/100;
+      const bonusTitle = String(body.bonus_title||"").trim().slice(0,120);
+      const bonusOfferId = String(body.bonus_offer_id||pending.bonus_offer_id||"").slice(0,80);
+      const bonusTurnoverMultiplier = Math.max(0,Math.min(1000,Number(body.bonus_turnover_multiplier)||0));
+      if (bonusAmount>1000000000 || (bonusAmount>0 && !bonusTitle)) return json({error:"বোনাসের নাম ও সঠিক পরিমাণ দিন"},400);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
-      // Finish any already-matured bets against the existing turnover before
-      // starting a new deposit cycle. Unmatured pre-deposit bets must not count
-      // toward the newly added deposit turnover.
+      // Mature old bets before closing the old event window. Pre-deposit bets
+      // cannot be used to satisfy turnover created by this newly approved deposit.
       await applyMaturedDepositTurnover(env,pending.user_id);
-      const turnoverTarget=Math.round(receivedAmount*100)/100;
+      const turnoverTarget=Math.round((receivedAmount+bonusAmount*bonusTurnoverMultiplier)*100)/100;
       const txId = uid();
+      const bonusTxId = uid();
       const results = await env.DB.batch([
-        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,id),
-        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount,pending.user_id),
-        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,pending.user_id),
-        env.DB.prepare("UPDATE deposit_turnover_events SET status='expired' WHERE user_id=? AND status='pending' AND changes()=1").bind(pending.user_id),
+        env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=?,received_time=CURRENT_TIMESTAMP,promotions=?,bonus_offer_id=?,remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,bonusAmount,bonusTitle,bonusOfferId,id),
+        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount+bonusAmount,pending.user_id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance-?,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,bonusAmount,pending.user_id),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit_bonus',?,balance,'Deposit bonus: ' || ? FROM users WHERE id=? AND ?>0").bind(bonusTxId,bonusAmount,bonusTitle,pending.user_id,bonusAmount),
+        env.DB.prepare("UPDATE deposit_turnover_events SET status='expired' WHERE user_id=? AND status='pending'").bind(pending.user_id),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE EXISTS (SELECT 1 FROM tk_transactions WHERE id=?) ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN CAST(? AS REAL)<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,txId,Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       if (!results[1]?.meta?.changes || !results[2]?.meta?.changes) return json({ error: "ব্যালেন্স যোগ করা যায়নি; Admin লগ পরীক্ষা করুন" }, 500);
-      await createInternalMessage(env, pending.user_id, "ডিপোজিট সফল হয়েছে", receivedAmount+" টাকা আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
-      return json({ ok: true, status, credited: true });
+      await createInternalMessage(env, pending.user_id, "ডিপোজিট সফল হয়েছে", receivedAmount+" টাকা ডিপোজিট এবং "+bonusAmount+" টাকা বোনাস আপনার ব্যালেন্সে যোগ হয়েছে।", "deposit", "deposit-approved-"+id);
+      return json({ ok: true, status, credited: true, bonus:bonusAmount });
     }
 
     if (p.startsWith("/api/admin/demo-deposits/") && method === "DELETE") {
