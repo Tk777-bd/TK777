@@ -691,7 +691,7 @@ async function ensureSmsReceiverSchema(env) {
 }
 
 async function verifySmsReceiverDevice(req, env, deviceId) {
-  const token = String(req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = String(req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token || token.length < 40 || token.length > 160) return null;
   const row = await env.DB.prepare("SELECT device_id,token_hash,status FROM sms_receiver_devices WHERE device_id=? LIMIT 1").bind(deviceId).first();
   if (!row || row.token_hash !== await hash(token)) return null;
@@ -761,7 +761,7 @@ async function route(req, env) {
     const sender = String(body.sender || "").slice(0,100);
     const receivedAt = String(body.receivedAt || "");
     if (!["bKash","Nagad"].includes(provider) || !Number.isFinite(amount) || amount <= 0 || amount > 10000000 ||
-        !/^[A-Z0-9]{6,32}$/.test(trxId) || !/^\\d{10,16}$/.test(receivedAt)) {
+        !/^[A-Z0-9]{6,32}$/.test(trxId) || !/^\d{10,16}$/.test(receivedAt)) {
       return json({error:"SMS তথ্য যাচাই করা যায়নি"},400);
     }
     const inserted = await env.DB.prepare("INSERT INTO sms_receiver_events(id,device_id,provider,amount,trx_id,sender,received_at,status) VALUES(?,?,?,?,?,?,?,'pending_review') ON CONFLICT(provider,trx_id) DO NOTHING")
