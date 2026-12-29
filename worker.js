@@ -1435,7 +1435,8 @@ async function route(req, env) {
       const methodName = String(body.method || "");
       const amount = Number(body.amount);
       const ref = String(body.demo_reference || "");
-      const trxPattern = methodName.toLowerCase().includes("bkash") ? /^[A-Z0-9_-]{10}$/ : methodName.toLowerCase().includes("nagad") ? /^[A-Z0-9_-]{8}$/ : /^[A-Z0-9_-]{3,80}$/;\n      if (!["bKash", "Nagad", "Rocket", "Nagad Send Money", "Nagad VIP Cash Out", "bKash VIP Cash Out", "bKash Send Money", "USDT-TRC20"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !trxPattern.test(ref)) {
+      const trxPattern = methodName.toLowerCase().includes("bkash") ? /^[A-Z0-9_-]{10}$/ : methodName.toLowerCase().includes("nagad") ? /^[A-Z0-9_-]{8}$/ : /^[A-Z0-9_-]{3,80}$/;
+      if (!["bKash", "Nagad", "Rocket", "Nagad Send Money", "Nagad VIP Cash Out", "bKash VIP Cash Out", "bKash Send Money", "USDT-TRC20"].includes(methodName) || !Number.isSafeInteger(amount) || amount < 1 || amount > 1000000 || !trxPattern.test(ref)) {
         return json({ error: "সঠিক ডিপজিট তথ্য দিন" }, 400);
       }
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
