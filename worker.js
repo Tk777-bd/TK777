@@ -2004,15 +2004,6 @@ async function route(req, env) {
         await env.DB.prepare("INSERT INTO settings(key,value) VALUES('game_catalog_seed_v1','done') ON CONFLICT(key) DO UPDATE SET value=excluded.value").run();
       }
 
-      // Hide Ludo from the public catalogue without deleting historical rounds or payout records.
-      // Match both the stable game ID and its display name.
-      await env.DB.prepare(`
-        UPDATE games SET active=0
-        WHERE active<>0 AND (
-          LOWER(COALESCE(id,'')) LIKE '%ludo%'
-          OR LOWER(COALESCE(name,'')) LIKE '%ludo%'
-        )
-      `).run();
 
       const rows = await env.DB.prepare(`
         SELECT id,name,category_id,image_url,game_type,
