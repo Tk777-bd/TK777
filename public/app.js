@@ -2064,7 +2064,7 @@ function selectDepositChannel(n){selectedDepositChannel=n;renderDepositMethodSte
 function selectDepositAmount(n){selectedDepositAmount=n;renderDepositMethodStep();}
 function syncDepositAmount(v){
  selectedDepositAmount=Number(v)||0;
- document.querySelectorAll('.tk-deposit-amount').forEach(x=>x.classList.toggle('selected',Number(x.textContent.replace(/,/g,''))===selectedDepositAmount));
+ document.querySelectorAll('.tk-deposit-amount').forEach(x=>x.classList.toggle('selected',Number((x.querySelector('b')?.textContent||x.textContent).replace(/,/g,''))===selectedDepositAmount));
  const next=document.querySelector('.tk-deposit-next');
  if(next)next.classList.toggle('ready',!!selectedDepositChannel&&Number.isSafeInteger(selectedDepositAmount)&&selectedDepositAmount>0);
  const bonusSection=document.querySelector('.tk-deposit-bonus-section');
