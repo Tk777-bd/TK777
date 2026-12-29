@@ -2017,6 +2017,17 @@ function depositGuideMarkup(m){
  const steps=m.kind==='usdt'?['Wallet খুলুন','TRC20 নির্বাচন করুন','ঠিকানা যাচাই করুন','পরিমাণ পাঠান','Transaction ID নিন','নিচে জমা দিন']:m.id.includes('VIP')?['অ্যাপে লগইন করুন','Cash Out নির্বাচন করুন','প্রদত্ত নম্বর দিন','পরিমাণ লিখুন','PIN দিয়ে নিশ্চিত করুন','TrxID সংগ্রহ করুন']:['অ্যাপে লগইন করুন','Send Money নির্বাচন করুন','প্রদত্ত নম্বর দিন','পরিমাণ লিখুন','PIN দিয়ে নিশ্চিত করুন','TrxID সংগ্রহ করুন'];
  return '<div class="tk-deposit-guide tk-deposit-guide-fallback"><strong>'+esc(m.title)+' প্রক্রিয়া</strong><div>'+steps.map((x,i)=>'<span><b>'+(i+1)+'</b>'+esc(x)+'</span>').join('')+'</div></div>';
 }
+function depositBonusEligible(offer,amount){
+ const cfg=depositBonusSettings||{};
+ if(cfg.enabled!==true||!offer||offer.enabled===false)return false;
+ const value=Number(amount)||0;
+ if(value<=0)return false;
+ const min=Math.max(0,Number(offer.minDeposit)||0);
+ const max=Number(offer.maxDeposit)>0?Number(offer.maxDeposit):1000000000;
+ if(value<min||value>max)return false;
+ const limit=Math.max(0,Number(offer.maxClaimsPerUser)||0);
+ return !limit||Number(depositBonusUsage[String(offer.id)]||0)<limit;
+}
 function depositBonusAmount(offer,amount){
  let value=Number(offer.fixedAmount)>0?Number(offer.fixedAmount):amount*Math.max(0,Number(offer.percent)||0)/100;
  const minBonus=Math.max(0,Number(offer.minBonus)||0),maxBonus=Math.max(0,Number(offer.maxBonus)||0);
