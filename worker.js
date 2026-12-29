@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import * as WebPush from "@portable/web-push";
 import { createD1Compat } from "./db-compat.js";
 
 const cors = {
@@ -1030,14 +1031,46 @@ async function route(req, env) {
       await env.DB.prepare("UPDATE support_messages SET read_by_user=1 WHERE thread_id=? AND sender_type='admin'").bind(id).run();
       return json({thread,messages:rows.results||[]});
     }
+    if(p==="/api/user-push-subscription"&&method==="POST"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      const b=await req.json(),sub=b.subscription||b;
+      const endpoint=String(sub.endpoint||"").trim(),p256dh=String(sub.keys?.p256dh||"").trim(),auth=String(sub.keys?.auth||"").trim();
+      if(!endpoint.startsWith("https://")||!p256dh||!auth)return json({error:"সঠিক Push subscription পাওয়া যায়নি"},400);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("INSERT INTO user_push_subscriptions(id,user_id,endpoint,p256dh,auth) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth").bind(uid(),String(user.id),endpoint,p256dh,auth).run();
+      return json({ok:true});
+    }
+    if(p==="/api/user-push-subscription"&&method==="DELETE"){
+      if(!user)return json({error:"লগইন করুন"},401);
+      const b=await req.json().catch(()=>({})),endpoint=String(b.endpoint||"");
+      if(endpoint)await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE user_id=? AND endpoint=?").bind(String(user.id),endpoint).run();
+      return json({ok:true});
+    }
     if(p==="/api/admin/user-notifications"&&method==="POST"){
       if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
       const b=await req.json(),title=String(b.title||"").trim(),body=String(b.body||"").trim();
       if(!title||title.length>80||!body||body.length>300)return json({error:"শিরোনাম ১–৮০ এবং মেসেজ ১–৩০০ অক্ষরের মধ্যে লিখুন"},400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       const id=uid();
       await env.DB.prepare("INSERT INTO user_notifications(id,title,body) VALUES(?,?,?)").bind(id,title,body).run();
-      return json({ok:true,id});
+      let pushSent=0,pushFailed=0,pushGone=0;
+      if(env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY){
+        const rows=await env.DB.prepare("SELECT endpoint,p256dh,auth FROM user_push_subscriptions").all();
+        for(const row of (rows.results||[])){
+          try{
+            const result=await WebPush.send({
+              subscription:{endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.auth}},
+              payload:JSON.stringify({title,body,url:"/"}),
+              vapid:{subject:"mailto:dhmatelecom1@gmail.com",publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY},
+              ttl:86400,urgency:"high"
+            });
+            if(result.kind==="sent")pushSent++;
+            else if(result.kind==="gone"){pushGone++;await env.DB.prepare("DELETE FROM user_push_subscriptions WHERE endpoint=?").bind(row.endpoint).run();}
+          }catch(error){pushFailed++;console.error("TK777 push delivery failed",error?.status||error?.message||"unknown");}
+        }
+      }
+      return json({ok:true,id,pushSent,pushFailed,pushGone,subscribers:pushSent+pushFailed+pushGone});
     }
     if(p==="/api/user-notifications"&&method==="GET"){
       if(!user)return json({error:"লগইন করুন"},401);
