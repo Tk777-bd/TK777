@@ -5645,19 +5645,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 
 
-/* Deposit bonus layout: keep amount tiles compact and prevent bonus labels clipping */
+/* Deposit bonus strip: overlay inside the existing amount tile without changing its size */
 .tk-deposit-amount{
   position:relative;
-  height:43px;
-  min-height:43px;
-  box-sizing:border-box;
-  padding:15px 2px 2px;
   overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:0;
 }
 .tk-deposit-amount-bonus{
   position:absolute;
@@ -5665,36 +5656,40 @@ body.withdraw-modal-open{overflow:hidden!important}
   left:0;
   right:0;
   width:100%;
-  height:15px;
+  height:12px;
   margin:0;
-  padding:1px 4px;
+  padding:0 3px;
   box-sizing:border-box;
   white-space:nowrap;
   overflow:visible;
   text-overflow:clip;
-  font-size:10px;
-  line-height:13px;
+  font-size:9px;
+  line-height:12px;
   text-align:right;
 }
-.tk-deposit-amount>b{display:block;line-height:16px}
-.tk-deposit-custom-wrap .tk-deposit-custom-input{
-  height:42px;
-  min-height:42px;
-  margin:0;
-  padding:15px 12px 2px;
-  box-sizing:border-box;
-  line-height:20px;
+.tk-deposit-amount>b{
+  position:relative;
+  z-index:1;
+  margin-top:10px;
+  line-height:normal;
 }
-.tk-deposit-custom-wrap:has(.tk-deposit-custom-bonus) .tk-deposit-custom-input{padding-top:15px}
+.tk-deposit-custom-wrap .tk-deposit-custom-input{
+  height:auto;
+  min-height:0;
+  padding-top:0;
+}
+.tk-deposit-custom-wrap:has(.tk-deposit-custom-bonus) .tk-deposit-custom-input{
+  padding-top:0;
+}
 .tk-deposit-custom-bonus{
-  height:15px;
-  padding:1px 8px;
+  height:12px;
+  padding:0 6px;
   box-sizing:border-box;
-  line-height:13px;
+  line-height:12px;
   border-radius:4px 4px 0 0;
   white-space:nowrap;
+  font-size:9px;
 }
-.tk-deposit-bonus-card{position:relative}
 .tk-deposit-bonus-value{
   flex:0 0 auto;
   margin-left:8px;
