@@ -5709,3 +5709,31 @@ body.withdraw-modal-open{overflow:hidden!important}
   padding-top:3px;
   padding-bottom:3px;
 }
+
+
+/* Refine deposit amount alignment: match preset tiles to the manual field and align bonus strip */
+.tk-deposit-amount{
+  height:42px;
+  min-height:42px;
+  padding:0 2px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.tk-deposit-amount:not(:has(.tk-deposit-amount-bonus))>b{
+  margin-top:0;
+}
+.tk-deposit-amount:has(.tk-deposit-amount-bonus)>b{
+  margin-top:10px;
+}
+.tk-deposit-custom-bonus{
+  top:2px;
+  left:1px;
+  right:1px;
+  height:12px;
+  line-height:12px;
+}
+.tk-deposit-custom-wrap:has(.tk-deposit-custom-bonus) .tk-deposit-custom-input{
+  padding-top:14px!important;
+}
