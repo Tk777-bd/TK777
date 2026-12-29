@@ -15,6 +15,7 @@ database_id = "4a9f4daa-6fc1-4833-b5b9-6fa383f9edcf"
 
 [vars]
 SITE_NAME = "TK777"
+VAPID_PUBLIC_KEY = "BBE4-wpWZ4v3ki7GwlZwfzNAULqGphMLjY3syYCqp6cqFkYatHbCyR0t57dCdeaq3IQjEsdD53ZIgW5ey9IQcnI"
 DATABASE_MODE = "supabase"
 # Set ADMIN_EMAIL and ADMIN_PASSWORD as Worker secrets before deployment.
 
