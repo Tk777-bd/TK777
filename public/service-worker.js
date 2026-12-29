@@ -1,13 +1,14 @@
 self.addEventListener('push',event=>{
  let data={title:'TK777',body:'আপনার জন্য নতুন নোটিশ এসেছে।',url:'/'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){try{if(event.data)data.body=event.data.text();}catch(__){}}
+ const notificationTag=String(data.tag||('tk777-notice-'+(data.id||Date.now())));
  event.waitUntil(self.registration.showNotification(String(data.title||'TK777'),{
   body:String(data.body||''),
   icon:'/tk777-icon.svg',
   badge:'/tk777-icon.svg',
-  tag:'tk777-broadcast',
-  data:{url:String(data.url||'/')},
-  renotify:true
+  tag:notificationTag,
+  data:{url:String(data.url||'/'),id:String(data.id||'')},
+  renotify:false
  }));
 });
 self.addEventListener('notificationclick',event=>{
