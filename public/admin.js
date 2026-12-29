@@ -982,11 +982,32 @@ async function saveAnnouncementSettings(){
 }
 
 let adminNotificationTimer=null,adminNotificationSeeded=false,adminNotificationSeen=new Set();
+const TK777_ADMIN_VAPID_PUBLIC_KEY='BBE4-wpWZ4v3ki7GwlZwfzNAULqGphMLjY3syYCqp6cqFkYatHbCyR0t57dCdeaq3IQjEsdD53ZIgW5ey9IQcnI';
+let adminPushSubscriptionReady=false;
+function adminVapidBytes(value){
+ const pad='='.repeat((4-value.length%4)%4);
+ const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
 async function requestAdminNotificationPermission(){
  if(!('Notification' in window))return;
  if(Notification.permission==='default'){
   try{await Notification.requestPermission();}catch(_){}
  }
+ if(!token||Notification.permission!=='granted'||!('serviceWorker'in navigator)||!('PushManager'in window)||adminPushSubscriptionReady)return;
+ try{
+  await navigator.serviceWorker.register('/service-worker.js');
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:adminVapidBytes(TK777_ADMIN_VAPID_PUBLIC_KEY)
+   });
+  }
+  await api('/user-push-subscription',{subscription:subscription.toJSON()});
+  adminPushSubscriptionReady=true;
+ }catch(error){console.warn('TK777 admin push subscription failed',error?.message||error);}
 }
 function stopAdminNotifications(){if(adminNotificationTimer){clearInterval(adminNotificationTimer);adminNotificationTimer=null;}}
 function pushAdminNotification(key,title,detail){
