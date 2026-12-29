@@ -5702,3 +5702,10 @@ body.withdraw-modal-open{overflow:hidden!important}
   font-weight:800;
   white-space:nowrap;
 }
+
+
+/* Slim only the preset Select Amount tiles (100, 200, 500, etc.). Keep the manual amount input unchanged. */
+.tk-deposit-amount{
+  padding-top:3px;
+  padding-bottom:3px;
+}
