@@ -5674,12 +5674,15 @@ body.withdraw-modal-open{overflow:hidden!important}
   line-height:normal;
 }
 .tk-deposit-custom-wrap .tk-deposit-custom-input{
-  height:auto;
-  min-height:0;
-  padding-top:0;
+  height:42px;
+  min-height:42px;
+  padding:0 12px!important;
+  box-sizing:border-box;
 }
 .tk-deposit-custom-wrap:has(.tk-deposit-custom-bonus) .tk-deposit-custom-input{
-  padding-top:0;
+  height:42px;
+  min-height:42px;
+  padding:0 12px!important;
 }
 .tk-deposit-custom-bonus{
   height:12px;
