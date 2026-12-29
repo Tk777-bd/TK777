@@ -1638,7 +1638,7 @@ async function route(req, env) {
 
     if (p === "/api/support-settings" && method === "GET") {
       const rows = await env.DB.prepare(
-        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','cashout_notice_settings','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket','deposit_page_settings')"
+        "SELECT key,value FROM settings WHERE key IN ('support_telegram_username','support_telegram_image_url','payment_image_bkash','payment_image_nagad','payment_image_rocket','demo_payment_image_bkash','demo_payment_image_nagad','demo_payment_image_rocket','withdraw_button_image_bkash','withdraw_button_image_nagad','withdraw_button_image_rocket','display_number','number_bkash','number_nagad','number_rocket','demo_number_bkash','demo_number_nagad','demo_number_rocket','withdraw_ids_bkash','withdraw_ids_nagad','withdraw_ids_rocket','withdraw_demo_ids_bkash','withdraw_demo_ids_nagad','withdraw_demo_ids_rocket','deposit_content','withdraw_content','cashout_notice_settings','deposit_bonus_settings','minimum_withdraw_amount','minimum_withdraw_amount_bkash','minimum_withdraw_amount_nagad','minimum_withdraw_amount_rocket','deposit_page_settings')"
       ).all();
       const values = Object.fromEntries((rows.results || []).map(r => [r.key, r.value]));
       const image = String(values.support_telegram_image_url || "");
@@ -1691,6 +1691,7 @@ async function route(req, env) {
         deposit_content: parseDepositContent(values.deposit_content),
         cashout_notice: (()=>{try{const x=JSON.parse(String(values.cashout_notice_settings||'{}'));return {enabled:x.enabled!==false,title:String(x.title||'ক্যাশ আউট বন্ধ আছে').slice(0,120),message:String(x.message||'সেন্ড মানি করুন').slice(0,160),duration:Math.max(1,Math.min(60,Number(x.duration)||4.5))};}catch{return {enabled:true,title:'ক্যাশ আউট বন্ধ আছে',message:'সেন্ড মানি করুন',duration:4.5};}})(),
         deposit_page_settings: (()=>{try{const x=JSON.parse(String(values.deposit_page_settings||'{}'));return x&&typeof x==='object'?x:null;}catch{return null;}})(),
+        deposit_bonus_settings: (()=>{try{const x=JSON.parse(String(values.deposit_bonus_settings||'{}'));return x&&typeof x==='object'?x:{enabled:false,offers:[]};}catch{return {enabled:false,offers:[]};}})(),
         withdraw_content: parseWithdrawContent(values.withdraw_content),
         minimum_withdraw_amount: Math.max(1,Math.min(10000000,Number(values.minimum_withdraw_amount)||100)),
         withdrawal_limits: {
@@ -3582,7 +3583,20 @@ async function route(req, env) {
         return json({ error: "Key প্রয়োজন" }, 400);
       }
 
-      const maxSettingLength = ["deposit_content", "withdraw_content"].includes(key) ? 16000 : key === "deposit_page_settings" ? 24000 : 1000;
+      if (key === "deposit_bonus_settings") {
+        try {
+          const parsed = JSON.parse(String(value || "{}"));
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.offers) || parsed.offers.length > 30) throw new Error();
+          const ids = new Set();
+          for (const offer of parsed.offers) {
+            if (!offer || typeof offer.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(offer.id) || ids.has(offer.id) || typeof offer.title !== "string" || offer.title.length > 120 || typeof offer.description !== "string" || offer.description.length > 300) throw new Error();
+            ids.add(offer.id);
+            for (const k of ["percent","fixedAmount","minDeposit","maxDeposit","minBonus","maxBonus","turnoverMultiplier"]) if (!Number.isFinite(Number(offer[k]||0)) || Number(offer[k]||0)<0 || Number(offer[k]||0)>1000000000) throw new Error();
+          }
+        } catch { return json({error:"Deposit Bonus Settings সঠিক নয়"},400); }
+      }
+
+      const maxSettingLength = ["deposit_content", "withdraw_content"].includes(key) ? 16000 : key === "deposit_page_settings" ? 24000 : key === "deposit_bonus_settings" ? 12000 : 1000;
       if (String(value).length > maxSettingLength) {
         return json({ error: "Setting text limit অতিক্রম করেছে" }, 400);
       }
