@@ -5594,3 +5594,19 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 /* My Account full-screen layout: no reserved member-navigation space. */
 .shell.tk-shell-fullscreen>.my-account-page{min-height:100dvh;padding-bottom:24px}
+
+/* Deposit bonus cards: isolated styles, preserving the existing deposit page layout. */
+.tk-deposit-bonus-section{margin:18px 0 10px;padding:0}
+.tk-deposit-bonus-section .tk-deposit-section-title{margin-bottom:12px}
+.tk-deposit-bonus-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 10px;margin:7px 0;border:1px solid #e9dfe0;border-radius:9px;background:#fff;color:#222;box-sizing:border-box}
+.tk-deposit-bonus-card.selected{border-color:#ed5360;background:#fff7f7}
+.tk-deposit-bonus-radio{font-size:19px;color:#e63d4c;flex:0 0 20px}
+.tk-deposit-bonus-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.tk-deposit-bonus-copy b{font-size:13px;font-weight:800}
+.tk-deposit-bonus-copy small{font-size:11px;line-height:1.45;color:#777}
+.tk-deposit-bonus-copy em{font-size:11px;color:#df3345;font-style:normal;font-weight:700}
+.tk-deposit-bonus-card>strong{font-size:13px;color:#e33345;white-space:nowrap}
+.tk-deposit-bonus-empty{padding:13px;border:1px solid #eee;border-radius:8px;color:#888;font-size:12px;background:#fff}
+.tk-deposit-bonus-none{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:12px 10px;margin-top:8px;border:1px solid #eee;border-radius:8px;background:#fff;color:#555;font-size:12px}
+.tk-deposit-bonus-none.selected{border-color:#f0b9bf;background:#fff8f8;color:#333}
+.tk-deposit-bonus-none span{font-size:18px;color:#e63d4c}
