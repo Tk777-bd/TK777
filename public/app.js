@@ -2181,7 +2181,7 @@ function copyDepositWallet(btn){
 async function confirmDepositRequest(){
  const input=document.getElementById('tkDepositTrx'),ref=String(input?.value||'').trim();
  if(!ref)return toast('TrxID লিখুন');
- if(!/^[A-Za-z0-9_-]{3,80}$/.test(ref))return toast('সঠিক TrxID লিখুন');
+ const depositKind=depositMethods().find(x=>x.id===selectedDepositMethod)?.kind;\n const trxPattern=depositKind==='bkash'?/^[A-Z0-9_-]{10}$/:depositKind==='nagad'?/^[A-Z0-9_-]{8}$/:/^[A-Z0-9_-]{3,80}$/;\n if(!trxPattern.test(ref))return toast('সঠিক TrxID লিখুন');
  if(!window.confirm('This order can only be submitted once, please confirm your Transaction ID: '+ref+' is correct!'))return;
  const submit=document.querySelector('.tk-payment-confirm');if(submit)submit.disabled=true;
  try{
