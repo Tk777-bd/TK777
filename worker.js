@@ -1042,7 +1042,7 @@ async function route(req, env) {
     if(p==="/api/user-notifications"&&method==="GET"){
       if(!user)return json({error:"লগইন করুন"},401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_notifications(id TEXT PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
-      const rows=await env.DB.prepare("SELECT id,title,body,created_at FROM user_notifications ORDER BY created_at DESC,rowid DESC LIMIT 10").all();
+      const rows=await env.DB.prepare("SELECT id,title,body,created_at FROM user_notifications ORDER BY created_at DESC,id DESC LIMIT 10").all();
       return json({notifications:rows.results||[]});
     }
 
