@@ -342,11 +342,11 @@ async function ensureReferralSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_codes (code TEXT PRIMARY KEY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (referred_user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,referrer_user_id TEXT NOT NULL REFERENCES users(id),reward_paid INTEGER NOT NULL DEFAULT 0,turnover INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_milestone_claims (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,milestone INTEGER NOT NULL,amount INTEGER NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,milestone))"),
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,received_amount REAL NOT NULL DEFAULT 0,handling_fee REAL NOT NULL DEFAULT 0,bonus_amount REAL NOT NULL DEFAULT 0,received_time TEXT,promotions TEXT NOT NULL DEFAULT '',remarks TEXT NOT NULL DEFAULT '')"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',payment_channel TEXT NOT NULL DEFAULT '',wallet_number TEXT NOT NULL DEFAULT '',bonus_offer_id TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,received_amount REAL NOT NULL DEFAULT 0,handling_fee REAL NOT NULL DEFAULT 0,bonus_amount REAL NOT NULL DEFAULT 0,received_time TEXT,promotions TEXT NOT NULL DEFAULT '',remarks TEXT NOT NULL DEFAULT '')"),
     env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('referral_threshold','200'),('referral_turnover_threshold','3000'),('referral_bonus','108')")
   ]);
   try { await env.DB.prepare("ALTER TABLE referrals ADD COLUMN turnover INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
-  try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN received_amount REAL NOT NULL DEFAULT 0").run(); } catch (e) {}
+  for (const col of ["received_amount REAL NOT NULL DEFAULT 0","wallet_number TEXT NOT NULL DEFAULT ''","bonus_offer_id TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (e) {} }
 
   // PostgreSQL mode uses native database triggers installed by the Supabase migration.
   if (env.DB.dialect === "postgres") return;
@@ -1256,7 +1256,7 @@ async function route(req, env) {
     if (p === "/api/demo-deposits" && method === "GET" && user) {
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,deposit_serial TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN payment_channel TEXT NOT NULL DEFAULT ''").run(); } catch (_) {}
-      for (const col of ["deposit_serial TEXT NOT NULL DEFAULT ''","received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      for (const col of ["deposit_serial TEXT NOT NULL DEFAULT ''","received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''","wallet_number TEXT NOT NULL DEFAULT ''","bonus_offer_id TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       const missingSerials = await env.DB.prepare("SELECT id FROM demo_deposits WHERE user_id=? AND (deposit_serial IS NULL OR deposit_serial='') ORDER BY created_at DESC LIMIT 30").bind(user.id).all();
       for (const row of (missingSerials.results || [])) {
         let serial = "";
