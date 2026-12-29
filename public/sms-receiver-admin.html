@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101115">
+<title>TK777 SMS Receiver Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#f4f0e7;font:14px Arial,sans-serif;padding:18px}
+.wrap{max-width:950px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #51452d;padding:8px 0 18px}
+h1{font-size:22px;color:#e2b84f;margin:0}.muted{color:#a9a7a1}.card{background:#1d1f25;border:1px solid #4b402c;border-radius:14px;padding:15px;margin:16px 0;overflow:auto}
+h2{font-size:15px;color:#e2b84f;margin:0 0 12px}button{border:0;border-radius:8px;padding:9px 12px;font-weight:bold;background:#e2b84f;color:#161616;cursor:pointer;margin:2px}
+button.danger{background:#8f3434;color:white}button:disabled{opacity:.5}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #383a40;vertical-align:top}th{color:#e2b84f;font-size:12px}
+.status{font-weight:bold}.pending{color:#e2b84f}.approved{color:#70d49a}.revoked{color:#ef8585}#message{padding:10px 0;color:#e2b84f;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>TK777 SMS RECEIVER</h1><div class="muted">Device approval and received SMS review</div></div><div><button onclick="loadAll()">Refresh</button><button onclick="location.href='/admin.html'">Back to Admin</button></div></div>
+ <div id="message">লোড হচ্ছে…</div>
+ <section class="card"><h2>REGISTERED DEVICES</h2><div id="devices"></div></section>
+ <section class="card"><h2>RECEIVED SMS EVENTS · PENDING REVIEW</h2><div id="events"></div></section>
+ <p class="muted">SMS event কোনো পেমেন্টের চূড়ান্ত প্রমাণ নয়। TrxID, amount এবং provider আলাদাভাবে যাচাই না করে Deposit Approve করবেন না।</p>
+</div>
+<script>
+const token=localStorage.getItem('tk777_admin_token')||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,body){
+ const r=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body?JSON.stringify(body):undefined});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d;
+}
+async function action(id,act){
+ if(!confirm(act==='approve'?'এই ডিভাইস অনুমোদন করবেন?':'এই ডিভাইসের অনুমতি বন্ধ করবেন?'))return;
+ try{await api('/admin/sms-receiver/devices',{deviceId:id,action:act});await loadAll();}
+ catch(e){document.getElementById('message').textContent=e.message;}
+}
+async function loadAll(){
+ const msg=document.getElementById('message');
+ if(!token){msg.textContent='আগে Admin Panel-এ লগইন করুন।';return;}
+ msg.textContent='ডেটা লোড হচ্ছে…';
+ try{
+  const [d,e]=await Promise.all([api('/admin/sms-receiver/devices'),api('/admin/sms-receiver/events')]);
+  document.getElementById('devices').innerHTML=d.devices.length?'<table><thead><tr><th>Device ID</th><th>Status</th><th>Created</th><th>Last Seen</th><th>Action</th></tr></thead><tbody>'+d.devices.map(x=>'<tr><td>'+esc(x.device_id)+'</td><td class="status '+esc(x.status)+'">'+esc(x.status)+'</td><td>'+esc(x.created_at)+'</td><td>'+esc(x.last_seen_at||'—')+'</td><td>'+(x.status==='approved'?'<button class="danger" onclick="action(\''+esc(x.device_id)+'\',\'revoke\')">Revoke</button>':x.status==='revoked'?'<button onclick="action(\''+esc(x.device_id)+'\',\'approve\')">Approve again</button>':'<button onclick="action(\''+esc(x.device_id)+'\',\'approve\')">Approve</button>')+'</td></tr>').join('')+'</tbody></table>':'কোনো ডিভাইস নিবন্ধিত হয়নি।';
+  document.getElementById('events').innerHTML=e.events.length?'<table><thead><tr><th>Provider</th><th>Amount</th><th>TrxID</th><th>Device ID</th><th>Received</th><th>Status</th></tr></thead><tbody>'+e.events.map(x=>'<tr><td>'+esc(x.provider)+'</td><td>৳'+esc(x.amount)+'</td><td>'+esc(x.trx_id)+'</td><td>'+esc(x.device_id)+'</td><td>'+esc(x.received_at)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</tbody></table>':'এখনো কোনো SMS event আসেনি।';
+  msg.textContent='সর্বশেষ তথ্য আপডেট হয়েছে।';
+ }catch(err){msg.textContent=err.message;}
+}
+loadAll();
+</script>
+</body></html>
