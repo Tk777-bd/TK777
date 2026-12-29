@@ -1,5 +1,6 @@
 
 let token = localStorage.getItem('tk777_token') || '';
+let tkUserNoticeTimer=null,tkUserNoticeSeeded=false,tkUserNoticeSeen=new Set();
 let me = null, categories = [], games = [];
 let homeBanners = [], homeBannerTimer = null;
 let promotionBanners = [];
@@ -419,6 +420,31 @@ function applySlotDisplaySettings(data) {
   displaySlotGames.forEach(g => { if (typeof slotNameOverrides[g.id] === 'string' && slotNameOverrides[g.id].trim()) g.name = slotNameOverrides[g.id].trim(); });
 }
 
+async function requestUserNotificationPermission(){
+ if(!('Notification'in window))return;
+ if(Notification.permission==='default'){try{await Notification.requestPermission();}catch(_){}}
+}
+async function pollUserNotifications(){
+ if(!me||!token)return;
+ try{
+  const d=await api('/user-notifications'),items=d.notifications||[],fresh=[];
+  for(const n of items){if(!tkUserNoticeSeen.has(String(n.id)))fresh.push(n);}
+  if(!tkUserNoticeSeeded){for(const n of items)tkUserNoticeSeen.add(String(n.id));tkUserNoticeSeeded=true;return;}
+  fresh.reverse().forEach(n=>{
+   tkUserNoticeSeen.add(String(n.id));
+   if('Notification'in window&&Notification.permission==='granted'){
+    try{new Notification(String(n.title||'TK777'),{body:String(n.body||''),tag:'tk777-user-'+n.id,icon:'/tk777-icon.svg'});}catch(_){}
+   }
+  });
+ }catch(_){}
+}
+function startUserNotifications(){
+ if(tkUserNoticeTimer)clearInterval(tkUserNoticeTimer);
+ tkUserNoticeSeeded=false;tkUserNoticeSeen=new Set();
+ document.addEventListener('click',function tk777AskUserNoticePermission(){requestUserNotificationPermission();},{once:true});
+ pollUserNotifications();tkUserNoticeTimer=setInterval(pollUserNotifications,8000);
+}
+
 async function init() {
   updateBootProgress(1);
 
@@ -451,6 +477,8 @@ async function init() {
       localStorage.removeItem('tk777_token');
     }
   }
+
+  if(me)startUserNotifications();
 
   categories = categoriesData?.categories || [];
   games = gamesData?.games || [];
