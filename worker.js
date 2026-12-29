@@ -3307,7 +3307,7 @@ async function route(req, env) {
       const receivedAmount = Number(body.received_amount);
       if (!["accepted", "cancelled"].includes(status) || !id) return json({ error: "সঠিক সিদ্ধান্ত দিন" }, 400);
       if (status === "accepted" && (!Number.isFinite(receivedAmount) || receivedAmount < 0 || receivedAmount > 1000000000)) return json({ error: "সঠিক Received Amount দিন" }, 400);
-      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
+      for (const col of ["received_amount REAL NOT NULL DEFAULT 0","handling_fee REAL NOT NULL DEFAULT 0","bonus_amount REAL NOT NULL DEFAULT 0","received_time TEXT","promotions TEXT NOT NULL DEFAULT ''","remarks TEXT NOT NULL DEFAULT ''","wallet_number TEXT NOT NULL DEFAULT ''","bonus_offer_id TEXT NOT NULL DEFAULT ''"]) { try { await env.DB.prepare("ALTER TABLE demo_deposits ADD COLUMN "+col).run(); } catch (_) {} }
       if (status === "cancelled") {
         const result = await env.DB.prepare("UPDATE demo_deposits SET status='cancelled' WHERE id=? AND status='pending'").bind(id).run();
         if (!result.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
@@ -3317,7 +3317,8 @@ async function route(req, env) {
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       const bonusAmount = Math.round(Math.max(0,Number(body.bonus_amount)||0)*100)/100;
       const bonusTitle = String(body.bonus_title||"").trim().slice(0,120);
-      const bonusOfferId = (Object.prototype.hasOwnProperty.call(body,"bonus_offer_id")?String(body.bonus_offer_id||""):String(pending.bonus_offer_id||"")).slice(0,80);
+      const requestedBonusOfferId = (Object.prototype.hasOwnProperty.call(body,"bonus_offer_id")?String(body.bonus_offer_id||""):String(pending.bonus_offer_id||"")).slice(0,80);
+      const bonusOfferId = bonusAmount>0?requestedBonusOfferId:"";
       const bonusTurnoverMultiplier = Math.max(0,Math.min(1000,Number(body.bonus_turnover_multiplier)||0));
       if (bonusAmount>1000000000 || (bonusAmount>0 && !bonusTitle)) return json({error:"বোনাসের নাম ও সঠিক পরিমাণ দিন"},400);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
@@ -3332,7 +3333,7 @@ async function route(req, env) {
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount+bonusAmount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance-?,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,bonusAmount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit_bonus',?,balance,'Deposit bonus: ' || ? FROM users WHERE id=? AND ?>0").bind(bonusTxId,bonusAmount,bonusTitle,pending.user_id,bonusAmount),
-        env.DB.prepare("UPDATE deposit_turnover_events SET status='expired' WHERE user_id=? AND status='pending'").bind(pending.user_id),
+        env.DB.prepare("UPDATE deposit_turnover_events SET status='expired' WHERE user_id=? AND status='pending' AND EXISTS (SELECT 1 FROM tk_transactions WHERE id=?)").bind(pending.user_id,txId),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE EXISTS (SELECT 1 FROM tk_transactions WHERE id=?) ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN CAST(? AS REAL)<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,txId,Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
