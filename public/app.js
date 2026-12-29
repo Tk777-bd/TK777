@@ -1043,7 +1043,6 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
 
 // Display-only Slot cards; no game files or play links yet.
 const displaySlotGames = [
-  {id:'tk777-golden-fortune',name:'Golden Fortune',mark:'👑',tone:'fortune'},
   {id:'slot-display-super-elements',name:'Super Elements',mark:'⚡',tone:'elements'},
   {id:'slot-display-azteca-legacy',name:'Azteca Legacy',mark:'☀',tone:'azteca'},
   {id:'slot-display-flyx',name:'FlyX',mark:'✈',tone:'flyx'},
@@ -1117,7 +1116,7 @@ function displaySlotCard(g) {
     ? '<img class="slot-admin-image" src="' + esc(image) + '" alt="' + esc(g.name) + '" loading="lazy" onerror="this.style.display=\'none\'">'
     : '<div class="slot-poster slot-' + esc(g.tone) + '"><span class="slot-poster-mark">' + g.mark + '</span></div>';
   const exempt = /super\s*ace/i.test(String(g.name || ''));
-  const clickAction = g.id === 'tk777-golden-fortune' ? ' onclick="window.location.href=\'/golden-fortune.html\'"' : exempt ? '' : ' onclick="showGameDepositPopup()"';
+  const clickAction = exempt ? '' : ' onclick="showGameDepositPopup()"';
   return '<div class="game display-slot-game" role="button" tabindex="0" aria-label="' + esc(g.name) + '"' + clickAction + '><div class="slot-art">' + art + '</div><strong>' + esc(g.name) + '</strong><small>SLOT GAME</small></div>';
 }
 
