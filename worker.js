@@ -3298,12 +3298,17 @@ async function route(req, env) {
       const pending = await env.DB.prepare("SELECT d.user_id,d.amount,u.balance FROM demo_deposits d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.status='pending'").bind(id).first();
       if (!pending) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
       await ensureSchemaOnce("rebate", ensureRebateSchema, env);
+      // Finish any already-matured bets against the existing turnover before
+      // starting a new deposit cycle. Unmatured pre-deposit bets must not count
+      // toward the newly added deposit turnover.
+      await applyMaturedDepositTurnover(env,pending.user_id);
       const turnoverTarget=Math.round(receivedAmount*100)/100;
       const txId = uid();
       const results = await env.DB.batch([
         env.DB.prepare("UPDATE demo_deposits SET status='accepted',received_amount=?,handling_fee=0,bonus_amount=0,received_time=CURRENT_TIMESTAMP,promotions='',remarks='' WHERE id=? AND status='pending'").bind(receivedAmount,id),
         env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND changes()=1").bind(receivedAmount,pending.user_id),
         env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,id,'deposit',?,balance,'Admin approved deposit request' FROM users WHERE id=? AND changes()=1").bind(txId,receivedAmount,pending.user_id),
+        env.DB.prepare("UPDATE deposit_turnover_events SET status='expired' WHERE user_id=? AND status='pending' AND changes()=1").bind(pending.user_id),
         env.DB.prepare("INSERT INTO deposit_turnovers(user_id,required_total,completed_total) SELECT ?,?,0 WHERE changes()=1 ON CONFLICT(user_id) DO UPDATE SET completed_total=CASE WHEN CAST(? AS REAL)<=1 THEN deposit_turnovers.required_total ELSE deposit_turnovers.completed_total END,required_total=deposit_turnovers.required_total+excluded.required_total,updated_at=CURRENT_TIMESTAMP").bind(pending.user_id,turnoverTarget,Number(pending.balance||0))
       ]);
       if (!results[0]?.meta?.changes) return json({ error: "Request পাওয়া যায়নি অথবা আগেই সিদ্ধান্ত নেওয়া হয়েছে" }, 404);
