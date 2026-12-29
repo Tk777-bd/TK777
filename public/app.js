@@ -428,23 +428,29 @@ function tk777Base64UrlToBytes(value){
  return Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
 }
 async function requestUserNotificationPermission(){
- if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+ const button=document.getElementById('tk777EnableUserPush');
+ const status=document.getElementById('tk777UserPushStatus');
+ if(button){button.disabled=true;button.textContent='চালু হচ্ছে…';}
  try{
-  if(Notification.permission==='default'){
-   const permission=await Notification.requestPermission();
-   if(permission!=='granted')return;
-  }else if(Notification.permission!=='granted')return;
+  if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('এই ব্রাউজারে Push Notification সমর্থিত নয়');
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw Error(permission==='denied'?'Chrome Site Settings থেকে Notifications Allow করুন':'Notification অনুমতি পাওয়া যায়নি');
   const registration=tkUserPushRegistration||await navigator.serviceWorker.ready;
   let subscription=await registration.pushManager.getSubscription();
-  if(!subscription){
-   subscription=await registration.pushManager.subscribe({
-    userVisibleOnly:true,
-    applicationServerKey:tk777Base64UrlToBytes(TK777_VAPID_PUBLIC_KEY)
-   });
-  }
-  await api('/user-push-subscription',{subscription:subscription.toJSON()});
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tk777Base64UrlToBytes(TK777_VAPID_PUBLIC_KEY)});
+  const saved=await api('/user-push-subscription',{subscription:subscription.toJSON()});
+  if(!saved||saved.ok!==true)throw Error('Push subscription সার্ভারে সেভ হয়নি');
   tkUserPushReady=true;
- }catch(error){console.warn('TK777 push subscription unavailable',error?.message||error);}
+  if(status)status.textContent='নোটিফিকেশন চালু আছে ✓';
+  if(button){button.textContent='✓ চালু হয়েছে';button.disabled=true;}
+  return true;
+ }catch(error){
+  console.warn('TK777 push subscription unavailable',error?.message||error);
+  if(status)status.textContent='চালু হয়নি: '+(error?.message||'আবার চেষ্টা করুন');
+  if(button){button.disabled=false;button.textContent='🔔 আবার চেষ্টা করুন';}
+  return false;
+ }
 }
 async function pollUserNotifications(){
  if(!me||!token)return;
@@ -466,7 +472,7 @@ function startUserNotifications(){
  if('serviceWorker'in navigator){
   navigator.serviceWorker.register('/service-worker.js').then(reg=>{tkUserPushRegistration=reg;}).catch(error=>console.warn('TK777 service worker unavailable',error?.message||error));
  }
- document.addEventListener('click',function tk777AskUserNoticePermission(){requestUserNotificationPermission();},{once:true});
+ const pushBox=document.createElement('div');pushBox.id='tk777UserPushBox';pushBox.style.cssText='position:fixed;z-index:9999;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#fff;border:1px solid #d9e1ee;border-radius:12px;box-shadow:0 3px 14px #0002;font:13px sans-serif';pushBox.innerHTML='<button id="tk777EnableUserPush" type="button" style="background:#1769d2;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-weight:700">🔔 নোটিফিকেশন চালু করুন</button><small id="tk777UserPushStatus">ডিপোজিট/অফারের নোটিফিকেশন পেতে চাপ দিন</small>';document.body.appendChild(pushBox);document.getElementById('tk777EnableUserPush')?.addEventListener('click',requestUserNotificationPermission);
  pollUserNotifications();tkUserNoticeTimer=setInterval(pollUserNotifications,8000);
 }
 
