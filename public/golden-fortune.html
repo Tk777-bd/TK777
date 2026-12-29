@@ -37,7 +37,7 @@
     <div class="payline"></div>
     <div class="status" id="status" aria-live="polite">PRESS SPIN TO PLAY</div>
     <div class="controls">
-      <label class="control"><small>BET</small><select id="bet"><option value="10">৳10</option><option value="20">৳20</option><option value="50">৳50</option><option value="100">৳100</option></select></label>
+      <label class="control"><small>BET</small><select id="bet"><option value="10">10 VC</option><option value="20">20 VC</option><option value="50">50 VC</option><option value="100">100 VC</option></select></label>
       <button class="spin" id="spin" type="button">SPIN</button>
       <div class="control"><small>LINES</small><strong style="font-size:15px;color:#ffe49a">5</strong></div>
     </div>
@@ -59,7 +59,7 @@
     {v:'🌟',w:0,p:[0,0,0,0,0],wild:true}
   ];
   const lines = [[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]];
-  let credits = 1000, busy = false;
+  let credits = 1000, busy = false, freeSpins = 0;
   const $ = id => document.getElementById(id);
   const format = n => Math.floor(n).toLocaleString('en-US');
   function pick() {
@@ -72,7 +72,7 @@
     const reels = $('reels');
     reels.innerHTML = grid.map(col=>'<div class="reel">'+col.map(s=>'<span class="symbol">'+s.v+'</span>').join('')+'</div>').join('');
   }
-  function update() { $('balance').textContent=format(credits); }
+  function update() { $('balance').textContent=format(credits); $('spin').textContent=freeSpins>0?'FREE SPIN':'SPIN'; }
   function evaluate(grid, bet) {
     let total=0, hits=0;
     for (const line of lines) {
@@ -90,9 +90,9 @@
   function spin() {
     if(busy) return;
     const bet=Number($('bet').value);
-    if(credits<bet){$('status').textContent='NOT ENOUGH VIRTUAL CREDITS';return;}
+    if(freeSpins===0 && credits<bet){$('status').textContent='NOT ENOUGH VIRTUAL CREDITS';return;}
     busy=true;$('spin').disabled=true;$('bet').disabled=true;
-    credits-=bet;update();$('lastWin').textContent='0';$('status').textContent='SPINNING…';
+    if(freeSpins>0) freeSpins--; else credits-=bet;update();$('lastWin').textContent='0';$('status').textContent='SPINNING…';
     $('reels').classList.add('spinning');
     const grid=Array.from({length:5},()=>Array.from({length:3},pick));
     window.setTimeout(()=>{
@@ -101,8 +101,8 @@
       credits+=result.total;update();$('lastWin').textContent=format(result.total);
       $('status').classList.toggle('win',result.total>0);
       $('status').textContent=result.total>0?'WIN +'+format(result.total)+' VIRTUAL CREDITS': 'NO WIN — TRY AGAIN';
-      if(result.scatters>=3) $('status').textContent+=' · BONUS SCATTER ×'+result.scatters;
-      busy=false;$('spin').disabled=false;$('bet').disabled=false;
+      if(result.scatters>=3){freeSpins+=5;$('status').textContent+=' · +5 FREE SPINS';}
+      update();busy=false;$('spin').disabled=false;$('bet').disabled=false;
     },850);
   }
   $('spin').addEventListener('click',spin);
