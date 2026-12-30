@@ -5803,9 +5803,18 @@ body.withdraw-modal-open{overflow:hidden!important}
 .flight-dot{fill:#f02036!important;stroke:#f02036!important;stroke-width:3!important}
 .plane-wrap{transition:left 0s linear,top 0s linear!important}
 
-/* Aviator: corner-origin flight rays, matching the original lower-left sweep */
+/* Aviator: continuous, denser corner-origin rays without clipped rotation */
+@property --aviator-ray-angle{
+  syntax:"<angle>";
+  inherits:false;
+  initial-value:0deg;
+}
 .aviator-stage .aviator-rays{
   inset:0!important;
-  background:repeating-conic-gradient(from 0deg at 0% 100%,#242424 0deg 7deg,#090909 7deg 15deg)!important;
-  transform-origin:0% 100%!important;
+  transform:none!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#303030 0deg 6deg,#090909 6deg 12deg)!important;
+}
+@keyframes aviatorRayTurn{
+  from{--aviator-ray-angle:0deg}
+  to{--aviator-ray-angle:360deg}
 }
