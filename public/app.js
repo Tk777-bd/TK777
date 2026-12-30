@@ -267,7 +267,7 @@ function memberCenter() {
           </button>
           <div class="member-identity member-reference-identity">
             <button type="button" class="member-level" id="memberVipBadge" onclick="page('vip')">🏅 VIP0</button>
-            <h2 id="memberProfileName">${esc(me.username || 'Member')} <span class="member-copy-mark" aria-hidden="true">▣</span></h2>
+            <h2 id="memberProfileName">${esc(me.username || 'Member')}</h2>
             <p id="memberProfilePhone">Nickname: —</p>
             <p id="memberProfileJoined" class="member-profile-joined">Joined: —</p>
             <p id="memberProfileGmail" hidden>Gmail: ***</p>
