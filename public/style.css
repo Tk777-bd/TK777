@@ -866,7 +866,7 @@ body{background:#063b39}
   to{transform:rotate(360deg)}
 }
 .aviator-stage .plane-wrap.plane-crashed{
-  animation:tkPlaneCrashExit .35s cubic-bezier(.2,.72,.24,1) forwards;
+  animation:tkPlaneCrashExit .9s cubic-bezier(.2,.72,.24,1) forwards;
   pointer-events:none;
 }
 @keyframes tkPlaneCrashExit{
