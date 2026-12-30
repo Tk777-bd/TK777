@@ -5802,3 +5802,10 @@ body.withdraw-modal-open{overflow:hidden!important}
 /* Aviator: red graph tip and frame-by-frame aircraft-tail alignment */
 .flight-dot{fill:#f02036!important;stroke:#f02036!important;stroke-width:3!important}
 .plane-wrap{transition:left 0s linear,top 0s linear!important}
+
+/* Aviator: corner-origin flight rays, matching the original lower-left sweep */
+.aviator-stage .aviator-rays{
+  inset:0!important;
+  background:repeating-conic-gradient(from 0deg at 0% 100%,#242424 0deg 7deg,#090909 7deg 15deg)!important;
+  transform-origin:0% 100%!important;
+}
