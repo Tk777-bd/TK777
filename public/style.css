@@ -5737,3 +5737,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk-deposit-custom-wrap:has(.tk-deposit-custom-bonus) .tk-deposit-custom-input{
   padding-top:14px!important;
 }
+
+/* Forgot password shortcut on the login form */
+.auth-forgot-button{display:block;width:100%;margin:10px 0 2px;padding:9px 12px;border:1px solid rgba(40,115,210,.38);border-radius:9px;background:rgba(40,115,210,.07);color:#2672c8;font-size:13px;font-weight:700;cursor:pointer}
+.auth-forgot-button[hidden]{display:none}
