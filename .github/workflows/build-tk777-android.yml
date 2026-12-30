@@ -7,6 +7,7 @@ on:
     paths:
       - 'android-twa/**'
       - '.github/workflows/build-tk777-android.yml'
+      - 'public/**'
 
 permissions:
   contents: read
