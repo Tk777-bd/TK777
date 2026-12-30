@@ -5739,5 +5739,5 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 
 /* Forgot password shortcut on the login form */
-.auth-forgot-button{display:block;width:max-content;margin:6px 0 2px auto;padding:0;border:0;border-radius:0;background:transparent;color:#000;font-size:13px;font-weight:400;text-align:right;cursor:pointer}
+.auth-forgot-button{display:block;width:max-content;margin:6px 0 2px auto;padding:0;border:0;border-radius:0;background:transparent;color:#000;font-size:14px;font-weight:700;text-align:right;cursor:pointer}
 .auth-forgot-button[hidden]{display:none}
