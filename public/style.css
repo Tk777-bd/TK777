@@ -5822,7 +5822,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   transform:none!important;
   mask-image:none!important;
   -webkit-mask-image:none!important;
-  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 6deg,#080808 6deg 12deg)!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 5.8deg,#080808 5.8deg 12deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
@@ -5839,10 +5839,10 @@ body.withdraw-modal-open{overflow:hidden!important}
   z-index:1!important;
   inset:0!important;
   pointer-events:none!important;
-  background:radial-gradient(ellipse at 50% 42%,
-    transparent 0 25%,
-    rgba(0,0,0,.48) 49%,
-    #000 78%)!important;
+  background:radial-gradient(ellipse at 50% 50%,
+    transparent 0 23%,
+    rgba(0,0,0,.62) 46%,
+    #000 72%)!important;
 }
 .aviator-stage::before{
   content:""!important;
@@ -5850,9 +5850,9 @@ body.withdraw-modal-open{overflow:hidden!important}
   z-index:2!important;
   inset:0!important;
   pointer-events:none!important;
-  background:radial-gradient(ellipse 34% 24% at 50% 42%,
+  background:radial-gradient(ellipse 32% 20% at 50% 50%,
     var(--flight-glow-color) 0%,
-    color-mix(in srgb,var(--flight-glow-color) 68%,transparent) 58%,
+    color-mix(in srgb,var(--flight-glow-color) 82%,transparent) 48%,
     transparent 100%)!important;
   opacity:1!important;
   transform:none!important;
