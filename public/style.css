@@ -5804,25 +5804,31 @@ body.withdraw-modal-open{overflow:hidden!important}
 .flight-dot{fill:#f02036!important;stroke:#f02036!important;stroke-width:3!important}
 .plane-wrap{transition:left 0s linear,top 0s linear!important}
 
-/* Aviator: restore the previous ray thickness; remove only the clipping mask. */
+/* Aviator: full-bleed corner-origin radial rays, with the ray field oversized so no tips are clipped. */
 @property --aviator-ray-angle{
   syntax:"<angle>";
   inherits:false;
   initial-value:0deg;
 }
 .aviator-stage .aviator-rays{
-  inset:0!important;
+  inset:auto!important;
+  left:0!important;
+  bottom:0!important;
+  top:auto!important;
+  right:auto!important;
+  width:200%!important;
+  height:200%!important;
   opacity:.9!important;
   transform:none!important;
   mask-image:none!important;
   -webkit-mask-image:none!important;
-  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#242424 0deg 7deg,#090909 7deg 15deg)!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 7deg,#080808 7deg 15deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
   to{--aviator-ray-angle:360deg}
 }
-/* Aviator: blacken the complete ray field; show a compact circular tier glow at center only. */
+/* Keep the stage black at its edges and reserve only a small center glow for multiplier tiers. */
 .aviator-stage.running,
 .aviator-stage.crashed{
   background:#000!important;
