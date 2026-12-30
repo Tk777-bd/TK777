@@ -5841,11 +5841,11 @@ body.withdraw-modal-open{overflow:hidden!important}
   z-index:1!important;
   inset:0!important;
   pointer-events:none!important;
-  background:radial-gradient(ellipse at 50% 50%,
-    transparent 0 23%,
-    rgba(0,0,0,.32) 46%,
-    rgba(0,0,0,.48) 78%,
-    rgba(0,0,0,.58) 100%)!important;
+  background:
+    radial-gradient(circle at 0 0,rgba(255,255,255,.075) 0,transparent 19%),
+    radial-gradient(circle at 100% 0,rgba(255,255,255,.075) 0,transparent 19%),
+    radial-gradient(circle at 0 100%,rgba(255,255,255,.075) 0,transparent 19%),
+    radial-gradient(circle at 100% 100%,rgba(255,255,255,.075) 0,transparent 19%)!important;
 }
 .aviator-stage::before{
   content:""!important;
