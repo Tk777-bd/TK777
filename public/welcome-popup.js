@@ -85,5 +85,4 @@
     };
   });
 
-  window.setTimeout(showTk777WelcomePopup, 5000);
 })();
