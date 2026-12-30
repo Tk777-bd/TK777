@@ -5822,7 +5822,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   transform:none!important;
   mask-image:none!important;
   -webkit-mask-image:none!important;
-  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 7deg,#080808 7deg 15deg)!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 6deg,#080808 6deg 12deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
