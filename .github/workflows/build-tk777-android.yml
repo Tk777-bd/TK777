@@ -18,9 +18,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check backend JavaScript syntax
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run backend regression tests and syntax checks
         run: |
+          npm install --no-audit --no-fund
+          npm run test:db-compat
           node --check worker.js
+          node --check db-compat.js
           node --check public/service-worker.js
 
       - name: Set up Java
