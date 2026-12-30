@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">TK777</string>
+    <string name="launch_url">https://tk777.7bd.workers.dev/</string>
+    <string name="asset_statements">[{\"include\":\"https://tk777.7bd.workers.dev/.well-known/assetlinks.json\"}]</string>
+</resources>
