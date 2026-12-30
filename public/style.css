@@ -5859,3 +5859,25 @@ body.withdraw-modal-open{overflow:hidden!important}
   filter:blur(3px)!important;
 }
 
+
+
+/* Countdown promo: keep partner logos and text, remove the rotating framed panel */
+.aviator-stage.countdown .aviator-promo{
+  width:min(90%,390px)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.aviator-stage.countdown .aviator-promo:before,
+.aviator-stage.countdown .aviator-promo .promo-progress,
+.aviator-stage.countdown .aviator-promo .promo-plane{
+  display:none!important;
+}
+.aviator-stage.countdown .aviator-promo .promo-partners{
+  margin-top:0!important;
+}
