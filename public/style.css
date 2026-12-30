@@ -5924,3 +5924,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   box-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Aviator quick bet presets: text size only (1/10/50/100). */
+.quick-bets button{font-size:clamp(11px,2.8vw,19px)!important}
