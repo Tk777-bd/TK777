@@ -5812,11 +5812,44 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .aviator-stage .aviator-rays{
   inset:0!important;
-  opacity:.78!important;
+  opacity:.88!important;
   transform:none!important;
-  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 4deg,#090909 4deg 10deg)!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#303030 0deg 3deg,#080808 3deg 9deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
   to{--aviator-ray-angle:360deg}
 }
+/* Aviator: match the original black radial-ray field; keep live colour only behind the multiplier. */
+.aviator-stage.running,
+.aviator-stage.crashed{
+  background:#050505!important;
+}
+.aviator-stage::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  pointer-events:none!important;
+  background:radial-gradient(ellipse 25% 19% at 50% 40%,
+    var(--flight-glow-color) 0%,
+    color-mix(in srgb,var(--flight-glow-color) 52%,transparent) 48%,
+    transparent 100%)!important;
+  opacity:.82!important;
+  transform:none!important;
+  filter:blur(8px)!important;
+}
+.aviator-stage::after{
+  content:""!important;
+  position:absolute!important;
+  z-index:2!important;
+  inset:0!important;
+  pointer-events:none!important;
+  background:radial-gradient(ellipse at 50% 43%,
+    transparent 0 38%,
+    rgba(0,0,0,.20) 72%,
+    rgba(0,0,0,.62) 100%)!important;
+}
+
