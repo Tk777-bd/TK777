@@ -5907,4 +5907,4 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 /* Aviator top wallet only: move BDT to the right and soften its color */
 .aviator-wallet #gameBalance{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:4px}
-.aviator-wallet #gameBalance .balance-currency{color:#e8fff8!important;font-weight:700}
+.aviator-wallet #gameBalance .balance-currency{color:#929292!important;font-weight:700}
