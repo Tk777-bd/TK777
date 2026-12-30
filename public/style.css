@@ -5744,7 +5744,7 @@ body.withdraw-modal-open{overflow:hidden!important}
 
 
 /* Compact animated TK777 APK bonus strip — home page only */
-.tk777-app-download{height:48px;min-height:48px;width:100%;display:flex;align-items:center;gap:8px;padding:4px 8px;background:linear-gradient(105deg,#09172f 0%,#172b50 52%,#0b1c36 100%);color:#fff;border-bottom:1px solid #39577e;box-shadow:0 3px 10px #0005;overflow:hidden;position:relative}
+.tk777-app-download{height:48px;min-height:48px;width:100%;display:flex;align-items:center;gap:8px;padding:4px 8px;background:linear-gradient(105deg,#0b514c 0%,#073a37 58%,#062c2c 100%);color:#f0fff9;border-bottom:1px solid #2c9a83;box-shadow:0 3px 10px #0005;overflow:hidden;position:relative}
 .tk777-app-download:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff12 48%,transparent 72%);transform:translateX(-110%);animation:tk777BannerShine 4s ease-in-out infinite}
 .tk777-app-download>img{position:relative;width:32px;height:32px;object-fit:contain;flex:0 0 32px;border-radius:8px;filter:drop-shadow(0 2px 3px #0009)}
 .tk777-app-download-copy{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.05;gap:4px}
@@ -5778,3 +5778,6 @@ body.withdraw-modal-open{overflow:hidden!important}
 .tk777-side-menu-list>button:active{background:#1a7969;border-color:#45c9a7}
 .tk777-side-menu-list>button>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:7px;background:#ffffff13;color:#ffe08a;font-size:16px;font-weight:900}
 @media(prefers-reduced-motion:reduce){.tk777-menu-backdrop,.tk777-side-menu{transition:none}}
+
+.tk777-side-menu-list>button>.tk777-menu-download-icon{padding:0!important;background:transparent!important;flex:0 0 16px!important;width:16px!important;height:16px!important;border-radius:0!important;display:grid;place-items:center}
+.tk777-menu-download-icon img{display:block;width:15px;height:15px;object-fit:contain}
