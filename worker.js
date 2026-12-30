@@ -152,6 +152,38 @@ const uid = () => crypto.randomUUID();
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 const enc = new TextEncoder();
 
+async function sendAdminPush(env, title, body, tag) {
+  const result = { sent: 0, failed: 0, gone: 0 };
+  if (!env?.VAPID_PUBLIC_KEY || !env?.VAPID_PRIVATE_KEY) return result;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_push_subscriptions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,endpoint TEXT NOT NULL UNIQUE,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+    const rows = await env.DB.prepare("SELECT endpoint,p256dh,auth FROM admin_push_subscriptions").all();
+    for (const target of (rows.results || [])) {
+      try {
+        const sent = await WebPush.send({
+          subscription: { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
+          payload: JSON.stringify({ title, body, url: "/admin.html", tag }),
+          vapid: { subject: "mailto:dhmatelecom1@gmail.com", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY },
+          ttl: 86400,
+          urgency: "high"
+        });
+        if (sent.kind === "sent") result.sent++;
+        else if (sent.kind === "gone") {
+          result.gone++;
+          await env.DB.prepare("DELETE FROM admin_push_subscriptions WHERE endpoint=?").bind(target.endpoint).run();
+        }
+      } catch (error) {
+        result.failed++;
+        console.error("TK777 admin push failed", error?.status || error?.message || "unknown");
+      }
+    }
+  } catch (error) {
+    console.error("TK777 admin push setup failed", error?.message || "unknown");
+  }
+  return result;
+}
+
+
 async function ensureWithdrawalNumberSchema(env) {
   try { await env.DB.prepare("ALTER TABLE demo_withdrawals ADD COLUMN withdrawal_number TEXT NOT NULL DEFAULT ''").run(); } catch (e) {}
   const missing = await env.DB.prepare("SELECT id FROM demo_withdrawals WHERE withdrawal_number IS NULL OR withdrawal_number='' ORDER BY created_at,id").all();
@@ -1115,7 +1147,7 @@ async function route(req, env) {
       if(!user)return json({error:"লগইন করুন"},401);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_threads(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,username TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL,sender_type TEXT NOT NULL,sender_id TEXT NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,read_by_admin INTEGER NOT NULL DEFAULT 0,read_by_user INTEGER NOT NULL DEFAULT 0)").run();
-      const id=decodeURIComponent(p.split("/")[4]||""),thread=await env.DB.prepare("SELECT id,status FROM support_threads WHERE id=? AND user_id=?").bind(id,user.id).first();
+      const id=decodeURIComponent(p.split("/")[4]||""),thread=await env.DB.prepare("SELECT id,status,category,username FROM support_threads WHERE id=? AND user_id=?").bind(id,user.id).first();
       const b=await req.json(),body=String(b.body||"").trim();
       if(!thread)return json({error:"এই Chat ID পাওয়া যায়নি"},404);
       if(thread.status!=="open")return json({error:"এই কথোপকথনটি বন্ধ করা হয়েছে"},409);
@@ -1124,6 +1156,7 @@ async function route(req, env) {
         env.DB.prepare("INSERT INTO support_messages(id,thread_id,sender_type,sender_id,body) VALUES(?,?,'user',?,?)").bind(uid(),id,user.id,body),
         env.DB.prepare("UPDATE support_threads SET updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(id)
       ]);
+      await sendAdminPush(env, "নতুন Customer Service Message", String(thread.username || user.username || "User") + " · " + String(thread.category || "Customer Service"), "tk777-admin-support-" + uid());
       return json({ok:true});
     }
     if(p.startsWith("/api/support/threads/")&&method==="GET"){
@@ -1589,6 +1622,7 @@ async function route(req, env) {
       }
       const after = await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
       await env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(), user.id, "withdrawal_hold", -amount, after.balance, "Coin reserved on withdrawal request").run();
+      await sendAdminPush(env, "নতুন Withdrawal Request", "নতুন উইথড্র রিকোয়েস্ট · " + String(user.username || "User") + " · " + amount + " টাকা", "tk777-admin-withdraw-" + requestId);
       return json({ ok: true, balance: after.balance, withdrawal_number: withdrawalNumber });
     }
 
