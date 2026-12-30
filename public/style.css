@@ -5797,3 +5797,8 @@ body.withdraw-modal-open{overflow:hidden!important}
  .support-admin-compose{padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
  .support-admin-compose textarea{min-height:64px!important;max-height:120px!important}
 }
+
+
+/* Aviator: red graph tip and frame-by-frame aircraft-tail alignment */
+.flight-dot{fill:#f02036!important;stroke:#f02036!important;stroke-width:3!important}
+.plane-wrap{transition:left 0s linear,top 0s linear!important}
