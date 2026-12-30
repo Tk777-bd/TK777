@@ -3207,7 +3207,7 @@ async function pollCrashState() {
       // Cap local animation at the latest authoritative server multiplier snapshot.
       // The next poll advances this cap; it never exposes the future crash point.
       crashVisualCrashMultiplier = multiplier;
-      setCrashVisualTarget(multiplier,state.startMs,state.serverNow);
+      setCrashVisualTarget(multiplier,state.startMs,state.serverNow,state.crashMultiplier);
       const flyingPlane = $('#planeWrap');
       if (flyingPlane) flyingPlane.classList.remove('plane-crashed');
 
@@ -3288,23 +3288,18 @@ function stopCrashVisualAnimation() {
   crashVisualSegment = null;
 }
 
-function setCrashVisualTarget(target,startMs,serverNow) {
+function setCrashVisualTarget(target,startMs,serverNow,crashMultiplier) {
   if (Number.isFinite(Number(startMs))) crashVisualStartMs = Number(startMs);
+  if (Number.isFinite(Number(crashMultiplier)) && Number(crashMultiplier) >= 1) {
+    crashVisualCrashMultiplier = Number(crashMultiplier);
+  }
   if (crashVisualStartMs === null) {
     crashVisualStartMs = Date.now()+crashServerClockOffset-Math.log(Math.max(1,Number(target)||1))*12000;
   }
-
-  // Each server snapshot is the hard upper bound. Animate smoothly toward it
-  // between polls so the display never predicts a multiplier beyond the server.
-  const nextTarget = Math.max(1,Number(target)||1);
-  crashVisualFromMultiplier = Math.min(crashVisualValue,nextTarget);
-  crashVisualTargetMultiplier = nextTarget;
-  crashVisualTransitionStartedAt = performance.now();
-  crashVisualTransitionDuration = 360;
-  crashVisualValue = crashVisualFromMultiplier;
+  if (Number.isFinite(Number(serverNow))) {
+    crashServerClockOffset = Number(serverNow)-Date.now();
+  }
   crashVisualSegment = null;
-  if (Number.isFinite(Number(serverNow))) crashVisualUpdatedAt = Number(serverNow);
-
   if (crashVisualFrame === null) {
     crashVisualFrame = requestAnimationFrame(renderCrashVisual);
   }
@@ -3338,11 +3333,16 @@ function renderCrashVisual(now) {
     return;
   }
 
-  // Smoothly interpolate toward the latest server snapshot without ever
-  // displaying a value greater than that authoritative snapshot.
-  const progress = Math.max(0,Math.min(1,(performance.now()-crashVisualTransitionStartedAt)/Math.max(1,crashVisualTransitionDuration)));
-  // Linear interpolation keeps the multiplier moving continuously between server polls.
-  const value = Math.min(crashVisualTargetMultiplier,crashVisualFromMultiplier+(crashVisualTargetMultiplier-crashVisualFromMultiplier)*progress);
+  // Derive the live multiplier from the synchronized server clock and the
+  // round's fixed crash point. This is continuous between polls and cannot
+  // exceed the exact multiplier selected by the server.
+  const serverNow = Date.now()+crashServerClockOffset;
+  const elapsed = Math.max(0,serverNow-crashVisualStartMs);
+  const calculated = Math.exp(elapsed/12000);
+  const hardLimit = Number(crashVisualCrashMultiplier);
+  const value = Number.isFinite(hardLimit) && hardLimit >= 1
+    ? Math.min(calculated,hardLimit)
+    : calculated;
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
