@@ -744,7 +744,8 @@ async function route(req, env) {
     if (!/^[0-9a-f-]{36}$/.test(deviceId)) return json({error:"Device ID সঠিক নয়"},400);
     const device = await verifySmsReceiverDevice(req,env,deviceId);
     if (!device) return json({error:"Device authentication failed"},401);
-    await env.DB.prepare("UPDATE sms_receiver_devices SET last_seen_at=CURRENT_TIMESTAMP WHERE device_id=?").bind(deviceId).run();
+    const smsNowExpr = env.DB.dialect === "postgres" ? "NOW()" : "CURRENT_TIMESTAMP";
+    await env.DB.prepare(`UPDATE sms_receiver_devices SET last_seen_at=${smsNowExpr} WHERE device_id=?`).bind(deviceId).run();
     return json({ok:true,deviceId,status:device.status,canUpload:device.status === "approved"});
   }
 
@@ -785,10 +786,11 @@ async function route(req, env) {
     if (!/^[0-9a-f-]{36}$/.test(deviceId) || !["approve","revoke"].includes(action)) return json({error:"Device ID বা action সঠিক নয়"},400);
     const existing = await env.DB.prepare("SELECT device_id FROM sms_receiver_devices WHERE device_id=?").bind(deviceId).first();
     if (!existing) return json({error:"ডিভাইস পাওয়া যায়নি"},404);
+    const smsNowExpr = env.DB.dialect === "postgres" ? "NOW()" : "CURRENT_TIMESTAMP";
     if (action === "approve") {
-      await env.DB.prepare("UPDATE sms_receiver_devices SET status='approved',approved_at=CURRENT_TIMESTAMP,revoked_at=NULL WHERE device_id=?").bind(deviceId).run();
+      await env.DB.prepare(`UPDATE sms_receiver_devices SET status='approved',approved_at=${smsNowExpr},revoked_at=NULL WHERE device_id=?`).bind(deviceId).run();
     } else {
-      await env.DB.prepare("UPDATE sms_receiver_devices SET status='revoked',revoked_at=CURRENT_TIMESTAMP WHERE device_id=?").bind(deviceId).run();
+      await env.DB.prepare(`UPDATE sms_receiver_devices SET status='revoked',revoked_at=${smsNowExpr} WHERE device_id=?`).bind(deviceId).run();
     }
     return json({ok:true,deviceId,status:action === "approve" ? "approved" : "revoked"});
   }
