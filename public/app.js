@@ -25,6 +25,7 @@ let isPlayingGame = false;
 let crashTimer = null;
 let crashGameId = null;
 let crashPollBusy = false;
+let crashHistoryLoaded = false;
 let crashPhase = 'countdown';
 let crashHistoryData = [];
 let crashVisualFrame = null;
@@ -127,6 +128,7 @@ function stopCrashMonitor() {
   crashTimer = null;
   crashGameId = null;
   crashPollBusy = false;
+  crashHistoryLoaded = false;
   crashPhase = 'countdown';
 }
 
@@ -2832,9 +2834,10 @@ function setAviatorMode(index, mode) {
 function startCrashMonitor(gameId) {
   stopCrashMonitor();
   crashGameId = gameId;
+  crashHistoryLoaded = false;
   pollCrashState();
   aviatorFeedTimer = setInterval(loadAviatorFeed,5000);
-  crashTimer = setInterval(() => { pollCrashState(); },300);
+  crashTimer = setInterval(() => { pollCrashState(); },400);
 }
 
 function multiplierHistoryClass(value) {
@@ -3121,8 +3124,10 @@ async function pollCrashState() {
   try {
     const requestStartedAt = Date.now();
     const state = await api('/crash/state',{
-      gameId:crashGameId
+      gameId:crashGameId,
+      includeHistory:!crashHistoryLoaded
     });
+    if (!crashHistoryLoaded) crashHistoryLoaded = true;
     const responseReceivedAt = Date.now();
     if (Number.isFinite(Number(state.serverNow))) {
       crashServerClockOffset = Number(state.serverNow) - (requestStartedAt + responseReceivedAt) / 2;
