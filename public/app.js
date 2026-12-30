@@ -3306,11 +3306,16 @@ function updateFlightGlow(multiplier) {
   const stage = $('#aviatorStage');
   if (!stage) return;
   const value = Number(multiplier) || 1;
-  let tier = 'lightblue';
-  let color = 'rgba(105,190,255,.52)';
-  let spread = 1.10;
-  if (value > 5) { tier = 'pink'; color = 'rgba(235,75,185,.54)'; spread = 1.28; }
-  else if (value >= 2) { tier = 'blue'; color = 'rgba(45,130,255,.54)'; spread = 1.18; }
+  let tier = 'white';
+  let color = 'rgba(255,255,255,.48)';
+  let spread = 1.08;
+  if (value >= 100) { tier = 'gold'; color = 'rgba(255,190,55,.58)'; spread = 1.34; }
+  else if (value >= 50) { tier = 'pink'; color = 'rgba(245,65,185,.56)'; spread = 1.30; }
+  else if (value >= 20) { tier = 'green'; color = 'rgba(65,220,135,.55)'; spread = 1.26; }
+  else if (value >= 10) { tier = 'orange'; color = 'rgba(255,145,45,.56)'; spread = 1.23; }
+  else if (value >= 5) { tier = 'blue'; color = 'rgba(55,135,255,.56)'; spread = 1.20; }
+  else if (value >= 3) { tier = 'red'; color = 'rgba(245,65,65,.55)'; spread = 1.16; }
+  else if (value >= 2) { tier = 'purple'; color = 'rgba(155,85,245,.55)'; spread = 1.12; }
 
   // Update only when the multiplier enters a new color band; otherwise
   // repeated animation frames would keep restarting the CSS transition.
