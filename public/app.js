@@ -60,7 +60,7 @@ window.addEventListener('message', event => {
   const amount = money(balance);
   ['topBalanceValue','memberBalanceValue','gameBalance'].forEach(id => {
     const element = document.getElementById(id);
-    if (element) element.innerHTML = element.id === 'topBalanceValue' ? topBalanceMarkup(balance) : amount;
+    if (element) element.innerHTML = (element.id === 'topBalanceValue' || element.id === 'gameBalance') ? topBalanceMarkup(balance) : amount;
   });
 });
 
@@ -216,7 +216,7 @@ async function refreshBalance(button) {
     const game = document.getElementById('gameBalance');
     if (top) top.innerHTML = topBalanceMarkup(me.balance);
     if (member) member.textContent = amount;
-    if (game) game.textContent = amount;
+    if (game) game.innerHTML = topBalanceMarkup(me.balance);
     const withdrawMain=document.getElementById('withdrawMainWalletValue');
     const withdrawAvailable=document.getElementById('withdrawAvailableAmountValue');
     if(withdrawMain)withdrawMain.textContent=Number(me.balance||0).toLocaleString('en-US');
@@ -1679,7 +1679,7 @@ async function submitWithdrawRequest(){
   if(result&&result.balance!==undefined){
    me.balance=Number(result.balance);
    const shown=money(me.balance);
-   for(const id of ['topBalanceValue','memberBalanceValue','gameBalance']){const el=document.getElementById(id);if(el)el.innerHTML=id==='topBalanceValue'?topBalanceMarkup(me.balance):shown;}
+   for(const id of ['topBalanceValue','memberBalanceValue','gameBalance']){const el=document.getElementById(id);if(el)el.innerHTML=(id==='topBalanceValue'||id==='gameBalance')?topBalanceMarkup(me.balance):shown;}
    for(const id of ['withdrawMainWalletValue','withdrawAvailableAmountValue']){const el=document.getElementById(id);if(el)el.textContent=me.balance.toLocaleString('en-US');}
   }else{
    me.balance=Math.max(0,Number(me.balance||0)-amount);
@@ -2662,7 +2662,7 @@ function aviator(g) {
         <button class="aviator-back" onclick="home()" aria-label="Back">‹</button>
         <div class="aviator-wordmark">${esc(aviatorTitle)}<span>TK777</span></div>
         <button class="aviator-menu" type="button" onclick="toast(&quot;Game menu&quot;)" aria-label="Game menu">☰</button>
-        <div class="aviator-wallet"><small>VIRTUAL BALANCE</small><b id="gameBalance">${money(me.balance)}</b></div>
+        <div class="aviator-wallet"><small>VIRTUAL BALANCE</small><b id="gameBalance">${topBalanceMarkup(me.balance)}</b></div>
       </header>
 
       <div class="aviator-ticker">
@@ -3510,7 +3510,7 @@ async function cancelAuto(index) {
       if (r.balance !== undefined) {
         me.balance = r.balance;
         const bal = $('#gameBalance');
-        if (bal) bal.textContent = money(me.balance);
+        if (bal) bal.innerHTML = topBalanceMarkup(me.balance);
       }
       updateSlotStatus(index,'BET CANCELLED');
       const result = $('#result'+index);
