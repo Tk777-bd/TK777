@@ -1,12 +1,22 @@
 (() => {
   let opened = false;
+  let initialHomeHandled = false;
+  let lastToken = localStorage.getItem('tk777_token') || '';
+  let welcomeTimer = null;
+
   function showTk777WelcomePopup() {
+    // Never display the welcome popup on member, game, or other inner pages.
+    if (!document.getElementById('homeAnnouncementBar')) return;
     if (opened || document.getElementById('tk777WelcomeOverlay')) return;
     opened = true;
 
     const image = new Image();
     image.onload = () => {
-      if (document.getElementById('tk777WelcomeOverlay')) return;
+      if (!document.getElementById('homeAnnouncementBar') ||
+          document.getElementById('tk777WelcomeOverlay')) {
+        opened = false;
+        return;
+      }
 
       const style = document.createElement('style');
       style.textContent = `
@@ -62,14 +72,26 @@
     opened = false;
   };
 
-  ['home'].forEach(name => {
-    const original = window[name];
-    if (typeof original !== 'function') return;
-    window[name] = function(...args) {
-      const result = original.apply(this,args);
-      window.setTimeout(showTk777WelcomePopup, 3000);
+  // Show once on the first home render after a full page load, and once again
+  // only when a guest successfully logs in. Ordinary SPA navigation is ignored.
+  const originalHome = window.home;
+  if (typeof originalHome === 'function') {
+    window.home = function(...args) {
+      const result = originalHome.apply(this,args);
+      const currentToken = localStorage.getItem('tk777_token') || '';
+      const firstHomeAfterLoad = !initialHomeHandled;
+      const successfulLogin = Boolean(currentToken && currentToken !== lastToken);
+      initialHomeHandled = true;
+      lastToken = currentToken;
+
+      if (firstHomeAfterLoad || successfulLogin) {
+        if (welcomeTimer) window.clearTimeout(welcomeTimer);
+        welcomeTimer = window.setTimeout(() => {
+          welcomeTimer = null;
+          showTk777WelcomePopup();
+        }, 1500);
+      }
       return result;
     };
-  });
-
+  }
 })();
