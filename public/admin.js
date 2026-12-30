@@ -1092,14 +1092,18 @@ async function happyNewYearSettings(){
  const d=await api('/admin/settings');
  const values=Object.fromEntries((d.settings||[]).map(x=>[x.key,x.value]));
  const enabled=values.happy_new_year_enabled!=='0';
+ const title=String(values.happy_new_year_title||'JOIN 2027');
  const message=String(values.happy_new_year_message||'নতুন বছরের নতুন স্বপ্ন, নতুন আশা আর আনন্দে ভরে উঠুক আপনার প্রতিটি দিন। TK777 পরিবারের পক্ষ থেকে আপনাকে ও আপনার পরিবারকে জানাই Happy New Year 2027!');
- $('#view').innerHTML='<div class="card"><h3>Happy New Year 2027</h3><p class="muted">Royal Scroll Banner পপআপের লেখা ও চালু/বন্ধ নিয়ন্ত্রণ করুন। ইউজার হোম পেজে আসার ২.০৫ সেকেন্ড পরে পপআপ দেখাবে।</p><label><input type="checkbox" id="happyNewYearEnabled" '+(enabled?'checked':'')+'> Happy New Year Popup চালু রাখুন</label><label>পপআপের মেসেজ</label><textarea class="field" id="happyNewYearMessage" rows="7" maxlength="1200">'+esc(message)+'</textarea><button class="primary" type="button" onclick="saveHappyNewYearSettings()">Save Happy New Year Settings</button><div id="happyNewYearMsg" class="muted"></div></div>';
+ $('#view').innerHTML='<div class="card"><h3>Happy New Year 2027</h3><p class="muted">Royal Scroll Banner-এর শিরোনাম, মেসেজ ও চালু/বন্ধ নিয়ন্ত্রণ করুন। ইউজার হোম পেজে আসার ২.০৫ সেকেন্ড পরে পপআপ দেখাবে।</p><label><input type="checkbox" id="happyNewYearEnabled" '+(enabled?'checked':'')+'> Happy New Year Popup চালু রাখুন</label><label>ব্যানারের উপরের শিরোনাম</label><input class="field" id="happyNewYearTitle" maxlength="60" value="'+esc(title)+'" placeholder="JOIN 2027"><label>ব্যানারের মেসেজ</label><textarea class="field" id="happyNewYearMessage" rows="7" maxlength="1200">'+esc(message)+'</textarea><button class="primary" type="button" onclick="saveHappyNewYearSettings()">Save Happy New Year Settings</button><div id="happyNewYearMsg" class="muted"></div></div>';
 }
 async function saveHappyNewYearSettings(){
  const msg=$('#happyNewYearMsg');
  try{
+  const title=String($('#happyNewYearTitle').value||'').trim();
   const message=String($('#happyNewYearMessage').value||'').trim();
+  if(!title||title.length>60)throw Error('শিরোনাম লিখুন (সর্বোচ্চ ৬০ অক্ষর)।');
   if(!message||message.length>1200)throw Error('মেসেজ লিখুন (সর্বোচ্চ ১২০০ অক্ষর)।');
+  await api('/admin/settings',{key:'happy_new_year_title',value:title});
   await api('/admin/settings',{key:'happy_new_year_message',value:message});
   await api('/admin/settings',{key:'happy_new_year_enabled',value:$('#happyNewYearEnabled').checked?'1':'0'});
   msg.textContent='Happy New Year সেটিংস সংরক্ষণ হয়েছে।';
