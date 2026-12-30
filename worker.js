@@ -707,6 +707,7 @@ async function crashState(env, gameId) {
     sessionId: s.id,
     status: phase,
     multiplier,
+    crashMultiplier: Number(s.crash_multiplier),
     countdownMs,
     startMs,
     serverNow: Date.now(),
