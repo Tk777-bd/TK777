@@ -5856,9 +5856,13 @@ body.withdraw-modal-open{overflow:hidden!important}
     var(--flight-glow-color) 0%,
     color-mix(in srgb,var(--flight-glow-color) 82%,transparent) 48%,
     transparent 100%)!important;
-  opacity:1!important;
+  opacity:.88!important;
   transform:none!important;
   filter:blur(3px)!important;
+}
+.aviator-stage.countdown::before{
+  background:transparent!important;
+  opacity:0!important;
 }
 
 
