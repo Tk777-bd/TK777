@@ -1997,13 +1997,12 @@ function page(name) {
       <div class="page member-subpage">
         <div class="member-subpage-heading"><button onclick="page('member')" aria-label="Back">‹</button><h2>Download App</h2></div>
         <section class="card" style="text-align:center;padding:26px 18px;border-radius:18px;">
-          <div style="width:76px;height:76px;margin:0 auto 16px;border-radius:20px;background:linear-gradient(145deg,#e8f7ee,#c8efd7);display:flex;align-items:center;justify-content:center;color:#128044;font-size:34px;font-weight:800;">TK</div>
+          <img src="/tk777-icon.svg" alt="TK777 Original Logo" style="display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 16px;">
           <h3 style="margin:0 0 8px;font-size:21px;color:#168044;">TK777 Android App</h3>
           <p style="margin:0 0 18px;line-height:1.6;">দ্রুত ও সহজে TK777 ব্যবহার করতে Android অ্যাপটি ডাউনলোড করুন।</p>
-          <a href="/TK777-Native.apk" download="TK777-Native.apk" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;padding:14px 18px;border-radius:12px;background:linear-gradient(135deg,#159447,#087336);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 5px 14px rgba(10,120,58,.22);">⬇ Download APK</a>
-          <p style="margin:13px 0 0;font-size:12px;color:#777;">ফাইল: TK777-Native.apk · Android</p>
+          <a href="/TK777-BD.apk" download="TK777-BD.apk" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;padding:14px 18px;border-radius:12px;background:linear-gradient(135deg,#159447,#087336);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 5px 14px rgba(10,120,58,.22);">⬇ Download APK</a>
+          <p style="margin:13px 0 0;font-size:12px;color:#777;">ফাইল: TK777-BD.apk · Android</p>
         </section>
-        <button class="secondary" onclick="page('member')">Member Center</button>
       </div>
     `);
     return;
