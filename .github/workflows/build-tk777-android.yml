@@ -30,6 +30,8 @@ jobs:
           node --check worker.js
           node --check db-compat.js
           node --check public/service-worker.js
+          node --check public/app.js
+          node --check public/welcome-popup.js
 
       - name: Set up Java
         uses: actions/setup-java@v4
