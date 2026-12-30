@@ -316,6 +316,22 @@ async function profitLossPage() {
   } catch(e) { toast(e.message); }
 }
 
+function toggleTk777Menu(open){
+  const panel=document.getElementById('tk777SideMenu');
+  const backdrop=document.getElementById('tk777MenuBackdrop');
+  if(!panel||!backdrop)return;
+  const show=Boolean(open);
+  panel.classList.toggle('is-open',show);
+  panel.setAttribute('aria-hidden',show?'false':'true');
+  backdrop.hidden=!show;
+  document.body.classList.toggle('tk777-menu-open',show);
+}
+function tk777MenuGo(route){
+  toggleTk777Menu(false);
+  if(route==='home')return home();
+  page(route);
+}
+
 function shell(content, options = {}) {
   const fullScreen = !!options.fullScreen;
   const resetScroll = window.__tk777ResetScrollOnNextShell === true;
@@ -330,13 +346,32 @@ function shell(content, options = {}) {
     <div class="shell${fullScreen ? ' tk-shell-fullscreen' : ''}">
       ${options.topBanner || ''}
       ${fullScreen ? '' : `<header class="top">
-        <div class="brand"><span class="brand-word">TK777</span></div>
+        <div class="brand"><button class="tk777-menu-trigger" type="button" onclick="toggleTk777Menu(true)" aria-label="মেনু খুলুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg></button><span class="brand-word">TK777</span></div>
         <div class="top-actions">
           ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
           ${me ? '<button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
         </div>
         ${me ? '<div class="avatar-picker" id="avatarPicker" hidden><b>Choose Profile</b><div class="avatar-choices">'+TK777_AVATARS.map((_,i)=>'<button class="avatar-choice '+(i===selectedAvatar()?'selected':'')+'" onclick="chooseAvatar('+i+')">'+avatarImage(i,'')+'</button>').join('')+'</div></div>' : ''}
       </header>`}
+      <div class="tk777-menu-backdrop" id="tk777MenuBackdrop" onclick="toggleTk777Menu(false)" hidden></div>
+      <aside class="tk777-side-menu" id="tk777SideMenu" aria-label="প্রধান মেনু" aria-hidden="true">
+        <div class="tk777-side-menu-head"><div><b>TK777</b><small>GAME MENU</small></div><button type="button" onclick="toggleTk777Menu(false)" aria-label="মেনু বন্ধ করুন">×</button></div>
+        <nav class="tk777-side-menu-list">
+          <button type="button" onclick="tk777MenuGo('home')"><span>⌂</span> Home</button>
+          <button type="button" onclick="tk777MenuGo('deposit')"><span>＋</span> Deposit</button>
+          <button type="button" onclick="tk777MenuGo('withdraw')"><span>↗</span> Withdraw</button>
+          <button type="button" onclick="tk777MenuGo('promotion')"><span>🎁</span> Promotion</button>
+          <button type="button" onclick="tk777MenuGo('reward')"><span>🏆</span> Rewards</button>
+          <button type="button" onclick="tk777MenuGo('invite')"><span>♧</span> Invite Friends</button>
+          <button type="button" onclick="tk777MenuGo('history')"><span>▤</span> Transaction History</button>
+          <button type="button" onclick="tk777MenuGo('depositRecord')"><span>↓</span> Deposit History</button>
+          <button type="button" onclick="tk777MenuGo('withdrawRecord')"><span>↑</span> Withdrawal History</button>
+          <button type="button" onclick="tk777MenuGo('vip')"><span>♛</span> VIP</button>
+          <button type="button" onclick="tk777MenuGo('member')"><span>♙</span> Member Center</button>
+          <button type="button" onclick="tk777MenuGo('service')"><span>☏</span> Customer Service</button>
+          <button type="button" onclick="tk777MenuGo('download')"><span>⬇</span> APP Download</button>
+        </nav>
+      </aside>
 
       ${content}
 
