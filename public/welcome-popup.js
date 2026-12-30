@@ -1,19 +1,7 @@
 (() => {
   let opened = false;
-  const shownKey = 'tk777_welcome_popup_shown_session';
-
-  function wasShownThisSession() {
-    try { return sessionStorage.getItem(shownKey) === '1'; }
-    catch (_) { return false; }
-  }
-
-  function markShownThisSession() {
-    try { sessionStorage.setItem(shownKey, '1'); }
-    catch (_) {}
-  }
-
   function showTk777WelcomePopup() {
-    if (opened || wasShownThisSession() || document.getElementById('tk777WelcomeOverlay')) return;
+    if (opened || document.getElementById('tk777WelcomeOverlay')) return;
     opened = true;
 
     const image = new Image();
@@ -42,7 +30,6 @@
       overlay.innerHTML = '<div id="tk777WelcomeFrame"><button id="tk777WelcomeClose" type="button" aria-label="Close">×</button><img id="tk777WelcomeImage" alt="TK777 Welcome Bonus" /><button id="tk777WelcomeDepositHotspot" type="button" aria-label="Deposit"></button></div>';
       overlay.querySelector('#tk777WelcomeImage').src = image.src;
       document.body.appendChild(overlay);
-      markShownThisSession();
 
       const frame = document.getElementById('tk777WelcomeFrame');
       frame.addEventListener('click', event => {
