@@ -3381,16 +3381,18 @@ function updateFlightCurve(multiplier) {
 
   if (!path || !dot || !wrap) return;
 
-  // The plane and the graph endpoint share the exact same coordinates.
-  // The plane reaches its reference stopping point gradually, then both hold.
+  // Drive the aircraft and curve from the live multiplier, not a fixed
+  // 4.5-second timer. The multiplier itself grows exponentially on the
+  // server, so mapping distance to multiplier makes the aircraft accelerate.
   const elapsed = crashPhase === 'active' && crashVisualStartMs !== null
     ? Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs)
     : 0;
+  const liveMultiplier = Math.max(1,Number(multiplier)||1);
   const progress = crashPhase === 'active'
-    ? Math.max(0,Math.min(1,elapsed/4500))
+    ? Math.max(0,Math.min(1,(liveMultiplier-1)/99))
     : 0;
   const x = 565*progress;
-  // Gentle vertical bob; graph endpoint receives the identical offset.
+  // Keep a subtle flight bob synchronized with the same live flight clock.
   const bob = crashPhase === 'active' ? Math.sin(elapsed/520)*7 : 0;
   const y = 405 - 260*progress + bob;
   const c1x = x*0.34;
