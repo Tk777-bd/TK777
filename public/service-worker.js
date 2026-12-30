@@ -1,3 +1,27 @@
+const TK777_OFFLINE_CACHE = 'tk777-offline-v1';
+
+self.addEventListener('install', event => {
+ event.waitUntil(
+  caches.open(TK777_OFFLINE_CACHE)
+   .then(cache => cache.add('/offline.html'))
+   .then(() => self.skipWaiting())
+ );
+});
+
+self.addEventListener('activate', event => {
+ event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', event => {
+ const request = event.request;
+ if (request.method !== 'GET' || request.mode !== 'navigate') return;
+ const url = new URL(request.url);
+ if (url.origin !== self.location.origin) return;
+ event.respondWith(
+  fetch(request).catch(() => caches.match('/offline.html'))
+ );
+});
+
 self.addEventListener('push',event=>{
  let data={title:'TK777',body:'আপনার জন্য নতুন নোটিশ এসেছে।',url:'/'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){try{if(event.data)data.body=event.data.text();}catch(__){}}

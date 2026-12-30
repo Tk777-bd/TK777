@@ -1,0 +1,82 @@
+name: Build TK777 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [tk777-android-twa]
+    paths:
+      - 'android-twa/**'
+      - '.github/workflows/build-tk777-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run backend regression tests and syntax checks
+        run: |
+          npm install --no-audit --no-fund
+          npm run test:db-compat
+          node --check worker.js
+          node --check db-compat.js
+          node --check public/service-worker.js
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate launcher icons from the website's exact logo
+        run: |
+          python -m pip install --quiet cairosvg pillow
+          python android-twa/scripts/generate_icons.py
+
+      - name: Create or restore test signing key
+        env:
+          TK777_KEYSTORE_BASE64: ${{ secrets.TK777_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$TK777_KEYSTORE_BASE64" ]; then
+            printf '%s' "$TK777_KEYSTORE_BASE64" | base64 --decode > android-twa/tk777-signing.keystore
+          else
+            keytool -genkeypair -v -keystore android-twa/tk777-signing.keystore -storepass android -alias tk777debug -keypass android -dname "CN=TK777, OU=Android, O=TK777, L=Dhaka, ST=Dhaka, C=BD" -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
+      - name: Build installable debug APK
+        run: gradle -p android-twa --no-daemon assembleDebug
+
+      - name: Record signing certificate fingerprint
+        run: |
+          keytool -list -v -keystore android-twa/tk777-signing.keystore -storepass android -keypass android -alias tk777debug > android-twa/debug-certificate.txt
+          grep 'SHA256:' android-twa/debug-certificate.txt
+
+      - name: Upload APK and debug signing key backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: TK777-Android-debug
+          path: |
+            android-twa/app/build/outputs/apk/debug/app-debug.apk
+            android-twa/debug-certificate.txt
+            android-twa/tk777-signing.keystore
+          if-no-files-found: error
+          retention-days: 30
