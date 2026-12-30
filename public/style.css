@@ -1575,20 +1575,21 @@ body{background:#063b39}
   content:"";
   position:absolute;
   z-index:1;
-  inset:-18%;
+  inset:0;
   pointer-events:none;
-  border-radius:50%;
-  background:radial-gradient(ellipse at 50% 50%,
-    var(--flight-glow-color) 0%,
-    color-mix(in srgb,var(--flight-glow-color) 48%,transparent) 34%,
-    transparent 73%);
-  filter:blur(19px);
-  opacity:.9;
-  transform:scale(var(--flight-glow-spread));
-  transform-origin:center;
+  border-radius:8px;
+  background:
+    radial-gradient(ellipse 36% 25% at 50% 42%,
+      var(--flight-glow-color) 0%,
+      color-mix(in srgb,var(--flight-glow-color) 52%,transparent) 48%,
+      transparent 100%),
+    radial-gradient(ellipse at 50% 48%,
+      transparent 0 34%,
+      rgba(0,0,0,.22) 72%,
+      rgba(0,0,0,.62) 100%);
+  opacity:1;
   transition:
     --flight-glow-color 2.4s ease-in-out,
-    transform 2.6s cubic-bezier(.22,.61,.36,1),
     opacity 2.4s ease-in-out;
 }
 @media(prefers-reduced-motion:reduce){
@@ -5813,9 +5814,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   inset:0!important;
   opacity:.78!important;
   transform:none!important;
-  background:
-    radial-gradient(ellipse at 50% 64%,rgba(43,43,43,.24) 0%,rgba(23,23,23,.13) 28%,rgba(5,5,5,0) 68%),
-    repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 4deg,#090909 4deg 10deg)!important;
+  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 4deg,#090909 4deg 10deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
