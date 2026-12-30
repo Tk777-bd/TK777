@@ -765,6 +765,7 @@ body{background:#063b39}
 .plane-wrap svg{width:clamp(75px,20vw,145px)}
 .aviator-bet-panels{gap:clamp(6px,1.1vw,9px);margin-top:clamp(7px,1.2vw,10px)}
 .aviator-bet-card{padding:clamp(6px,1.8vw,13px);border-radius:clamp(8px,1.6vw,12px)}
+.aviator-bet-card:last-child{padding-bottom:clamp(22px,4.5vw,34px)}
 .bet-mode-tabs{height:clamp(22px,5.7vw,41px);gap:4px;margin-bottom:clamp(5px,1.3vw,10px)}
 .mode-tab{font-size:clamp(9px,2.2vw,16px);line-height:clamp(19px,5vw,36px);border-radius:20px}
 .bet-card-main{gap:clamp(4px,1vw,8px)}
