@@ -328,6 +328,7 @@ function shell(content, options = {}) {
   }
   $('#app').innerHTML = `
     <div class="shell${fullScreen ? ' tk-shell-fullscreen' : ''}">
+      ${options.topBanner || ''}
       ${fullScreen ? '' : `<header class="top">
         <div class="brand"><span class="brand-word">TK777</span></div>
         <div class="top-actions">
@@ -671,7 +672,7 @@ function home() {
   const tk777AppBannerDismissed = (() => { try { return sessionStorage.getItem('tk777_app_banner_closed') === '1'; } catch (_) { return false; } })();
   const tk777AppDownloadBanner = (!tk777NativeWebView && !tk777AppBannerDismissed) ? `<div class="tk777-app-download" id="tk777AppDownloadBanner"><img src="/tk777-icon.svg" alt="TK777"><div class="tk777-app-download-copy"><strong>TK777 APP</strong><span class="tk777-bonus-3d">APP ডাউনলোডে ৫৮ টাকা বোনাস!</span></div><a href="/TK777-BD.apk" download="TK777-BD.apk">DOWNLOAD</a><button type="button" aria-label="বন্ধ করুন" onclick="(function(){var b=document.getElementById('tk777AppDownloadBanner');if(b)b.remove();try{sessionStorage.setItem('tk777_app_banner_closed','1')}catch(_){}})()">×</button></div>` : '';
 
-  shell(`\n    ${tk777AppDownloadBanner}\n    <div class="home-announcement" id="homeAnnouncementBar" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span class="home-announcement-copy">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span class="home-announcement-copy" aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
+  shell(`\n    <div class="home-announcement" id="homeAnnouncementBar" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span class="home-announcement-copy">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span class="home-announcement-copy" aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
     ${renderHomeBanners()}
 
     <div class="home-money-actions"><button onclick="openHomeDeposit()">＋ Deposit</button><button onclick="openHomeWithdraw()">↗ Withdraw</button></div>
@@ -712,7 +713,7 @@ function home() {
         ভাগ্য পরীক্ষা করতে পছন্দের গেম বেছে নিন। TK777-এ উপভোগ করুন আকর্ষণীয় গেমিং অভিজ্ঞতা
       </div>
     </div>
-  `);
+  `, { topBanner: tk777AppDownloadBanner });
   setupHomeBanners();
 
   // Keep the home announcement synchronized with Admin changes while Home is open.
