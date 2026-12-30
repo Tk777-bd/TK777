@@ -3616,7 +3616,7 @@ async function startCrash(index, queuedBet = null) {
     me.balance = r.balance;
 
     const bal = $('#gameBalance');
-    if (bal) bal.textContent = money(me.balance);
+    if (bal) bal.innerHTML = topBalanceMarkup(me.balance);
 
     updateSlotStatus(index,'BET ACTIVE');
 
@@ -3693,7 +3693,7 @@ async function cashout(index) {
       me.balance = r.balance;
 
       const bal = $('#gameBalance');
-      if (bal) bal.textContent = money(me.balance);
+      if (bal) bal.innerHTML = topBalanceMarkup(me.balance);
     }
 
     const betAmount = Number(slot.betAmount || $('#crashBet'+index)?.value || 0);
