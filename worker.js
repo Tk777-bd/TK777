@@ -739,6 +739,14 @@ async function route(req, env) {
     return new Response(null, { headers: cors });
   }
 
+  if (p === "/.well-known/assetlinks.json" && method === "GET") {
+    const asset = await env.ASSETS.fetch(new Request(new URL("/assetlinks.json", url)));
+    const headers = new Headers(asset.headers);
+    headers.set("Content-Type", "application/json; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=3600");
+    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
+  }
+
   if (p.startsWith("/api/") && p !== "/api/health") await ensureSchemaOnce('legacy', ensureLegacyCompatibleSchema, env);
 
   if (p === "/api/health") {
