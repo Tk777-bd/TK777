@@ -5882,9 +5882,19 @@ body.withdraw-modal-open{overflow:hidden!important}
   box-shadow:none!important;
 }
 .aviator-stage.countdown .aviator-promo:before,
-.aviator-stage.countdown .aviator-promo .promo-progress,
 .aviator-stage.countdown .aviator-promo .promo-plane{
   display:none!important;
+}
+.aviator-stage.countdown .aviator-promo .promo-progress{
+  display:block!important;
+  height:2px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.aviator-stage.countdown .aviator-promo .promo-progress span{
+  display:block!important;
+  height:2px!important;
+  background:#ef1744!important;
 }
 .aviator-stage.countdown .aviator-promo .promo-partners{
   margin-top:0!important;
