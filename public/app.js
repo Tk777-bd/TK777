@@ -3386,14 +3386,14 @@ function updateFlightCurve(multiplier) {
   const progress = crashPhase === 'active'
     ? Math.max(0,Math.min(1,elapsed/4500))
     : 0;
-  const x = 35 + 530*progress;
+  const x = 565*progress;
   // Gentle vertical bob; graph endpoint receives the identical offset.
   const bob = crashPhase === 'active' ? Math.sin(elapsed/520)*7 : 0;
   const y = 405 - 260*progress + bob;
   const c1x = 35 + (x-35)*0.34;
   const c2x = 35 + (x-35)*0.72;
   const c2y = y + (405-y)*0.16;
-  const curve = `M35 405 C${c1x} 405 ${c2x} ${c2y} ${x} ${y}`;
+  const curve = `M0 405 C${c1x} 405 ${c2x} ${c2y} ${x} ${y}`;
 
   path.setAttribute('d',curve);
   area.setAttribute('d',curve+` L${x} 440 L35 440 Z`);
