@@ -5756,3 +5756,25 @@ body.withdraw-modal-open{overflow:hidden!important}
 @keyframes tk777DownloadPulse{0%,100%{box-shadow:0 3px 0 #075c3b,0 4px 8px #0007}50%{box-shadow:0 3px 0 #075c3b,0 0 11px #53f4aa}}
 @keyframes tk777BannerShine{0%,65%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.tk777-app-download:before,.tk777-bonus-3d,.tk777-app-download>a{animation:none}}
+
+
+/* TK777 compact left slide-out casino menu; isolated from page layouts. */
+.top .brand{display:flex!important;align-items:center!important;gap:7px!important;min-width:0}
+.tk777-menu-trigger{display:grid!important;place-items:center!important;flex:0 0 29px!important;width:29px!important;height:32px!important;min-width:29px!important;margin:0!important;padding:2px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#e8fff8!important;box-shadow:none!important}
+.tk777-menu-trigger svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tk777-menu-trigger:active{background:#ffffff18!important}
+.top .brand-word{font-size:27px!important;letter-spacing:1px!important}
+.tk777-menu-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(0,10,12,.58);opacity:1;transition:opacity .22s ease}
+.tk777-menu-backdrop[hidden]{display:none!important}
+.tk777-side-menu{position:fixed;z-index:10021;left:0;top:0;bottom:0;width:min(78vw,292px);max-width:292px;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(160deg,#0b514c 0%,#073a37 58%,#062c2c 100%);border-right:1px solid #2c9a83;box-shadow:12px 0 34px #0006;transform:translateX(-105%);visibility:hidden;transition:transform .25s cubic-bezier(.2,.75,.25,1),visibility .25s}
+.tk777-side-menu.is-open{transform:translateX(0);visibility:visible}
+.tk777-side-menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 15px;margin-bottom:8px;border-bottom:1px solid #ffffff22}
+.tk777-side-menu-head>div{display:flex;flex-direction:column;gap:3px}
+.tk777-side-menu-head b{font-size:25px;line-height:1;font-weight:950;letter-spacing:1px;color:#a8ffe2;text-shadow:0 2px 5px #001b17}
+.tk777-side-menu-head small{font-size:9px;letter-spacing:2px;color:#9bd6c8;font-weight:800}
+.tk777-side-menu-head>button{width:31px;height:31px;min-width:31px;padding:0;border:1px solid #ffffff35;border-radius:9px;background:#ffffff12;color:#fff;font-size:23px;line-height:1}
+.tk777-side-menu-list{display:grid;gap:5px}
+.tk777-side-menu-list>button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:8px 11px;border:1px solid #ffffff12;border-radius:9px;background:linear-gradient(100deg,#ffffff0c,#ffffff05);color:#f0fff9;text-align:left;font-size:13px;font-weight:700;box-shadow:none}
+.tk777-side-menu-list>button:active{background:#1a7969;border-color:#45c9a7}
+.tk777-side-menu-list>button>span{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:7px;background:#ffffff13;color:#ffe08a;font-size:16px;font-weight:900}
+@media(prefers-reduced-motion:reduce){.tk777-menu-backdrop,.tk777-side-menu{transition:none}}
