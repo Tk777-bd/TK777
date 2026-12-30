@@ -3328,10 +3328,11 @@ function renderCrashVisual(now) {
 
   // Calculate every animation frame from the synchronized server clock.
   // The server remains authoritative for round status and the actual crash result.
+  // Match the server's exponential multiplier curve and synchronized server clock.
+  // Do not cap this to the last 300ms poll snapshot: that creates visible stepwise jumps.
+  // The server still decides the round status and final crash multiplier.
   const elapsed = Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs);
-  const calculatedValue = Math.exp(elapsed/12000);
-  // Never let the client animation run ahead of the latest server-authoritative snapshot.
-  const value = Math.min(calculatedValue,Math.max(1,Number(crashVisualCrashMultiplier)||1));
+  const value = Math.exp(elapsed/12000);
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
