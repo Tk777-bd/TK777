@@ -3235,7 +3235,7 @@ async function pollCrashState() {
       stopCrashVisualAnimation();
       crashVisualStartMs = null;
       crashVisualValue = multiplier;
-      if (multi) multi.textContent = multiplier.toFixed(2)+'x';
+      if (multi) multi.textContent = multiplier.toFixed(3)+'x';
       updateFlightGlow(multiplier);
       updateFlightCurve(multiplier);
       updateCashoutAmounts(multiplier);
@@ -3348,7 +3348,7 @@ function renderCrashVisual(now) {
   updateFlightGlow(value);
 
   const multi = $('#multi');
-  if (multi) multi.textContent = value.toFixed(2)+'x';
+  if (multi) multi.textContent = value.toFixed(3)+'x';
   updateFlightCurve(value);
   updateCashoutAmounts(value);
 
