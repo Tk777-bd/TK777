@@ -3263,6 +3263,8 @@ async function route(req, env) {
       await env.DB.prepare("ALTER TABLE users ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0").run().catch(()=>{}); await env.DB.prepare("ALTER TABLE users ADD COLUMN suspension_message TEXT NOT NULL DEFAULT ''").run().catch(()=>{});
       const target = await env.DB.prepare("SELECT id,username,display_name,email,whatsapp_number,facebook_url,gmail,balance,role,created_at,wallet_number,suspended,suspension_message FROM users WHERE id=?").bind(userId).first();
       if (!target) return json({ error: "ইউজার পাওয়া যায়নি" }, 404);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS bank_accounts (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,slot INTEGER NOT NULL,method TEXT NOT NULL,number TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,slot))").run();
+      const walletRows=await env.DB.prepare("SELECT id,method,number,slot,created_at FROM bank_accounts WHERE user_id=? ORDER BY slot ASC").bind(userId).all();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_deposits (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,demo_reference TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_withdrawals (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,method TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS coin_requests (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,amount INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,reviewed_by TEXT)").run();
@@ -3277,6 +3279,7 @@ async function route(req, env) {
       ]);
       return json({
         user: target,
+        walletAccounts: walletRows.results || [],
         documents: {
           transactions: transactions.results || [],
           gameRounds: rounds.results || [],
@@ -3286,6 +3289,18 @@ async function route(req, env) {
           coinRequests: coinRequests.results || []
         }
       });
+    }
+
+    if (p === "/api/admin/user-bank-account" && method === "POST") {
+      if(!await admin())return json({error:"Admin access প্রয়োজন"},403);
+      const body=await req.json(),id=String(body.id||""),userId=String(body.userId||""),number=String(body.number||"").replace(/\\D/g,"");
+      if(!id||!userId||!/^01[3-9]\\d{8}$/.test(number))return json({error:"সঠিক ১১ সংখ্যার বাংলাদেশি নম্বর দিন"},400);
+      const account=await env.DB.prepare("SELECT id,user_id FROM bank_accounts WHERE id=? AND user_id=?").bind(id,userId).first();
+      if(!account)return json({error:"ওয়ালেট নম্বরটি পাওয়া যায়নি"},404);
+      const duplicate=await env.DB.prepare("SELECT id FROM bank_accounts WHERE number=? AND method=(SELECT method FROM bank_accounts WHERE id=?) AND id<>? LIMIT 1").bind(number,id,id).first();
+      if(duplicate)return json({error:"এই নম্বরটি একই পেমেন্ট পদ্ধতিতে আগে থেকেই যুক্ত আছে"},409);
+      await env.DB.prepare("UPDATE bank_accounts SET number=? WHERE id=? AND user_id=?").bind(number,id,userId).run();
+      return json({ok:true,number});
     }
 
     if (p === "/api/admin/user-wallet-number" && method === "POST") {
