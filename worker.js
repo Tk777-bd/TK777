@@ -3196,11 +3196,12 @@ async function route(req, env) {
       if (!await requireAdmin(req,env)) return json({error:"Admin access প্রয়োজন"},403);
       await env.DB.prepare("ALTER TABLE users ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
       const cutoff=Date.now()-90000;
-      const [total,online]=await Promise.all([
+      const [total,onlineCount,online]=await Promise.all([
         env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE COALESCE(LOWER(role),'user')<>'admin'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE COALESCE(LOWER(role),'user')<>'admin' AND last_seen_at>=?").bind(cutoff).first(),
         env.DB.prepare("SELECT id,username,email,last_seen_at FROM users WHERE COALESCE(LOWER(role),'user')<>'admin' AND last_seen_at>=? ORDER BY last_seen_at DESC LIMIT 200").bind(cutoff).all()
       ]);
-      return json({totalUsers:Number(total?.n||0),onlineUsers:online.results||[],onlineCount:(online.results||[]).length});
+      return json({totalUsers:Number(total?.n||0),onlineUsers:online.results||[],onlineCount:Number(onlineCount?.n||0)});
     }
 
     /* ADMIN OVERVIEW */
