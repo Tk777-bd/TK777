@@ -658,18 +658,20 @@ async function getCrashSession(env, gameId) {
   `).bind(gameId).first();
 }
 
-async function crashState(env, gameId) {
-  // Load the current round and previous multiplier history together so the
-  // history is ready as soon as the Aviator screen opens.
+async function crashState(env, gameId, includeHistory = false) {
+  // Previous-round history is fetched only when the Aviator screen first opens,
+  // not on every live state poll.
   const [s, history] = await Promise.all([
     getCrashSession(env, gameId),
-    env.DB.prepare(`
-      SELECT crash_multiplier,created_at
-      FROM crash_sessions
-      WHERE game_id=? AND status='crashed'
-      ORDER BY created_at DESC
-      LIMIT 25
-    `).bind(gameId).all()
+    includeHistory
+      ? env.DB.prepare(`
+          SELECT crash_multiplier,created_at
+          FROM crash_sessions
+          WHERE game_id=? AND status='crashed'
+          ORDER BY created_at DESC
+          LIMIT 25
+        `).bind(gameId).all()
+      : Promise.resolve({ results: [] })
   ]);
 
   if (!s) throw new Error("Crash session তৈরি করা যায়নি");
@@ -2628,7 +2630,7 @@ async function route(req, env) {
     /* CRASH: GLOBAL STATE */
 
     if (p === "/api/crash/state" && method === "POST") {
-      const { gameId } = await req.json();
+      const { gameId, includeHistory = false } = await req.json();
 
       const game = await env.DB.prepare(`
         SELECT id FROM games
@@ -2639,7 +2641,7 @@ async function route(req, env) {
         return json({ error: "Crash গেম পাওয়া যায়নি" }, 404);
       }
 
-      return json(await crashState(env, gameId));
+      return json(await crashState(env, gameId, includeHistory === true));
     }
 
     /* CRASH: LIVE BETS, MY BETS AND TOP */
