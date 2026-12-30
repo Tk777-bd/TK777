@@ -3307,7 +3307,7 @@ function updateFlightGlow(multiplier) {
   if (!stage) return;
   const value = Number(multiplier) || 1;
   let tier = 'white';
-  let color = 'rgba(255,255,255,.48)';
+  let color = 'rgba(255,255,255,.24)';
   let spread = 1.08;
   if (value >= 100) { tier = 'gold'; color = 'rgba(255,190,55,.58)'; spread = 1.34; }
   else if (value >= 50) { tier = 'pink'; color = 'rgba(245,65,185,.56)'; spread = 1.30; }
