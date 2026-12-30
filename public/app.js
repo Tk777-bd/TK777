@@ -3674,13 +3674,16 @@ async function cashout(index) {
   }
 
   const roundId = slot.roundId;
+  // Capture the button-press time using the latest server-clock offset.
+  const clickedAt = Date.now() + crashServerClockOffset;
 
   slot.busy = true;
   updateSlotButtons(index);
 
   try {
     const r = await api('/crash/cashout',{
-      roundId
+      roundId,
+      clickedAt
     });
 
     if (r.balance !== undefined) {
