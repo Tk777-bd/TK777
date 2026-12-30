@@ -3280,31 +3280,19 @@ function stopCrashVisualAnimation() {
 function setCrashVisualTarget(target,startMs,serverNow) {
   if (Number.isFinite(Number(startMs))) crashVisualStartMs = Number(startMs);
   if (crashVisualStartMs === null) {
-    crashVisualStartMs = Date.now()-Math.log(Math.max(1,Number(target)||1))*12000;
+    crashVisualStartMs = Date.now()+crashServerClockOffset-Math.log(Math.max(1,Number(target)||1))*12000;
   }
 
-  // Smoothly animate between authoritative server snapshots instead of
-  // holding at one rounded value and jumping when the next poll arrives.
-  const nextValue = Math.max(1,Number(target)||1);
-  const now = Date.now();
-  const serverStamp = Number(serverNow);
-  const elapsed = crashVisualUpdatedAt && Number.isFinite(serverStamp)
-    ? Math.max(250,Math.min(1200,serverStamp-crashVisualUpdatedAt))
-    : 300;
-  const fromValue = Math.max(1,Number(crashVisualValue)||1);
-  crashVisualSegment = {
-    from: Math.min(fromValue,nextValue),
-    to: nextValue,
-    start: now,
-    duration: elapsed
-  };
-  if (Number.isFinite(serverStamp)) crashVisualUpdatedAt = serverStamp;
+  // Derive the displayed multiplier continuously from the synchronized server clock.
+  // This avoids pausing at the end of a delayed polling interval.
+  crashVisualValue = Math.max(1,Number(target)||1);
+  crashVisualSegment = null;
+  if (Number.isFinite(Number(serverNow))) crashVisualUpdatedAt = Number(serverNow);
 
   if (crashVisualFrame === null) {
     crashVisualFrame = requestAnimationFrame(renderCrashVisual);
   }
 }
-
 function updateFlightGlow(multiplier) {
   const stage = $('#aviatorStage');
   if (!stage) return;
@@ -3334,16 +3322,10 @@ function renderCrashVisual(now) {
     return;
   }
 
-  // Interpolate each server-confirmed interval in small visible steps.
-  // The value never runs ahead of the latest authoritative server snapshot.
-  const segment = crashVisualSegment;
-  let value = Number(crashVisualValue)||1;
-  if (segment) {
-    const progress = Math.max(0,Math.min(1,(Date.now()-segment.start)/segment.duration));
-    value = segment.from+(segment.to-segment.from)*progress;
-    if (progress >= 1) crashVisualSegment = null;
-  }
-  if (crashVisualCrashMultiplier) value = Math.min(value,crashVisualCrashMultiplier);
+  // Calculate every animation frame from the synchronized server clock.
+  // The server remains authoritative for round status and the actual crash result.
+  const elapsed = Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs);
+  const value = Math.exp(elapsed/12000);
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
