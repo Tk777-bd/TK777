@@ -3300,7 +3300,7 @@ function setCrashVisualTarget(target,startMs,serverNow) {
   crashVisualFromMultiplier = Math.min(crashVisualValue,nextTarget);
   crashVisualTargetMultiplier = nextTarget;
   crashVisualTransitionStartedAt = performance.now();
-  crashVisualTransitionDuration = 260;
+  crashVisualTransitionDuration = 360;
   crashVisualValue = crashVisualFromMultiplier;
   crashVisualSegment = null;
   if (Number.isFinite(Number(serverNow))) crashVisualUpdatedAt = Number(serverNow);
@@ -3341,8 +3341,8 @@ function renderCrashVisual(now) {
   // Smoothly interpolate toward the latest server snapshot without ever
   // displaying a value greater than that authoritative snapshot.
   const progress = Math.max(0,Math.min(1,(performance.now()-crashVisualTransitionStartedAt)/Math.max(1,crashVisualTransitionDuration)));
-  const eased = 1-Math.pow(1-progress,3);
-  const value = Math.min(crashVisualTargetMultiplier,crashVisualFromMultiplier+(crashVisualTargetMultiplier-crashVisualFromMultiplier)*eased);
+  // Linear interpolation keeps the multiplier moving continuously between server polls.
+  const value = Math.min(crashVisualTargetMultiplier,crashVisualFromMultiplier+(crashVisualTargetMultiplier-crashVisualFromMultiplier)*progress);
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
