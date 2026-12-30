@@ -3185,21 +3185,21 @@ async function route(req, env) {
     if (p === "/api/presence/heartbeat" && method === "POST") {
       const user = await currentUser(req, env);
       if (!user) return json({error:"লগইন করুন"},401);
-      if (user.role !== "admin") {
-        await env.DB.prepare("ALTER TABLE users ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
-        await env.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=?").bind(Date.now(),user.id).run();
+      if (String(user.role || "").toLowerCase() !== "admin") {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS tk777_user_presence (user_id TEXT PRIMARY KEY,last_seen_at BIGINT NOT NULL)").run();
+        await env.DB.prepare("INSERT INTO tk777_user_presence(user_id,last_seen_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_seen_at=excluded.last_seen_at").bind(String(user.id),Date.now()).run();
       }
       return json({ok:true});
     }
 
     if (p === "/api/admin/online-users" && method === "GET") {
       if (!await requireAdmin(req,env)) return json({error:"Admin access প্রয়োজন"},403);
-      await env.DB.prepare("ALTER TABLE users ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS tk777_user_presence (user_id TEXT PRIMARY KEY,last_seen_at BIGINT NOT NULL)").run();
       const cutoff=Date.now()-90000;
       const [total,onlineCount,online]=await Promise.all([
-        env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE COALESCE(LOWER(role),'user')<>'admin'").first(),
-        env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE COALESCE(LOWER(role),'user')<>'admin' AND last_seen_at>=?").bind(cutoff).first(),
-        env.DB.prepare("SELECT id,username,email,last_seen_at FROM users WHERE COALESCE(LOWER(role),'user')<>'admin' AND last_seen_at>=? ORDER BY last_seen_at DESC LIMIT 200").bind(cutoff).all()
+        env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IS NULL OR LOWER(role)<>'admin'").first(),
+        env.DB.prepare("SELECT COUNT(*) AS n FROM users u INNER JOIN tk777_user_presence p ON p.user_id=CAST(u.id AS TEXT) WHERE (u.role IS NULL OR LOWER(u.role)<>'admin') AND p.last_seen_at>=?").bind(cutoff).first(),
+        env.DB.prepare("SELECT u.id,u.username,u.email,p.last_seen_at FROM users u INNER JOIN tk777_user_presence p ON p.user_id=CAST(u.id AS TEXT) WHERE (u.role IS NULL OR LOWER(u.role)<>'admin') AND p.last_seen_at>=? ORDER BY p.last_seen_at DESC LIMIT 200").bind(cutoff).all()
       ]);
       return json({totalUsers:Number(total?.n||0),onlineUsers:online.results||[],onlineCount:Number(onlineCount?.n||0)});
     }
