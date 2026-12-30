@@ -5852,13 +5852,15 @@ body.withdraw-modal-open{overflow:hidden!important}
   z-index:2!important;
   inset:0!important;
   pointer-events:none!important;
-  background:radial-gradient(ellipse 32% 20% at 50% 50%,
+  background:radial-gradient(ellipse 48% 34% at 50% 50%,
     var(--flight-glow-color) 0%,
-    color-mix(in srgb,var(--flight-glow-color) 82%,transparent) 48%,
+    color-mix(in srgb,var(--flight-glow-color) 90%,transparent) 18%,
+    color-mix(in srgb,var(--flight-glow-color) 62%,transparent) 42%,
+    color-mix(in srgb,var(--flight-glow-color) 28%,transparent) 68%,
     transparent 100%)!important;
   opacity:.88!important;
   transform:none!important;
-  filter:blur(3px)!important;
+  filter:blur(8px)!important;
 }
 .aviator-stage.countdown::before{
   background:transparent!important;
