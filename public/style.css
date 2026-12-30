@@ -5850,7 +5850,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   z-index:2!important;
   inset:0!important;
   pointer-events:none!important;
-  background:radial-gradient(circle 19% at 50% 42%,
+  background:radial-gradient(ellipse 34% 24% at 50% 42%,
     var(--flight-glow-color) 0%,
     color-mix(in srgb,var(--flight-glow-color) 68%,transparent) 58%,
     transparent 100%)!important;
