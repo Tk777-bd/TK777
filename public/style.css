@@ -5887,3 +5887,8 @@ body.withdraw-modal-open{overflow:hidden!important}
 .aviator-stage.countdown .aviator-promo .promo-partners{
   margin-top:0!important;
 }
+
+
+/* Header balance currency placement and tone only */
+.balance-chip #topBalanceValue{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:4px}
+.balance-chip #topBalanceValue .balance-currency{color:#d1d5db;font-weight:700}
