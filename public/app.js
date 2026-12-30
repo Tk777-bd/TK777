@@ -2836,9 +2836,9 @@ function startCrashMonitor(gameId) {
 
 function multiplierHistoryClass(value) {
   const n = Number(value);
-  if (n >= 10) return 'history-pink';
-  if (n >= 2) return 'history-purple';
-  return 'history-blue';
+  if (n > 5) return 'history-pink';
+  if (n >= 2) return 'history-blue';
+  return 'history-lightblue';
 }
 
 function updateCrashHistory(previous) {
