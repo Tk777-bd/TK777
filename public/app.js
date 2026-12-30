@@ -372,7 +372,7 @@ function shell(content, options = {}) {
           <button type="button" onclick="tk777MenuGo('vip')"><span>♛</span> VIP</button>
           <button type="button" onclick="tk777MenuGo('member')"><span>♙</span> Member Center</button>
           <button type="button" onclick="tk777MenuGo('service')"><span>☏</span> Customer Service</button>
-          <button type="button" onclick="tk777MenuGo('download')"><span>⬇</span> APP Download</button>
+          <button type="button" onclick="tk777MenuGo('download')"><span class="tk777-menu-download-icon"><img src="/tk777-icon.svg" alt=""></span> APP Download</button>
         </nav>
       </aside>
 
