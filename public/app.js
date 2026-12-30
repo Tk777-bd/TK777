@@ -132,7 +132,7 @@ const TK777_AVATAR_SPRITE = 'data:image/webp;base64,UklGRmgVAABXRUJQVlA4IFwVAADQ
 let accountProfile = null;
 async function loadAccountProfile(){
   try {
-    const data=await api('/account/profile');
+    const data=accountProfile?{profile:accountProfile}:await api('/account/profile');
     accountProfile=data.profile||null;
     const label='VIP LEVEL '+Number(accountProfile?.vip_level||0);
     const top=document.getElementById('topVipBadge'),member=document.getElementById('memberVipBadge');
@@ -488,11 +488,12 @@ async function init() {
   bootProgressTimer = window.setTimeout(advanceBootProgress, 60);
 
   // Load the first home banner together with the essential home data.
-  const [meData, categoriesData, gamesData, homeBannerData] = await Promise.all([
+  const [meData, categoriesData, gamesData, homeBannerData, profileData] = await Promise.all([
     token ? api('/me').catch(() => null) : Promise.resolve(null),
     api('/categories').catch(() => null),
     api('/games').catch(() => null),
-    api('/home-banners').catch(() => null)
+    api('/home-banners').catch(() => null),
+    token ? api('/account/profile').catch(() => null) : Promise.resolve(null)
   ]);
 
   if (token) {
@@ -502,6 +503,7 @@ async function init() {
       localStorage.removeItem('tk777_token');
     }
   }
+  accountProfile = me ? (profileData?.profile || null) : null;
 
   if(me)startUserNotifications();
 
