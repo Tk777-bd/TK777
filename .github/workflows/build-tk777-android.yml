@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -55,13 +56,23 @@ jobs:
           python -m pip install --quiet cairosvg pillow
           python android-twa/scripts/generate_icons.py
 
+      - name: Restore the existing TK777 signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/tk777-key-restore
+          # First native build reuses the signing key from the last known installed APK.
+          gh run download 52658205292 --repo "${GITHUB_REPOSITORY}" --name TK777-Android-debug --dir /tmp/tk777-key-restore
+          test -s /tmp/tk777-key-restore/tk777-signing.keystore
+          cp /tmp/tk777-key-restore/tk777-signing.keystore android-twa/tk777-signing.keystore
+
       - name: Create or restore test signing key
         env:
           TK777_KEYSTORE_BASE64: ${{ secrets.TK777_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$TK777_KEYSTORE_BASE64" ]; then
             printf '%s' "$TK777_KEYSTORE_BASE64" | base64 --decode > android-twa/tk777-signing.keystore
-          else
+          elif [ ! -s android-twa/tk777-signing.keystore ]; then
             keytool -genkeypair -v -keystore android-twa/tk777-signing.keystore -storepass android -alias tk777debug -keypass android -dname "CN=TK777, OU=Android, O=TK777, L=Dhaka, ST=Dhaka, C=BD" -keyalg RSA -keysize 2048 -validity 10000
           fi
 
