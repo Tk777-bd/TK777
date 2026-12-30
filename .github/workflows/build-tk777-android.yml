@@ -42,14 +42,17 @@ jobs:
           python -m pip install --quiet cairosvg pillow
           python android-twa/scripts/generate_icons.py
 
+      - name: Create test signing key
+        run: |
+          keytool -genkeypair -v -keystore android-twa/tk777-signing.keystore -storepass android -alias tk777debug -keypass android -dname "CN=TK777, OU=Android, O=TK777, L=Dhaka, ST=Dhaka, C=BD" -keyalg RSA -keysize 2048 -validity 10000
+
       - name: Build installable debug APK
         run: gradle -p android-twa --no-daemon assembleDebug
 
       - name: Record signing certificate fingerprint
         run: |
-          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey > android-twa/debug-certificate.txt
+          keytool -list -v -keystore android-twa/tk777-signing.keystore -storepass android -keypass android -alias tk777debug > android-twa/debug-certificate.txt
           grep 'SHA256:' android-twa/debug-certificate.txt
-          cp "$HOME/.android/debug.keystore" android-twa/debug.keystore
 
       - name: Upload APK and debug signing key backup
         uses: actions/upload-artifact@v4
@@ -58,6 +61,6 @@ jobs:
           path: |
             android-twa/app/build/outputs/apk/debug/app-debug.apk
             android-twa/debug-certificate.txt
-            android-twa/debug.keystore
+            android-twa/tk777-signing.keystore
           if-no-files-found: error
           retention-days: 30
