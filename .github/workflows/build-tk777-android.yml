@@ -44,6 +44,7 @@ jobs:
         run: |
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey > android-twa/debug-certificate.txt
           grep 'SHA256:' android-twa/debug-certificate.txt
+          cp "$HOME/.android/debug.keystore" android-twa/debug.keystore
 
       - name: Upload APK and debug signing key backup
         uses: actions/upload-artifact@v4
@@ -52,6 +53,6 @@ jobs:
           path: |
             android-twa/app/build/outputs/apk/debug/app-debug.apk
             android-twa/debug-certificate.txt
-            ~/.android/debug.keystore
+            android-twa/debug.keystore
           if-no-files-found: error
           retention-days: 30
