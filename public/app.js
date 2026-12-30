@@ -3262,7 +3262,7 @@ async function pollCrashState() {
       }
     }
 
-    updateCrashHistory(state.previous || []);
+    if (Array.isArray(state.previous)) updateCrashHistory(state.previous);
     if (state.sessionId && state.sessionId !== aviatorFeedSessionId) { aviatorFeedSessionId = state.sessionId; loadAviatorFeed(); }
     updateAllSlotButtons();
 
