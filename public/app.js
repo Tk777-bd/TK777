@@ -704,8 +704,7 @@ function home() {
   homeBannerTimer = null;
 
   const tk777NativeWebView = /(;\s*wv\)|\bwv\b)/i.test(navigator.userAgent || '');
-  const tk777AppBannerDismissed = (() => { try { return sessionStorage.getItem('tk777_app_banner_closed') === '1'; } catch (_) { return false; } })();
-  const tk777AppDownloadBanner = (!tk777NativeWebView && !tk777AppBannerDismissed) ? `<div class="tk777-app-download" id="tk777AppDownloadBanner"><img src="/tk777-icon.svg" alt="TK777"><div class="tk777-app-download-copy"><strong>TK777 APP</strong><span class="tk777-bonus-3d">APP ডাউনলোডে ৫৮ টাকা বোনাস!</span></div><a href="/TK777-BD.apk" download="TK777-BD.apk">DOWNLOAD</a><button type="button" aria-label="বন্ধ করুন" onclick="(function(){var b=document.getElementById('tk777AppDownloadBanner');if(b)b.remove();try{sessionStorage.setItem('tk777_app_banner_closed','1')}catch(_){}})()">×</button></div>` : '';
+  const tk777AppDownloadBanner = (!tk777NativeWebView) ? `<div class="tk777-app-download" id="tk777AppDownloadBanner"><img src="/tk777-icon.svg" alt="TK777"><div class="tk777-app-download-copy"><strong>TK777 APP</strong><span class="tk777-bonus-3d">APP ডাউনলোডে ৫৮ টাকা বোনাস!</span></div><a href="/TK777-BD.apk" download="TK777-BD.apk">DOWNLOAD</a><button type="button" aria-label="বন্ধ করুন" onclick="(function(){var b=document.getElementById('tk777AppDownloadBanner');if(b)b.remove()})()">×</button></div>` : '';
 
   shell(`\n    <div class="home-announcement" id="homeAnnouncementBar" role="status" aria-label="TK777 ঘোষণা"><span class="home-announcement-icon" aria-hidden="true">📢</span><div class="home-announcement-viewport"><div class="home-announcement-track"><span class="home-announcement-copy">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span><span class="home-announcement-copy" aria-hidden="true">🎉 TK777-এ আপনাকে স্বাগতম! নতুন আপডেট ও আকর্ষণীয় গেম উপভোগ করুন।</span></div></div></div>
     ${renderHomeBanners()}
