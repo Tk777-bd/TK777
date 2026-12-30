@@ -659,8 +659,18 @@ async function getCrashSession(env, gameId) {
 }
 
 async function crashState(env, gameId) {
-  // getCrashSession already finalizes a round only when its crash point is reached.
-  const s = await getCrashSession(env, gameId);
+  // Load the current round and previous multiplier history together so the
+  // history is ready as soon as the Aviator screen opens.
+  const [s, history] = await Promise.all([
+    getCrashSession(env, gameId),
+    env.DB.prepare(`
+      SELECT crash_multiplier,created_at
+      FROM crash_sessions
+      WHERE game_id=? AND status='crashed'
+      ORDER BY created_at DESC
+      LIMIT 25
+    `).bind(gameId).all()
+  ]);
 
   if (!s) throw new Error("Crash session তৈরি করা যায়নি");
 
@@ -682,14 +692,6 @@ async function crashState(env, gameId) {
       multiplier = Number(Math.exp(elapsed / 12000).toFixed(2));
     }
   }
-
-  const history = await env.DB.prepare(`
-    SELECT crash_multiplier,created_at
-    FROM crash_sessions
-    WHERE game_id=? AND status='crashed'
-    ORDER BY created_at DESC
-    LIMIT 25
-  `).bind(gameId).all();
 
   return {
     sessionId: s.id,
