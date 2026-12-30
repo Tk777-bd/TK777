@@ -4097,14 +4097,14 @@ body.withdraw-modal-open{overflow:hidden!important}
   box-shadow:none!important;
 }
 
-/* Extend only the Aviator multiplier flight box downward. */
-.shell:has(.game-screen) .aviator-stage{
-  height:clamp(420px,calc(48vw + 75px),595px);
-  min-height:420px;
+/* Extend only the actual Aviator flight frame. */
+.aviator-game-body .aviator-stage{
+  height:480px;
+  min-height:480px;
 }
-@media(max-width:519px){
-  .shell:has(.game-screen) .aviator-stage{
-    height:clamp(380px,calc(78vw + 75px),475px);
+@media(max-width:620px){
+  .aviator-game-body .aviator-stage{
+    height:clamp(380px,78vw,475px);
     min-height:380px;
   }
 }
