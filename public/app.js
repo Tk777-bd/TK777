@@ -34,6 +34,10 @@ let crashVisualUpdatedAt = 0;
 let crashVisualStartMs = null;
 let crashServerClockOffset = 0;
 let crashVisualCrashMultiplier = null;
+let crashVisualFromMultiplier = 1;
+let crashVisualTargetMultiplier = 1;
+let crashVisualTransitionStartedAt = 0;
+let crashVisualTransitionDuration = 260;
 let aviatorCrowdSession = null;
 let aviatorFeedTimer = null, aviatorFeedBusy = false;
 let aviatorFeedMode = 'all', aviatorFeedPeriod = 'day', aviatorFeedSort = 'huge', aviatorFeedSessionId = null;
@@ -3159,6 +3163,9 @@ async function pollCrashState() {
       crashVisualUpdatedAt = 0;
       crashVisualStartMs = null;
       crashVisualCrashMultiplier = null;
+      crashVisualFromMultiplier = 1;
+      crashVisualTargetMultiplier = 1;
+      crashVisualTransitionStartedAt = performance.now();
       const resetPlane = $('#planeWrap');
       const resetGraph = $('#flightChart');
       if (resetPlane) {
@@ -3287,9 +3294,14 @@ function setCrashVisualTarget(target,startMs,serverNow) {
     crashVisualStartMs = Date.now()+crashServerClockOffset-Math.log(Math.max(1,Number(target)||1))*12000;
   }
 
-  // Derive the displayed multiplier continuously from the synchronized server clock.
-  // This avoids pausing at the end of a delayed polling interval.
-  crashVisualValue = Math.max(1,Number(target)||1);
+  // Each server snapshot is the hard upper bound. Animate smoothly toward it
+  // between polls so the display never predicts a multiplier beyond the server.
+  const nextTarget = Math.max(1,Number(target)||1);
+  crashVisualFromMultiplier = Math.min(crashVisualValue,nextTarget);
+  crashVisualTargetMultiplier = nextTarget;
+  crashVisualTransitionStartedAt = performance.now();
+  crashVisualTransitionDuration = 260;
+  crashVisualValue = crashVisualFromMultiplier;
   crashVisualSegment = null;
   if (Number.isFinite(Number(serverNow))) crashVisualUpdatedAt = Number(serverNow);
 
@@ -3326,13 +3338,11 @@ function renderCrashVisual(now) {
     return;
   }
 
-  // Calculate every animation frame from the synchronized server clock.
-  // The server remains authoritative for round status and the actual crash result.
-  // Match the server's exponential multiplier curve and synchronized server clock.
-  // Do not cap this to the last 300ms poll snapshot: that creates visible stepwise jumps.
-  // The server still decides the round status and final crash multiplier.
-  const elapsed = Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs);
-  const value = Math.exp(elapsed/12000);
+  // Smoothly interpolate toward the latest server snapshot without ever
+  // displaying a value greater than that authoritative snapshot.
+  const progress = Math.max(0,Math.min(1,(performance.now()-crashVisualTransitionStartedAt)/Math.max(1,crashVisualTransitionDuration)));
+  const eased = 1-Math.pow(1-progress,3);
+  const value = Math.min(crashVisualTargetMultiplier,crashVisualFromMultiplier+(crashVisualTargetMultiplier-crashVisualFromMultiplier)*eased);
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
