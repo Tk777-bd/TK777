@@ -60,7 +60,7 @@ window.addEventListener('message', event => {
   const amount = money(balance);
   ['topBalanceValue','memberBalanceValue','gameBalance'].forEach(id => {
     const element = document.getElementById(id);
-    if (element) element.textContent = amount;
+    if (element) element.innerHTML = element.id === 'topBalanceValue' ? topBalanceMarkup(balance) : amount;
   });
 });
 
@@ -99,6 +99,9 @@ const api = async (path, body = null) => {
 
 const money = n =>
   'BDT ' + Number(n || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const topBalanceMarkup = n =>
+  '<span class="balance-currency">BDT</span><span class="balance-amount">' +
+  Number(n || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</span>';
 
 function esc(s = '') {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -211,7 +214,7 @@ async function refreshBalance(button) {
     const top = document.getElementById('topBalanceValue');
     const member = document.getElementById('memberBalanceValue');
     const game = document.getElementById('gameBalance');
-    if (top) top.textContent = amount;
+    if (top) top.innerHTML = topBalanceMarkup(me.balance);
     if (member) member.textContent = amount;
     if (game) game.textContent = amount;
     const withdrawMain=document.getElementById('withdrawMainWalletValue');
@@ -349,7 +352,7 @@ function shell(content, options = {}) {
       ${fullScreen ? '' : `<header class="top">
         <div class="brand"><button class="tk777-menu-trigger" type="button" onclick="toggleTk777Menu(true)" aria-label="মেনু খুলুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg></button><span class="brand-word">TK777</span></div>
         <div class="top-actions">
-          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+money(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
+          ${me ? '<div class="balance-chip"><span id="topBalanceValue">'+topBalanceMarkup(me.balance)+'</span><button class="balance-refresh" type="button" onclick="refreshBalance(this)" aria-label="Refresh balance">↻</button></div>' : '<div class="guest-auth-actions"><button class="guest-login-button" onclick="showAuth()">Login</button><button class="guest-register-button" onclick="showAuth();authMode(\'register\')">Register</button></div>'}
           ${me ? '<button class="top-profile-button" aria-label="Choose profile picture" onclick="toggleAvatarPicker()">'+avatarImage(selectedAvatar(),'top-profile-avatar').replace('<img ','<img id="topProfileAvatar" ')+'</button>' : ''}
         </div>
         ${me ? '<div class="avatar-picker" id="avatarPicker" hidden><b>Choose Profile</b><div class="avatar-choices">'+TK777_AVATARS.map((_,i)=>'<button class="avatar-choice '+(i===selectedAvatar()?'selected':'')+'" onclick="chooseAvatar('+i+')">'+avatarImage(i,'')+'</button>').join('')+'</div></div>' : ''}
@@ -1676,7 +1679,7 @@ async function submitWithdrawRequest(){
   if(result&&result.balance!==undefined){
    me.balance=Number(result.balance);
    const shown=money(me.balance);
-   for(const id of ['topBalanceValue','memberBalanceValue','gameBalance']){const el=document.getElementById(id);if(el)el.textContent=shown;}
+   for(const id of ['topBalanceValue','memberBalanceValue','gameBalance']){const el=document.getElementById(id);if(el)el.innerHTML=id==='topBalanceValue'?topBalanceMarkup(me.balance):shown;}
    for(const id of ['withdrawMainWalletValue','withdrawAvailableAmountValue']){const el=document.getElementById(id);if(el)el.textContent=me.balance.toLocaleString('en-US');}
   }else{
    me.balance=Math.max(0,Number(me.balance||0)-amount);
