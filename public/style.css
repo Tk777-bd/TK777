@@ -5844,7 +5844,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   background:radial-gradient(ellipse at 50% 50%,
     transparent 0 23%,
     rgba(0,0,0,.62) 46%,
-    #000 90%)!important;
+    rgba(0,0,0,.95) 90%)!important;
 }
 .aviator-stage::before{
   content:""!important;
