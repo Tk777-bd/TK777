@@ -25,7 +25,6 @@ let isPlayingGame = false;
 let crashTimer = null;
 let crashGameId = null;
 let crashPollBusy = false;
-let crashHistoryLoaded = false;
 let crashPhase = 'countdown';
 let crashHistoryData = [];
 let crashVisualFrame = null;
@@ -128,7 +127,6 @@ function stopCrashMonitor() {
   crashTimer = null;
   crashGameId = null;
   crashPollBusy = false;
-  crashHistoryLoaded = false;
   crashPhase = 'countdown';
 }
 
@@ -2834,10 +2832,9 @@ function setAviatorMode(index, mode) {
 function startCrashMonitor(gameId) {
   stopCrashMonitor();
   crashGameId = gameId;
-  crashHistoryLoaded = false;
   pollCrashState();
   aviatorFeedTimer = setInterval(loadAviatorFeed,5000);
-  crashTimer = setInterval(() => { pollCrashState(); },400);
+  crashTimer = setInterval(() => { pollCrashState(); },300);
 }
 
 function multiplierHistoryClass(value) {
@@ -3125,9 +3122,7 @@ async function pollCrashState() {
     const requestStartedAt = Date.now();
     const state = await api('/crash/state',{
       gameId:crashGameId,
-      includeHistory:!crashHistoryLoaded
     });
-    if (!crashHistoryLoaded) crashHistoryLoaded = true;
     const responseReceivedAt = Date.now();
     if (Number.isFinite(Number(state.serverNow))) {
       crashServerClockOffset = Number(state.serverNow) - (requestStartedAt + responseReceivedAt) / 2;
@@ -3386,18 +3381,14 @@ function updateFlightCurve(multiplier) {
 
   if (!path || !dot || !wrap) return;
 
-  // Drive the aircraft and curve from the live multiplier, not a fixed
-  // 4.5-second timer. The multiplier itself grows exponentially on the
-  // server, so mapping distance to multiplier makes the aircraft accelerate.
+  // Keep the original time-based flight movement.
   const elapsed = crashPhase === 'active' && crashVisualStartMs !== null
     ? Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs)
     : 0;
-  const liveMultiplier = Math.max(1,Number(multiplier)||1);
   const progress = crashPhase === 'active'
-    ? Math.max(0,Math.min(1,(liveMultiplier-1)/99))
+    ? Math.max(0,Math.min(1,elapsed/4500))
     : 0;
   const x = 565*progress;
-  // Keep a subtle flight bob synchronized with the same live flight clock.
   const bob = crashPhase === 'active' ? Math.sin(elapsed/520)*7 : 0;
   const y = 405 - 260*progress + bob;
   const c1x = x*0.34;
