@@ -3393,8 +3393,11 @@ function updateFlightCurve(multiplier) {
     ? Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs)
     : 0;
   const liveMultiplier = Math.max(1,Number(multiplier)||1);
+  // Use logarithmic flight progress: the multiplier grows exponentially,
+  // so a linear multiplier-to-distance mapping leaves the aircraft near the
+  // runway for too long at the start of every round.
   const progress = crashPhase === 'active'
-    ? Math.max(0,Math.min(1,(liveMultiplier-1)/99))
+    ? Math.max(0,Math.min(1,Math.log(liveMultiplier)/Math.log(100)))
     : 0;
   const x = 565*progress;
   // Keep a subtle flight bob synchronized with the same live flight clock.
