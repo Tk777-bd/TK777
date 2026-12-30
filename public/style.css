@@ -5741,3 +5741,13 @@ body.withdraw-modal-open{overflow:hidden!important}
 /* Forgot password shortcut on the login form */
 .auth-forgot-button{display:block;width:max-content;margin:6px 0 2px auto;padding:0;border:0;border-radius:0;background:transparent;color:#000;font-size:14px;font-weight:700;text-align:right;cursor:pointer}
 .auth-forgot-button[hidden]{display:none}
+
+
+/* Compact TK777 APK download strip — home page only */
+.tk777-app-download{height:42px;min-height:42px;width:100%;display:flex;align-items:center;gap:8px;padding:4px 9px;background:linear-gradient(100deg,#101d36,#182b4c);color:#fff;border-bottom:1px solid #31496e;box-shadow:0 2px 7px #0003;overflow:hidden}
+.tk777-app-download>img{width:30px;height:30px;object-fit:contain;flex:0 0 30px;border-radius:7px}
+.tk777-app-download-copy{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.1;gap:2px}
+.tk777-app-download-copy strong{font:700 11px Arial,sans-serif;letter-spacing:.5px;color:#fff}
+.tk777-app-download-copy small{font:10px Arial,sans-serif;color:#c5d1e5;white-space:nowrap}
+.tk777-app-download>a{flex:0 0 auto;text-decoration:none;background:#16a56a;color:#fff;border-radius:5px;padding:6px 10px;font:700 10px Arial,sans-serif;letter-spacing:.3px}
+.tk777-app-download>button{flex:0 0 25px;width:25px;height:25px;padding:0;background:transparent;color:#dce5f5;font:400 22px/24px Arial,sans-serif;border-radius:50%}
