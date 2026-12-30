@@ -5830,7 +5830,7 @@ body.withdraw-modal-open{overflow:hidden!important}
   from{--aviator-ray-angle:0deg}
   to{--aviator-ray-angle:360deg}
 }
-/* Keep the stage black at its edges and reserve only a small center glow for multiplier tiers. */
+/* Keep the stage dark while softly lifting the Aviator frame corners. */
 .aviator-stage.running,
 .aviator-stage.crashed{
   background:#000!important;
@@ -5843,8 +5843,9 @@ body.withdraw-modal-open{overflow:hidden!important}
   pointer-events:none!important;
   background:radial-gradient(ellipse at 50% 50%,
     transparent 0 23%,
-    rgba(0,0,0,.62) 46%,
-    #000 72%)!important;
+    rgba(0,0,0,.32) 46%,
+    rgba(0,0,0,.48) 78%,
+    rgba(0,0,0,.58) 100%)!important;
 }
 .aviator-stage::before{
   content:""!important;
