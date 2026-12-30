@@ -3329,7 +3329,9 @@ function renderCrashVisual(now) {
   // Calculate every animation frame from the synchronized server clock.
   // The server remains authoritative for round status and the actual crash result.
   const elapsed = Math.max(0,Date.now()+crashServerClockOffset-crashVisualStartMs);
-  const value = Math.exp(elapsed/12000);
+  const calculatedValue = Math.exp(elapsed/12000);
+  // Never let the client animation run ahead of the latest server-authoritative snapshot.
+  const value = Math.min(calculatedValue,Math.max(1,Number(crashVisualCrashMultiplier)||1));
   crashVisualValue = value;
   refreshAviatorDemoFeed();
   updateFlightGlow(value);
