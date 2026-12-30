@@ -3314,7 +3314,7 @@ function updateFlightGlow(multiplier) {
   let spread = 1.08;
   if (value >= 100) { tier = 'gold'; color = 'rgba(255,190,55,.58)'; spread = 1.34; }
   else if (value >= 50) { tier = 'pink'; color = 'rgba(245,65,185,.56)'; spread = 1.30; }
-  else if (value >= 20) { tier = 'green'; color = 'rgba(65,220,135,.55)'; spread = 1.26; }
+  else if (value >= 20) { tier = 'pink'; color = 'rgba(245,65,185,.56)'; spread = 1.26; }
   else if (value >= 10) { tier = 'orange'; color = 'rgba(255,145,45,.56)'; spread = 1.23; }
   else if (value >= 5) { tier = 'blue'; color = 'rgba(55,135,255,.56)'; spread = 1.20; }
   else if (value >= 3) { tier = 'red'; color = 'rgba(245,65,65,.55)'; spread = 1.16; }
