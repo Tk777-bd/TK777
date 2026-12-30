@@ -1851,9 +1851,10 @@ async function route(req, env) {
     }
 
     if (p === "/api/happy-new-year-settings" && method === "GET") {
-      const rows = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('happy_new_year_message','happy_new_year_enabled')").all();
+      const rows = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('happy_new_year_title','happy_new_year_message','happy_new_year_enabled')").all();
       const values = Object.fromEntries((rows.results || []).map(row => [row.key, row.value]));
       return json({
+        title: String(values.happy_new_year_title || "JOIN 2027").slice(0, 60),
         message: String(values.happy_new_year_message || "নতুন বছরের নতুন স্বপ্ন, নতুন আশা আর আনন্দে ভরে উঠুক আপনার প্রতিটি দিন। TK777 পরিবারের পক্ষ থেকে আপনাকে ও আপনার পরিবারকে জানাই Happy New Year 2027!").slice(0, 1200),
         enabled: values.happy_new_year_enabled !== "0"
       });
