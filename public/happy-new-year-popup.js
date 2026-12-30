@@ -30,9 +30,9 @@
       const style=document.createElement('style');
       style.id='tk777NewYearStyle';
       style.textContent=`
-      #tk777NewYearOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:rgba(4,10,8,.68);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0}
+      #tk777NewYearOverlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:30px 18px;background:radial-gradient(ellipse at 50% 45%,rgba(89,61,15,.34),transparent 65%),rgba(3,8,7,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;overflow:hidden} #tk777NewYearOverlay:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 8% 18%,#fff5bd 50%,transparent 100%),radial-gradient(2px 2px at 82% 13%,#ffe7a0 50%,transparent 100%),radial-gradient(1.5px 1.5px at 68% 78%,#fff 50%,transparent 100%),radial-gradient(2px 2px at 21% 82%,#f8d47b 50%,transparent 100%),radial-gradient(1.5px 1.5px at 91% 57%,#fff4c2 50%,transparent 100%);background-size:100% 100%;animation:tk777NYStars 2.8s ease-in-out infinite alternate;opacity:.9}
       #tk777NewYearOverlay.show{animation:tk777NYFade .48s ease-out forwards}
-      #tk777NewYearScroll{position:relative;width:min(90vw,430px);max-height:84dvh;display:flex;align-items:stretch;filter:drop-shadow(0 14px 26px #000b);transform:perspective(900px) rotateX(-18deg) scale(.82);transform-origin:center top;opacity:0}
+      #tk777NewYearScroll{position:relative;width:min(90vw,430px);max-height:84dvh;display:flex;align-items:stretch;filter:drop-shadow(0 14px 26px #000b) drop-shadow(0 0 16px #f4c45b99);transform:perspective(900px) rotateX(-18deg) scale(.82);transform-origin:center top;opacity:0}
       #tk777NewYearOverlay.show #tk777NewYearScroll{animation:tk777NYUnroll .95s cubic-bezier(.16,1,.3,1) forwards}
       #tk777NewYearOverlay.show .tk777-ny-rod{animation:tk777NYRodGlow 2.4s ease-in-out .8s infinite alternate}
       #tk777NewYearOverlay.show #tk777NewYearTitle{animation:tk777NYTitle .8s ease-out .45s both}
@@ -40,14 +40,14 @@
       .tk777-ny-rod{position:relative;z-index:2;flex:0 0 22px;border:2px solid #7c4314;border-radius:12px;background:linear-gradient(90deg,#4b260d,#d69a43 23%,#f8d88a 48%,#a96820 72%,#48240d);box-shadow:inset 2px 0 3px #fff8,inset -3px 0 4px #321300,0 0 0 2px #e9c16d}
       .tk777-ny-rod:before,.tk777-ny-rod:after{content:"";position:absolute;left:50%;width:32px;height:32px;transform:translateX(-50%);border:2px solid #f3d28a;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 35% 30%,#fff0b2,#b87827 48%,#4c260d 80%);box-shadow:0 2px 5px #321500}
       .tk777-ny-rod:before{top:-12px}.tk777-ny-rod:after{bottom:-12px}
-      #tk777NewYearPaper{position:relative;flex:1;min-width:0;max-height:84dvh;overflow:auto;padding:30px 20px 26px;text-align:center;color:#542c13;background:repeating-linear-gradient(0deg,#f8e7bd 0,#f8e7bd 3px,#f3dfad 4px,#f8e7bd 7px);border-top:3px solid #d6a34e;border-bottom:3px solid #d6a34e;box-shadow:inset 0 0 22px #a36a2d55,inset 0 0 0 5px #fff4d1}
-      #tk777NewYearPaper:before{content:"";position:absolute;inset:9px;border:1px solid #b9853e;pointer-events:none}
+      #tk777NewYearPaper{position:relative;flex:1;min-width:0;max-height:84dvh;overflow:auto;padding:54px 20px 26px;text-align:center;color:#542c13;background:radial-gradient(ellipse at 50% 0%,#fff9dc 0,#f9e8bd 42%,transparent 75%),repeating-linear-gradient(0deg,#f8e7bd 0,#f8e7bd 3px,#f3dfad 4px,#f8e7bd 7px);border:3px solid #d6a34e;box-shadow:inset 0 0 28px #a36a2d77,inset 0 0 0 5px #fff4d1,0 0 18px #f6d78b99}
+      #tk777NewYearPaper:before{content:"";position:absolute;inset:9px;border:1px solid #b9853e;pointer-events:none} #tk777NewYearPaper:after{content:"✦　·　✧　·　✦";position:absolute;top:13px;left:0;right:0;color:#c18a31;font:700 13px Georgia;letter-spacing:5px;text-shadow:0 0 8px #fff0a8;pointer-events:none;animation:tk777NYTwinkle 1.8s ease-in-out infinite alternate}
       #tk777NewYearTitle{position:relative;margin:0 0 16px;font:900 clamp(31px,8vw,45px)/1.05 Georgia,serif;letter-spacing:1px;color:#8c1d16;text-shadow:1px 2px 0 #f6d78b,0 0 10px #d5a14d}
       #tk777NewYearDivider{height:2px;width:72%;margin:0 auto 17px;background:linear-gradient(90deg,transparent,#a66b2a,#e3bd6c,#a66b2a,transparent)}
       #tk777NewYearMessage{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;font:600 16px/1.8 Georgia,"Noto Serif Bengali",serif;color:#4d2b17}
       #tk777NewYearSeal{margin:19px auto 0;width:48px;height:48px;display:grid;place-items:center;border:3px double #f6d68b;border-radius:50%;background:radial-gradient(circle,#c83926,#79140f);color:#ffe6a1;font:700 25px Georgia;box-shadow:0 2px 6px #61300b88}
-      #tk777NewYearClose{position:absolute;z-index:5;right:-10px;top:-17px;width:34px;height:34px;border:2px solid #f4d58c;border-radius:50%;background:#641d16;color:#fff;font:700 25px/28px Arial;box-shadow:0 2px 8px #0008}
-      @keyframes tk777NYFade{to{opacity:1}}
+      #tk777NewYearClose{position:absolute;z-index:6;right:12px;top:12px;width:38px;height:38px;display:grid;place-items:center;padding:0;border:2px solid #f5d98e;border-radius:50%;background:radial-gradient(circle at 32% 25%,#a83a2b,#681810 72%);color:#fff8e8;font:400 25px/1 Arial,sans-serif;text-align:center;transform:none;box-shadow:0 0 0 3px #8b5a2380,0 0 14px #e5ba60aa,0 3px 8px #321000;cursor:pointer;-webkit-tap-highlight-color:transparent} #tk777NewYearClose:active{transform:scale(.94)}
+      @keyframes tk777NYFade{to{opacity:1}} @keyframes tk777NYStars{0%{opacity:.35;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.7)}} @keyframes tk777NYTwinkle{0%{opacity:.45;text-shadow:0 0 3px #f5d58a}100%{opacity:1;text-shadow:0 0 12px #fff1a8,0 0 20px #e7b74f}}
       @keyframes tk777NYUnroll{0%{opacity:0;transform:perspective(900px) rotateX(-24deg) scale(.82) translateY(-24px);clip-path:inset(0 0 48% 0)}65%{opacity:1;clip-path:inset(0 0 0 0);transform:perspective(900px) rotateX(3deg) scale(1.025) translateY(0)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:perspective(900px) rotateX(0) scale(1)}}
       @keyframes tk777NYRodGlow{from{filter:brightness(1)}to{filter:brightness(1.28) drop-shadow(0 0 5px #f6d58a)}}
       @keyframes tk777NYTitle{0%{opacity:0;transform:translateY(12px) scale(.88)}100%{opacity:1;transform:translateY(0) scale(1)}}
@@ -59,7 +59,6 @@
       overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Happy New Year 2027');
       overlay.innerHTML='<div id="tk777NewYearScroll"><div class="tk777-ny-rod" aria-hidden="true"></div><section id="tk777NewYearPaper"><button id="tk777NewYearClose" type="button" aria-label="Close">×</button><h2 id="tk777NewYearTitle">JOIN 2027</h2><div id="tk777NewYearDivider"></div><div id="tk777NewYearMessage"></div><div id="tk777NewYearSeal" aria-hidden="true">♛</div></section><div class="tk777-ny-rod" aria-hidden="true"></div></div>';
       overlay.querySelector('#tk777NewYearMessage').textContent=String(settings.message||'');
-      overlay.addEventListener('click',event=>{if(event.target===overlay)closePopup();});
       overlay.querySelector('#tk777NewYearClose').addEventListener('click',closePopup);
       document.body.appendChild(overlay);
       requestAnimationFrame(()=>requestAnimationFrame(()=>overlay.classList.add('show')));
