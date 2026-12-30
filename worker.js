@@ -2909,7 +2909,17 @@ async function route(req, env) {
     /* CRASH: CASH OUT */
 
     if (p === "/api/crash/cashout" && method === "POST") {
-      const { roundId } = await req.json();
+      const { roundId, clickedAt } = await req.json();
+      const receivedAt = Date.now();
+      // Accept a recent click timestamp only within a short bounded window.
+      // This compensates for ordinary request transit time without trusting
+      // arbitrary client timestamps or allowing future cash-outs.
+      const suppliedClickAt = Number(clickedAt);
+      const effectiveClickAt = Number.isFinite(suppliedClickAt)
+        && suppliedClickAt <= receivedAt + 100
+        && suppliedClickAt >= receivedAt - 1200
+        ? Math.min(suppliedClickAt, receivedAt)
+        : receivedAt;
 
       const round = await env.DB.prepare(`
         SELECT *
@@ -2956,7 +2966,7 @@ async function route(req, env) {
 
       const current = Number(
         Math.exp(
-          Math.max(0, Date.now() - Number(session.start_ms)) / 12000
+          Math.max(0, effectiveClickAt - Number(session.start_ms)) / 12000
         ).toFixed(2)
       );
 
