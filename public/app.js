@@ -181,7 +181,7 @@ function avatarImage(index, extraClass) {
   const col = n % 4, row = Math.floor(n / 4);
   const x = col * 100 / 3;
   const y = row ? 100 : 0;
-  return '<span class="'+(extraClass || '')+'" role="img" aria-label="'+(TK777_AVATARS[n]==='female'?'Woman':'Man')+' photo avatar" style="display:block;width:100%;height:100%;border-radius:50%;background-image:url('+TK777_AVATAR_SPRITE+');background-repeat:no-repeat;background-size:400% 200%;background-position:'+x+'% '+y+'%;"></span>';
+  return '<span class="'+(extraClass || '')+'" role="img" aria-label="'+(TK777_AVATARS[n]==='female'?'Woman':'Man')+' photo avatar" style="display:block;width:100%;height:100%;border-radius:50%;background-image:url(\u0027'+TK777_AVATAR_SPRITE+'\u0027);background-repeat:no-repeat;background-size:400% 200%;background-position:'+x+'% '+y+'%;"></span>';
 }
 function toggleAvatarPicker() {
   const panel = document.getElementById('avatarPicker');
