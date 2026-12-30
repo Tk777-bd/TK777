@@ -5908,3 +5908,13 @@ body.withdraw-modal-open{overflow:hidden!important}
 /* Aviator top wallet only: move BDT to the right and soften its color */
 .aviator-wallet #gameBalance{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:4px}
 .aviator-wallet #gameBalance .balance-currency{color:#929292!important;font-weight:700}
+
+/* Aviator countdown: make the red progress bar's lower glow visible */
+.aviator-stage.countdown .aviator-promo .promo-progress{
+  overflow:visible!important;
+}
+.aviator-stage.countdown .aviator-promo .promo-progress span{
+  border-radius:3px!important;
+  box-shadow:0 2px 6px rgba(239,23,68,.72),0 4px 10px rgba(239,23,68,.34)!important;
+  filter:drop-shadow(0 2px 3px rgba(239,23,68,.58))!important;
+}
