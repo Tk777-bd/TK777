@@ -1579,9 +1579,11 @@ body{background:#063b39}
   pointer-events:none;
   border-radius:8px;
   background:
-    radial-gradient(ellipse 36% 25% at 50% 42%,
-      var(--flight-glow-color) 0%,
-      color-mix(in srgb,var(--flight-glow-color) 52%,transparent) 48%,
+    radial-gradient(ellipse 48% 34% at 50% 46%,
+      color-mix(in srgb,var(--flight-glow-color) 92%,transparent) 0%,
+      color-mix(in srgb,var(--flight-glow-color) 68%,transparent) 24%,
+      color-mix(in srgb,var(--flight-glow-color) 38%,transparent) 52%,
+      color-mix(in srgb,var(--flight-glow-color) 14%,transparent) 76%,
       transparent 100%),
     radial-gradient(ellipse at 50% 48%,
       transparent 0 34%,
