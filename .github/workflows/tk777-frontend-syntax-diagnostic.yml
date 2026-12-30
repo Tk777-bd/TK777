@@ -1,0 +1,20 @@
+name: TK777 Frontend Syntax Diagnostic
+on:
+  push:
+    branches: [debug/tk777-frontend-syntax]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check frontend and worker JavaScript syntax
+        run: |
+          node --check public/app.js
+          node --check public/welcome-popup.js
+          node --check public/service-worker.js
+          node --check worker.js
