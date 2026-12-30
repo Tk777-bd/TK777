@@ -1,0 +1,57 @@
+name: Build TK777 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [tk777-android-twa]
+    paths:
+      - 'android-twa/**'
+      - '.github/workflows/build-tk777-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate launcher icons from the website's exact logo
+        run: |
+          python -m pip install --quiet cairosvg pillow
+          python android-twa/scripts/generate_icons.py
+
+      - name: Build installable debug APK
+        run: gradle -p android-twa --no-daemon assembleDebug
+
+      - name: Record signing certificate fingerprint
+        run: |
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey > android-twa/debug-certificate.txt
+          grep 'SHA256:' android-twa/debug-certificate.txt
+
+      - name: Upload APK and debug signing key backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: TK777-Android-debug
+          path: |
+            android-twa/app/build/outputs/apk/debug/app-debug.apk
+            android-twa/debug-certificate.txt
+            ~/.android/debug.keystore
+          if-no-files-found: error
+          retention-days: 30
