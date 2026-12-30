@@ -3,6 +3,16 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.tk777.app'
     compileSdk 35
+
+    signingConfigs {
+        debug {
+            storeFile file("$rootDir/tk777-signing.keystore")
+            storePassword 'android'
+            keyAlias 'tk777debug'
+            keyPassword 'android'
+        }
+    }
+
     defaultConfig {
         applicationId 'com.tk777.app'
         minSdk 23
@@ -10,7 +20,11 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
