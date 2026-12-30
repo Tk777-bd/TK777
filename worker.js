@@ -658,21 +658,31 @@ async function getCrashSession(env, gameId) {
   `).bind(gameId).first();
 }
 
+// Per-isolate short cache: multiplier state stays authoritative, while the
+// previous-round history is reused between polls and refreshed on round change.
+const crashHistoryCache = new Map();
+
 async function crashState(env, gameId) {
-  // Load the current round and previous multiplier history together so the
-  // history is ready as soon as the Aviator screen opens.
-  const [s, history] = await Promise.all([
-    getCrashSession(env, gameId),
-    env.DB.prepare(`
+  const s = await getCrashSession(env, gameId);
+  if (!s) throw new Error("Crash session তৈরি করা যায়নি");
+
+  const cacheKey = String(gameId);
+  let cachedHistory = crashHistoryCache.get(cacheKey);
+  if (!cachedHistory || cachedHistory.sessionId !== s.id || Date.now() >= cachedHistory.expiresAt) {
+    const history = await env.DB.prepare(`
       SELECT crash_multiplier,created_at
       FROM crash_sessions
       WHERE game_id=? AND status='crashed'
       ORDER BY created_at DESC
       LIMIT 25
-    `).bind(gameId).all()
-  ]);
-
-  if (!s) throw new Error("Crash session তৈরি করা যায়নি");
+    `).bind(gameId).all();
+    cachedHistory = {
+      sessionId: s.id,
+      expiresAt: Date.now() + 1500,
+      results: history.results || []
+    };
+    crashHistoryCache.set(cacheKey, cachedHistory);
+  }
 
   const now = Date.now();
   const startMs = Number(s.start_ms);
@@ -700,7 +710,7 @@ async function crashState(env, gameId) {
     countdownMs,
     startMs,
     serverNow: Date.now(),
-    previous: history.results || []
+    previous: cachedHistory.results
   };
 }
 
