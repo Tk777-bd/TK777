@@ -5811,8 +5811,11 @@ body.withdraw-modal-open{overflow:hidden!important}
 }
 .aviator-stage .aviator-rays{
   inset:0!important;
+  opacity:.78!important;
   transform:none!important;
-  background:repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#303030 0deg 6deg,#090909 6deg 12deg)!important;
+  background:
+    radial-gradient(ellipse at 50% 64%,rgba(43,43,43,.24) 0%,rgba(23,23,23,.13) 28%,rgba(5,5,5,0) 68%),
+    repeating-conic-gradient(from var(--aviator-ray-angle) at 0% 100%,#292929 0deg 4deg,#090909 4deg 10deg)!important;
 }
 @keyframes aviatorRayTurn{
   from{--aviator-ray-angle:0deg}
