@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tk777.app",
+      "sha256_cert_fingerprints": [
+        "9F:D6:EC:2D:84:DB:82:21:CD:C2:C4:88:1B:7F:29:CD:1D:15:2A:41:91:EB:38:20:02:91:22:95:F4:E9:45:ED"
+      ]
+    }
+  }
+]
