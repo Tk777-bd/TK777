@@ -1850,6 +1850,15 @@ async function route(req, env) {
       });
     }
 
+    if (p === "/api/happy-new-year-settings" && method === "GET") {
+      const rows = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('happy_new_year_message','happy_new_year_enabled')").all();
+      const values = Object.fromEntries((rows.results || []).map(row => [row.key, row.value]));
+      return json({
+        message: String(values.happy_new_year_message || "নতুন বছরের নতুন স্বপ্ন, নতুন আশা আর আনন্দে ভরে উঠুক আপনার প্রতিটি দিন। TK777 পরিবারের পক্ষ থেকে আপনাকে ও আপনার পরিবারকে জানাই Happy New Year 2027!").slice(0, 1200),
+        enabled: values.happy_new_year_enabled !== "0"
+      });
+    }
+
     if (p === "/api/announcement-settings" && method === "GET") {
       const rows = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('home_announcement_text','home_announcement_enabled')").all();
       const values = Object.fromEntries((rows.results || []).map(row => [row.key, row.value]));
