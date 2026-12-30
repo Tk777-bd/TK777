@@ -97,6 +97,10 @@ const api = async (path, body = null) => {
   }
 };
 
+let tk777PresenceTimer=null;
+function tk777SendPresence(){if(token)api('/presence/heartbeat',{}).catch(()=>{});}
+if(token){tk777SendPresence();tk777PresenceTimer=window.setInterval(tk777SendPresence,30000);}
+
 const money = n =>
   'BDT ' + Number(n || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const topBalanceMarkup = n =>
