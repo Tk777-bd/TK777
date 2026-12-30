@@ -80,7 +80,7 @@
     if (typeof original !== 'function') return;
     window[name] = function(...args) {
       const result = original.apply(this,args);
-      window.setTimeout(showTk777WelcomePopup, 5000);
+      window.setTimeout(showTk777WelcomePopup, 3000);
       return result;
     };
   });
