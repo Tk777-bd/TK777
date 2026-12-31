@@ -389,6 +389,25 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   .balance{flex-basis:24px;padding-top:3px}
 }
 
+
+/* Final measured placement pass at the 606px reference width. */
+@media (min-width:391px) and (min-height:761px){
+  .top{overflow:visible;background:
+    linear-gradient(180deg,#071019 0 13%,transparent 13% 100%),
+    repeating-linear-gradient(0deg,rgba(20,6,2,.2) 0 2px,transparent 2px 7px),
+    radial-gradient(ellipse at 50% 78%,#8b3b17 0%,#5e210c 46%,#2c0d05 100%);}
+  .brand{font-size:60px;bottom:15px;letter-spacing:-2px}
+  .brand small{font-size:17px}
+  .close{z-index:12}
+  .stage{padding-top:20px}
+  .board{height:580px}
+  .bet-control{position:absolute;left:160px;top:50%;transform:translateY(-50%);z-index:2}
+  .right-controls{position:absolute;right:97px;top:50%;transform:translateY(-50%);gap:15px}
+  .gear-control{background:radial-gradient(circle at 35% 25%,#b88da7,#694b69 60%,#21182c);color:#f5c9df}
+  .spin{font-size:0;color:transparent}
+  .spin:after{content:"JILI";display:block;color:#ffe8a0;font:bold 17px Georgia,serif;text-shadow:0 1px 2px #713d05}
+}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
