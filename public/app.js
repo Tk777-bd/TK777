@@ -55,7 +55,7 @@ const $ = s => document.querySelector(s);
 
 window.addEventListener('message', event => {
   if (event.origin !== location.origin) return;
-  const frame = document.getElementById('superAceFrame') || document.getElementById('goldManFrame');
+  const frame = document.getElementById('superAceFrame') || document.getElementById('goldManFrame') || document.getElementById('aceJokerFrame');
   if (!frame || event.source !== frame.contentWindow) return;
   if (event.data?.type !== 'tk777-balance-update') return;
   const balance = Number(event.data.balance);
@@ -1257,9 +1257,11 @@ function homeGamesWithSlots() {
   const list = games.filter(g => !providerGameIds.has(g.id) && g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
   const goldManIndex = list.findIndex(g => String(g.id || '') === 'gold-man');
   const goldManGame = goldManIndex >= 0 ? list.splice(goldManIndex, 1)[0] : null;
+  const aceJokerIndex = list.findIndex(g => String(g.id || '') === 'ace-joker');
+  const aceJokerGame = aceJokerIndex >= 0 ? list.splice(aceJokerIndex, 1)[0] : null;
   const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
   const insertAt = superAceIndex < 0 ? list.length : superAceIndex + 1;
-  list.splice(insertAt, 0, ...(goldManGame ? [goldManGame] : []), ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
+  list.splice(insertAt, 0, ...(goldManGame ? [goldManGame] : []), ...(aceJokerGame ? [aceJokerGame] : []), ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
 
@@ -2472,7 +2474,7 @@ function openGame(id) {
   const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);
   const isGoldMan = gameType === 'goldman' || /gold\s*man/i.test(gameName);
   const isMiniGame = gameType === 'minigame';
-  if (!isAviator && !isSuperAce && !isGoldMan && !isMiniGame) {
+  if (!isAviator && !isSuperAce && !isGoldMan && !isAceJoker && !isMiniGame) {
     isPlayingGame = false;
     showGameDepositPopup();
     return;
@@ -2514,6 +2516,7 @@ function openGame(id) {
   }
   else if (g.game_type === 'superace') superAce(g);
   else if (g.game_type === 'goldman') goldMan(g);
+  else if (g.game_type === 'acejoker') aceJoker(g);
   else if (g.game_type === 'minigame') miniGame(g);
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
@@ -3762,6 +3765,14 @@ function goldMan(g) {
   shell(`
     <div class="superace-host">
       <iframe id="goldManFrame" class="superace-frame" title="Gold Man Original Slot" src="/goldman.html?gameId=${encodeURIComponent(g.id)}"></iframe>
+    </div>
+  `);
+}
+function aceJoker(g) {
+  stopCrashMonitor();
+  shell(`
+    <div class="superace-host">
+      <iframe id="aceJokerFrame" class="superace-frame" title="Ace Joker" src="/acejoker.html?gameId=${encodeURIComponent(g.id)}"></iframe>
     </div>
   `);
 }
