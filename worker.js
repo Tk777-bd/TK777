@@ -2426,14 +2426,14 @@ async function route(req, env) {
       for(let step=0;step<20;step++){
         const found=findWins(grid),hit=new Set(found.wins);
         if(!found.groups.length)break;
-        cascadeX=comboSteps[Math.min(cascadeCount,4)]*(isFreeSpin?2:1);
+        cascadeX=comboSteps[Math.min(cascadeCount+1,4)]*(isFreeSpin?2:1);
         maxCascadeX=Math.max(maxCascadeX,cascadeX);
         let cascadeWin=0;
         for(const g of found.groups)cascadeWin+=(cardPaytable[g.id]?.[g.reels]||0)*g.ways*stake*cascadeX;
         totalWin+=cascadeWin;
         frames.push({type:"win",grid:[...grid],wins:found.wins,cascadeX,winAmount:cascadeWin,totalWin});
         cascadeCount++;
-        const nextCascadeX=comboSteps[Math.min(cascadeCount,4)]*(isFreeSpin?2:1);
+        const nextCascadeX=comboSteps[Math.min(cascadeCount+1,4)]*(isFreeSpin?2:1);
         // Only golden cards that are part of a winning group become wild, in their exact cells.
         const goldenCells=[...new Set(found.groups.flatMap(group=>group.cells))].filter(ix=>String(grid[ix]||"").startsWith("golden"));
         const nextAfterGolden=[...grid];
