@@ -2371,15 +2371,14 @@ async function route(req, env) {
       const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
       const grid=Array.from({length:15},()=>pickSymbol());
       const paylines=[
-        [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
-        [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]
+        [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]
       ];
       const paytable={
         chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
         clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
       };
       const winningCells=new Set(),lineWins=[];
-      const lineBet=stake/10;
+      const lineBet=stake/5;
       for(let lineIndex=0;lineIndex<paylines.length;lineIndex++){
         const cells=paylines[lineIndex].map((row,col)=>row*5+col);
         const firstRegular=grid[cells.find(ix=>grid[ix]!=="wild"&&grid[ix]!=="scatter")];
