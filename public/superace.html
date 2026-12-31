@@ -553,6 +553,68 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
  font-size:2.45cqw!important;line-height:1!important;
 }
 
+
+/* Match the gold JILI spin control in public/super ace delux.jpg. */
+.controls .spin-control{
+ top:.8cqh!important;
+ width:20.8cqw!important;height:11.1cqh!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.controls .spin{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ width:20.8cqw!important;height:11.1cqh!important;aspect-ratio:1/1!important;
+ border:5px solid #f6a51b!important;border-radius:50%!important;
+ padding:0!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:0!important;
+ background:
+  radial-gradient(circle at 50% 50%,
+   #fff7d0 0 25%,
+   #f8d96b 26% 32%,
+   #fff4bd 33% 43%,
+   #f6c13c 44% 49%,
+   #fff0a0 50% 57%,
+   #f6a719 58% 67%,
+   #ffe36b 68% 75%,
+   #d87508 76% 85%,
+   #ffbf2d 86% 92%,
+   #743204 93% 100%)!important;
+ box-shadow:
+  0 0 0 2px #713609,
+  0 0 0 5px #f8b82b,
+  0 3px 7px #000c,
+  0 0 17px #ffbd35aa,
+  inset 0 2px 4px #fff9,
+  inset 0 -5px 8px #8a3b08!important;
+ color:#5d3108!important;
+}
+.controls .spin:before{
+ content:"";position:absolute;z-index:-1;inset:7.5%;border-radius:50%;
+ border:2px solid #ffe99a;
+ box-shadow:inset 0 1px 3px #fff,0 0 4px #a85a08;
+ pointer-events:none;
+}
+.controls .spin:after{
+ content:"▼"!important;display:block!important;position:absolute!important;
+ left:0!important;right:0!important;bottom:22%!important;
+ height:auto!important;width:auto!important;
+ color:#b87913!important;font:bold 2.1cqw/1 Arial,sans-serif!important;
+ text-align:center!important;background:none!important;border:0!important;
+ box-shadow:none!important;transform:none!important;pointer-events:none!important;
+}
+.controls .spin .spin-icon{
+ display:block!important;position:relative!important;z-index:2!important;
+ font:1000 4.9cqw/.95 Georgia,serif!important;letter-spacing:-.22cqw!important;
+ color:#e4a52b!important;-webkit-text-stroke:.45px #8d5a0c!important;
+ text-shadow:0 1px #fff4bf,0 2px 1px #8c4d08,0 3px 3px #fff0!important;
+}
+.controls .spin .spin-label{display:none!important}
+.controls .spin .spin-count{
+ position:relative!important;z-index:2!important;
+ font:1000 7.5cqw/1 Arial,sans-serif!important;
+ color:#fff0a0!important;text-shadow:0 1px 2px #7a3908,0 0 6px #fff3b0!important;
+}
+#spin.spinning .spin-icon{animation:none!important}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
@@ -562,7 +624,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 <section class="controls">
  <div class="gear-control" aria-hidden="true">⚙</div>
  <div class="ctrl bet-control"><button class="bet-value bet-open" id="betOpen" type="button" aria-label="Select bet amount"><small>BET ▾</small><b id="bet">50</b></button></div>
- <div class="ctrl spin-control"><button class="spin" id="spin" type="button"><span class="spin-icon" aria-hidden="true">⟳</span><span class="spin-label">SPIN</span></button></div>
+ <div class="ctrl spin-control"><button class="spin" id="spin" type="button"><span class="spin-icon" aria-hidden="true">JILI</span><span class="spin-label" aria-hidden="true"></span></button></div>
  <div class="right-controls">
   <div class="ctrl"><button class="round" id="auto" type="button">⟳</button>Auto</div>
   <div class="ctrl"><button class="round" id="turbo" type="button">ϟ</button>Turbo</div>
