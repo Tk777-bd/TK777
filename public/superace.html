@@ -626,13 +626,18 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 
 /* Clear ON/OFF feedback for Auto Bet and Turbo; preserve the existing button layout. */
 .controls .right-controls{right:16.5cqw!important;top:4.9cqh!important;gap:2.8cqw!important;width:auto!important}
-.controls .right-controls .ctrl{width:auto!important;min-width:0!important;flex:0 0 auto!important}
-.controls .right-controls .mode-label{display:block!important;min-width:0!important;width:auto!important;text-align:center!important;font:2.35cqw/1 Arial,sans-serif!important;color:#fff!important;text-shadow:0 1px 2px #000!important;white-space:nowrap!important}
-.controls .right-controls .round.mode-active{border:2px solid #ffe28a!important;background:radial-gradient(circle at 34% 22%,#fff6bd 0%,#ffcf4b 38%,#c87913 78%,#713508 100%)!important;color:#542706!important;box-shadow:inset 0 1px 4px #fff,0 0 0 2px #f8bd43,0 0 12px #ffc94f,0 2px 5px #000b!important;transform:scale(1.06)!important}
+.controls .right-controls .ctrl{width:12.5cqw!important;min-width:12.5cqw!important;flex:0 0 12.5cqw!important;transform:none!important}
+.controls .right-controls .mode-label{display:block!important;min-width:12.5cqw!important;width:12.5cqw!important;text-align:center!important;font:2.35cqw/1 Arial,sans-serif!important;color:#fff!important;text-shadow:0 1px 2px #000!important;white-space:nowrap!important}
+.controls .right-controls .round.mode-active{transform:none!important;border:2px solid #ffe28a!important;background:radial-gradient(circle at 34% 22%,#fff6bd 0%,#ffcf4b 38%,#c87913 78%,#713508 100%)!important;color:#542706!important;box-shadow:inset 0 1px 4px #fff,0 0 0 2px #f8bd43,0 0 12px #ffc94f,0 2px 5px #000b!important;transform:scale(1.06)!important}
 .controls .right-controls .round.mode-active + .mode-label{color:#ffe28a!important}
+.brand{white-space:nowrap!important}
+.brand .brand-number{display:inline-block!important;font-size:1.55em!important;line-height:.8!important;font-weight:1000!important;vertical-align:baseline!important;color:#ffe18a!important;text-shadow:0 1px 3px #4b2300,0 0 5px #ffd36a!important;margin-left:1px!important}
+.controls .right-controls .ctrl{height:7.4cqh!important;justify-content:flex-start!important;gap:0!important}
+.controls .right-controls .round{flex:0 0 4.8cqh!important}
+.controls .right-controls .mode-label{height:2.6cqh!important;line-height:2.6cqh!important;}
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
-<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
+<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">Super Ace <span class="brand-number">2</span><small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
 <div class="multiplier-row"><div class="multis" id="comboMeter" aria-label="Combo multiplier"><div class="multi active" data-x="1">×1</div><div class="multi" data-x="2">×2</div><div class="multi" data-x="3">×3</div><div class="multi" data-x="5">×5</div><div class="multi" data-x="10">×10</div></div><div class="star-card" aria-hidden="true">★</div></div>
 <section class="stage"><div class="board" id="board"></div></section>
 <div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span>&nbsp; | &nbsp;TOTAL WIN&nbsp; <span id="win">0.00</span></div>
@@ -1059,7 +1064,7 @@ function paintModeButtons(){
  $('turbo').classList.toggle('mode-active',turbo);
  $('turboLabel').textContent=turbo?'TURBO ON':'Turbo';
 }
-$('auto').addEventListener('click',()=>{if(busy)return;auto=!auto;paintModeButtons();if(auto)play()});
+$('auto').addEventListener('click',()=>{auto=!auto;paintModeButtons();if(auto&&!busy)play()});
 $('turbo').addEventListener('click',()=>{turbo=!turbo;paintModeButtons()});
 $('betOpen').addEventListener('click',openBetPicker);
 $('betClose').addEventListener('click',closeBetPicker);
