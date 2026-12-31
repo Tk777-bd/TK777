@@ -3762,7 +3762,7 @@ function superAce(g, playMode = 'real') {
   stopCrashMonitor();
   shell(`
     <div class="superace-host">
-      <iframe id="superAceFrame" class="superace-frame" title="Super Ace" src="/superace.html?gameId=\${encodeURIComponent(g.id)}\${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
+      <iframe id="superAceFrame" class="superace-frame" title="Super Ace" src="/superace.html?gameId=${encodeURIComponent(g.id)}${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
     </div>
   `);
 }
@@ -3770,7 +3770,7 @@ function goldMan(g, playMode = 'real') {
   stopCrashMonitor();
   shell(`
     <div class="superace-host">
-      <iframe id="goldManFrame" class="superace-frame" title="Gold Man Original Slot" src="/goldman.html?gameId=\${encodeURIComponent(g.id)}\${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
+      <iframe id="goldManFrame" class="superace-frame" title="Gold Man Original Slot" src="/goldman.html?gameId=${encodeURIComponent(g.id)}${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
     </div>
   `);
 }
@@ -3778,7 +3778,7 @@ function aceJoker(g, playMode = 'real') {
   stopCrashMonitor();
   shell(`
     <div class="superace-host">
-      <iframe id="aceJokerFrame" class="superace-frame" title="Ace Joker" src="/acejoker.html?gameId=\${encodeURIComponent(g.id)}\${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
+      <iframe id="aceJokerFrame" class="superace-frame" title="Ace Joker" src="/acejoker.html?gameId=${encodeURIComponent(g.id)}${playMode === 'demo' ? '&demo=1' : ''}"></iframe>
     </div>
   `);
 }
