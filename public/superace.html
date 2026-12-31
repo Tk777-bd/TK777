@@ -624,7 +624,7 @@ let balance=0,bet=50,chosenX=1,busy=false,auto=false,turbo=false,freeSpins=0,com
 let freeSpinReady=false;
 let visibleGrid=[];
 const ids=Object.keys(definitions);
-function randomBoard(){return ['king','goldenQueen','jack','goldenAce','goldenAce','king','goldenQueen','jack','goldenAce','goldenAce','king','goldenQueen','jack','goldenAce','goldenAce','king','goldenQueen','jack','goldenAce','goldenAce'];}
+function randomBoard(){return ['king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace'];}
 function draw(grid,wins,drop,spinning,goldenCells,replaceCells,replaceType,moves){
  visibleGrid=Array.isArray(grid)?[...grid]:[];
  const hit=new Set(wins||[]),transforms=new Set((goldenCells||[]).map(Number)),replacing=new Set(replaceCells||[]),falling=new Set(drop||[]);
