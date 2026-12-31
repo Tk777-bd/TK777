@@ -2398,8 +2398,8 @@ async function route(req, env) {
           if(!debit.meta.changes){await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();return json({error:isBuy?"Scatter কিনতে পর্যাপ্ত ব্যালেন্স নেই":"পর্যাপ্ত ব্যালেন্স নেই"},400);}
           debited=true;
         }
-        const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","wild","scatter"];
-        const weights=[7,8,9,10,11,12,13,14,15,2.2,0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
+        const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","gold_s1","gold_s2","gold_s3","gold_s4","gold_wild","gold_s5","gold_s6","gold_s7","gold_s8","gold_s9","scatter"];
+        const weights=[7,8,9,10,11,12,13,14,15,...Array(10).fill(0.22),0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
         const pick=()=>{let n=rand()*totalWeight;for(let i=0;i<ids.length;i++){n-=weights[i];if(n<=0)return ids[i];}return "s9";};
         const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
         const makeGrid=()=>Array.from({length:20},pick);
@@ -2407,7 +2407,7 @@ async function route(req, env) {
           const all=[];
           for(const symbol of Object.keys(pay)){
             let ways=1,cols=[];
-            for(let c=0;c<5;c++){const cells=[];for(let r=0;r<4;r++){const ix=r*5+c;if(grid[ix]===symbol||grid[ix]==="wild")cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
+            for(let c=0;c<5;c++){const cells=[];for(let r=0;r<4;r++){const ix=r*5+c;if(grid[ix]===symbol||grid[ix]==="wild"||String(grid[ix]||"").startsWith("gold_"))cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
             if(cols.length>=3)all.push({symbol,ways,reels:cols.length,cells:cols.flat(),rate:pay[symbol][cols.length]||0});
           }
           return {groups:all,cells:[...new Set(all.flatMap(x=>x.cells))]};
