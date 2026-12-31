@@ -22,15 +22,15 @@ button{font:inherit;touch-action:manipulation}
 .jackpot b{font:900 11px Georgia,serif;letter-spacing:1px;color:#f8d47b}.jackpot strong{font:900 15px Arial,sans-serif;color:#fff2ba;text-shadow:0 0 8px #f6b62e}
 .reel-frame{width:min(96vw,740px);padding:clamp(5px,1.4vw,10px);border:3px solid #b77b23;border-radius:13px;background:linear-gradient(145deg,#ffe39a 0,#a45d12 8%,#321b08 19%,#100b06 50%,#4b2a0b 82%,#f2c86b 100%);box-shadow:0 0 0 2px #4b290c,0 0 0 4px #c28c38,0 8px 22px #000e,inset 0 0 12px #000}
 .reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;width:100%;aspect-ratio:5/3;padding:5px;border:1px solid #e8c36f;border-radius:6px;background:radial-gradient(ellipse,#4d3516,#160e06 78%);overflow:hidden}
-.cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c79b4d;border-radius:5px;background:linear-gradient(145deg,#fff2c6 0,#cba45d 14%,#38230e 100%);box-shadow:inset 0 1px 5px #fff8,inset 0 -4px 7px #0009,0 1px 3px #000}
+.cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none}
 .cell img{display:block;width:100%;height:100%;object-fit:contain;padding:0;filter:brightness(1.03) saturate(1.08) contrast(1.08);image-rendering:auto;transform:none}
 .cell.wild img{filter:brightness(1.48) saturate(1.8) contrast(1.18) drop-shadow(0 0 5px #fff1a8) drop-shadow(0 0 12px #ffb52c);animation:wildGlow .85s ease-in-out infinite alternate}
 @keyframes wildGlow{from{filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 5px #ffe18a)}to{filter:brightness(1.8) saturate(2.1) drop-shadow(0 0 9px #fff3a0) drop-shadow(0 0 16px #ffb52c)}}
 /* Keep symbol artwork sharp during spins. */ .reels.spinning .cell img{filter:brightness(1.03) saturate(1.08) contrast(1.08);transform:none;opacity:1}
 .cell svg{width:86%;height:86%;filter:drop-shadow(0 2px 3px #000b)}
 .cell .sym-label{position:absolute;left:2px;right:2px;bottom:1px;text-align:center;font-size:clamp(6px,1.2vw,9px);font-weight:1000;letter-spacing:.7px;color:#fff0bd;text-shadow:0 1px 3px #000,0 0 4px #000}
-.cell.scatter{background:radial-gradient(circle,#fff4b2,#bb7615 68%,#351803);box-shadow:inset 0 0 0 1px #fff3a4,0 0 10px #ffc54e}
-.cell.wild{background:radial-gradient(circle,#8d1c12,#260b07 72%);box-shadow:inset 0 0 0 1px #ffb2a0,0 0 10px #ff6a27}
+.cell.scatter{background:transparent;box-shadow:none}
+.cell.wild{background:transparent;box-shadow:none}
 .cell.win{z-index:2;border:2px solid #fff3a1;box-shadow:0 0 0 2px #e6a82c,0 0 16px 7px #ffd85d;animation:pulse .45s ease-in-out infinite alternate}
 @keyframes pulse{to{filter:brightness(1.7);transform:scale(1.035)}}
 .cell.drop{animation:drop .38s cubic-bezier(.15,.75,.2,1)}
