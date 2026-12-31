@@ -1158,6 +1158,11 @@ $('betOverlay').addEventListener('click',event=>{if(event.target===$('betOverlay
 $('betPanelMinus').addEventListener('click',()=>{if(busy)return;bet=Math.max(1,bet-10);update();});
 $('betPanelPlus').addEventListener('click',()=>{if(busy)return;bet=Math.min(1000000,bet+10);update();});
 window.addEventListener('beforeunload',()=>{auto=false});
+window.addEventListener('pagehide',()=>{
+ auto=false;
+ const token=localStorage.getItem('tk777_token')||'';
+ if(token)try{fetch('/api/superace-abandon',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',keepalive:true,credentials:'same-origin'}).catch(()=>{});}catch(_){}
+});
 
 // Movable close button with a higher initial position and saved user placement.
 (function(){
