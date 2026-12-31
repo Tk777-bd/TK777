@@ -1099,6 +1099,7 @@ async function showWinSequence(amount,showSuper,stake){
  $('win').textContent=fmt(amount);
  $('win').parentElement.classList.add('show');
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ await sleep(4000);
  overlay.classList.remove('show');
  await sleep(250);
 }
