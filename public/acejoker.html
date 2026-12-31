@@ -78,7 +78,7 @@ const symbols=[
  ['s1','2395621b-6c45-435a-8379-33ec4b06d4c6.jpeg'],['s2','50f98765-cea3-4d63-8b01-8d5bfe6efd76.jpeg'],['s3','9120719e-c697-4af2-906c-cd0c6fe111e3.jpeg'],['s4','Club%20Card%20The%20Real%20Reason%20Behind%20Club%20Card.jpeg'],['wild','Wild.jpg'],['s5','bc8f73b0-a1a4-42c4-bafc-5690e0f051b3.jpeg'],['s6','e5a56f90-0a07-4ab8-bf80-e6e657af7859.jpeg'],['s7','fd9e5e6b-a8e3-4d0e-83b5-6e8595276931.jpeg'],['s8','king%20of%20diamonds.jpeg'],['scatter','scattarr.jpg'],['s9','ten%20of%20diamonds.jpeg']
 ];
 const regular=symbols.filter(x=>x[0]!=='wild'&&x[0]!=='scatter').map(x=>x[0]);
-const goldBases=['s1','s2','s3','s4','wild','s5','s6','s7','s8','s9'];
+const goldBases=['s1','s2','s3','s4','s5','s6','s7','s8','scatter','s9'];
 const goldImages=Object.create(null);
 async function prepareGoldCards(){
   await Promise.all(goldBases.map(key=>new Promise(resolve=>{
