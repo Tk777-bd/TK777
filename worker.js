@@ -2418,7 +2418,7 @@ async function route(req, env) {
       const trackScatters=board=>{const count=board.filter(x=>x==="scatter").length;if(count>scatterCount)scatterCount=count;if(count>=3)scatterTriggered=true;};
       let maxCascadeX=0;
       const frames=[];
-      const comboSteps=[1,2,3,5];
+      const comboSteps=[1,2,3,5,10];
       // Two scatters on the first row: send an anticipation animation before any next cards fall.
       if(grid.slice(0,5).filter(x=>x==="scatter").length===2){
         frames.push({type:"anticipation",grid:[...grid],row:1});
@@ -2426,14 +2426,14 @@ async function route(req, env) {
       for(let step=0;step<20;step++){
         const found=findWins(grid),hit=new Set(found.wins);
         if(!found.groups.length)break;
-        cascadeX=comboSteps[Math.min(cascadeCount,3)]*(isFreeSpin?2:1);
+        cascadeX=comboSteps[Math.min(cascadeCount,4)]*(isFreeSpin?2:1);
         maxCascadeX=Math.max(maxCascadeX,cascadeX);
         let cascadeWin=0;
         for(const g of found.groups)cascadeWin+=(cardPaytable[g.id]?.[g.reels]||0)*g.ways*stake*cascadeX;
         totalWin+=cascadeWin;
         frames.push({type:"win",grid:[...grid],wins:found.wins,cascadeX,winAmount:cascadeWin,totalWin});
         cascadeCount++;
-        const nextCascadeX=comboSteps[Math.min(cascadeCount,3)]*(isFreeSpin?2:1);
+        const nextCascadeX=comboSteps[Math.min(cascadeCount,4)]*(isFreeSpin?2:1);
         // Only golden cards that are part of a winning group become wild, in their exact cells.
         const goldenCells=[...new Set(found.groups.flatMap(group=>group.cells))].filter(ix=>String(grid[ix]||"").startsWith("golden"));
         const nextAfterGolden=[...grid];
