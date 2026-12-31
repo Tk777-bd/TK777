@@ -28,7 +28,7 @@ button{font:inherit;touch-action:manipulation}
 @keyframes wildGlow{from{filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 5px #ffe18a)}to{filter:brightness(1.8) saturate(2.1) drop-shadow(0 0 9px #fff3a0) drop-shadow(0 0 16px #ffb52c)}}
 /* Keep symbol artwork sharp during spins. */ .reels.spinning .cell img{filter:brightness(1.03) saturate(1.08) contrast(1.08);transform:none;opacity:1}
 .cell svg{width:86%;height:86%;filter:drop-shadow(0 2px 3px #000b)}
-.cell .sym-label{position:absolute;left:2px;right:2px;bottom:1px;text-align:center;font-size:clamp(6px,1.2vw,9px);font-weight:1000;letter-spacing:.7px;color:#fff0bd;text-shadow:0 1px 3px #000,0 0 4px #000}
+.cell .sym-label{position:absolute;left:2px;right:2px;bottom:1px;padding:1px 0;border-radius:2px;background:#170d05b8;text-align:center;font-size:clamp(6px,1.2vw,9px);font-weight:1000;letter-spacing:.45px;color:#fff0bd;text-shadow:0 1px 3px #000,0 0 4px #000;pointer-events:none}
 .cell.scatter{background:radial-gradient(circle,#fff4b2,#bb7615 68%,#351803);box-shadow:inset 0 0 0 1px #fff3a4,0 0 10px #ffc54e}
 .cell.wild{background:radial-gradient(circle,#8d1c12,#260b07 72%);box-shadow:inset 0 0 0 1px #ffb2a0,0 0 10px #ff6a27}
 .cell.win{z-index:2;border:2px solid #fff3a1;box-shadow:0 0 0 2px #e6a82c,0 0 16px 7px #ffd85d;animation:pulse .45s ease-in-out infinite alternate}
@@ -168,13 +168,12 @@ button{font:inherit;touch-action:manipulation}
     <div class="stats">
       <div class="stat"><small>BALANCE</small><b id="balance">৳0.00</b></div>
       <div class="stat"><small>TOTAL WIN</small><b id="lastWin">৳0.00</b></div>
-      <div class="stat"><small>BET / SPIN</small><b id="betStat">৳10</b></div>
+      <div class="stat"><small id="betStatLabel">BET / SPIN</small><b id="betStat">৳10</b></div>
     </div>
     <div class="controls">
       <div class="betbox"><button class="smallbtn bet-open" id="betOpen" type="button"><small>BET</small><b id="betValue">৳10</b></button></div>
       <button class="action paybtn" id="paytableBtn" type="button">PAYTABLE</button>
       <button class="spin" id="spin" type="button">SPIN</button>
-      <div class="net-amount" aria-live="polite"><small>NET AMOUNT</small><b id="netAmount">৳0.00</b></div>
       <button class="auto" id="auto" type="button">AUTO<br>OFF</button>
     </div>
   </main>
@@ -227,8 +226,9 @@ async function request(path,body){
 }
 function symbolMarkup(id){
  const s=SYMBOLS[id]||SYMBOLS.coin;
- if(s.svg)return s.svg+'<span class="sym-label">'+s.name+'</span>';
- return '<img src="'+s.src+'" alt="'+s.name+'" draggable="false"><span class="sym-label">'+(id==='scatter'?'SCATTER':id==='wild'?'WILD':'')+'</span>';
+ const shortName={chest:'CHEST',coin:'COIN',orange:'SUN GEM',blue:'SAPPHIRE',clover:'CLOVER',emerald:'EMERALD',crown:'RELIC',goldbar:'TREASURE',wild:'WILD',scatter:'SCATTER'}[id]||s.name;
+ if(s.svg)return s.svg+'<span class="sym-label">'+shortName+'</span>';
+ return '<img src="'+s.src+'" alt="'+s.name+'" draggable="false"><span class="sym-label">'+shortName+'</span>';
 }
 function draw(grid,wins){
  const root=$('reels');root.innerHTML='';
@@ -250,9 +250,11 @@ function stopSpinAnimation(finalGrid){
 }
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function setSymbolCell(cell,id){
+ if(!id){clearSymbolCell(cell);return;}
  cell.className='cell'+(id==='scatter'?' scatter':id==='wild'?' wild':'');
  cell.innerHTML=symbolMarkup(id);
 }
+function clearSymbolCell(cell){if(!cell)return;cell.className='cell empty';cell.innerHTML='';}
 async function animateReels(grid){
  if(!Array.isArray(grid)||grid.length!==15)return;
  const root=$('reels'),cells=[...root.children];
@@ -281,8 +283,8 @@ async function removeWinningCells(grid,cells){
 async function dropExisting(grid,cells){
  const root=$('reels'),board=[...root.children],moving=new Set((cells||[]).map(Number));
  for(let col=0;col<5;col++){
-  for(let row=0;row<3;row++){const ix=row*5+col;if(!moving.has(ix))setSymbolCell(board[ix],grid[ix]||'coin');else{setSymbolCell(board[ix],grid[ix]||'coin');board[ix].classList.add('drop');}}
-  await sleep(150);
+  for(let row=0;row<3;row++){const ix=row*5+col;if(!grid[ix])clearSymbolCell(board[ix]);else{setSymbolCell(board[ix],grid[ix]);if(moving.has(ix))board[ix].classList.add('drop');}}
+  await sleep(220);
   for(let row=0;row<3;row++){const ix=row*5+col;if(moving.has(ix))board[ix]?.classList.remove('drop');}
  }
  stableGrid=[...grid];
@@ -314,7 +316,7 @@ async function playFrames(result){
   }else if(frame.type==='refill'){
    $('status').textContent='NEW SYMBOLS FALLING...';
    await refillExisting(frame.grid,frame.cells||[]);
-   await sleep(140);
+   await sleep(650);
   }
  }
  const final=Array.isArray(result.finalGrid)?result.finalGrid:result.grid;
@@ -322,7 +324,7 @@ async function playFrames(result){
 }
 
 function update(){
- $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);$('netAmount').textContent=fmt(lastWin);
+ $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStatLabel').textContent=lastWin>0?'TOTAL WIN':'BET / SPIN';$('betStat').textContent=fmt(lastWin>0?lastWin:bet);$('lastWin').textContent=fmt(lastWin);
  $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'5×3 WAYS';
  $('betOpen').disabled=busy||!betReady||freeSpins>0;
  $('spin').disabled=busy||!betReady;
