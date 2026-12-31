@@ -628,6 +628,12 @@ let freeSpinReady=false;
 let visibleGrid=[];
 const ids=Object.keys(definitions);
 function randomBoard(){return ['king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace','king','goldenQueen','jack','goldenAce','ace'];}
+function firstEntryBoard(){
+ const key='tk777_superace_first_entry_board_shown';
+ try{if(localStorage.getItem(key)==='1')return randomBoard();localStorage.setItem(key,'1');}catch(_){}
+ const row=['ace','goldenKing','queen','goldenJack','spade'];
+ return [...row,...row,...row,...row];
+}
 function draw(grid,wins,drop,spinning,goldenCells,replaceCells,replaceType,moves){
  visibleGrid=Array.isArray(grid)?[...grid]:[];
  const hit=new Set(wins||[]),transforms=new Set((goldenCells||[]).map(Number)),replacing=new Set(replaceCells||[]),falling=new Set(drop||[]);
@@ -729,7 +735,7 @@ async function request(path,body){
  if(!response.ok){const error=Error(data.error||'গেম চালু করা যায়নি');error.status=response.status;throw error;}return data;
 }
 async function loadBalance(){
- draw(randomBoard());
+ draw(firstEntryBoard());
  try{const d=await request('/me');balance=Number(d.user.balance||0);const state=await request('/superace-state');applySuperAceCardImages(state.cardImages||{});if(visibleGrid.length)draw(visibleGrid);freeSpins=Number(state.freeSpins||0);bet=Number(state.betAmount||bet);chosenX=1;setCombo(freeSpins>0?2:1,freeSpins>0);update();if(freeSpins){$('status').textContent='FREE SPINS '+freeSpins+' · GOLDEN JOKER';showFreeSpinOffer()}}
  catch(e){$('status').textContent=e.message;$('balance').textContent='Login required';if(!$('board').children.length)draw(randomBoard())}
 }
