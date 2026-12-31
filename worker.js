@@ -240,8 +240,13 @@ async function ensureSuperAceSchema(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
     env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'")
   ]);
-  await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_pending_win INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
-  await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_refund INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  if(env.DB.dialect==="postgres"){
+    await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN IF NOT EXISTS free_spin_pending_win INTEGER NOT NULL DEFAULT 0").run();
+    await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN IF NOT EXISTS free_spin_refund INTEGER NOT NULL DEFAULT 0").run();
+  }else{
+    await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_pending_win INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+    await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_refund INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  }
 }
 
 /* COMPATIBILITY LAYER: preserve the legacy integer user IDs and old records. */
@@ -2327,7 +2332,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/superace-state" && method === "GET") {
-      await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
+      if(env.DB.dialect==="postgres")await ensureSuperAceSchema(env);else await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
       const state = await env.DB.prepare("SELECT free_spins,bet_amount,bet_multiplier FROM superace_state WHERE user_id=?").bind(user.id).first();
       const imageRows = await env.DB.prepare("SELECT key,value FROM settings WHERE key LIKE 'superace_card_image_%'").all();
       const cardImages = Object.fromEntries(imageRows.results.map(row => [row.key.slice("superace_card_image_".length), row.value]));
@@ -2335,7 +2340,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/superace-abandon" && method === "POST") {
-      await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
+      if(env.DB.dialect==="postgres")await ensureSuperAceSchema(env);else await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
       const state=await env.DB.prepare("SELECT free_spins,free_spin_pending_win,free_spin_refund FROM superace_state WHERE user_id=?").bind(user.id).first();
       if(!state||Number(state.free_spins||0)<=0)return json({ok:true,settled:0});
       const spins=Number(state.free_spins||0),pending=Number(state.free_spin_pending_win||0),refund=Number(state.free_spin_refund||0),amount=pending+refund;
