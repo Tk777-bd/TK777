@@ -32,7 +32,7 @@ jobs:
               width:innerWidth,height:innerHeight,scrollHeight:document.documentElement.scrollHeight,
               rects:Object.fromEntries(['.game','.top','.brand','.close','.buy-bonus','.multiplier-row','.multis','.star-card','.stage','.board','.win-line','.controls','.gear-control','.bet-control','.spin-control','.right-controls','.balance'].map(sel=>{
                 const e=document.querySelector(sel);if(!e)return [sel,null];
-                const r=e.getBoundingClientRect();return [sel,{x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}];
+                const r=e.getBoundingClientRect();const c=getComputedStyle(e);return [sel,{x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),position:c.position,left:c.left,top:c.top,display:c.display,visibility:c.visibility,background:c.backgroundColor}];
               }))
             }));
             data.responseStatus=response?.status();data.responseUrl=response?.url();data.logs=logs;require('fs').writeFileSync('evidence/layout.json',JSON.stringify(data,null,2));require('fs').writeFileSync('evidence/page.html',(await page.content()).slice(0,5000));
