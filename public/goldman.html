@@ -48,6 +48,7 @@ button{font:inherit;touch-action:manipulation}
 .paybtn{padding:9px 10px;background:linear-gradient(#f6df9b,#b87a24);color:#4a2707;font-size:9px}
 .spin{width:clamp(66px,17vw,84px);height:clamp(66px,17vw,84px);flex:0 0 clamp(66px,17vw,84px);border:4px solid #ffe7a0;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fff8d1 0,#ffdb66 24%,#d18b20 57%,#713508 88%);color:#4b2304;font:1000 13px Georgia,serif;text-shadow:0 1px #fff8bd;box-shadow:0 0 0 2px #75400d,0 0 0 4px #d6a54d,0 0 18px #ffc64d,inset 0 -5px 7px #753605}
 .spin:disabled{opacity:.5;filter:grayscale(.5)}
+.net-amount{min-width:58px;max-width:74px;padding:7px 5px;text-align:center;border:1px solid #f4d17c;border-radius:8px;background:linear-gradient(145deg,#fff0ae 0%,#a96a18 28%,#291707 72%,#e6b84e 100%);box-shadow:inset 0 1px 4px #fff8,0 0 10px #ffca5455,0 3px 7px #000b}.net-amount small{display:block;color:#ffe9a4;font-size:7px;font-weight:1000;letter-spacing:.4px}.net-amount b{display:block;margin-top:3px;color:#fff5c7;font-size:clamp(9px,2.5vw,12px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .auto{min-width:54px;padding:10px 7px;background:linear-gradient(#392a16,#171007);color:#ffe2a0;border:1px solid #c99b4d;border-radius:7px;font-size:10px;font-weight:1000}
 .auto.on{background:linear-gradient(#e7c46f,#946017);color:#2b1705}
 .bottom-note{flex:0 0 17px;text-align:center;color:#977a49;font-size:8px;letter-spacing:1px}
@@ -173,6 +174,7 @@ button{font:inherit;touch-action:manipulation}
       <div class="betbox"><button class="smallbtn bet-open" id="betOpen" type="button"><small>BET</small><b id="betValue">৳10</b></button></div>
       <button class="action paybtn" id="paytableBtn" type="button">PAYTABLE</button>
       <button class="spin" id="spin" type="button">SPIN</button>
+      <div class="net-amount" aria-live="polite"><small>NET AMOUNT</small><b id="netAmount">৳0.00</b></div>
       <button class="auto" id="auto" type="button">AUTO<br>OFF</button>
     </div>
   </main>
@@ -192,7 +194,7 @@ button{font:inherit;touch-action:manipulation}
 'use strict';
 const $=id=>document.getElementById(id);
 const gameId=new URLSearchParams(location.search).get('gameId')||'gold-man';
-const BETS=[10,20,50,100,200,500,1000,2000,5000];
+const BETS=[1,2,3,4,5,6,8,10,20,50,100,200,500,1000,2000,5000];
 const SYMBOLS={
  chest:{name:'TREASURE CHEST',src:'/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg',pay:{3:5,4:12,5:30}},
  coin:{name:'LUCKY COIN',src:'/Gold%20Man/Chests%20of%20Cai%20Shen%202%20Pragmatic%20Play.jpeg',pay:{3:4,4:10,5:25}},
@@ -270,33 +272,27 @@ function highlightExisting(wins){
  [...$('reels').children].forEach((cell,index)=>cell.classList.toggle('win',hit.has(index)));
 }
 async function removeWinningCells(grid,cells){
- const root=$('reels'),board=[...root.children];
- for(const ix of [...new Set((cells||[]).map(Number))]){
-  const cell=board[ix];if(!cell)continue;
-  cell.classList.add('win');
- }
- await sleep(260);
- for(const ix of [...new Set((cells||[]).map(Number))]){
-  const cell=board[ix];if(!cell)continue;
-  cell.className='cell empty';cell.innerHTML='';
- }
+ const root=$('reels'),board=[...root.children],ordered=[...new Set((cells||[]).map(Number))].sort((a,b)=>Math.floor(a/3)-Math.floor(b/3)||a%3-b%3);
+ ordered.forEach(ix=>{if(board[ix])board[ix].classList.add('win','symbol-clear');});
+ await sleep(520);
+ for(const ix of ordered){const cell=board[ix];if(!cell)continue;cell.className='cell empty';cell.innerHTML='';await sleep(55);}
  stableGrid=[...grid];
 }
 async function dropExisting(grid,cells){
- const root=$('reels'),board=[...root.children],moving=new Set(cells||[]);
- for(let i=0;i<15;i++){
-  if(!moving.has(i)){setSymbolCell(board[i],grid[i]||'coin');}
-  else {setSymbolCell(board[i],grid[i]||'coin');board[i].classList.add('drop');}
+ const root=$('reels'),board=[...root.children],moving=new Set((cells||[]).map(Number));
+ for(let col=0;col<5;col++){
+  for(let row=0;row<3;row++){const ix=col*3+row;if(!moving.has(ix))setSymbolCell(board[ix],grid[ix]||'coin');else{setSymbolCell(board[ix],grid[ix]||'coin');board[ix].classList.add('drop');}}
+  await sleep(150);
+  for(let row=0;row<3;row++){const ix=col*3+row;if(moving.has(ix))board[ix]?.classList.remove('drop');}
  }
- for(const ix of [...moving]){await sleep(65);board[ix]?.classList.remove('drop');}
  stableGrid=[...grid];
 }
 async function refillExisting(grid,cells){
- const root=$('reels'),board=[...root.children];
- for(const ix of [...new Set((cells||[]).map(Number))]){
-  const cell=board[ix];if(!cell)continue;
-  setSymbolCell(cell,grid[ix]||'coin');cell.classList.add('drop');
-  await sleep(78);cell.classList.remove('drop');
+ const root=$('reels'),board=[...root.children],ordered=[...new Set((cells||[]).map(Number))].sort((a,b)=>Math.floor(a/3)-Math.floor(b/3)||a%3-b%3);
+ for(let col=0;col<5;col++){
+  for(let row=0;row<3;row++){const ix=col*3+row;if(!ordered.includes(ix))continue;const cell=board[ix];if(!cell)continue;setSymbolCell(cell,grid[ix]||'coin');cell.classList.add('drop');}
+  await sleep(135);
+  for(let row=0;row<3;row++){const ix=col*3+row;if(ordered.includes(ix))board[ix]?.classList.remove('drop');}
  }
  stableGrid=[...grid];
 }
@@ -309,7 +305,7 @@ async function playFrames(result){
    highlightExisting(frame.wins||[]);
    lastWin=Number(frame.totalWin||frame.winAmount||0);update();
    $('status').textContent='WIN +'+fmt(frame.winAmount||0)+' · TOTAL WIN '+fmt(lastWin);
-   await sleep(300);
+   await sleep(1250);
   }else if(frame.type==='remove'){
    await removeWinningCells(frame.grid,frame.cells||[]);
   }else if(frame.type==='drop'){
@@ -326,7 +322,7 @@ async function playFrames(result){
 }
 
 function update(){
- $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);
+ $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);$('netAmount').textContent=fmt(lastWin);
  $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'5×3 WAYS';
  $('betOpen').disabled=busy||!betReady||freeSpins>0;
  $('spin').disabled=busy||!betReady;
@@ -384,9 +380,9 @@ function countWinAmount(target,duration){
 }
 async function showWinSequence(amount,stake){
  const panel=$('winPanel'),overlay=$('winOverlay'),mega=amount>=stake*15;
- panel.classList.toggle('mega',mega);$('winTitle').textContent=mega?'MEGA WIN!':'BIG WIN!';$('winText').textContent=fmt(0);
+ panel.classList.remove('mega');$('winTitle').textContent=mega?'MEGA WIN!':'BIG WIN!';$('winText').textContent=fmt(0);
  overlay.classList.add('show');await sleep(550);await countWinAmount(amount,mega?2600:2200);
- await sleep(2600);overlay.classList.remove('show');await sleep(250);
+ await sleep(1800);overlay.classList.remove('show');await sleep(250);
 }
 $('spin').addEventListener('click',()=>{if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}play();});
 $('auto').addEventListener('click',()=>{auto=!auto;update();if(auto&&!busy)play();});
