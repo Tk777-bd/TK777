@@ -2473,6 +2473,7 @@ function openGame(id) {
   const isAviator = gameType === 'aviator' || /aviator/i.test(gameName);
   const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);
   const isGoldMan = gameType === 'goldman' || /gold\s*man/i.test(gameName);
+  const isAceJoker = gameType === 'acejoker' || /ace\s*joker/i.test(gameName);
   const isMiniGame = gameType === 'minigame';
   if (!isAviator && !isSuperAce && !isGoldMan && !isAceJoker && !isMiniGame) {
     isPlayingGame = false;
