@@ -271,7 +271,7 @@ async function ensureGoldManSchema(env) {
 /* ACE JOKER: independent 6x5 cascade slot state and idempotent requests. */
 async function ensureAceJokerSchema(env) {
   await env.DB.batch([
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS acejoker_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 10)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS acejoker_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 1)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS acejoker_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
     env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS acejoker_one_processing_per_user ON acejoker_requests(user_id) WHERE status='processing'")
   ]);
@@ -2383,8 +2383,10 @@ async function route(req, env) {
       const isFree=!isBuy&&Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
       const bet=isFree?Number(saved.bet_amount):Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
-      const stake=isBuy?bet*50:bet;
+      const stake=isBuy?bet*100:bet;
       if(isBuy&&stake>100000000)return json({error:"Scatter Buy সীমার বাইরে"},400);
+      const staleBefore=new Date(Date.now()-30000).toISOString().slice(0,19).replace("T"," ");
+      await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
       const prior=await env.DB.prepare("SELECT status,response_json FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
       if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);}
       const lock=await env.DB.prepare("INSERT OR IGNORE INTO acejoker_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
@@ -2420,12 +2422,13 @@ async function route(req, env) {
           totalWin+=amount;cascadeCount++;
           frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
           frames.push({type:"remove",cells:found.cells});
-          const removed=new Set(found.cells),next=Array(30).fill(null),refill=[];
+          const removed=new Set(found.cells),next=Array(30).fill(null),refill=[],moved=[];
           for(let c=0;c<6;c++){
-            const survivors=[];for(let r=4;r>=0;r--){const ix=r*6+c;if(!removed.has(ix))survivors.push(grid[ix]);}
+            const survivors=[];for(let r=4;r>=0;r--){const ix=r*6+c;if(!removed.has(ix))survivors.push({id:grid[ix],oldIx:ix});}
             const empty=5-survivors.length;for(let r=0;r<empty;r++)refill.push(r*6+c);
-            survivors.forEach((v,i)=>{next[(5-survivors.length+i)*6+c]=v;});
+            survivors.forEach((v,i)=>{const nextIx=(5-survivors.length+i)*6+c;next[nextIx]=v.id;if(nextIx!==v.oldIx)moved.push(nextIx);});
           }
+          frames.push({type:"drop",grid:[...next],cells:moved});
           for(const ix of refill)next[ix]=pick();
           grid=next;frames.push({type:"refill",grid:[...grid],cells:refill});
           scatterCount=Math.max(scatterCount,grid.filter(x=>x==="scatter").length);
