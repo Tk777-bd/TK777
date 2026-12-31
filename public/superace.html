@@ -113,10 +113,57 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 @keyframes jiliLineShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.jili-underline{animation-duration:1s}}
 
+
+/* Video-matched Super Ace Deluxe outer cabinet: presentation only */
+.top{height:95px;flex:0 0 95px;overflow:hidden;text-align:center;background:
+ repeating-linear-gradient(3deg,rgba(255,190,120,.07) 0 1px,transparent 1px 5px),
+ repeating-linear-gradient(178deg,rgba(25,7,2,.24) 0 2px,transparent 2px 9px),
+ radial-gradient(ellipse at 50% 80%,#8b3d18 0%,#5b210d 42%,#2c0d06 83%,#160805 100%);
+ border:0;border-bottom:4px solid #7c3514;box-shadow:inset 0 -7px 10px #160701,0 2px 5px #000}
+.brand{bottom:8px;display:block;width:100%;font:1000 25px Georgia,serif;letter-spacing:-1px;color:#ffe9a0;-webkit-text-stroke:1px #48200b;text-shadow:0 1px #fff6d0,0 3px #c27b27,0 5px 1px #351405,0 0 8px #f8b74c}
+.brand small{display:block;margin:-5px auto 0;width:max-content;padding:0 5px;border-radius:0 0 7px 7px;background:linear-gradient(#edc35c,#7b1b12 70%);font:bold italic 10px Georgia,serif;letter-spacing:0;color:#fff0b8;-webkit-text-stroke:.2px #391007;text-shadow:0 1px #290b05}
+.buy-bonus{top:5px;right:8px;width:48px;height:48px;border:2px solid #ffcf5a;font-size:10px;line-height:9px;background:radial-gradient(circle at 35% 22%,#fff2a0 0,#f8a313 34%,#cf1e08 67%,#710900 100%);box-shadow:0 1px 4px #000,0 0 8px #e99b1c}
+.close{top:50%;left:10px;transform:translateY(-50%);width:36px;height:36px;border:2px solid #eee;border-radius:50%;background:#fff;color:#111;font-size:27px;line-height:26px;box-shadow:0 2px 5px #0008}
+.multiplier-row{height:67px;flex:0 0 67px;position:relative;display:flex;align-items:flex-start;justify-content:flex-start;padding:2px 4% 0 9%;background:transparent;z-index:4}
+.multis{height:43px;flex:0 0 75%;width:75%;margin:0;display:flex;align-items:center;justify-content:space-around;overflow:visible;border:2px solid #a85e17;border-radius:24px;background:
+ linear-gradient(180deg,#fff7d1 0%,#f6cf72 17%,#e9a52e 49%,#c47716 76%,#fff0a5 100%);
+ box-shadow:inset 0 2px 3px #fff,inset 0 -3px 4px #81410d,0 2px 0 #4b2208,0 0 0 1px #f5d78b,0 3px 7px #000b}
+.multis:after{left:-7%;right:-7%;bottom:-31px;height:31px;border:0;border-radius:0;background:
+ linear-gradient(180deg,rgba(255,255,255,.5),transparent 18%),
+ repeating-linear-gradient(90deg,transparent 0 18.8%,rgba(35,42,46,.42) 19.1% 20.1%),
+ linear-gradient(180deg,#f1f1e9 0%,#aeb7bb 18%,#d8dddc 45%,#737e83 73%,#b9c1c1 100%);
+ box-shadow:inset 0 2px 2px #fff,0 3px 4px #000b;z-index:-1}
+.multi{min-width:0;padding:3px 2px;font-size:clamp(13px,4.1vw,20px);font-weight:1000;color:#4b2b13;text-shadow:0 1px #fff3bd;opacity:1}
+.multi.active{background:linear-gradient(180deg,#fff7c7,#ffc73d 55%,#df8515);color:#fff4c2;text-shadow:0 1px 2px #763300,0 0 5px #fff;box-shadow:inset 0 1px 3px #fff,0 0 8px #ffdf69;transform:scale(1.06)}
+.star-card{position:absolute;right:4%;top:0;width:13%;height:48px;display:flex;align-items:center;justify-content:center;border:2px solid #c18b36;border-radius:4px;background:linear-gradient(145deg,#fff2b0,#e7b24b 48%,#9a5c19);box-shadow:inset 0 0 0 2px #ffe8a0,0 2px 5px #0009;color:#fff0a1;font-size:31px;text-shadow:0 1px 2px #8b4a0c,0 0 5px #fff}
+.stage{background:
+ radial-gradient(ellipse at 50% 40%,rgba(12,78,65,.52),rgba(3,30,29,.95) 78%),
+ repeating-radial-gradient(ellipse at 50% 50%,rgba(185,205,157,.035) 0 1px,transparent 2px 8px),
+ linear-gradient(180deg,#07352e,#031b1c);
+ box-shadow:inset 0 0 34px #000d}
+.controls{flex:0 0 88px;min-height:88px;padding:5px 10px;background-color:#081327;
+ background-image:
+ radial-gradient(ellipse at 50% 40%,transparent 0 13%,rgba(180,155,198,.10) 14% 15%,transparent 16% 28%,rgba(180,155,198,.08) 29% 30%,transparent 31%),
+ radial-gradient(circle at 0 50%,rgba(170,150,190,.13) 0 1px,transparent 2px),
+ radial-gradient(circle at 100% 50%,rgba(170,150,190,.13) 0 1px,transparent 2px),
+ repeating-linear-gradient(45deg,rgba(150,135,177,.035) 0 2px,transparent 2px 7px),
+ linear-gradient(180deg,#101b36 0%,#071126 50%,#050b1b 100%);
+ background-size:74px 58px,18px 18px,18px 18px,100% 100%,100% 100%;
+ border-top:4px solid #68401e;border-bottom:2px solid #26170e;box-shadow:inset 0 2px 4px #fff2,0 -5px 14px #000b}
+.controls:before{content:"";position:absolute;left:0;right:0;top:-8px;height:9px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(180deg,#d7a65b,#603313 75%,#2c170c);box-shadow:0 -1px 2px #f2d18a}
+.ctrl{color:#f2d993;text-shadow:0 1px 2px #000}
+.round{width:31px;height:31px;border:1px solid #b58c53;background:radial-gradient(circle at 35% 25%,#b77b9b,#5b3c5b 58%,#21182b);box-shadow:inset 0 1px 2px #fff7,0 2px 4px #000}
+.bet-value.bet-open{width:43px;height:43px;min-width:43px;border-radius:50%;border:2px solid #8a9a68;background:radial-gradient(circle at 35% 22%,#a7c58d,#416b49 48%,#1b332e 78%);color:#eaffc9;box-shadow:inset 0 1px 3px #fff6,0 2px 4px #000}
+.bet-value.bet-open small{font-size:7px;color:#f1e4b4}.bet-value.bet-open b{font-size:11px;color:#fff}
+.spin{width:76px;height:76px;flex:0 0 76px;border:4px solid #e7c85c;background:radial-gradient(circle at 34% 22%,#fff7a9 0 15%,#ffdb34 22%,#b36c08 50%,#633408 78%,#f5ce4c 90%);color:#ffeaa1;font:bold 14px Georgia,serif;text-shadow:0 1px 2px #713d05;box-shadow:0 0 0 2px #9a6519,0 0 0 5px #d4a83d,0 0 12px #ffc83d,inset 0 0 0 2px #fff9,inset 0 -5px 7px #773c06}
+.balance{background:linear-gradient(90deg,#050c1a,#111d35 50%,#050c1a);color:#f4d36e;border-top:1px solid #75502a}
+.balance b{color:#fff3c1}
+@media(max-height:590px){.top{height:78px;flex-basis:78px}.multiplier-row{height:58px;flex-basis:58px}.multis{height:37px}.multis:after{bottom:-25px;height:25px}.star-card{height:42px}.controls{flex-basis:78px;min-height:78px}.spin{width:64px;height:64px;flex-basis:64px}}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
-<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button> <div class="brand">SuperAce</div></header>
-<div class="multis" id="comboMeter" aria-label="Combo multiplier"><div class="multi active" data-x="1">×1</div><div class="multi" data-x="2">×2</div><div class="multi" data-x="3">×3</div><div class="multi" data-x="5">×5</div></div>
+<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
+<div class="multiplier-row"><div class="multis" id="comboMeter" aria-label="Combo multiplier"><div class="multi active" data-x="1">×1</div><div class="multi" data-x="2">×2</div><div class="multi" data-x="3">×3</div><div class="multi" data-x="5">×5</div><div class="multi" data-x="10">×10</div></div><div class="star-card" aria-hidden="true">★</div></div>
 <section class="stage"><div class="board" id="board"></div></section>
 <div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span>&nbsp; · &nbsp;TOTAL WIN&nbsp; <span id="win">0.00</span></div>
 <section class="controls">
