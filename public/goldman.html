@@ -272,7 +272,7 @@ function highlightExisting(wins){
  [...$('reels').children].forEach((cell,index)=>cell.classList.toggle('win',hit.has(index)));
 }
 async function removeWinningCells(grid,cells){
- const root=$('reels'),board=[...root.children],ordered=[...new Set((cells||[]).map(Number))].sort((a,b)=>Math.floor(a/3)-Math.floor(b/3)||a%3-b%3);
+ const root=$('reels'),board=[...root.children],ordered=[...new Set((cells||[]).map(Number))].sort((a,b)=>a%5-b%5||Math.floor(a/5)-Math.floor(b/5));
  ordered.forEach(ix=>{if(board[ix])board[ix].classList.add('win','symbol-clear');});
  await sleep(520);
  for(const ix of ordered){const cell=board[ix];if(!cell)continue;cell.className='cell empty';cell.innerHTML='';await sleep(55);}
@@ -281,18 +281,18 @@ async function removeWinningCells(grid,cells){
 async function dropExisting(grid,cells){
  const root=$('reels'),board=[...root.children],moving=new Set((cells||[]).map(Number));
  for(let col=0;col<5;col++){
-  for(let row=0;row<3;row++){const ix=col*3+row;if(!moving.has(ix))setSymbolCell(board[ix],grid[ix]||'coin');else{setSymbolCell(board[ix],grid[ix]||'coin');board[ix].classList.add('drop');}}
+  for(let row=0;row<3;row++){const ix=row*5+col;if(!moving.has(ix))setSymbolCell(board[ix],grid[ix]||'coin');else{setSymbolCell(board[ix],grid[ix]||'coin');board[ix].classList.add('drop');}}
   await sleep(150);
-  for(let row=0;row<3;row++){const ix=col*3+row;if(moving.has(ix))board[ix]?.classList.remove('drop');}
+  for(let row=0;row<3;row++){const ix=row*5+col;if(moving.has(ix))board[ix]?.classList.remove('drop');}
  }
  stableGrid=[...grid];
 }
 async function refillExisting(grid,cells){
  const root=$('reels'),board=[...root.children],ordered=[...new Set((cells||[]).map(Number))].sort((a,b)=>Math.floor(a/3)-Math.floor(b/3)||a%3-b%3);
  for(let col=0;col<5;col++){
-  for(let row=0;row<3;row++){const ix=col*3+row;if(!ordered.includes(ix))continue;const cell=board[ix];if(!cell)continue;setSymbolCell(cell,grid[ix]||'coin');cell.classList.add('drop');}
+  for(let row=0;row<3;row++){const ix=row*5+col;if(!ordered.includes(ix))continue;const cell=board[ix];if(!cell)continue;setSymbolCell(cell,grid[ix]||'coin');cell.classList.add('drop');}
   await sleep(135);
-  for(let row=0;row<3;row++){const ix=col*3+row;if(ordered.includes(ix))board[ix]?.classList.remove('drop');}
+  for(let row=0;row<3;row++){const ix=row*5+col;if(ordered.includes(ix))board[ix]?.classList.remove('drop');}
  }
  stableGrid=[...grid];
 }
