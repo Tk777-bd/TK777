@@ -2377,11 +2377,12 @@ async function route(req, env) {
       if(!game||game.game_type!=="acejoker")return json({error:"Ace Joker গেমটি পাওয়া যায়নি"},404);
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
       const isBuy=p==="/api/acejoker-buy-scatter";
-      const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM acejoker_state WHERE user_id=?").bind(user.id).first();
+      if(body.demo&&isBuy)return json({error:"ডেমো মোডে Scatter Buy বন্ধ"},400);
+      const saved=body.demo?null:await env.DB.prepare("SELECT free_spins,bet_amount FROM acejoker_state WHERE user_id=?").bind(user.id).first();
       if(isBuy&&Number(saved?.free_spins||0)>0)return json({error:"আগের Free Spins শেষ হওয়ার পর Scatter কিনুন"},400);
       if(!isBuy&&Number(saved?.free_spins||0)>0&&!body.freeSpin)return json({error:"আগের Free Spins চালু করুন"},400);
-      const isFree=!isBuy&&Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
-      const bet=isFree?Number(saved.bet_amount):Number(body.betAmount);
+      const isFree=body.demo?Boolean(body.demoUsingFreeSpin):(!isBuy&&Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0);
+      const bet=isFree&&!body.demo?Number(saved.bet_amount):Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=isBuy?bet*100:bet;
       if(isBuy&&stake>100000000)return json({error:"Scatter Buy সীমার বাইরে"},400);
@@ -2443,7 +2444,8 @@ async function route(req, env) {
         const award=isBuy?10:(scatterCount>=3?(scatterCount>=5?15:scatterCount===4?12:10):0);
         const scatterPayout=isBuy?0:(scatterCount>=3?Math.floor(bet*(scatterCount>=5?10:scatterCount===4?5:2)):0);
         const payout=totalWin+scatterPayout;
-        const freeSpins=(isFree?Math.max(0,Number(saved?.free_spins||0)-1):Number(saved?.free_spins||0))+award;
+        const freeSpins=(body.demo?Math.max(0,Number(body.demoFreeSpins||0)-(isFree?1:0)):(isFree?Math.max(0,Number(saved?.free_spins||0)-1):Number(saved?.free_spins||0)))+award;
+        if(body.demo){const demoBalance=Number(body.demoBalance);if(!Number.isFinite(demoBalance)||demoBalance<0||(!isFree&&demoBalance<stake))return json({error:"ডেমো ব্যালেন্স পর্যাপ্ত নয়"},400);return json({ok:true,initialGrid,grid,frames,cascadeCount,scatterCount,freeSpinAward:award,freeSpins,payout,balance:Math.max(0,demoBalance-(isFree?0:stake)+payout),stake:isFree?0:stake,demo:true});}
         if(isBuy)await env.DB.prepare("INSERT INTO acejoker_state(user_id,free_spins,bet_amount) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount").bind(user.id,freeSpins,bet).run();
         else await env.DB.prepare("INSERT INTO acejoker_state(user_id,free_spins,bet_amount) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount").bind(user.id,freeSpins,bet).run();
         if(payout>0)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payout,user.id).run();
