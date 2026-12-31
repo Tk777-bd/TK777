@@ -306,7 +306,7 @@ async function ensureLegacyCompatibleSchema(env) {
 
   await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order) VALUES('hot','Hot Games','',1),('favorites','Favorites','',2),('slots','Slots','',3),('live','Live','',4),('sports','Sports','',5),('esports','E-sports','',6),('poker','Poker','',7),('fish','Fish','',8),('lottery','Lottery','',9),('mission','Mission','',10),('vip','VIP','',11),('promotion','Promotion','',12)").run();
   await env.DB.prepare("INSERT OR IGNORE INTO games(id,name,category_id,image_url,game_type,sort_order) VALUES('aviator','Aviator','hot','','aviator',1),('super-ace','Super Ace','slots','','superace',2)").run();
-  await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id=excluded.category_id,image_url=excluded.image_url,game_type=excluded.game_type,active=1,sort_order=3").run();
+  await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO NOTHING").run();
   await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('site_name','TK777'),('maintenance','false')").run();
 
   // Import legacy transactions once per database, not once per Worker isolate.
@@ -2019,6 +2019,8 @@ async function route(req, env) {
     }
 
     if (p === "/api/games" && method === "GET") {
+      // Ensure the TK777-built Gold Man slot is present in both Supabase and D1 catalogs.
+      await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO NOTHING").run();
       // PostgreSQL already has the verified catalog. On D1, seed only once and only
       // when the catalog is incomplete; this avoids hundreds of repeated writes per GET.
       const catalogSeedState = env.DB?.dialect === "postgres"
