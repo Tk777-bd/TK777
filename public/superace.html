@@ -525,9 +525,12 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 @media(max-width:390px){.stage:after{display:none!important}.bet-adjust button{width:52px!important;height:44px!important;font-size:26px!important}}
 
 
-/* Reference-video corrections: round/lift Spin and replace teal reel backdrop with dark wood. */
+/* Reference-video corrections: lift the reel frame and keep the final total-win line clear. */
 @media (min-width:391px) and (min-height:761px){
+  .multiplier-row{top:16.55cqh!important}
   .stage{
+    top:25.85cqh!important;
+    height:60.04cqh!important;
     background:
       radial-gradient(ellipse at 50% 42%,rgba(126,70,35,.20) 0%,rgba(43,20,11,.08) 44%,rgba(0,0,0,.58) 100%),
       repeating-linear-gradient(0deg,rgba(244,190,120,.045) 0 1px,rgba(0,0,0,.14) 1px 3px,transparent 3px 9px),
@@ -535,6 +538,9 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
       linear-gradient(180deg,#3a1c10 0%,#241108 46%,#100805 100%)!important;
     box-shadow:inset 0 0 34px #000d!important;
   }
+  .stage .board{top:.42cqh!important}
+  .win-line{top:80.45cqh!important}
+  .controls{top:84.05cqh!important}
   .controls .spin-control{
     top:2.3cqh!important;
     width:11.1cqh!important;
@@ -933,22 +939,21 @@ async function showWinSequence(amount,showSuper,stake){
  $('winPopupAmount').textContent=fmt(1);
  overlay.classList.add('show');
  await sleep(650);
- // Slower, more readable BIG WIN count-up.
+ // Keep BIG WIN visible while its amount counts up.
  await countWinAmount(1,superStart,3800);
- await sleep(900);
  if(showSuper){
-  // Keep the same amount on screen while the title and glow smoothly transform.
   overlay.classList.add('super');
   title.textContent='SUPER WIN';
   await sleep(500);
-  // Continue slowly from the 15x amount; never reset to 1.
   await countWinAmount(superStart,amount,3000);
-  await sleep(1500);
- }else{
-  await sleep(1400);
  }
+ // Keep the popup until the combined total has been printed in the game WIN line.
+ $('cascadeWin').textContent=fmt(amount);
+ $('win').textContent=fmt(amount);
+ $('win').parentElement.classList.add('show');
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  overlay.classList.remove('show');
- await sleep(600);
+ await sleep(250);
 }
 function updateFreeSpinButton(){
  // Keep the circular spin mark and label; show the count during free spins.
