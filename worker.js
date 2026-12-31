@@ -2400,7 +2400,7 @@ async function route(req, env) {
         }
         const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","gold_s1","gold_s2","gold_s3","gold_s4","gold_s5","gold_s6","gold_s7","gold_s8","gold_s9","scatter"];
         const weights=[7,8,9,10,11,12,13,14,15,...Array(9).fill(0.22),0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
-        const pick=col=>{const goldStart=9,goldEnd=18;let allowed=ids,localWeights=weights;if(col===0||col===4){allowed=ids.filter(id=>!id.startsWith("gold_"));localWeights=weights.filter((_,i)=>i<9||i===18);}let n=rand()*localWeights.reduce((a,b)=>a+b,0);for(let i=0;i<allowed.length;i++){n-=localWeights[i];if(n<=0)return allowed[i];}return "s9";};
+        const pick=col=>{const canBeGolden=col>=1&&col<=3;const allowed=canBeGolden?ids:ids.filter(id=>!id.startsWith("gold_"));const localWeights=canBeGolden?weights:weights.filter((_,i)=>i<9||i===18);let n=rand()*localWeights.reduce((a,b)=>a+b,0);for(let i=0;i<allowed.length;i++){n-=localWeights[i];if(n<=0)return allowed[i];}return "s9";};
         const pay={s1:{3:.50,4:1.50,5:2.50},s2:{3:.40,4:1.20,5:2.00},s3:{3:.30,4:.90,5:1.50},s4:{3:.20,4:.60,5:1.00},s5:{3:.10,4:.30,5:.50},s6:{3:.10,4:.30,5:.50},s7:{3:.10,4:.30,5:.50},s8:{3:.05,4:.15,5:.25},s9:{3:.05,4:.15,5:.25}};
         const makeGrid=()=>Array.from({length:20},(_,ix)=>pick(ix%5));
         const winsFor=grid=>{
