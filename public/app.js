@@ -57,6 +57,7 @@ window.addEventListener('message', event => {
   if (event.origin !== location.origin) return;
   const frame = document.getElementById('superAceFrame') || document.getElementById('goldManFrame') || document.getElementById('aceJokerFrame');
   if (!frame || event.source !== frame.contentWindow) return;
+  if (event.data?.type === 'tk777-game-back') { history.back(); return; }
   if (event.data?.type !== 'tk777-balance-update') return;
   const balance = Number(event.data.balance);
   if (!Number.isFinite(balance) || balance < 0) return;
