@@ -339,25 +339,53 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 .multi.active{transform:none!important}
 .multis:after{display:none!important}
 .multiplier-row:after{
-  content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:4.38cqh;
-  border-top:1px solid #3d4a4c;border-bottom:2px solid #586467;
-  border-radius:0 0 1cqw 1cqw;
-  background:
-    repeating-linear-gradient(90deg,transparent 0 19.7%,rgba(12,23,27,.9) 19.8% 20.3%),
-    radial-gradient(ellipse at 10% 100%,#2b3538 0 5.2cqw,#7b8587 5.4cqw 6.4cqw,#d2d6d2 6.6cqw 7.5cqw,#8a9495 7.8cqw 8.3cqw,transparent 8.5cqw),
-    radial-gradient(ellipse at 30% 100%,#2b3538 0 5.2cqw,#7b8587 5.4cqw 6.4cqw,#d2d6d2 6.6cqw 7.5cqw,#8a9495 7.8cqw 8.3cqw,transparent 8.5cqw),
-    radial-gradient(ellipse at 50% 100%,#2b3538 0 5.2cqw,#7b8587 5.4cqw 6.4cqw,#d2d6d2 6.6cqw 7.5cqw,#8a9495 7.8cqw 8.3cqw,transparent 8.5cqw),
-    radial-gradient(ellipse at 70% 100%,#2b3538 0 5.2cqw,#7b8587 5.4cqw 6.4cqw,#d2d6d2 6.6cqw 7.5cqw,#8a9495 7.8cqw 8.3cqw,transparent 8.5cqw),
-    radial-gradient(ellipse at 90% 100%,#2b3538 0 5.2cqw,#7b8587 5.4cqw 6.4cqw,#d2d6d2 6.6cqw 7.5cqw,#8a9495 7.8cqw 8.3cqw,transparent 8.5cqw),
-    linear-gradient(180deg,#e5e9e5 0%,#a9b2b5 28%,#e1e1d7 55%,#737e83 100%);
-  box-shadow:0 2px 3px #000a,inset 0 1px 1px #fff;
-}
-.star-card{
-  position:absolute!important;right:4.8cqw!important;left:auto!important;
-  top:-2.15cqh!important;width:12.2cqw!important;height:8.5cqh!important;
-  min-width:0!important;font-size:7.2cqw!important;z-index:3!important;
-}
-.stage{
+   content:"";position:absolute!important;z-index:0;left:1.5cqw!important;right:1.5cqw!important;bottom:0!important;height:4.35cqh!important;
+   border:1px solid #707a80!important;border-bottom:3px solid #4b555c!important;border-radius:1cqw 1cqw .5cqw .5cqw!important;
+   background:
+     radial-gradient(ellipse at 10% 100%,#252b31 0 3.8cqw,#8a9297 4cqw 4.7cqw,#d8dcda 4.9cqw 5.8cqw,#929b9f 6cqw 6.5cqw,transparent 6.7cqw),
+     radial-gradient(ellipse at 30% 100%,#252b31 0 3.8cqw,#8a9297 4cqw 4.7cqw,#d8dcda 4.9cqw 5.8cqw,#929b9f 6cqw 6.5cqw,transparent 6.7cqw),
+     radial-gradient(ellipse at 50% 100%,#252b31 0 3.8cqw,#8a9297 4cqw 4.7cqw,#d8dcda 4.9cqw 5.8cqw,#929b9f 6cqw 6.5cqw,transparent 6.7cqw),
+     radial-gradient(ellipse at 70% 100%,#252b31 0 3.8cqw,#8a9297 4cqw 4.7cqw,#d8dcda 4.9cqw 5.8cqw,#929b9f 6cqw 6.5cqw,transparent 6.7cqw),
+     radial-gradient(ellipse at 90% 100%,#252b31 0 3.8cqw,#8a9297 4cqw 4.7cqw,#d8dcda 4.9cqw 5.8cqw,#929b9f 6cqw 6.5cqw,transparent 6.7cqw),
+     repeating-linear-gradient(90deg,transparent 0 19.6%,#343d43 19.8% 20.3%),
+     linear-gradient(180deg,#f2f4ef 0%,#aeb7bb 28%,#e5e6df 54%,#778187 100%)!important;
+   box-shadow:0 2px 4px #000b,inset 0 2px 2px #fff!important;
+ }
+ .multis{
+   left:9.9cqw!important;top:.54cqh!important;width:68.5cqw!important;height:5.1cqh!important;
+   border:3px solid #8c4b18!important;border-radius:8cqw!important;
+   background:linear-gradient(180deg,#fff9d8 0%,#ffe58a 15%,#f6bd43 46%,#d8871b 78%,#fff0a6 100%)!important;
+   box-shadow:inset 0 2px 3px #fff,inset 0 -3px 4px #81410d,0 2px 0 #4b2208,0 0 0 1px #f5d78b,0 3px 7px #000b!important;
+   overflow:visible!important;
+ }
+ .multi{
+   position:relative!important;z-index:1!important;flex:1 1 0!important;
+   font-family:Georgia,serif!important;font-size:4.1cqw!important;font-weight:1000!important;
+   color:#4a2a14!important;text-shadow:0 1px #fff0b8,0 1px 2px #8a4a12!important;
+   padding:.5cqw .2cqw!important;min-width:0!important;border-radius:6cqw!important;
+ }
+ .multi.active{
+   color:#fff9df!important;-webkit-text-stroke:.12cqw #a33c0a!important;
+   background:linear-gradient(180deg,#fff5b4 0%,#ffc94a 40%,#e78b19 78%,#b84a0b 100%)!important;
+   text-shadow:0 1px #78370b,0 0 5px #fff2a1!important;
+   box-shadow:inset 0 1px 3px #fff,0 0 9px #fff0a5,0 1px 2px #78390a!important;
+ }
+ .star-card{
+   position:absolute!important;right:4.8cqw!important;left:auto!important;
+   top:-2.15cqh!important;width:15.7cqw!important;height:9.3cqh!important;
+   min-width:0!important;font-size:0!important;z-index:3!important;
+   border:2px solid #f3d28b!important;border-radius:1.2cqw!important;
+   background:radial-gradient(ellipse at 50% 30%,#fff7d6 0%,#f6b6da 22%,#8b42a8 48%,#2b174d 78%,#110b25 100%)!important;
+   box-shadow:0 0 5px #ffe4a2,0 0 12px #d98aff,0 2px 5px #000c,inset 0 0 8px #fff8!important;
+   display:flex!important;align-items:center!important;justify-content:center!important;
+ }
+ .star-card:before{
+   content:"Jackpot\\A Legend"!important;white-space:pre!important;text-align:center!important;
+   font:1000 2.55cqw/.88 Georgia,serif!important;letter-spacing:-.08cqw!important;
+   color:#fff1a8!important;-webkit-text-stroke:.12cqw #6b1671!important;
+   text-shadow:0 1px #7b185f,0 2px 0 #4b145f,0 0 5px #fff,0 0 9px #ff6bd6!important;
+ }
+ .stage{
   position:absolute!important;left:0!important;right:0!important;
   top:26.96cqh!important;height:58.93cqh!important;min-height:0!important;flex:none!important;
   display:block!important;padding:0!important;margin:0!important;overflow:visible!important;
