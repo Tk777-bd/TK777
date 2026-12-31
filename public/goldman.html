@@ -151,6 +151,32 @@ button{font:inherit;touch-action:manipulation}
 
 @media(min-width:700px){.stage{gap:10px}.reel-frame{width:min(76vw,760px)}.reels{gap:7px;padding:7px}.cell img{padding:7px}.controls,.stats,.status,.jackpot{width:min(76vw,760px)}.controls{padding:9px 15px}.spin{width:78px;height:78px;flex-basis:78px}}
 @media(max-height:650px){.top{height:48px;flex-basis:48px}.game .back{top:7px!important;width:32px!important;height:32px!important}.brand{font-size:20px}.stage{gap:4px;padding:4px 8px}.jackpot{padding:4px 9px}.reel-frame{width:min(88vw,650px);padding:5px}.reels{gap:3px;padding:3px}.stats .stat{padding:4px}.controls{padding:4px}.spin{width:58px;height:58px;flex-basis:58px}.bottom-note{flex-basis:13px}}
+
+/* Requested final symbol aura and corner-anchored close control */
+.game header.top button.back{
+ position:absolute!important;
+ left:5px!important;top:5px!important;right:auto!important;bottom:auto!important;
+ margin:0!important;transform:none!important;z-index:20!important;
+ width:36px!important;height:36px!important;min-width:36px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.game .reels .cell img{
+ filter:brightness(1.08) saturate(1.16) contrast(1.1)
+  drop-shadow(0 0 1px #fffbd2)
+  drop-shadow(0 0 3px #ffe27a)
+  drop-shadow(0 0 6px #e8a92d)
+  drop-shadow(0 0 10px #b87518)!important;
+}
+.game .reels .cell svg{
+ filter:drop-shadow(0 0 1px #fffbd2) drop-shadow(0 0 4px #ffe27a)
+  drop-shadow(0 0 8px #e8a92d)!important;
+}
+.game .reels.spinning .cell img{
+ filter:brightness(1.08) saturate(1.16) contrast(1.1)
+  drop-shadow(0 0 1px #fffbd2) drop-shadow(0 0 3px #ffe27a)
+  drop-shadow(0 0 6px #e8a92d) drop-shadow(0 0 10px #b87518)!important;
+}
+
 </style>
 </head>
 <body>
