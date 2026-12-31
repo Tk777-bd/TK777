@@ -2040,6 +2040,7 @@ async function route(req, env) {
     if (p === "/api/games" && method === "GET") {
       // Ensure TK777 original Gold Man and Ace Joker slots are present in both Supabase and D1 catalogs.
       await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO NOTHING").run();
+      await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('ace-joker','Ace Joker','slots','/ACE%20JOKER/2395621b-6c45-435a-8379-33ec4b06d4c6.jpeg','acejoker',1,4) ON CONFLICT(id) DO NOTHING").run();
       // PostgreSQL already has the verified catalog. On D1, seed only once and only
       // when the catalog is incomplete; this avoids hundreds of repeated writes per GET.
       const catalogSeedState = env.DB?.dialect === "postgres"
