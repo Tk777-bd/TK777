@@ -800,7 +800,7 @@ async function refillExisting(grid,cells){
   setCardFace(cell,grid[ix]);
   cell.style.setProperty('--fall-from','-115%');
   cell.classList.add('drop');
-  await sleep(turbo?45:95);
+  await sleep(turbo?28:45);
   cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
@@ -874,7 +874,7 @@ async function animateReels(grid){
   setCardFace(cell,grid[index]);
   cell.style.setProperty('--fall-from','-145%');
   cell.classList.add('drop');
-  await sleep(turbo?38:82);
+  await sleep(turbo?24:38);
   cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
@@ -885,7 +885,7 @@ async function animateAnticipationRow(grid){
  // The initial board is already displayed. Anticipation only flashes the row;
  // never set the same card faces again or replay their falling animation.
  for(let col=0;col<5;col++)cells[5+col].classList.add('anticipation-line');
- await sleep(turbo?130:360);
+ await sleep(turbo?90:180);
  cells.slice(5,10).forEach(cell=>cell.classList.remove('anticipation-line'));
 }
 function sendBalanceToParent(){
@@ -929,33 +929,33 @@ async function play(){
      $('win').textContent=fmt(frame.totalWin||0);
      $('win').parentElement.classList.add('show');
      $('status').textContent='WIN +'+fmt(frame.winAmount||0)+' · TOTAL WIN '+fmt(frame.totalWin||0);
-     await sleep(turbo?240:650);continue;
+     await sleep(turbo?120:260);continue;
     }
     if(frame.type==='golden'){
      draw(frame.grid,[],[],false,frame.cells||[]);
      $('status').textContent='✨ YELLOW K → WILD';
-     await sleep(turbo?260:620);continue;
+     await sleep(turbo?130:260);continue;
     }
     if(frame.type==='remove'){
      draw(frame.grid,[],[],false,[],frame.cells||[],'out');
      $('status').textContent='WINNING CARDS · REMOVED';
-     await sleep(turbo?140:300);continue;
+     await sleep(turbo?70:120);continue;
     }
     if(frame.type==='drop'){
      draw(frame.grid,[],frame.cells||[],false,[],[],null,frame.moves||[]);
      $('status').textContent='CARDS FALLING...';
-     await sleep(turbo?180:420);continue;
+     await sleep(turbo?90:180);continue;
     }
     if(frame.type==='refill'){
      const arriving=[...new Set((frame.cells||[]).map(Number).filter(ix=>ix>=0&&ix<20))];
      $('status').textContent='NEW CARDS FROM ABOVE';
      // Render the complete refill once; repeated full-board redraws caused visible card shaking.
      await refillExisting(frame.grid,arriving);
-     await sleep(turbo?100:220);
+     await sleep(turbo?55:100);
      continue;
     }
     draw(frame.grid,frame.wins||[]);
-    await sleep(turbo?240:650);
+    await sleep(turbo?120:260);
    }
    // Keep the settled DOM intact when the final board is already displayed.
    if(Array.isArray(result.finalGrid)&&result.finalGrid.length===20&&JSON.stringify(visibleGrid)!==JSON.stringify(result.finalGrid))draw(result.finalGrid);
@@ -969,7 +969,7 @@ async function play(){
   const awarded=Number(result.freeSpinAward||0);if(awarded>0)showFreeSpinOffer();
   $('status').textContent=(awarded?'🎉 SCATTER BONUS · +'+awarded+' FREE SPINS · ':result.freeSpin?'FREE SPIN · ':'')+(Number(result.payout||0)>0?'WIN · MAX COMBO ×'+Number(result.maxCascadeX||1)+' · '+Number(result.cascadeCount||0)+' CASCADES':'NO WIN · TRY AGAIN')+(freeSpins?' · FREE SPINS LEFT '+freeSpins:'');
  }catch(e){if(e.status&&e.status!==409&&e.status<500)pendingSpinId=null;$('status').textContent=e.message||'স্পিন সম্পন্ন হয়নি। আবার চেষ্টা করুন।';try{const d=await request('/me');balance=Number(d.user.balance||0);update();sendBalanceToParent()}catch(_){}}
- finally{busy=false;$('spin').classList.remove('spinning');$('spin').disabled=false;update();updateFreeSpinButton();if(freeSpinReady&&freeSpins>0){await sleep(turbo?180:500);if(freeSpinReady&&freeSpins>0)play()}else if(auto&&freeSpins<=0){await sleep(450);if(auto)play()}}
+ finally{busy=false;$('spin').classList.remove('spinning');$('spin').disabled=false;update();updateFreeSpinButton();if(freeSpinReady&&freeSpins>0){await sleep(turbo?100:250);if(freeSpinReady&&freeSpins>0)play()}else if(auto&&freeSpins<=0){await sleep(250);if(auto)play()}}
 }
 function countWinAmount(startValue,targetValue,duration){
  return new Promise(resolve=>{
