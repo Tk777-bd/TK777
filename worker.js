@@ -236,10 +236,12 @@ async function ensureSchemaOnce(key, initializer, env) {
 /* SUPER ACE: initialize its tables once per Worker isolate, not on every spin. */
 async function ensureSuperAceSchema(env) {
   await env.DB.batch([
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 50,bet_multiplier INTEGER NOT NULL DEFAULT 1)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 50,bet_multiplier INTEGER NOT NULL DEFAULT 1,free_spin_pending_win INTEGER NOT NULL DEFAULT 0,free_spin_refund INTEGER NOT NULL DEFAULT 0)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
     env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'")
   ]);
+  await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_pending_win INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
+  await env.DB.prepare("ALTER TABLE superace_state ADD COLUMN free_spin_refund INTEGER NOT NULL DEFAULT 0").run().catch(()=>{});
 }
 
 /* COMPATIBILITY LAYER: preserve the legacy integer user IDs and old records. */
@@ -2325,11 +2327,24 @@ async function route(req, env) {
     }
 
     if (p === "/api/superace-state" && method === "GET") {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 50,bet_multiplier INTEGER NOT NULL DEFAULT 1)").run();
+      await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
       const state = await env.DB.prepare("SELECT free_spins,bet_amount,bet_multiplier FROM superace_state WHERE user_id=?").bind(user.id).first();
       const imageRows = await env.DB.prepare("SELECT key,value FROM settings WHERE key LIKE 'superace_card_image_%'").all();
       const cardImages = Object.fromEntries(imageRows.results.map(row => [row.key.slice("superace_card_image_".length), row.value]));
       return json({freeSpins:Number(state?.free_spins||0),betAmount:Number(state?.bet_amount||50),betMultiplier:Number(state?.bet_multiplier||1),cardImages});
+    }
+
+    if (p === "/api/superace-abandon" && method === "POST") {
+      await ensureSchemaOnce("superace", ensureSuperAceSchema, env);
+      const state=await env.DB.prepare("SELECT free_spins,free_spin_pending_win,free_spin_refund FROM superace_state WHERE user_id=?").bind(user.id).first();
+      if(!state||Number(state.free_spins||0)<=0)return json({ok:true,settled:0});
+      const spins=Number(state.free_spins||0),pending=Number(state.free_spin_pending_win||0),refund=Number(state.free_spin_refund||0),amount=pending+refund;
+      const results=await env.DB.batch([
+        env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=? AND EXISTS(SELECT 1 FROM superace_state WHERE user_id=? AND free_spins=? AND free_spin_pending_win=? AND free_spin_refund=?)").bind(amount,user.id,user.id,spins,pending,refund),
+        env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) SELECT ?,?,?,?,(SELECT balance FROM users WHERE id=?),'Super Ace Free Spin exit settlement' WHERE EXISTS(SELECT 1 FROM superace_state WHERE user_id=? AND free_spins=? AND free_spin_pending_win=? AND free_spin_refund=?) AND ?>0").bind(uid(),user.id,"win",amount,user.id,user.id,spins,pending,refund,amount),
+        env.DB.prepare("UPDATE superace_state SET free_spins=0,free_spin_pending_win=0,free_spin_refund=0 WHERE user_id=? AND free_spins=? AND free_spin_pending_win=? AND free_spin_refund=?").bind(user.id,spins,pending,refund)
+      ]);
+      return json({ok:true,settled:results[0]?.meta?.changes?amount:0});
     }
 
     /* SUPER ACE: 5x4 ways game with Golden Card -> persistent Golden Joker cascades */
@@ -2493,6 +2508,12 @@ async function route(req, env) {
       let freeSpins=isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       const freeSpinAward=scatterTriggered?(isFreeSpin?5:10):0;
       freeSpins+=freeSpinAward;
+      let pendingFreeSpinWin=isFreeSpin?Number(saved?.free_spin_pending_win||0):0;
+      let freeSpinRefund=isFreeSpin?Number(saved?.free_spin_refund||0):0;
+      if(!isFreeSpin&&freeSpins>0)freeSpinRefund=stake;
+      if(isFreeSpin)pendingFreeSpinWin+=payout;
+      const payoutToBalance=isFreeSpin?(freeSpins<=0?pendingFreeSpinWin:0):payout;
+      if(freeSpins<=0){pendingFreeSpinWin=0;freeSpinRefund=0;}
       const requestId=String(body.requestId||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
       // Recover a processing lock left behind by a terminated Worker request.
@@ -2518,12 +2539,12 @@ async function route(req, env) {
             return json({error:"পর্যাপ্ত ব্যালেন্স নেই"},400);
           }
         }
-        await env.DB.prepare("INSERT INTO superace_state(user_id,free_spins,bet_amount,bet_multiplier) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount,bet_multiplier=excluded.bet_multiplier").bind(user.id,freeSpins,bet,betMultiplier).run();
-        if(payout)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payout,user.id).run();
+        await env.DB.prepare("INSERT INTO superace_state(user_id,free_spins,bet_amount,bet_multiplier,free_spin_pending_win,free_spin_refund) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount,bet_multiplier=excluded.bet_multiplier,free_spin_pending_win=excluded.free_spin_pending_win,free_spin_refund=excluded.free_spin_refund").bind(user.id,freeSpins,bet,betMultiplier,pendingFreeSpinWin,freeSpinRefund).run();
+        if(payoutToBalance)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payoutToBalance,user.id).run();
         const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first(),entries=[];
         await ensureSchemaOnce('rebate', ensureRebateSchema, env);
         if(!isFreeSpin)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-stake,bal.balance-payout,game.name+" বেট"));
-        if(payout)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payout,bal.balance,game.name+" জয়"));
+        if(payoutToBalance)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payoutToBalance,bal.balance,game.name+" জয়"));
         entries.push(env.DB.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)").bind(roundId,user.id,gameId,"superace",isFreeSpin?0:stake,multiplier,payout));
         await env.DB.batch(entries);
         const responseData={multiplier,payout,balance:bal.balance,roundId,stake:isFreeSpin?0:stake,cascadeCount,maxCascadeX,frames,finalGrid:grid,freeSpins,freeSpin:isFreeSpin,scatterCount,freeSpinAward};
