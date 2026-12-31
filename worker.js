@@ -2399,7 +2399,7 @@ async function route(req, env) {
           debited=true;
         }
         const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","wild","scatter"];
-        const weights=[7,8,9,10,11,12,13,14,15,2.2,1.8],totalWeight=weights.reduce((a,b)=>a+b,0);
+        const weights=[7,8,9,10,11,12,13,14,15,2.2,0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
         const pick=()=>{let n=rand()*totalWeight;for(let i=0;i<ids.length;i++){n-=weights[i];if(n<=0)return ids[i];}return "s9";};
         const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
         const makeGrid=()=>Array.from({length:30},pick);
