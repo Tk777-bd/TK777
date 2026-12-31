@@ -2398,16 +2398,16 @@ async function route(req, env) {
           if(!debit.meta.changes){await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();return json({error:isBuy?"Scatter কিনতে পর্যাপ্ত ব্যালেন্স নেই":"পর্যাপ্ত ব্যালেন্স নেই"},400);}
           debited=true;
         }
-        const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","gold_s1","gold_s2","gold_s3","gold_s4","gold_s5","gold_s6","gold_s7","gold_s8","gold_scatter","gold_s9","scatter"];
-        const weights=[7,8,9,10,11,12,13,14,15,...Array(10).fill(0.22),0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
-        const pick=()=>{let n=rand()*totalWeight;for(let i=0;i<ids.length;i++){n-=weights[i];if(n<=0)return ids[i];}return "s9";};
-        const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
-        const makeGrid=()=>Array.from({length:20},pick);
+        const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","gold_s1","gold_s2","gold_s3","gold_s4","gold_s5","gold_s6","gold_s7","gold_s8","gold_s9","scatter"];
+        const weights=[7,8,9,10,11,12,13,14,15,...Array(9).fill(0.22),0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
+        const pick=col=>{const goldStart=9,goldEnd=18;let allowed=ids,localWeights=weights;if(col===0||col===4){allowed=ids.filter(id=>!id.startsWith("gold_"));localWeights=weights.filter((_,i)=>i<9||i===18);}let n=rand()*localWeights.reduce((a,b)=>a+b,0);for(let i=0;i<allowed.length;i++){n-=localWeights[i];if(n<=0)return allowed[i];}return "s9";};
+        const pay={s1:{3:.50,4:1.50,5:2.50},s2:{3:.40,4:1.20,5:2.00},s3:{3:.30,4:.90,5:1.50},s4:{3:.20,4:.60,5:1.00},s5:{3:.10,4:.30,5:.50},s6:{3:.10,4:.30,5:.50},s7:{3:.10,4:.30,5:.50},s8:{3:.05,4:.15,5:.25},s9:{3:.05,4:.15,5:.25}};
+        const makeGrid=()=>Array.from({length:20},(_,ix)=>pick(ix%5));
         const winsFor=grid=>{
           const all=[];
           for(const symbol of Object.keys(pay)){
             let ways=1,cols=[];
-            for(let c=0;c<5;c++){const cells=[];for(let r=0;r<4;r++){const ix=r*5+c;if(grid[ix]===symbol||grid[ix]==="wild"||String(grid[ix]||"").startsWith("gold_"))cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
+            for(let c=0;c<5;c++){const cells=[];for(let r=0;r<4;r++){const ix=r*5+c;if(grid[ix]===symbol||grid[ix]==="wild"||grid[ix]===("gold_"+symbol))cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
             if(cols.length>=3)all.push({symbol,ways,reels:cols.length,cells:cols.flat(),rate:pay[symbol][cols.length]||0});
           }
           return {groups:all,cells:[...new Set(all.flatMap(x=>x.cells))]};
@@ -2435,7 +2435,7 @@ async function route(req, env) {
             survivors.forEach((v,i)=>{const nextIx=(4-survivors.length+i)*5+c;next[nextIx]=v.id;if(nextIx!==v.oldIx)moved.push(nextIx);});
           }
           frames.push({type:"drop",grid:[...next],cells:moved});
-          for(const ix of refill)next[ix]=pick();
+          for(const ix of refill)next[ix]=pick(ix%5);
           grid=next;frames.push({type:"refill",grid:[...grid],cells:refill});
           scatterCount=Math.max(scatterCount,grid.filter(x=>x==="scatter").length);
         }
