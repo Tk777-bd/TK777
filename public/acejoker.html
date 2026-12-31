@@ -78,18 +78,49 @@ const symbols=[
  ['s1','2395621b-6c45-435a-8379-33ec4b06d4c6.jpeg'],['s2','50f98765-cea3-4d63-8b01-8d5bfe6efd76.jpeg'],['s3','9120719e-c697-4af2-906c-cd0c6fe111e3.jpeg'],['s4','Club%20Card%20The%20Real%20Reason%20Behind%20Club%20Card.jpeg'],['wild','Wild.jpg'],['s5','bc8f73b0-a1a4-42c4-bafc-5690e0f051b3.jpeg'],['s6','e5a56f90-0a07-4ab8-bf80-e6e657af7859.jpeg'],['s7','fd9e5e6b-a8e3-4d0e-83b5-6e8595276931.jpeg'],['s8','king%20of%20diamonds.jpeg'],['scatter','scattarr.jpg'],['s9','ten%20of%20diamonds.jpeg']
 ];
 const regular=symbols.filter(x=>x[0]!=='wild'&&x[0]!=='scatter').map(x=>x[0]);
+const goldBases=['s1','s2','s3','s4','wild','s5','s6','s7','s8','s9'];
+const goldImages=Object.create(null);
+async function prepareGoldCards(){
+  await Promise.all(goldBases.map(key=>new Promise(resolve=>{
+    const source=symbols.find(x=>x[0]===key);if(!source){resolve();return;}
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+        const frame=ctx.getImageData(0,0,canvas.width,canvas.height),p=frame.data;
+        for(let i=0;i<p.length;i+=4){
+          if(p[i+3]<8)continue;
+          const r=p[i],g=p[i+1],b=p[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),light=(r+g+b)/3;
+          if(light>158&&hi-lo<62){
+            const t=Math.max(0,Math.min(1,(light-145)/110));
+            p[i]=Math.round(105+150*t);p[i+1]=Math.round(61+165*t);p[i+2]=Math.round(12+102*t);
+          }
+        }
+        ctx.putImageData(frame,0,0);goldImages[key]=canvas.toDataURL('image/png');
+      }catch(e){}
+      resolve();
+    };
+    img.onerror=resolve;img.src=ASSET+source[1];
+  })));
+}
+function symbolImage(id){
+  const gold=String(id).startsWith('gold_'),key=gold?String(id).slice(5):id;
+  const source=symbols.find(x=>x[0]===key)||symbols[0];
+  return gold?(goldImages[key]||ASSET+source[1]):ASSET+source[1];
+}
 const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
 const bets=[1,2,5,10,20,50,100,200,500,1000];let bet=1,balance=0,busy=false,auto=false,free=0,freeReady=false,freeAuto=false,pending=null,grid=[],cascadeX=1,freeSessionTotal=0,freeSummaryPending=false;
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),fmt=n=>'৳'+Math.floor(Number(n)||0).toLocaleString('en-US');
 function req(path,body){return fetch('/api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(localStorage.getItem('tk777_token')?{Authorization:'Bearer '+localStorage.getItem('tk777_token')}:{})},body:body?JSON.stringify(body):undefined}).then(async r=>{const d=await r.json();if(!r.ok){const e=Error(d.error||'Server error');e.status=r.status;throw e}return d})}
 function pick(){const r=Math.random();if(r<.025)return 'wild';if(r<.055)return 'scatter';return regular[Math.floor(Math.random()*regular.length)]}
-function cell(id,extra=''){if(!id)return '<div class="cell '+extra+'"></div>';const s=symbols.find(x=>x[0]===id)||symbols[0];return '<div class="cell '+extra+(id==='wild'?' wild':'')+'"><img draggable="false" src="'+ASSET+s[1]+'" alt=""></div>'}
+function cell(id,extra=''){if(!id)return '<div class="cell '+extra+'"></div>';const gold=String(id).startsWith('gold_');return '<div class="cell '+extra+((id==='wild'||gold)?' wild goldWild':'')+'"><img draggable="false" src="'+symbolImage(id)+'" alt=""></div>'}
 function render(g,drop=[]){$('reels').innerHTML=g.map((x,i)=>cell(x,drop.includes(i)?'drop':'')).join('')}
 function multi(x){cascadeX=x;document.querySelectorAll('#multi span').forEach((e,i)=>e.classList.toggle('active',i===Math.max(0,Math.min(6,Math.log2(x)))));}
 function update(){$('balance').textContent=fmt(balance);$('freeCount').textContent=free>0?'FREE SPINS LEFT · '+free:'';$('bet').textContent=bet;$('betStat').textContent=fmt(bet);$('win').textContent=fmt(window.lastWin||0);$('spin').disabled=busy;$('auto').classList.toggle('on',auto);$('auto').innerHTML=auto?'AUTO<br>ON':'AUTO<br>OFF';$('buy').disabled=busy||free>0}
 function status(t){$('status').textContent=t}
 async function animateInitial(g){$('reels').innerHTML=Array.from({length:20},()=>'<div class="cell"></div>').join('');const cells=[...$('reels').children];for(let c=0;c<5;c++){for(let r=0;r<4;r++){const i=r*5+c;cells[i].innerHTML=cell(g[i]).replace(/^<div class="cell[^"]*">/,'').replace(/<\/div>$/,'');cells[i].classList.add('drop');await sleep(65)}await sleep(360)}}
-async function animateRefill(g,cells){const nodes=[...$('reels').children];const ordered=[...(cells||[])].sort((a,b)=>(a%5)-(b%5)||Math.floor(a/5)-Math.floor(b/5));for(const ix of ordered){const s=symbols.find(x=>x[0]===g[ix])||symbols[0];const node=nodes[ix];if(!node)continue;node.innerHTML='<img draggable="false" src="'+ASSET+s[1]+'" alt="">';node.classList.add('drop');await sleep(88)}await sleep(520);render(g)}async function animateFrames(result){let total=0;for(const f of result.frames||[]){if(f.type==='win'){multi(f.multiplier||2);const nodes=[...$('reels').children];(f.cells||[]).forEach(i=>nodes[i]?.classList.add('win'));total+=Number(f.winAmount||0);window.lastWin=total;update();status('CASCADE WIN · '+fmt(f.winAmount)+' · '+(f.multiplier||2)+'×');await sleep(1250)}else if(f.type==='remove'){const nodes=[...$('reels').children];(f.cells||[]).forEach(i=>nodes[i]?.classList.add('remove'));await sleep(600)}else if(f.type==='drop'){render(f.grid,f.cells||[]);await sleep(580)}else if(f.type==='refill'){await animateRefill(f.grid,f.cells||[])}}render(result.grid);return total}
+async function animateRefill(g,cells){const nodes=[...$('reels').children];const ordered=[...(cells||[])].sort((a,b)=>(a%5)-(b%5)||Math.floor(a/5)-Math.floor(b/5));for(const ix of ordered){const node=nodes[ix];if(!node)continue;node.innerHTML='<img draggable="false" src="'+symbolImage(g[ix])+'" alt="">';node.classList.add('drop');await sleep(88)}await sleep(520);render(g)}async function animateFrames(result){let total=0;for(const f of result.frames||[]){if(f.type==='win'){multi(f.multiplier||2);const nodes=[...$('reels').children];(f.cells||[]).forEach(i=>nodes[i]?.classList.add('win'));total+=Number(f.winAmount||0);window.lastWin=total;update();status('CASCADE WIN · '+fmt(f.winAmount)+' · '+(f.multiplier||2)+'×');await sleep(1250)}else if(f.type==='remove'){const nodes=[...$('reels').children];(f.cells||[]).forEach(i=>nodes[i]?.classList.add('remove'));await sleep(600)}else if(f.type==='drop'){render(f.grid,f.cells||[]);await sleep(580)}else if(f.type==='refill'){await animateRefill(f.grid,f.cells||[])}}render(result.grid);return total}
 function id(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
 async function play(){if(busy)return;if(free&&!freeReady){$('freeText').textContent='You have '+free+' free spins waiting.';$('free').classList.add('show');return}const isFree=free>0&&freeReady;if(!isFree&&balance<bet){status('INSUFFICIENT BALANCE');auto=false;update();return}busy=true;window.lastWin=0;update();status(isFree?'FREE SPIN · SYMBOLS FALLING…':'SPINNING · SYMBOLS FALLING…');try{pending=pending||id();const d=await req('/acejoker-play',{gameId:GAME_ID,betAmount:bet,freeSpin:isFree,requestId:pending});pending=null;balance=Number(d.balance);free=Number(d.freeSpins);await animateInitial(d.initialGrid||d.grid);await animateFrames(d);window.lastWin=Number(d.payout);balance=Number(d.balance);if(isFree){freeSessionTotal+=Number(d.payout||0);freeReady=free>0;}window.parent.postMessage({type:'tk777-balance-update',balance},location.origin);multi(1);update();if(d.scatterCount>=3&&free>0){if(!isFree){freeAuto=false;$('freeText').textContent='Congratulations! '+free+' Free Spins awarded.';$('free').classList.add('show')}}else status('ROUND COMPLETE · '+d.cascadeCount+' CASCADES');if(d.payout>=bet*6){$('winTitle').textContent=d.payout>=bet*30?'MEGA WIN':d.payout>=bet*15?'SUPER WIN':'BIG WIN';$('winAmount').textContent=fmt(d.payout);$('winModal').classList.add('show')}if(free<=0){freeReady=false;freeAuto=false;if(isFree)freeSummaryPending=true}if(freeSummaryPending&&!$('winModal').classList.contains('show'))showFreeSummary();}catch(e){status(e.message);auto=false;freeAuto=false;try{const m=await req('/me');balance=Number(m.user.balance)}catch(_){}}finally{busy=false;update();if(freeAuto&&free>0&&!$('winModal').classList.contains('show'))setTimeout(()=>freeAuto&&play(),850);else if(auto)setTimeout(()=>auto&&play(),900)}}
 $('back').onclick=()=>{if(window.parent!==window)window.parent.postMessage({type:'tk777-game-back'},location.origin);else history.back()};
@@ -97,5 +128,5 @@ $('spin').onclick=play;$('auto').onclick=()=>{auto=!auto;update();if(auto&&!busy
 $('buy').onclick=()=>{$('buyText').textContent='Buy 3 Scatters and 10 Free Spins for '+fmt(bet*100)+' (100× current bet)?';$('buyModal').classList.add('show')};
 $('buyConfirm').textContent='BUY · 100×';$('buyConfirm').onclick=async()=>{if(busy)return;busy=true;update();try{const d=await req('/acejoker-buy-scatter',{gameId:GAME_ID,betAmount:bet,requestId:id()});balance=Number(d.balance);free=Number(d.freeSpins);window.parent.postMessage({type:'tk777-balance-update',balance},location.origin);$('buyModal').classList.remove('show');freeSessionTotal=0;freeSummaryPending=false;$('freeText').textContent='Scatter purchased. '+free+' Free Spins are ready.';$('free').classList.add('show');update()}catch(e){status(e.message)}finally{busy=false;update()}};
 $('buyCancel').onclick=()=>$('buyModal').classList.remove('show');$('freeStart').onclick=()=>{$('free').classList.remove('show');freeSessionTotal=0;freeSummaryPending=false;freeReady=true;freeAuto=true;play()};function showFreeSummary(){freeSummaryPending=false;$('freeTotal').textContent=fmt(freeSessionTotal);$('freeResult').classList.add('show')} $('freeResultClose').onclick=()=>{$('freeResult').classList.remove('show')};$('winClose').onclick=()=>{$('winModal').classList.remove('show');if(freeSummaryPending&&free<=0)showFreeSummary();else if(freeAuto&&free>0&&!busy)setTimeout(play,250)};
-async function load(){try{const m=await req('/me');balance=Number(m.user.balance||0);update();let s={freeSpins:0,betAmount:1};try{s=await req('/acejoker-state')}catch(e){status('BALANCE CONNECTED · BONUS DATA UNAVAILABLE')}free=Number(s.freeSpins||0);bet=free>0&&bets.includes(Number(s.betAmount))?Number(s.betAmount):1;render(Array.from({length:20},pick));multi(1);if(!free)status('READY · ACE JOKER VIP');update();if(free){$('freeText').textContent='You have '+free+' free spins waiting.';$('free').classList.add('show')}}catch(e){balance=0;update();status(e.message||'LOGIN REQUIRED')}}render(Array.from({length:20},pick));multi(1);load();
+async function load(){try{await prepareGoldCards();const m=await req('/me');balance=Number(m.user.balance||0);update();let s={freeSpins:0,betAmount:1};try{s=await req('/acejoker-state')}catch(e){status('BALANCE CONNECTED · BONUS DATA UNAVAILABLE')}free=Number(s.freeSpins||0);bet=free>0&&bets.includes(Number(s.betAmount))?Number(s.betAmount):1;render(Array.from({length:20},pick));multi(1);if(!free)status('READY · ACE JOKER VIP');update();if(free){$('freeText').textContent='You have '+free+' free spins waiting.';$('free').classList.add('show')}}catch(e){balance=0;update();status(e.message||'LOGIN REQUIRED')}}render(Array.from({length:20},pick));multi(1);load();
 })();</script></body></html>
