@@ -2412,7 +2412,7 @@ async function route(req, env) {
       if(grid.slice(0,5).filter(x=>x==="scatter").length===2){
         frames.push({type:"anticipation",grid:[...grid],row:1});
       }
-      for(let step=0;step<8;step++){
+      for(let step=0;step<20;step++){
         const found=findWins(grid),hit=new Set(found.wins);
         if(!found.groups.length)break;
         cascadeX=comboSteps[Math.min(cascadeCount,3)]*(isFreeSpin?2:1);
