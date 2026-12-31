@@ -2380,7 +2380,7 @@ async function route(req, env) {
       const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM goldman_state WHERE user_id=?").bind(user.id).first();
       const isFreeSpin=Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
       const bet=isFreeSpin?Number(saved.bet_amount):Number(body.betAmount);
-      if(!Number.isSafeInteger(bet)||bet<10||bet>1000000)return json({error:"বেট ১০ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
+      if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=bet,roundId=uid();
       // Higher-paying symbols are deliberately rarer; lower-paying symbols appear more often.
       const symbols=[
