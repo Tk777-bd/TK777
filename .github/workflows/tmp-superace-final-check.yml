@@ -26,7 +26,7 @@ jobs:
             const b=await chromium.launch({headless:true});
             const p=await b.newPage({viewport:{width:606,height:1019},deviceScaleFactor:1,isMobile:true,hasTouch:true});
             const errors=[];p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});p.on('pageerror',e=>errors.push(e.message));
-            const response=await p.goto('https://tk777.7bd.workers.dev/superace.html?final=10faf642', {waitUntil:'networkidle',timeout:90000});
+            const response=await p.goto('https://tk777.7bd.workers.dev/superace.html?final=6f7df919', {waitUntil:'networkidle',timeout:90000});
             await p.waitForTimeout(2200);
             await p.screenshot({path:'evidence/final-606x1019.png',fullPage:true});
             const d=await p.evaluate(async()=>{
