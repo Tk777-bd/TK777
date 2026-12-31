@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#100900">
+<title>Gold Man · TK777 Original Slot</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd66b;--gold2:#b97819;--ink:#100900;--panel:#211506}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080704;color:#fff;font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;touch-action:manipulation}
+.game{width:100vw;height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 34%,#68400e 0,#261707 36%,#100b05 72%,#050403 100%)}
+.top{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid #b67c24;background:linear-gradient(180deg,#2a1a08,#100a04);box-shadow:0 3px 12px #000b}
+.back{position:absolute;left:12px;top:13px;width:36px;height:36px;border:1px solid #e6bd64;border-radius:50%;background:linear-gradient(#6d491b,#241507);color:#ffe5a0;font-size:24px;line-height:26px}
+.brand{text-align:center;font:1000 25px Georgia,serif;letter-spacing:3px;color:#ffe8a0;text-shadow:0 1px #fff,0 3px #a65a0b,0 5px 8px #000}
+.brand small{display:block;margin-top:-1px;font:800 7px Arial,sans-serif;letter-spacing:3px;color:#e5b954}
+.original{position:absolute;right:10px;top:19px;border:1px solid #b58b3e;border-radius:12px;padding:4px 7px;color:#f6d98e;font-size:8px;font-weight:900;letter-spacing:.8px}
+.metal-line{height:5px;flex:0 0 5px;background:linear-gradient(90deg,#4c2808,#fff1a9 18%,#a96512 35%,#fff0a2 50%,#a96512 68%,#fff1a9 84%,#4c2808);box-shadow:0 2px 6px #000}
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.2vh,12px);padding:8px 10px 5px;overflow:hidden}
+.jackpot{width:min(94vw,720px);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border:1px solid #98601a;border-radius:8px;background:linear-gradient(180deg,#30200d,#130c05);box-shadow:inset 0 1px #fff3,0 3px 8px #0008}
+.jackpot b{font:900 11px Georgia,serif;letter-spacing:1px;color:#f8d47b}.jackpot strong{font:900 15px Arial,sans-serif;color:#fff2ba;text-shadow:0 0 8px #f6b62e}
+.reel-frame{width:min(96vw,740px);padding:clamp(5px,1.4vw,10px);border:3px solid #b77b23;border-radius:13px;background:linear-gradient(145deg,#ffe39a 0,#a45d12 8%,#321b08 19%,#100b06 50%,#4b2a0b 82%,#f2c86b 100%);box-shadow:0 0 0 2px #4b290c,0 0 0 4px #c28c38,0 8px 22px #000e,inset 0 0 12px #000}
+.reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;width:100%;aspect-ratio:5/3;padding:5px;border:1px solid #e8c36f;border-radius:6px;background:radial-gradient(ellipse,#4d3516,#160e06 78%);overflow:hidden}
+.cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c79b4d;border-radius:5px;background:linear-gradient(145deg,#fff2c6 0,#cba45d 14%,#38230e 100%);box-shadow:inset 0 1px 5px #fff8,inset 0 -4px 7px #0009,0 1px 3px #000}
+.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;filter:drop-shadow(0 2px 2px #0009)}
+.cell svg{width:86%;height:86%;filter:drop-shadow(0 2px 3px #000b)}
+.cell .sym-label{position:absolute;left:2px;right:2px;bottom:1px;text-align:center;font-size:clamp(6px,1.2vw,9px);font-weight:1000;letter-spacing:.7px;color:#fff0bd;text-shadow:0 1px 3px #000,0 0 4px #000}
+.cell.scatter{background:radial-gradient(circle,#fff4b2,#bb7615 68%,#351803);box-shadow:inset 0 0 0 1px #fff3a4,0 0 10px #ffc54e}
+.cell.wild{background:radial-gradient(circle,#8d1c12,#260b07 72%);box-shadow:inset 0 0 0 1px #ffb2a0,0 0 10px #ff6a27}
+.cell.win{z-index:2;border:2px solid #fff3a1;box-shadow:0 0 0 2px #e6a82c,0 0 16px 7px #ffd85d;animation:pulse .45s ease-in-out infinite alternate}
+@keyframes pulse{to{filter:brightness(1.7);transform:scale(1.035)}}
+.cell.drop{animation:drop .28s cubic-bezier(.15,.75,.2,1)}
+@keyframes drop{from{transform:translateY(-120%);opacity:.3}to{transform:translateY(0);opacity:1}}
+.status{width:min(94vw,720px);min-height:22px;text-align:center;color:#f5d88e;font-size:11px;font-weight:800;letter-spacing:.5px;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{width:min(96vw,740px);display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.stat{min-width:0;padding:6px 5px;text-align:center;border:1px solid #7b541f;border-radius:6px;background:linear-gradient(180deg,#34220d,#100b05);box-shadow:inset 0 1px #fff2}
+.stat small{display:block;color:#c7a86c;font-size:8px;font-weight:900;letter-spacing:1px}
+.stat b{display:block;margin-top:3px;color:#fff0bd;font-size:clamp(12px,3.4vw,16px);font-variant-numeric:tabular-nums}
+.controls{width:min(96vw,740px);display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;border:1px solid #80551d;border-radius:10px;background:linear-gradient(180deg,#3a260e,#130c05);box-shadow:0 4px 12px #000b,inset 0 1px #fff2}
+.betbox{display:flex;align-items:center;gap:5px;min-width:0}
+.smallbtn{width:31px;height:31px;border:1px solid #e3bd66;border-radius:6px;background:linear-gradient(#89602a,#38210c);color:#fff0b8;font-size:19px;font-weight:900}
+.betvalue{min-width:47px;text-align:center}.betvalue small{display:block;color:#c7a86c;font-size:8px;font-weight:900}.betvalue b{display:block;color:#fff1bd;font-size:14px}
+.action{border:1px solid #ffe9a1;border-radius:8px;font-weight:1000;box-shadow:inset 0 1px 3px #fff9,0 3px 0 #593108,0 4px 8px #0009}
+.paybtn{padding:9px 10px;background:linear-gradient(#f6df9b,#b87a24);color:#4a2707;font-size:9px}
+.spin{width:clamp(66px,17vw,84px);height:clamp(66px,17vw,84px);flex:0 0 clamp(66px,17vw,84px);border:4px solid #ffe7a0;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fff8d1 0,#ffdb66 24%,#d18b20 57%,#713508 88%);color:#4b2304;font:1000 13px Georgia,serif;text-shadow:0 1px #fff8bd;box-shadow:0 0 0 2px #75400d,0 0 0 4px #d6a54d,0 0 18px #ffc64d,inset 0 -5px 7px #753605}
+.spin:disabled{opacity:.5;filter:grayscale(.5)}
+.auto{min-width:54px;padding:10px 7px;background:linear-gradient(#392a16,#171007);color:#ffe2a0;border:1px solid #c99b4d;border-radius:7px;font-size:10px;font-weight:1000}
+.auto.on{background:linear-gradient(#e7c46f,#946017);color:#2b1705}
+.bottom-note{flex:0 0 17px;text-align:center;color:#977a49;font-size:8px;letter-spacing:1px}
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{width:min(92vw,390px);max-height:85dvh;overflow:auto;padding:18px;border:2px solid #e3bb63;border-radius:14px;background:radial-gradient(ellipse at top,#624018,#1b1107 70%);box-shadow:0 0 30px #d69b3670,0 15px 35px #000;color:#fff;text-align:center}
+.modal h2{margin:0 0 9px;color:#ffe6a0;font:1000 25px Georgia,serif;letter-spacing:1px;text-shadow:0 2px 5px #000}
+.modal p{margin:8px 0 15px;color:#f5e2ba;font-size:13px;line-height:1.5}
+.modal button{border:1px solid #fff0ac;border-radius:24px;padding:11px 20px;background:linear-gradient(#fff1b4,#e1a52f);color:#482605;font-weight:1000}
+.paytable{width:100%;border-collapse:collapse;margin:10px 0;color:#ffe6a0;font-size:11px}
+.paytable th,.paytable td{padding:7px 4px;border-bottom:1px solid #98702d}
+.paytable th{color:#fff1b9}
+.rules{text-align:left;color:#f3dfb4;font-size:11px;line-height:1.65}
+.loading{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle,#56350f,#090603 75%);color:#ffe3a0;font-weight:1000;letter-spacing:2px}
+.loading.hide{display:none}
+.loader-ring{width:42px;height:42px;border:3px solid #72501f;border-top-color:#ffe18a;border-radius:50%;animation:rotate .8s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(min-width:700px){.stage{gap:10px}.reel-frame{width:min(76vw,760px)}.reels{gap:7px;padding:7px}.cell img{padding:7px}.controls,.stats,.status,.jackpot{width:min(76vw,760px)}.controls{padding:9px 15px}.spin{width:78px;height:78px;flex-basis:78px}}
+@media(max-height:650px){.top{height:48px;flex-basis:48px}.back{top:7px;width:32px;height:32px}.brand{font-size:20px}.stage{gap:4px;padding:4px 8px}.jackpot{padding:4px 9px}.reel-frame{width:min(88vw,650px);padding:5px}.reels{gap:3px;padding:3px}.stats .stat{padding:4px}.controls{padding:4px}.spin{width:58px;height:58px;flex-basis:58px}.bottom-note{flex-basis:13px}}
+</style>
+</head>
+<body>
+<div class="game">
+  <header class="top">
+    <button class="back" type="button" onclick="parent.home()" aria-label="Back">‹</button>
+    <div class="brand">GOLD MAN<small>THE GOLDEN TREASURE SLOT</small></div>
+    <span class="original">TK777 ORIGINAL</span>
+  </header>
+  <div class="metal-line"></div>
+  <main class="stage">
+    <div class="jackpot"><b>✦ GOLDEN TREASURE ✦</b><strong id="freeBadge">10 PAYLINES</strong></div>
+    <div class="reel-frame"><div class="reels" id="reels" aria-label="Five reels and three rows"></div></div>
+    <div class="status" id="status">SERVER READY · GOOD LUCK</div>
+    <div class="stats">
+      <div class="stat"><small>BALANCE</small><b id="balance">৳0.00</b></div>
+      <div class="stat"><small>LAST WIN</small><b id="lastWin">৳0.00</b></div>
+      <div class="stat"><small>BET / SPIN</small><b id="betStat">৳10</b></div>
+    </div>
+    <div class="controls">
+      <div class="betbox">
+        <button class="smallbtn" id="betMinus" type="button" aria-label="Decrease bet">−</button>
+        <div class="betvalue"><small>BET</small><b id="betValue">৳10</b></div>
+        <button class="smallbtn" id="betPlus" type="button" aria-label="Increase bet">+</button>
+      </div>
+      <button class="action paybtn" id="paytableBtn" type="button">PAYTABLE</button>
+      <button class="spin" id="spin" type="button">SPIN</button>
+      <button class="auto" id="auto" type="button">AUTO<br>OFF</button>
+    </div>
+  </main>
+  <div class="bottom-note">TK777 · GOLD MAN · SERVER-GENERATED RESULTS</div>
+  <div class="loading" id="loading"><div class="loader-ring"></div><div>GOLD MAN</div><small>CONNECTING TO GAME SERVER</small></div>
+</div>
+
+<div class="overlay" id="freeOverlay"><div class="modal"><h2>SCATTER BONUS!</h2><p id="freeText">You have won 10 Free Spins.</p><button id="freeStart" type="button">START FREE SPINS</button></div></div>
+<div class="overlay" id="winOverlay"><div class="modal"><h2 id="winTitle">BIG WIN!</h2><p id="winText">৳0.00</p><button id="winClose" type="button">CONTINUE</button></div></div>
+<div class="overlay" id="payOverlay"><div class="modal"><h2>GOLD MAN PAYTABLE</h2><p>10 FIXED PAYLINES · 5 REELS × 3 ROWS</p>
+<table class="paytable"><thead><tr><th>SYMBOL</th><th>3 IN A ROW</th><th>4 IN A ROW</th><th>5 IN A ROW</th></tr></thead><tbody id="payRows"></tbody></table>
+<div class="rules"><b>WILD:</b> Replaces any regular symbol to complete a winning line. It does not replace Scatter.<br><b>SCATTER:</b> 3 or more anywhere awards Free Spins and a Scatter prize.<br><b>FREE SPINS:</b> 3 Scatter = 10, 4 = 12, 5 = 15 Free Spins. Free Spin wins are credited after every spin.<br><b>WIN:</b> Matching symbols pay from left to right on the 10 highlighted paylines.</div><p>All spin results are generated by the TK777 game server.</p><button id="payClose" type="button">CLOSE</button></div></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const gameId=new URLSearchParams(location.search).get('gameId')||'gold-man';
+const BETS=[10,20,50,100,200,500,1000,2000,5000];
+const SYMBOLS={
+ chest:{name:'TREASURE CHEST',src:'/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg',pay:{3:5,4:12,5:30}},
+ coin:{name:'LUCKY COIN',src:'/Gold%20Man/Chests%20of%20Cai%20Shen%202%20Pragmatic%20Play.jpeg',pay:{3:4,4:10,5:25}},
+ orange:{name:'SUN GEM',src:'/Gold%20Man/Gates%20of%20Olympus%20Symbol%20Level%201%20Orange%20PNG.jpeg',pay:{3:3,4:8,5:20}},
+ blue:{name:'SAPPHIRE',src:'/Gold%20Man/Gates%20of%20Olympus%20Symbol%20Level%205%20Blue%20PNG.jpeg',pay:{3:2.5,4:6,5:15}},
+ clover:{name:'LUCKY CLOVER',src:'/Gold%20Man/Green%20Lucky%20Coin.jpeg',pay:{3:2,4:5,5:12}},
+ emerald:{name:'EMERALD',src:'/Gold%20Man/Irish%20Crown%20Slot%20Green%20Stone%20Symbol%20PNG.jpeg',pay:{3:1.5,4:4,5:10}},
+ crown:{name:'GOLD CROWN',svg:'<svg viewBox="0 0 100 100"><defs><linearGradient id="cg" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".45" stop-color="#ffbf24"/><stop offset="1" stop-color="#9a4b08"/></linearGradient></defs><path d="M10 76 4 25 28 43 49 8 70 43 96 22 88 76Z" fill="url(#cg)" stroke="#fff0a0" stroke-width="4"/><path d="M14 81H86V91H14Z" fill="#e59b1b" stroke="#6e3408" stroke-width="3"/><circle cx="49" cy="25" r="5" fill="#fdf4c2"/><circle cx="28" cy="43" r="4" fill="#d6f7ff"/><circle cx="70" cy="43" r="4" fill="#ff7777"/></svg>',pay:{3:1,4:3,5:8}},
+ goldbar:{name:'GOLD BAR',svg:'<svg viewBox="0 0 100 100"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff7b8"/><stop offset=".4" stop-color="#f7c53d"/><stop offset="1" stop-color="#9b5007"/></linearGradient></defs><path d="M15 38 28 14H74L88 38 96 78 82 91H18L4 78Z" fill="url(#bg)" stroke="#fff0a1" stroke-width="4"/><path d="M28 14 39 38H61L74 14M15 38H88L82 72H18Z" fill="none" stroke="#a45a0a" stroke-width="3"/><text x="50" y="63" text-anchor="middle" font-size="18" font-weight="900" fill="#7a3a05">GOLD</text></svg>',pay:{3:.8,4:2,5:5}},
+ wild:{name:'WILD',src:'/Gold%20Man/Gates%20of%20Hades%20Slot%20Wild%202%20Symbol%20PNG.jpeg'},
+ scatter:{name:'SCATTER',src:'/Gold%20Man/1000000813.png'}
+};
+const ORDER=['chest','coin','orange','blue','clover','emerald','crown','goldbar','wild','scatter'];
+const PAYLINES=[
+[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]
+];
+let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0;
+function fmt(n){return '৳'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function sendBalance(){try{parent.postMessage({type:'tk777-balance-update',balance},location.origin);}catch(_){}}
+async function request(path,body){
+ const token=localStorage.getItem('tk777_token')||'';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+ let response,raw;
+ try{response=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal});raw=await response.text();}
+ catch(e){throw Error(e&&e.name==='AbortError'?'Server response timeout. Please try again.':'Cannot connect to game server.');}
+ finally{clearTimeout(timeout);}
+ let data;try{data=JSON.parse(raw);}catch(_){throw Error('Invalid server response.');}
+ if(!response.ok){const e=Error(data.error||'Game request failed.');e.status=response.status;throw e;}return data;
+}
+function symbolMarkup(id){
+ const s=SYMBOLS[id]||SYMBOLS.coin;
+ if(s.svg)return s.svg+'<span class="sym-label">'+s.name+'</span>';
+ return '<img src="'+s.src+'" alt="'+s.name+'" draggable="false"><span class="sym-label">'+(id==='scatter'?'SCATTER':id==='wild'?'WILD':'')+'</span>';
+}
+function draw(grid,wins){
+ const root=$('reels');root.innerHTML='';
+ for(let i=0;i<15;i++){
+  const id=grid&&grid[i]?grid[i]:'coin',cell=document.createElement('div');
+  cell.className='cell'+(id==='scatter'?' scatter':id==='wild'?' wild':'')+(wins&&wins.includes(i)?' win':'');
+  cell.innerHTML=symbolMarkup(id);root.appendChild(cell);
+ }
+}
+function update(){
+ $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);
+ $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'10 PAYLINES';
+ $('betMinus').disabled=busy||!betReady||freeSpins>0;$('betPlus').disabled=busy||!betReady||freeSpins>0;
+ $('spin').disabled=busy||!betReady;
+ $('spin').textContent=freeSpins>0?(freeSpinReady?'FREE SPIN':'START FREE'):'SPIN';
+ $('auto').classList.toggle('on',auto);$('auto').innerHTML=auto?'AUTO<br>ON':'AUTO<br>OFF';
+}
+function setStatus(s){$('status').textContent=s;}
+function showFreeOffer(){
+ auto=false;update();$('freeText').textContent='You have '+freeSpins+' Free Spins. Start the bonus round when ready.';$('freeOverlay').classList.add('show');
+}
+function requestId(){return crypto&&crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});}
+async function play(){
+ if(busy||!betReady)return;
+ if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}
+ const isFree=freeSpins>0&&freeSpinReady;
+ if(!isFree&&balance<bet){setStatus('INSUFFICIENT BALANCE');auto=false;update();return;}
+ const stake=bet;
+ if(!isFree){balance=Math.max(0,balance-stake);sendBalance();update();}
+ busy=true;update();setStatus(isFree?'FREE SPIN RUNNING...':'SPINNING...');
+ try{
+  const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:requestId()});
+  balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
+  draw(result.grid,result.winningCells||[]);sendBalance();update();
+  const cells=[...$('reels').children];cells.forEach((cell,i)=>{cell.classList.add('drop');setTimeout(()=>cell.classList.remove('drop'),320);});
+  if(result.payout>0){
+   $('winTitle').textContent=result.payout>=bet*10?'MEGA WIN!':'YOU WIN!';
+   $('winText').textContent=fmt(result.payout);$('winOverlay').classList.add('show');
+  }
+  if(result.scatterCount>=3){
+   freeSpinReady=false;setStatus('SCATTER BONUS · '+result.scatterCount+' SCATTER · '+freeSpins+' FREE SPINS');
+   showFreeOffer();return;
+  }
+  if(isFree&&freeSpins<=0)freeSpinReady=false;
+  setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+(result.lineWins||[]).length+' WINNING LINES');
+ }catch(e){
+  setStatus(e.message||'SPIN FAILED');auto=false;
+  try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}
+ }finally{
+  busy=false;update();
+  if(auto&&!$('freeOverlay').classList.contains('show'))setTimeout(()=>{if(auto)play();},850);
+ }
+}
+function renderPaytable(){
+ $('payRows').innerHTML=ORDER.map(id=>{const s=SYMBOLS[id];if(!s.pay)return '';return '<tr><td>'+s.name+'</td><td>×'+s.pay[3]+'</td><td>×'+s.pay[4]+'</td><td>×'+s.pay[5]+'</td></tr>';}).join('');
+}
+function changeBet(direction){
+ if(busy||!betReady||freeSpins>0)return;
+ let index=BETS.indexOf(bet);if(index<0)index=0;
+ index=Math.max(0,Math.min(BETS.length-1,index+direction));bet=BETS[index];update();
+}
+$('betMinus').addEventListener('click',()=>changeBet(-1));
+$('betPlus').addEventListener('click',()=>changeBet(1));
+$('spin').addEventListener('click',()=>{if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}play();});
+$('auto').addEventListener('click',()=>{auto=!auto;update();if(auto&&!busy)play();});
+$('freeStart').addEventListener('click',()=>{$('freeOverlay').classList.remove('show');freeSpinReady=true;update();play();});
+$('winClose').addEventListener('click',()=>$('winOverlay').classList.remove('show'));
+$('paytableBtn').addEventListener('click',()=>{$('payOverlay').classList.add('show');});
+$('payClose').addEventListener('click',()=>$('payOverlay').classList.remove('show'));
+$('payOverlay').addEventListener('click',e=>{if(e.target===$('payOverlay'))$('payOverlay').classList.remove('show');});
+renderPaytable();
+draw(['chest','coin','orange','blue','clover','emerald','crown','goldbar','wild','scatter','coin','chest','blue','clover','coin']);
+async function load(){
+ try{
+  const me=await request('/me');balance=Number(me.user.balance||0);
+  const state=await request('/goldman-state');freeSpins=Number(state.freeSpins||0);
+  const saved=Number(state.betAmount||10);bet=BETS.includes(saved)?saved:10;betReady=true;
+  update();sendBalance();
+  if(freeSpins>0){freeSpinReady=false;showFreeOffer();}
+  else setStatus('SERVER READY · 10 PAYLINES · GOOD LUCK');
+ }catch(e){setStatus(e.message||'LOGIN REQUIRED');$('balance').textContent='LOGIN REQUIRED';}
+ finally{$('loading').classList.add('hide');}
+}
+load();
+})();
+</script>
+</body>
+</html>
