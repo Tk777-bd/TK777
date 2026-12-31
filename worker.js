@@ -2421,10 +2421,16 @@ async function route(req, env) {
           const amount=Math.floor(found.groups.reduce((sum,x)=>sum+x.rate*x.ways*bet*mult,0));
           totalWin+=amount;cascadeCount++;
           frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
-          frames.push({type:"remove",cells:found.cells});
-          const removed=new Set(found.cells),next=Array(20).fill(null),refill=[],moved=[];
+          // Like Super Ace: only golden cards in a winning group transform into Wild.
+          // The transformed Wild remains on the board for the next cascade.
+          const goldenCells=[...new Set(found.groups.flatMap(group=>group.cells))].filter(ix=>String(grid[ix]||"").startsWith("gold_"));
+          const afterGolden=[...grid];
+          if(goldenCells.length){for(const ix of goldenCells)afterGolden[ix]="wild";frames.push({type:"golden",grid:[...afterGolden],cells:goldenCells});}
+          const removedCells=found.cells.filter(ix=>!goldenCells.includes(ix));
+          frames.push({type:"remove",cells:removedCells});
+          const removed=new Set(removedCells),next=Array(20).fill(null),refill=[],moved=[];
           for(let c=0;c<5;c++){
-            const survivors=[];for(let r=3;r>=0;r--){const ix=r*5+c;if(!removed.has(ix))survivors.push({id:grid[ix],oldIx:ix});}
+            const survivors=[];for(let r=3;r>=0;r--){const ix=r*5+c;if(!removed.has(ix))survivors.push({id:afterGolden[ix],oldIx:ix});}
             const empty=4-survivors.length;for(let r=0;r<empty;r++)refill.push(r*5+c);
             survivors.forEach((v,i)=>{const nextIx=(4-survivors.length+i)*5+c;next[nextIx]=v.id;if(nextIx!==v.oldIx)moved.push(nextIx);});
           }
