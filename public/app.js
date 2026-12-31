@@ -821,7 +821,7 @@ function openSlotGameOptions(gameId, providerName = '') {
   const info = document.createElement('div');
   info.style.cssText = 'display:flex;align-items:center;gap:12px;min-height:118px;padding-top:0;';
   const cover = document.createElement('img');
-  cover.src = game.id === 'ace-joker' ? 'https://www.casinoplus.com.ph/cp-games/game/jili/super-ace-joker/22149.png' : String(game.image_url || '');
+  cover.src = game.id === 'ace-joker' ? 'https://www.hslotph.net/casino/images/super-ace-joker.webp' : String(game.image_url || '');
   cover.alt = String(game.name || 'Game');
   cover.style.cssText = 'width:min(32vw,228px);height:min(32vw,228px);max-width:228px;max-height:228px;min-width:104px;min-height:104px;object-fit:cover;border-radius:16px;flex:0 0 auto;margin-top:-34px;background:#eee;';
   cover.onerror = () => { cover.style.visibility = 'hidden'; };
@@ -1140,7 +1140,7 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
     'evo-crazy-coin-flip': 'https://games.evolution.com/wp-content/uploads/2023/05/crazy-coin-flip-logo-s-1.png',
     'evo-xxx-lightning': 'https://games.evolution.com/wp-content/uploads/2023/03/xxxtreme-lightning-roulette-logo.svg'
   };
-  const cover = id === 'ace-joker' ? 'https://www.casinoplus.com.ph/cp-games/game/jili/super-ace-joker/22149.png' : (g.image_url || officialCover || liveCoverArt[id] || '');
+  const cover = id === 'ace-joker' ? 'https://www.hslotph.net/casino/images/super-ace-joker.webp' : (g.image_url || officialCover || liveCoverArt[id] || '');
   const placeholder = live
     ? `<div class="placeholder live-game-cover ${live[2]}"><span>${live[0]}</span><small>${esc(live[1])}</small></div>`
     : `<div class="placeholder">${type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : type === 'goldman' ? '👑' : '🎮'}</div>`;
