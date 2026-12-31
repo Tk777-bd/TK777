@@ -157,8 +157,8 @@ const goldmanSymbols = [
   {id:"wild",weight:0.025962},{id:"scatter",weight:0.014423}
 ];
 const goldmanPaytable = {
-  chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
-  clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
+  chest:{3:2.5,4:6,5:15},coin:{3:2,4:5,5:12.5},orange:{3:1.5,4:4,5:10},blue:{3:1.25,4:3,5:7.5},
+  clover:{3:1,4:2.5,5:6},emerald:{3:.75,4:2,5:5},crown:{3:.5,4:1.5,5:4},goldbar:{3:.4,4:1,5:2.5}
 };
 const goldmanMaxWinReels = board => {
   let max=0;
