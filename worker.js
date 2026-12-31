@@ -2470,7 +2470,7 @@ async function route(req, env) {
       await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'").run();
       // Recover a processing lock left behind by a terminated Worker request.
       // Spin calculation is complete before the lock is created, so two minutes is a safe expiry window.
-      const staleBefore=new Date(Date.now()-120000).toISOString().slice(0,19).replace("T"," ");
+      const staleBefore=new Date(Date.now()-20000).toISOString().slice(0,19).replace("T"," ");
       await env.DB.prepare("DELETE FROM superace_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
       const prior=await env.DB.prepare("SELECT status,response_json FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
       if(prior){
