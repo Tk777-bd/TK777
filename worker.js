@@ -254,6 +254,7 @@ async function ensureGoldManSchema(env) {
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS goldman_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 10)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS goldman_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS goldman_ready (user_id TEXT PRIMARY KEY,grid_json TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS goldman_one_processing_per_user ON goldman_requests(user_id) WHERE status='processing'")
   ]);
 }
@@ -2349,6 +2350,24 @@ async function route(req, env) {
       return json({freeSpins:Number(state?.free_spins||0),betAmount:Number(state?.bet_amount||10)});
     }
 
+    if (p === "/api/goldman-ready" && method === "POST") {
+      if(env.DB.dialect==="postgres")await ensureGoldManSchema(env);else await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
+      const game=await env.DB.prepare("SELECT id FROM games WHERE id='gold-man' AND active=1 AND game_type='goldman'").first();
+      if(!game)return json({error:"Gold Man গেমটি পাওয়া যায়নি"},404);
+      const existing=await env.DB.prepare("SELECT grid_json FROM goldman_ready WHERE user_id=?").bind(user.id).first();
+      if(existing)return json({ready:true});
+      const symbols=[
+        {id:"chest",weight:0.04},{id:"coin",weight:0.06},{id:"orange",weight:0.09},{id:"blue",weight:0.12},
+        {id:"clover",weight:0.14},{id:"emerald",weight:0.16},{id:"crown",weight:0.18},{id:"goldbar",weight:0.21},
+        {id:"wild",weight:0.045},{id:"scatter",weight:0.025}
+      ];
+      const total=symbols.reduce((sum,x)=>sum+x.weight,0);
+      const pick=()=>{let n=rand()*total;for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
+      const grid=Array.from({length:15},()=>pick());
+      await env.DB.prepare("INSERT OR IGNORE INTO goldman_ready(user_id,grid_json) VALUES(?,?)").bind(user.id,JSON.stringify(grid)).run();
+      return json({ready:true});
+    }
+
     if (p === "/api/goldman-play" && method === "POST") {
       if(env.DB.dialect==="postgres")await ensureGoldManSchema(env);else await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
       const body=await req.json();
@@ -2389,7 +2408,9 @@ async function route(req, env) {
         }
         return {groups,wins:[...new Set(all)]};
       };
+      const readyRow=await env.DB.prepare("SELECT grid_json FROM goldman_ready WHERE user_id=?").bind(user.id).first();
       let grid=Array.from({length:15},()=>pickSymbol());
+      if(readyRow?.grid_json){try{const prepared=JSON.parse(readyRow.grid_json);if(Array.isArray(prepared)&&prepared.length===15&&prepared.every(x=>symbols.some(s=>s.id===x)))grid=prepared;}catch(_){} }
       let cascadeCount=0,totalWin=0,scatterCount=grid.filter(x=>x==="scatter").length,freeSpinAward=0;
       let maxCascadeX=0,scatterPayout=0;
       const frames=[],comboSteps=[1,2,3,5,10];
@@ -2429,6 +2450,7 @@ async function route(req, env) {
       if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"এই Spin এখনো প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);}
       const lock=await env.DB.prepare("INSERT OR IGNORE INTO goldman_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
       if(!lock.meta.changes){const same=await env.DB.prepare("SELECT status,response_json FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();if(same?.status==="completed"&&same.response_json){try{return json(JSON.parse(same.response_json));}catch(_){}}return json({error:"আগের Spin এখনো প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);}
+      await env.DB.prepare("DELETE FROM goldman_ready WHERE user_id=?").bind(user.id).run();
       let debited=false;
       try{
         if(!isFreeSpin){
