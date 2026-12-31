@@ -2479,9 +2479,9 @@ async function route(req, env) {
       if(!game||game.game_type!=="goldman")return json({error:"Gold Man গেমটি পাওয়া যায়নি"},404);
       const requestId=String(body.requestId||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
-      const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM goldman_state WHERE user_id=?").bind(user.id).first();
-      const isFreeSpin=Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
-      const bet=isFreeSpin?Number(saved.bet_amount):Number(body.betAmount);
+      const saved=body.demo?null:await env.DB.prepare("SELECT free_spins,bet_amount FROM goldman_state WHERE user_id=?").bind(user.id).first();
+      const isFreeSpin=body.demo?Boolean(body.demoUsingFreeSpin):(Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0);
+      const bet=isFreeSpin&&!body.demo?Number(saved.bet_amount):Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=bet,roundId=uid();
       const pickSymbol=()=>{let n=rand()*goldmanSymbols.reduce((sum,x)=>sum+x.weight,0);for(const item of goldmanSymbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
@@ -2549,7 +2549,8 @@ async function route(req, env) {
       if(scatterCount>=3){scatterPayout=Math.floor(stake*(scatterCount===3?2:scatterCount===4?5:10));freeSpinAward=scatterCount===3?10:scatterCount===4?12:15;}
       const payout=Math.max(0,Math.floor(totalWin+scatterPayout));
       const multiplier=Number((payout/stake).toFixed(2));
-      let freeSpins=isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
+      if(body.demo){const demoBalance=Number(body.demoBalance);if(!Number.isFinite(demoBalance)||demoBalance<0||(!isFreeSpin&&demoBalance<stake))return json({error:"ডেমো ব্যালেন্স পর্যাপ্ত নয়"},400);return json({ok:true,grid,finalGrid:grid,frames,cascadeCount,maxCascadeX,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Math.max(0,demoBalance-(isFreeSpin?0:stake)+payout),stake:isFreeSpin?0:stake,roundId:null,demo:true});}
+      let freeSpins=body.demo?Math.max(0,Number(body.demoFreeSpins||0)-(isFreeSpin?1:0)):isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       freeSpins+=freeSpinAward;
       const staleBefore=new Date(Date.now()-20000).toISOString().slice(0,19).replace("T"," ");
       await env.DB.prepare("DELETE FROM goldman_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
@@ -2661,10 +2662,10 @@ async function route(req, env) {
         ensureSchemaOnce("superace", ensureSuperAceSchema, env)
       ]);
       if (!game || game.game_type !== "superace") return json({ error: "এই গেমের ধরন সঠিক নয়" }, 404);
-      const saved = await env.DB.prepare("SELECT * FROM superace_state WHERE user_id=?").bind(user.id).first();
-      const isFreeSpin = Boolean(body.freeSpin) && Number(saved?.free_spins || 0) > 0;
-      const bet = isFreeSpin ? Number(saved.bet_amount) : Number(body.betAmount);
-      const betMultiplier = isFreeSpin ? Number(saved.bet_multiplier) : Number(body.betMultiplier || 1);
+      const saved = body.demo ? null : await env.DB.prepare("SELECT * FROM superace_state WHERE user_id=?").bind(user.id).first();
+      const isFreeSpin = body.demo ? Boolean(body.demoUsingFreeSpin) : (Boolean(body.freeSpin) && Number(saved?.free_spins || 0) > 0);
+      const bet = isFreeSpin && !body.demo ? Number(saved.bet_amount) : Number(body.betAmount);
+      const betMultiplier = isFreeSpin && !body.demo ? Number(saved.bet_multiplier) : Number(body.betMultiplier || 1);
       if (!Number.isSafeInteger(bet) || bet < 1 || ![1,2,3,5].includes(betMultiplier) || bet * betMultiplier > 1000000) return json({ error: "বেট ১ থেকে ১০,০০,০০০ ক্রেডিটের মধ্যে দিন" }, 400);
       const cards=[{id:"ace"},{id:"king"},{id:"queen"},{id:"jack"},{id:"spade"},{id:"heart"},{id:"diamond"},{id:"club"},{id:"scatter"}];
       // Super Ace standard paytable: payout multiplier by matching reels (3/4/5).
@@ -2810,8 +2811,8 @@ async function route(req, env) {
         frames.push({type:"refill",grid:[...grid],cells:refillCells,nextCascadeX});
       }
       const payout=Math.max(0,Math.floor(totalWin)),multiplier=Number((payout/stake).toFixed(2));
-      let freeSpins=isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       const freeSpinAward=scatterTriggered?(isFreeSpin?5:10):0;
+      let freeSpins=body.demo?Math.max(0,Number(body.demoFreeSpins||0)-(isFreeSpin?1:0)):isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       freeSpins+=freeSpinAward;
       let pendingFreeSpinWin=isFreeSpin?Number(saved?.free_spin_pending_win||0):0;
       let freeSpinRefund=isFreeSpin?Number(saved?.free_spin_refund||0):0;
@@ -2819,6 +2820,7 @@ async function route(req, env) {
       if(isFreeSpin)pendingFreeSpinWin+=payout;
       const payoutToBalance=isFreeSpin?(freeSpins<=0?pendingFreeSpinWin:0):payout;
       if(freeSpins<=0){pendingFreeSpinWin=0;freeSpinRefund=0;}
+      if(body.demo){const demoBalance=Number(body.demoBalance);if(!Number.isFinite(demoBalance)||demoBalance<0||(!isFreeSpin&&demoBalance<stake))return json({error:"ডেমো ব্যালেন্স পর্যাপ্ত নয়"},400);return json({multiplier,payout,balance:Math.max(0,demoBalance-(isFreeSpin?0:stake)+payout),roundId:null,stake:isFreeSpin?0:stake,cascadeCount,maxCascadeX,frames,finalGrid:grid,freeSpins,freeSpin:isFreeSpin,scatterCount,freeSpinAward,demo:true});}
       const requestId=String(body.requestId||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
       // Recover a processing lock left behind by a terminated Worker request.
