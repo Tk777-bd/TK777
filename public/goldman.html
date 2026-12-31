@@ -207,7 +207,7 @@ async function play(){
   setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+(result.lineWins||[]).length+' WINNING LINES');
  }catch(e){
   stopSpinAnimation();
-  if(e.status&&e.status<500)pendingSpinId=null;
+  if(e.status&&e.status!==409&&e.status<500)pendingSpinId=null;
   setStatus(e.message||'SPIN FAILED');auto=false;
   try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}
  }finally{
