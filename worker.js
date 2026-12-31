@@ -268,6 +268,15 @@ async function ensureGoldManSchema(env) {
   ]);
 }
 
+/* ACE JOKER: independent 6x5 cascade slot state and idempotent requests. */
+async function ensureAceJokerSchema(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS acejoker_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 10)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS acejoker_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
+    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS acejoker_one_processing_per_user ON acejoker_requests(user_id) WHERE status='processing'")
+  ]);
+}
+
 /* COMPATIBILITY LAYER: preserve the legacy integer user IDs and old records. */
 async function ensureLegacyCompatibleSchema(env) {
   const info = await env.DB.prepare("PRAGMA table_info(users)").all();
@@ -2029,7 +2038,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/games" && method === "GET") {
-      // Ensure the TK777-built Gold Man slot is present in both Supabase and D1 catalogs.
+      // Ensure TK777 original Gold Man and Ace Joker slots are present in both Supabase and D1 catalogs.
       await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO NOTHING").run();
       // PostgreSQL already has the verified catalog. On D1, seed only once and only
       // when the catalog is incomplete; this avoids hundreds of repeated writes per GET.
@@ -2351,6 +2360,97 @@ async function route(req, env) {
         transactions: rows.results,
         rounds: rounds.results
       });
+    }
+
+    if (p === "/api/acejoker-state" && method === "GET") {
+      if(env.DB.dialect==="postgres")await ensureAceJokerSchema(env);else await ensureSchemaOnce("acejoker",ensureAceJokerSchema,env);
+      const state=await env.DB.prepare("SELECT free_spins,bet_amount FROM acejoker_state WHERE user_id=?").bind(user.id).first();
+      return json({freeSpins:Number(state?.free_spins||0),betAmount:Number(state?.bet_amount||10)});
+    }
+
+    if ((p === "/api/acejoker-play" || p === "/api/acejoker-buy-scatter") && method === "POST") {
+      if(env.DB.dialect==="postgres")await ensureAceJokerSchema(env);else await ensureSchemaOnce("acejoker",ensureAceJokerSchema,env);
+      const body=await req.json(), gameId=String(body.gameId||""), requestId=String(body.requestId||"").trim();
+      if(gameId!=="ace-joker")return json({error:"Ace Joker game ID সঠিক নয়"},400);
+      const game=await env.DB.prepare("SELECT id,game_type FROM games WHERE id=? AND active=1").bind(gameId).first();
+      if(!game||game.game_type!=="acejoker")return json({error:"Ace Joker গেমটি পাওয়া যায়নি"},404);
+      if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
+      const isBuy=p==="/api/acejoker-buy-scatter";
+      const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM acejoker_state WHERE user_id=?").bind(user.id).first();
+      const bet=Number(body.betAmount);
+      if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
+      if(isBuy&&Number(saved?.free_spins||0)>0)return json({error:"আগের Free Spins শেষ হওয়ার পর Scatter কিনুন"},400);
+      const stake=isBuy?bet*50:bet;
+      if(!isBuy&&Number(saved?.free_spins||0)>0&&!body.freeSpin)return json({error:"আগের Free Spins চালু করুন"},400);
+      const isFree=!isBuy&&Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
+      if(isBuy&&stake>100000000)return json({error:"Scatter Buy সীমার বাইরে"},400);
+      const prior=await env.DB.prepare("SELECT status,response_json FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
+      if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);}
+      const lock=await env.DB.prepare("INSERT OR IGNORE INTO acejoker_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
+      if(!lock.meta.changes)return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);
+      let debited=false;
+      try{
+        if(!isFree){
+          const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(stake,user.id,stake).run();
+          if(!debit.meta.changes){await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();return json({error:isBuy?"Scatter কিনতে পর্যাপ্ত ব্যালেন্স নেই":"পর্যাপ্ত ব্যালেন্স নেই"},400);}
+          debited=true;
+        }
+        const ids=["s1","s2","s3","s4","s5","s6","s7","s8","s9","wild","scatter"];
+        const weights=[7,8,9,10,11,12,13,14,15,2.2,1.8],totalWeight=weights.reduce((a,b)=>a+b,0);
+        const pick=()=>{let n=rand()*totalWeight;for(let i=0;i<ids.length;i++){n-=weights[i];if(n<=0)return ids[i];}return "s9";};
+        const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
+        const makeGrid=()=>Array.from({length:30},pick);
+        const winsFor=grid=>{
+          const all=[];
+          for(const symbol of Object.keys(pay)){
+            let ways=1,cols=[];
+            for(let c=0;c<6;c++){const cells=[];for(let r=0;r<5;r++){const ix=r*6+c;if(grid[ix]===symbol||grid[ix]==="wild")cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
+            if(cols.length>=3)all.push({symbol,ways,reels:cols.length,cells:cols.flat(),rate:pay[symbol][cols.length]||0});
+          }
+          return {groups:all,cells:[...new Set(all.flatMap(x=>x.cells))]};
+        };
+        let grid=makeGrid(),initialGrid=[...grid],scatterCount=grid.filter(x=>x==="scatter").length;
+        let cascadeCount=0,totalWin=0,frames=[];
+        if(isBuy){grid=Array.from({length:30},(_,i)=>i%6<3&&i%5===0?"scatter":pick());initialGrid=[...grid];scatterCount=3;}
+        for(let step=0;step<12;step++){
+          const found=winsFor(grid);if(!found.groups.length)break;
+          const mult=Math.min(64,2**(step+1));
+          const amount=Math.floor(found.groups.reduce((sum,x)=>sum+x.rate*x.ways*bet*mult,0));
+          totalWin+=amount;cascadeCount++;
+          frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
+          frames.push({type:"remove",cells:found.cells});
+          const removed=new Set(found.cells),next=Array(30).fill(null),refill=[];
+          for(let c=0;c<6;c++){
+            const survivors=[];for(let r=4;r>=0;r--){const ix=r*6+c;if(!removed.has(ix))survivors.push(grid[ix]);}
+            const empty=5-survivors.length;for(let r=0;r<empty;r++)refill.push(r*6+c);
+            survivors.forEach((v,i)=>{next[(5-survivors.length+i)*6+c]=v;});
+          }
+          for(const ix of refill)next[ix]=pick();
+          grid=next;frames.push({type:"refill",grid:[...grid],cells:refill});
+          scatterCount=Math.max(scatterCount,grid.filter(x=>x==="scatter").length);
+        }
+        const award=isBuy?10:(scatterCount>=3?(scatterCount>=5?15:scatterCount===4?12:10):0);
+        const scatterPayout=isBuy?0:(scatterCount>=3?Math.floor(bet*(scatterCount>=5?10:scatterCount===4?5:2)):0);
+        const payout=totalWin+scatterPayout;
+        const freeSpins=(isFree?Math.max(0,Number(saved?.free_spins||0)-1):Number(saved?.free_spins||0))+award;
+        if(isBuy)await env.DB.prepare("INSERT INTO acejoker_state(user_id,free_spins,bet_amount) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount").bind(user.id,freeSpins,bet).run();
+        else await env.DB.prepare("INSERT INTO acejoker_state(user_id,free_spins,bet_amount) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount").bind(user.id,freeSpins,bet).run();
+        if(payout>0)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payout,user.id).run();
+        const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
+        const entries=[];
+        if(!isFree&&!isBuy)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-stake,Number(bal.balance)-payout,"Ace Joker বেট"));
+        if(isBuy)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-stake,Number(bal.balance)-payout,"Ace Joker Scatter Buy"));
+        if(payout>0)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payout,bal.balance,"Ace Joker জয়"));
+        entries.push(env.DB.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)").bind(uid(),user.id,gameId,"acejoker",isFree?0:stake,Number((payout/Math.max(1,stake)).toFixed(2)),payout));
+        await env.DB.batch(entries);
+        const responseData={ok:true,initialGrid,grid,frames,cascadeCount,scatterCount,freeSpinAward:award,freeSpins,payout,balance:Number(bal.balance),stake:isFree?0:stake};
+        await env.DB.prepare("UPDATE acejoker_requests SET status='completed',response_json=? WHERE user_id=? AND request_id=?").bind(JSON.stringify(responseData),user.id,requestId).run();
+        return json(responseData);
+      }catch(error){
+        if(debited)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(stake,user.id).run().catch(()=>{});
+        await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run().catch(()=>{});
+        throw error;
+      }
     }
 
     if (p === "/api/goldman-state" && method === "GET") {
