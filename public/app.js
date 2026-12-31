@@ -1257,7 +1257,7 @@ function homeGamesWithSlots() {
   const list = games.filter(g => !providerGameIds.has(g.id) && g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
   const goldManIndex = list.findIndex(g => String(g.id || '') === 'gold-man');
   const goldManGame = goldManIndex >= 0 ? list.splice(goldManIndex, 1)[0] : null;
-  const superAceIndex = list.findIndex(g => /super\\s*ace/i.test(String(g.name || '')));
+  const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
   const insertAt = superAceIndex < 0 ? list.length : superAceIndex + 1;
   list.splice(insertAt, 0, ...(goldManGame ? [goldManGame] : []), ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
