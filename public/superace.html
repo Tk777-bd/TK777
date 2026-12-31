@@ -894,7 +894,7 @@ function draw(grid,wins,drop,spinning,goldenCells,replaceCells,replaceType,moves
  });
 }
 function update(){
- $('balance').textContent=fmt(balance);$('bet').textContent=String(bet);$('bet').style.visibility=betReady?'visible':'hidden';
+ $('balance').textContent=fmt(balance);$('bet').textContent=String(bet);$('bet').style.visibility=betReady?'visible':'hidden';$('buyBonusOpen').disabled=!betReady||busy||freeSpins>0;
  
  $('betCurrent').textContent=fmt(bet);
  renderBetOptions();
