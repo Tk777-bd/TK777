@@ -275,6 +275,20 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 }
 .balance b{color:#fff3c1;font-size:14px}
 .note{flex:0 0 14px}
+
+/* Reference-video details: left settings cog and visible curved timber lip. */
+.gear-control{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border:2px solid #b88a48;border-radius:50%;
+  color:#f2d68a;font:26px/1 Arial,sans-serif;
+  background:radial-gradient(circle at 35% 25%,#596174,#182238 62%,#080e1c 100%);
+  box-shadow:inset 0 1px 3px #fff7,0 2px 5px #000b,0 0 0 1px #342313;
+  text-shadow:0 1px 3px #000
+}
+.stage:after{height:88px;z-index:0;border-top:3px solid #f0ce83}
+.board{z-index:1}
+@media(max-width:390px){.gear-control{left:7px;width:34px;height:34px;font-size:22px}.bet-control{margin-left:36px}}
 @media(max-width:390px){
   .board{width:min(94vw,560px);height:min(94vw,580px)}
   .multis{flex-basis:72%;width:72%}
@@ -301,6 +315,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 <section class="stage"><div class="board" id="board"></div></section>
 <div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span><span id="win" hidden>0.00</span></div>
 <section class="controls">
+ <div class="gear-control" aria-hidden="true">⚙</div>
  <div class="ctrl bet-control"><button class="bet-value bet-open" id="betOpen" type="button" aria-label="Select bet amount"><small>BET ▾</small><b id="bet">50</b></button></div>
  <div class="ctrl spin-control"><button class="spin" id="spin" type="button">✦<br>SPIN</button></div>
  <div class="right-controls">
