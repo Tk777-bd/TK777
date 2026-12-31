@@ -2402,19 +2402,19 @@ async function route(req, env) {
         const weights=[7,8,9,10,11,12,13,14,15,2.2,0.12],totalWeight=weights.reduce((a,b)=>a+b,0);
         const pick=()=>{let n=rand()*totalWeight;for(let i=0;i<ids.length;i++){n-=weights[i];if(n<=0)return ids[i];}return "s9";};
         const pay={s1:{3:1.5,4:4,5:12,6:30},s2:{3:1.2,4:3,5:9,6:22},s3:{3:1,4:2.5,5:7,6:18},s4:{3:.8,4:2,5:5,6:14},s5:{3:.7,4:1.8,5:4.5,6:12},s6:{3:.6,4:1.5,5:4,6:10},s7:{3:.5,4:1.2,5:3,6:8},s8:{3:.4,4:1,5:2.5,6:6},s9:{3:.35,4:.8,5:2,6:5}};
-        const makeGrid=()=>Array.from({length:30},pick);
+        const makeGrid=()=>Array.from({length:20},pick);
         const winsFor=grid=>{
           const all=[];
           for(const symbol of Object.keys(pay)){
             let ways=1,cols=[];
-            for(let c=0;c<6;c++){const cells=[];for(let r=0;r<5;r++){const ix=r*6+c;if(grid[ix]===symbol||grid[ix]==="wild")cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
+            for(let c=0;c<5;c++){const cells=[];for(let r=0;r<4;r++){const ix=r*5+c;if(grid[ix]===symbol||grid[ix]==="wild")cells.push(ix);}if(!cells.length)break;ways*=cells.length;cols.push(cells);}
             if(cols.length>=3)all.push({symbol,ways,reels:cols.length,cells:cols.flat(),rate:pay[symbol][cols.length]||0});
           }
           return {groups:all,cells:[...new Set(all.flatMap(x=>x.cells))]};
         };
         let grid=makeGrid(),initialGrid=[...grid],scatterCount=grid.filter(x=>x==="scatter").length;
         let cascadeCount=0,totalWin=0,frames=[];
-        if(isBuy){grid=Array.from({length:30},(_,i)=>i%6<3&&i%5===0?"scatter":pick());initialGrid=[...grid];scatterCount=3;}
+        if(isBuy){grid=Array.from({length:20},(_,i)=>Math.floor(i/5)===0&&i%5<3?"scatter":pick());initialGrid=[...grid];scatterCount=3;}
         for(let step=0;step<12;step++){
           const found=winsFor(grid);if(!found.groups.length)break;
           const mult=Math.min(64,2**(step+1));
@@ -2422,7 +2422,7 @@ async function route(req, env) {
           totalWin+=amount;cascadeCount++;
           frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
           frames.push({type:"remove",cells:found.cells});
-          const removed=new Set(found.cells),next=Array(30).fill(null),refill=[],moved=[];
+          const removed=new Set(found.cells),next=Array(20).fill(null),refill=[],moved=[];
           for(let c=0;c<6;c++){
             const survivors=[];for(let r=4;r>=0;r--){const ix=r*6+c;if(!removed.has(ix))survivors.push({id:grid[ix],oldIx:ix});}
             const empty=5-survivors.length;for(let r=0;r<empty;r++)refill.push(r*6+c);
