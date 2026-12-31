@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/tmp-superace-visual.yml'
+      - 'public/superace.html'
   workflow_dispatch:
 permissions:
   contents: read
