@@ -154,7 +154,18 @@ function draw(grid,wins){
   cell.innerHTML=symbolMarkup(id);root.appendChild(cell);
  }
 }
-function startSpinAnimation(){\n $('reels').classList.add('spinning');\n if(spinTimer)clearInterval(spinTimer);\n spinTimer=setInterval(()=>{const visual=Array.from({length:15},()=>ORDER[Math.floor(Math.random()*8)]);draw(visual);},85);\n}\nfunction stopSpinAnimation(finalGrid){\n if(spinTimer){clearInterval(spinTimer);spinTimer=null;}\n $('reels').classList.remove('spinning');\n if(Array.isArray(finalGrid)){stableGrid=[...finalGrid];draw(finalGrid);}\n else draw(stableGrid);\n}\nfunction update(){
+function startSpinAnimation(){
+ $('reels').classList.add('spinning');
+ if(spinTimer)clearInterval(spinTimer);
+ spinTimer=setInterval(()=>{const visual=Array.from({length:15},()=>ORDER[Math.floor(Math.random()*8)]);draw(visual);},85);
+}
+function stopSpinAnimation(finalGrid){
+ if(spinTimer){clearInterval(spinTimer);spinTimer=null;}
+ $('reels').classList.remove('spinning');
+ if(Array.isArray(finalGrid)){stableGrid=[...finalGrid];draw(finalGrid);}
+ else draw(stableGrid);
+}
+function update(){
  $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);
  $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'10 PAYLINES';
  $('betMinus').disabled=busy||!betReady||freeSpins>0;$('betPlus').disabled=busy||!betReady||freeSpins>0;
@@ -187,16 +198,19 @@ async function play(){
    $('winText').textContent=fmt(result.payout);$('winOverlay').classList.add('show');
   }
   if(result.scatterCount>=3){
+   $('winOverlay').classList.remove('show');
    freeSpinReady=false;setStatus('SCATTER BONUS · '+result.scatterCount+' SCATTER · '+freeSpins+' FREE SPINS');
    showFreeOffer();return;
   }
   if(isFree&&freeSpins<=0)freeSpinReady=false;
   setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+(result.lineWins||[]).length+' WINNING LINES');
  }catch(e){
+  stopSpinAnimation();
   if(e.status&&e.status<500)pendingSpinId=null;
   setStatus(e.message||'SPIN FAILED');auto=false;
   try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}
  }finally{
+  if(spinTimer)stopSpinAnimation();
   busy=false;update();
   if(auto&&!$('freeOverlay').classList.contains('show'))setTimeout(()=>{if(auto)play();},850);
  }
