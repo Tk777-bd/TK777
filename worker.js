@@ -2479,7 +2479,7 @@ async function route(req, env) {
         scatterPickCount=0;
         const board=Array.from({length:20},(_,ix)=>pickBaseCard());
         const roll=rand();
-        const targetScatters=roll<.48?1:roll<.90?2:roll<.99?0:3;
+        const targetScatters=roll<.75?0:roll<.95?1:roll<.995?2:3;
         const positions=Array.from({length:20},(_,ix)=>ix);
         for(let i=positions.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
         for(let i=0;i<targetScatters;i++)board[positions[i]]="scatter";
