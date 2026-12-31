@@ -865,7 +865,7 @@ function openBetPicker(){if(busy)return;update();$('betOverlay').classList.add('
 function closeBetPicker(){$('betOverlay').classList.remove('show');}
 function setCombo(value,isFree){
  const factor=isFree?2:1;
- const allowed=[1,2,3,5];
+ const allowed=[1,2,3,5,10];
  const raw=Number(value)||factor;
  comboX=Math.max(factor,raw);
  const base=comboX/factor;
