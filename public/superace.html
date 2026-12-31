@@ -624,6 +624,10 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 #turbo:after{content:""!important;display:block!important;position:absolute!important;left:20%!important;right:20%!important;bottom:-.75cqh!important;height:.55cqh!important;border-radius:99px!important;background:linear-gradient(90deg,#9b671c,#ffe08a,#9b671c)!important;box-shadow:0 1px 2px #000!important}
 @media(max-width:390px){.controls .bet-control{left:26.0cqw!important;width:10.5cqw!important}.controls .bet-value.bet-open{width:8.5cqw!important}.controls .right-controls{right:16.5cqw!important;gap:2.8cqw!important}}
 
+/* Clear ON/OFF feedback for Auto Bet and Turbo; preserve the existing button layout. */
+.controls .right-controls .mode-label{display:block!important;min-width:12cqw!important;text-align:center!important;font:2.35cqw/1 Arial,sans-serif!important;color:#fff!important;text-shadow:0 1px 2px #000!important;white-space:nowrap!important}
+.controls .right-controls .round.mode-active{border:2px solid #ffe28a!important;background:radial-gradient(circle at 34% 22%,#fff6bd 0%,#ffcf4b 38%,#c87913 78%,#713508 100%)!important;color:#542706!important;box-shadow:inset 0 1px 4px #fff,0 0 0 2px #f8bd43,0 0 12px #ffc94f,0 2px 5px #000b!important;transform:scale(1.06)!important}
+.controls .right-controls .mode-label:has(+ .round.mode-active){color:#ffe28a!important}
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
@@ -635,8 +639,8 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
  <div class="ctrl bet-control"><button class="bet-value bet-open" id="betOpen" type="button" aria-label="Select bet amount"><svg class="bet-stack" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30v7c0 4 7 7 16 7s16-3 16-7v-7" fill="#76ad70" stroke="#315d36" stroke-width="2"/><ellipse cx="24" cy="30" rx="16" ry="7" fill="#a8d58e" stroke="#315d36" stroke-width="2"/><path d="M8 21v7c0 4 7 7 16 7s16-3 16-7v-7" fill="#76ad70" stroke="#315d36" stroke-width="2"/><ellipse cx="24" cy="21" rx="16" ry="7" fill="#bde59e" stroke="#315d36" stroke-width="2"/><path d="M24 4v14M17 11h14" stroke="#f3ffe4" stroke-width="3" stroke-linecap="round"/></svg></button><span class="bet-caption">Bet <b id="bet">50</b></span></div>
  <div class="ctrl spin-control"><button class="spin" id="spin" type="button"><span class="spin-icon" aria-hidden="true">JILI</span><span class="spin-label" aria-hidden="true"></span></button></div>
  <div class="right-controls">
-  <div class="ctrl"><button class="round" id="auto" type="button" aria-label="Auto bet">⟳</button></div>
-  <div class="ctrl"><button class="round" id="turbo" type="button" aria-label="Turbo">ϟ</button></div>
+  <div class="ctrl"><button class="round" id="auto" type="button" aria-label="Auto bet">⟳</button><span class="mode-label" id="autoLabel">Auto</span></div>
+  <div class="ctrl"><button class="round" id="turbo" type="button" aria-label="Turbo">ϟ</button><span class="mode-label" id="turboLabel">Turbo</span></div>
  </div>
 </section>
 <div class="balance">Balance&nbsp; BDT <b id="balance">লোড হচ্ছে...</b></div>
@@ -1045,8 +1049,16 @@ $('freeStart').addEventListener('click',()=>{
  play();
 });
 $('spin').addEventListener('click',()=>{auto=false;if(freeSpins>0&&!freeSpinReady){showFreeSpinOffer();return;}play()});
-$('auto').addEventListener('click',()=>{if(busy)return;auto=!auto;$('auto').style.background=auto?'radial-gradient(circle,#ffe58a,#a65a08)':'';if(auto)play()});
-$('turbo').addEventListener('click',()=>{turbo=!turbo;$('turbo').style.background=turbo?'radial-gradient(circle,#ffe58a,#a65a08)':''});
+function paintModeButtons(){
+ $('auto').classList.toggle('mode-active',auto);
+ $('auto').textContent=auto?'■':'⟳';
+ $('auto').setAttribute('aria-label',auto?'Stop auto bet':'Auto bet');
+ $('autoLabel').textContent=auto?'AUTO ON':'Auto';
+ $('turbo').classList.toggle('mode-active',turbo);
+ $('turboLabel').textContent=turbo?'TURBO ON':'Turbo';
+}
+$('auto').addEventListener('click',()=>{if(busy)return;auto=!auto;paintModeButtons();if(auto)play()});
+$('turbo').addEventListener('click',()=>{turbo=!turbo;paintModeButtons()});
 $('betOpen').addEventListener('click',openBetPicker);
 $('betClose').addEventListener('click',closeBetPicker);
 $('betConfirm').addEventListener('click',closeBetPicker);
