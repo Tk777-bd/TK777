@@ -374,6 +374,7 @@ async function play(){
   const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId});
   pendingSpinId=null;
   balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
+  request("/goldman-ready",{}).catch(()=>{});
   await playFrames(result);lastWin=Number(result.payout||0);sendBalance();update();
   if(result.payout>=bet*6){await showWinSequence(Number(result.payout),Number(bet));}
   if(result.scatterCount>=3){
@@ -427,6 +428,7 @@ async function load(){
  try{
   const me=await request('/me');balance=Number(me.user.balance||0);
   const state=await request('/goldman-state');freeSpins=Number(state.freeSpins||0);
+  await request('/goldman-ready',{});
   const saved=Number(state.betAmount||10);bet=BETS.includes(saved)?saved:10;betReady=true;
   update();renderBetChoices();sendBalance();
   if(freeSpins>0){freeSpinReady=false;showFreeOffer();}
