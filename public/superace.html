@@ -867,20 +867,21 @@ async function animateReels(grid){
  if(!Array.isArray(grid)||grid.length!==20)return;
  const cells=[...$('board').children];
  if(cells.length!==20){draw(grid);return;}
- // Keep every tile face in place while its card artwork drops inside the tile.
- // This prevents the reel background from showing through during a spin.
- for(let i=0;i<20;i++)setCardFace(cells[i],grid[i]);
- for(let index=0;index<20;index++){
+ // Restore the original top-to-bottom card drop: clear old faces, then drop
+ // each new card from above into its fixed reel cell.
+ for(let i=0;i<20;i++){
+  const cell=cells[i];
+  cell.className='tile empty';
+  cell.innerHTML='';
+ }
+ const order=Array.from({length:20},(_,i)=>i);
+ for(const index of order){
   const cell=cells[index];
-  const img=cell.querySelector('img');
-  if(img){
-   cell.style.setProperty('--fall-from','-145%');
-   cell.classList.add('drop');
-   await sleep(turbo?38:82);
-   cell.classList.remove('drop');
-  }else{
-   await sleep(turbo?18:35);
-  }
+  setCardFace(cell,grid[index]);
+  cell.style.setProperty('--fall-from','-145%');
+  cell.classList.add('drop');
+  await sleep(turbo?38:82);
+  cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
 }
