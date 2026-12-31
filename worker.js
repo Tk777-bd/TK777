@@ -2553,9 +2553,9 @@ async function route(req, env) {
       if(scatterCount>=3){scatterPayout=Math.floor(stake*(scatterCount===3?2:scatterCount===4?5:10));freeSpinAward=scatterCount===3?10:scatterCount===4?12:15;}
       const payout=Math.max(0,Math.floor(totalWin+scatterPayout));
       const multiplier=Number((payout/stake).toFixed(2));
-      if(body.demo){const demoBalance=Number(body.demoBalance);if(!Number.isFinite(demoBalance)||demoBalance<0||(!isFreeSpin&&demoBalance<stake))return json({error:"ডেমো ব্যালেন্স পর্যাপ্ত নয়"},400);return json({ok:true,grid,finalGrid:grid,frames,cascadeCount,maxCascadeX,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Math.max(0,demoBalance-(isFreeSpin?0:stake)+payout),stake:isFreeSpin?0:stake,roundId:null,demo:true});}
       let freeSpins=body.demo?Math.max(0,Number(body.demoFreeSpins||0)-(isFreeSpin?1:0)):isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       freeSpins+=freeSpinAward;
+      if(body.demo){const demoBalance=Number(body.demoBalance);if(!Number.isFinite(demoBalance)||demoBalance<0||(!isFreeSpin&&demoBalance<stake))return json({error:"ডেমো ব্যালেন্স পর্যাপ্ত নয়"},400);return json({ok:true,grid,finalGrid:grid,frames,cascadeCount,maxCascadeX,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Math.max(0,demoBalance-(isFreeSpin?0:stake)+payout),stake:isFreeSpin?0:stake,roundId:null,demo:true});}
       const staleBefore=new Date(Date.now()-20000).toISOString().slice(0,19).replace("T"," ");
       await env.DB.prepare("DELETE FROM goldman_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
       const prior=await env.DB.prepare("SELECT status,response_json FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
