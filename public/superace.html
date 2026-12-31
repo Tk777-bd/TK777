@@ -1178,8 +1178,8 @@ window.addEventListener('pagehide',()=>{
  b.style.cursor='grab';
 })();
 
-loadBalance();
-const jiliLoading=$('jiliLoading');if(jiliLoading){setTimeout(()=>{jiliLoading.classList.add('hide');setTimeout(()=>jiliLoading.remove(),220);},1000);}
+const jiliLoading=$('jiliLoading');
+loadBalance().finally(()=>{if(jiliLoading){jiliLoading.classList.add('hide');setTimeout(()=>jiliLoading.remove(),220);}});
 })();
 
 function startTk777WelcomeAudio(){window.parent.postMessage({type:'tk777-welcome-audio'},'*');}
