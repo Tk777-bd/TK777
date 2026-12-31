@@ -65,6 +65,68 @@ button{font:inherit;touch-action:manipulation}
 .loading.hide{display:none}
 .loader-ring{width:42px;height:42px;border:3px solid #72501f;border-top-color:#ffe18a;border-radius:50%;animation:rotate .8s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
+
+/* GOLD MAN — jewel-cut, background-matched controls */
+.game button{
+ position:relative;isolation:isolate;overflow:hidden;cursor:pointer;
+ -webkit-tap-highlight-color:transparent;
+ transition:transform .13s ease,filter .16s ease,box-shadow .16s ease;
+}
+.game button::before,.modal button::before{
+ content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:linear-gradient(135deg,#fff9d8aa 0%,#fff3 16%,transparent 38%,#8c4a0870 72%,#fff5 100%);
+}
+.game button::after,.modal button::after{
+ content:"";position:absolute;left:12%;top:5%;width:76%;height:28%;border-radius:50%;
+ background:linear-gradient(180deg,#fffedda8,transparent);filter:blur(2px);pointer-events:none;z-index:0;
+}
+.game button:active,.modal button:active{transform:translateY(2px) scale(.97);filter:brightness(1.22)}
+.game button:focus-visible,.modal button:focus-visible{outline:2px solid #fff6b5;outline-offset:3px}
+.back{
+ border:2px solid #fff0a4!important;
+ background:linear-gradient(145deg,#fff4b7 0%,#e7b943 17%,#9a5b12 42%,#f7d66c 58%,#5b3108 100%)!important;
+ color:#3a1a02!important;text-shadow:0 1px 0 #fff8!important;
+ box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #542600,0 0 0 2px #6d400d,0 0 15px #ffd45c,0 4px 9px #000c!important;
+}
+.smallbtn{
+ border:2px solid #fff0a4!important;border-radius:9px!important;
+ background:linear-gradient(145deg,#fff6c9 0%,#e6b94f 18%,#9c6018 46%,#f5d16b 65%,#613507 100%)!important;
+ color:#351900!important;text-shadow:0 1px #fff9!important;
+ box-shadow:inset 0 2px 5px #fff9,inset 0 -4px 7px #572c05,0 0 0 1px #75450e,0 0 12px #f5c44e,0 3px 6px #000b!important;
+}
+.paybtn,.modal button{
+ border:2px solid #fff4bd!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#fffbd8 0%,#ffe37a 16%,#d99a29 44%,#8f4c0b 68%,#f6d36a 100%)!important;
+ color:#3c1c02!important;text-shadow:0 1px 0 #fff9,0 2px 2px #7d4b12!important;
+ box-shadow:inset 0 2px 6px #fff,inset 0 -5px 8px #673305,0 0 0 2px #7a4a10,0 0 16px #ffc94eaa,0 4px 9px #000c!important;
+}
+.auto{
+ border:2px solid #ffeeb0!important;border-radius:10px!important;
+ background:linear-gradient(145deg,#fff0ae 0%,#c88a2a 20%,#603609 53%,#e6b84e 76%,#482506 100%)!important;
+ color:#fff4c8!important;text-shadow:0 1px 3px #351700,0 0 8px #ffdc72!important;
+ box-shadow:inset 0 2px 5px #fff9,inset 0 -5px 8px #351900,0 0 0 1px #9c681c,0 0 13px #ffca54,0 4px 8px #000c!important;
+}
+.auto.on{
+ background:linear-gradient(145deg,#fffbd2 0%,#ffe77a 20%,#d69a2b 50%,#fff0a0 72%,#99600f 100%)!important;
+ color:#351900!important;text-shadow:0 1px #fff!important;
+ box-shadow:inset 0 2px 7px #fff,0 0 0 2px #ffe28a,0 0 20px #ffcf48,0 4px 9px #000c!important;
+}
+.spin{
+ border:4px solid #fff8c9!important;
+ background:radial-gradient(circle at 32% 18%,#fff 0%,#fff8c8 13%,#ffe36d 28%,#f4ad28 48%,#a95a0b 69%,#542505 88%,#f7d46e 100%)!important;
+ color:#4a2100!important;text-shadow:0 1px 0 #fff,0 2px 3px #a15a08!important;
+ box-shadow:0 0 0 2px #653506,0 0 0 4px #ffe58b,0 0 0 6px #9a5b12,0 0 25px 7px #ffc83f, inset 0 3px 9px #fff,inset 0 -8px 12px #6b3105!important;
+}
+.spin::before{inset:7px!important;border:1px solid #fff7c8;background:linear-gradient(145deg,#fff9d9aa,#f7c64a30 45%,#74380055)!important}
+.spin::after{left:19%!important;top:9%!important;width:62%!important;height:25%!important;background:linear-gradient(180deg,#fff,transparent)!important;filter:blur(3px)!important}
+.spin:disabled,.smallbtn:disabled{opacity:.48;filter:saturate(.55) brightness(.78);box-shadow:none!important;cursor:default}
+.game button:not(:disabled):hover,.modal button:hover{filter:brightness(1.15) saturate(1.18)}
+.controls{
+ border:1px solid #f1ce75!important;
+ background:linear-gradient(115deg,#180d04dd,#56340edc 25%,#1c1006ed 55%,#68400fe0 78%,#170b03e8)!important;
+ box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 9px #000a,0 0 0 1px #8a5919,0 0 18px #e4a63855,0 5px 14px #000c!important;
+}
+
 @media(min-width:700px){.stage{gap:10px}.reel-frame{width:min(76vw,760px)}.reels{gap:7px;padding:7px}.cell img{padding:7px}.controls,.stats,.status,.jackpot{width:min(76vw,760px)}.controls{padding:9px 15px}.spin{width:78px;height:78px;flex-basis:78px}}
 @media(max-height:650px){.top{height:48px;flex-basis:48px}.back{top:7px;width:32px;height:32px}.brand{font-size:20px}.stage{gap:4px;padding:4px 8px}.jackpot{padding:4px 9px}.reel-frame{width:min(88vw,650px);padding:5px}.reels{gap:3px;padding:3px}.stats .stat{padding:4px}.controls{padding:4px}.spin{width:58px;height:58px;flex-basis:58px}.bottom-note{flex-basis:13px}}
 </style>
