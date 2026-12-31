@@ -839,7 +839,7 @@ function openSlotGameOptions(gameId, providerName = '') {
   play.type = 'button';
   play.textContent = 'Play Now';
   play.style.cssText = 'width:100%;height:42px;border:0;border-radius:12px;background:#168fe5;color:#fff;font-size:18px;font-weight:700;';
-  play.onclick = () => { closeSlotGameOptions(); jiliPlayNow(game.id); };
+  play.onclick = () => { closeSlotGameOptions(); const t=String(game.game_type||'').toLowerCase(),n=String(game.name||''); if(['superace','goldman','acejoker'].includes(t)||/super\\s*ace|gold\\s*man|ace\\s*joker/i.test(n)) return openGame(game.id,'real'); jiliPlayNow(game.id); };
   const trial = document.createElement('button');
   trial.type = 'button';
   trial.textContent = 'Free Trial';
@@ -1097,8 +1097,9 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
-  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'goldman' || type === 'acejoker' || type === 'minigame';
-  const cardClick = slotOptions ? `openSlotGameOptions('${esc(g.id)}','${esc(slotProviderName)}')` : type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
+  const slotChoiceGame = ['superace','goldman','acejoker'].includes(type) || /super\s*ace|gold\s*man|ace\s*joker/i.test(name);
+  const playableException = type === 'aviator' || /aviator/i.test(name) || slotChoiceGame || type === 'minigame';
+  const cardClick = (slotOptions || slotChoiceGame) ? `openSlotGameOptions('${esc(g.id)}','${esc(slotProviderName)}')` : type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
     'baccarat': ['🃏', 'BACCARAT', 'live-cards'],
@@ -2465,7 +2466,7 @@ function showAviatorLoading() {
   app.innerHTML = '<div class="aviator-loading-screen"><div class="aviator-loading-brand">SPRIBE AVIATOR<span class="aviator-loading-line"></span></div></div>';
 }
 
-function openGame(id) {
+function openGame(id, playMode = 'real') {
   const g = games.find(x => x.id === id);
   if (!g) return;
 
@@ -2516,9 +2517,12 @@ function openGame(id) {
     showAviatorLoading();
     window.setTimeout(() => aviator(g), 1000);
   }
-  else if (g.game_type === 'superace') superAce(g);
-  else if (g.game_type === 'goldman') goldMan(g);
-  else if (g.game_type === 'acejoker') aceJoker(g);
+  else if (g.game_type === 'superace' || g.game_type === 'goldman' || g.game_type === 'acejoker') {
+    const launch=()=>{ if(g.game_type==='superace')superAce(g,playMode);else if(g.game_type==='goldman')goldMan(g,playMode);else aceJoker(g,playMode); };
+    const app=document.getElementById('app');
+    if(app)app.innerHTML='<div style="min-height:65vh;display:flex;align-items:center;justify-content:center;background:#080b14;color:#f5d77a;font-weight:800;font-size:20px;letter-spacing:2px">TK777 · LOADING</div>';
+    window.setTimeout(launch,1000);
+  }
   else if (g.game_type === 'minigame') miniGame(g);
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
