@@ -2468,6 +2468,10 @@ async function route(req, env) {
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))").run();
       await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'").run();
+      // Recover a processing lock left behind by a terminated Worker request.
+      // Spin calculation is complete before the lock is created, so two minutes is a safe expiry window.
+      const staleBefore=new Date(Date.now()-120000).toISOString().slice(0,19).replace("T"," ");
+      await env.DB.prepare("DELETE FROM superace_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
       const prior=await env.DB.prepare("SELECT status,response_json FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
       if(prior){
         if(prior.status==="completed"&&prior.response_json){let cached;try{cached=JSON.parse(prior.response_json)}catch(_){cached=null;}if(cached)return json(cached);}
