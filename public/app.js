@@ -839,7 +839,7 @@ function openSlotGameOptions(gameId, providerName = '') {
   play.type = 'button';
   play.textContent = 'Play Now';
   play.style.cssText = 'width:100%;height:42px;border:0;border-radius:12px;background:#168fe5;color:#fff;font-size:18px;font-weight:700;';
-  play.onclick = () => { closeSlotGameOptions(); const t=String(game.game_type||'').toLowerCase(),n=String(game.name||''); if(['superace','goldman','acejoker'].includes(t)||/super\\s*ace|gold\\s*man|ace\\s*joker/i.test(n)) return openGame(game.id,'real'); jiliPlayNow(game.id); };
+  play.onclick = () => { closeSlotGameOptions(); const t=String(game.game_type||'').toLowerCase(),n=String(game.name||''); if(['superace','goldman','acejoker'].includes(t)||/super\s*ace|gold\s*man|ace\s*joker/i.test(n)) return openGame(game.id,'real'); jiliPlayNow(game.id); };
   const trial = document.createElement('button');
   trial.type = 'button';
   trial.textContent = 'Free Trial';
@@ -860,7 +860,7 @@ function startSlotFreeTrial(gameId) {
   closeSlotGameOptions();
   if (type === 'jili-demo') return startJiliFreeTrial(gameId);
   if (type === 'provider-demo') return openProviderDemo(gameId);
-  if (['superace','goldman','acejoker'].includes(type) || /super\\s*ace|gold\\s*man|ace\\s*joker/i.test(name)) return openGame(gameId,'demo');
+  if (['superace','goldman','acejoker'].includes(type) || /super\s*ace|gold\s*man|ace\s*joker/i.test(name)) return openGame(gameId,'demo');
   if (type === 'aviator' || type === 'minigame' || /aviator/i.test(name)) return openGame(gameId);
   if (type === 'html' && game.html_content) return openGame(gameId);
   return toast('এই গেমের Free Trial লিংক এখনো যোগ করা হয়নি');
