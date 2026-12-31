@@ -344,6 +344,51 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   .star-card{width:12%;height:76px;min-width:44px;font-size:34px;top:-15px}
   .board{width:96vw;height:min(94vw,580px);aspect-ratio:1.02/1}
 }
+
+/* Exact 606px portrait reference corrections — layout only. */
+@media (min-width:391px) and (min-height:761px){
+  .top{
+    background:
+      linear-gradient(180deg,rgba(14,5,2,.22) 0 22%,transparent 23% 78%,rgba(10,3,1,.35) 79% 100%),
+      repeating-linear-gradient(0deg,rgba(16,5,1,.25) 0 2px,transparent 2px 6px),
+      radial-gradient(ellipse at 50% 75%,#8a3b17 0%,#62230e 43%,#351006 82%,#1a0804 100%);
+    border-bottom:5px solid #a34a1a;
+    box-shadow:inset 0 -8px 10px #1b0802,0 3px 7px #000c;
+  }
+  .brand{
+    bottom:15px;
+    font-size:54px;
+    letter-spacing:-1.8px;
+    line-height:.9;
+    color:#ffe6a0;
+    -webkit-text-stroke:1.4px #55210a;
+    text-shadow:0 1px #fff8d1,0 3px #d18b31,0 5px 1px #3a1305,0 0 10px #ffc65b;
+  }
+  .brand small{font-size:17px;margin-top:0;padding:0 9px}
+  .close{
+    left:26px;top:100%;transform:translateY(-50%);
+    width:68px;height:68px;font-size:46px;line-height:60px;
+    border:3px solid #eee;background:#fff;color:#080808;
+    box-shadow:0 2px 5px #0008;
+  }
+  .buy-bonus{right:24px;top:15px;width:72px;height:72px}
+  .stage{padding:28px 3px 12px}
+  .board{
+    width:min(96vw,590px);height:580px;max-height:100%;
+    aspect-ratio:auto;gap:8px 10px;padding:0;
+    border:0;border-radius:0;background:transparent;
+    box-shadow:none;
+  }
+  .board:before{display:none}
+  .board>.tile{
+    border:2px solid #c4d0d2;border-radius:3px;
+    box-shadow:inset 0 0 0 1px #fff,inset 0 -2px 3px #71858a55,0 1px 3px #0008;
+  }
+  .stage:after{height:112px;border-top:3px solid #e4bd72}
+  .controls{flex-basis:136px;min-height:136px}
+  .balance{flex-basis:24px;padding-top:3px}
+}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
