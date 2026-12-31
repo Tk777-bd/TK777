@@ -2357,9 +2357,9 @@ async function route(req, env) {
       const existing=await env.DB.prepare("SELECT grid_json FROM goldman_ready WHERE user_id=?").bind(user.id).first();
       if(existing)return json({ready:true});
       const symbols=[
-        {id:"chest",weight:0.04},{id:"coin",weight:0.06},{id:"orange",weight:0.09},{id:"blue",weight:0.12},
-        {id:"clover",weight:0.14},{id:"emerald",weight:0.16},{id:"crown",weight:0.18},{id:"goldbar",weight:0.21},
-        {id:"wild",weight:0.045},{id:"scatter",weight:0.025}
+        {id:"chest",weight:0.02376},{id:"coin",weight:0.03564},{id:"orange",weight:0.05347},{id:"blue",weight:0.07129},
+        {id:"clover",weight:0.08317},{id:"emerald",weight:0.20364},{id:"crown",weight:0.22909},{id:"goldbar",weight:0.26727},
+        {id:"wild",weight:0.02673},{id:"scatter",weight:0.01485}
       ];
       const total=symbols.reduce((sum,x)=>sum+x.weight,0);
       const pick=()=>{let n=rand()*total;for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
@@ -2384,9 +2384,9 @@ async function route(req, env) {
       const stake=bet,roundId=uid();
       // Higher-paying symbols are deliberately rarer; lower-paying symbols appear more often.
       const symbols=[
-        {id:"chest",weight:0.04},{id:"coin",weight:0.06},{id:"orange",weight:0.09},{id:"blue",weight:0.12},
-        {id:"clover",weight:0.14},{id:"emerald",weight:0.16},{id:"crown",weight:0.18},{id:"goldbar",weight:0.21},
-        {id:"wild",weight:0.045},{id:"scatter",weight:0.025}
+        {id:"chest",weight:0.02376},{id:"coin",weight:0.03564},{id:"orange",weight:0.05347},{id:"blue",weight:0.07129},
+        {id:"clover",weight:0.08317},{id:"emerald",weight:0.20364},{id:"crown",weight:0.22909},{id:"goldbar",weight:0.26727},
+        {id:"wild",weight:0.02673},{id:"scatter",weight:0.01485}
       ];
       const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
       const paytable={
