@@ -537,13 +537,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   font-size:2.25cqw!important;z-index:8!important;pointer-events:none!important;
 }
 
-/* Keep falling cards clipped to their own tiles and inside the reel frame. */
-.stage{overflow:hidden!important}
-.board{overflow:hidden!important}
-.board>.tile{overflow:hidden!important}
-.tile.drop{animation:none!important;transform:none!important;will-change:auto!important}
-.tile.drop>img{animation:cardDrop .42s ease-out both!important;will-change:transform,opacity}
-.tile.drop.scatter-fallback{animation:none!important}
+/* Original top-down tile animation restored; do not clip or disable .tile.drop. */
 /* Raise the spin control slightly without changing its size or the other controls. */
 .controls .spin-control{top:.8cqh!important}
 /* Show the current cascade win and accumulated total win together. */
@@ -867,14 +861,14 @@ async function animateReels(grid){
  if(!Array.isArray(grid)||grid.length!==20)return;
  const cells=[...$('board').children];
  if(cells.length!==20){draw(grid);return;}
- // Restore the original top-to-bottom card drop: clear old faces, then drop
- // each new card from above into its fixed reel cell.
+ // Empty the old faces, then drop each new card from above into its own fixed cell.
  for(let i=0;i<20;i++){
   const cell=cells[i];
   cell.className='tile empty';
   cell.innerHTML='';
  }
  const order=Array.from({length:20},(_,i)=>i);
+ // Drop column-by-column, top to bottom: each card lands before the next follows.
  for(const index of order){
   const cell=cells[index];
   setCardFace(cell,grid[index]);
