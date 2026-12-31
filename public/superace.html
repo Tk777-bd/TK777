@@ -941,7 +941,7 @@ function setCardFace(cell,rawId){
  const img=document.createElement('img');
  img.draggable=false;img.decoding='async';img.loading='eager';
  if(id==='scatter'){
-  img.className='scatter-art';img.alt='SCATTER';img.src=art.scatter;
+  img.className='scatter-art';img.alt='SCATTER';img.onload=()=>removeScatterBackground(img);img.src=art.scatter;
   img.onerror=()=>{img.remove();cell.classList.add('scatter-fallback');cell.innerHTML='<div class="scatter-coin"><b>＄</b><small>SCATTER</small></div>';};
  }else{
   const key=String(id||'ace').trim().toLowerCase();
