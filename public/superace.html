@@ -152,7 +152,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 
 /* Reference corrections after the first 606x1019 browser measurement. */
 @media (min-width:391px) and (min-height:761px){
-  .status{visibility:hidden!important}
+  .status{visibility:visible!important;display:flex!important}
   .board{height:526px!important;max-height:none!important;flex:none!important}
   .star-card{position:absolute!important;right:8%!important;left:auto!important;top:-15px!important;width:11%!important;height:82px!important}
   .multis:after{
@@ -193,7 +193,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
     box-shadow:inset 0 0 0 2px #fff0a8,0 2px 6px #000a!important;
     color:#fff2a8!important;font-size:42px!important;text-shadow:0 1px 3px #8b4a0c,0 0 5px #fff!important;
   }
-  .status{display:none!important}
+  .status{display:flex!important;visibility:visible!important}
   .win-line{visibility:visible!important}
   .gear-control{position:absolute!important;left:53px!important}
 }
@@ -385,7 +385,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   box-shadow:inset 0 0 0 1px #fff,inset 0 -2px 3px #71858a55,0 1px 3px #0008!important;
 }
 .board>.tile.empty{background:transparent!important;border:0!important;box-shadow:none!important}
-.status{display:none!important}
+.status{display:flex!important;visibility:visible!important}
 .win-line{
   position:absolute!important;z-index:4!important;left:0!important;right:0!important;
   top:81.25cqh!important;height:4.1cqh!important;min-height:0!important;flex:none!important;
@@ -439,6 +439,9 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   z-index:6!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;
 }
 .spin:after{content:"";display:none!important}
+@keyframes superAceSpinPulse{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+#spin.spinning .spin-icon{display:inline-block!important;animation:superAceSpinPulse .8s linear infinite!important}
+#spin.spinning{filter:brightness(1.12)!important}
 .right-controls{
   position:absolute!important;z-index:3!important;right:17.5cqw!important;top:5.0cqh!important;
   display:flex!important;gap:2.4cqw!important;margin:0!important;transform:none!important;
@@ -712,7 +715,7 @@ async function refillExisting(grid,cells){
 }
 async function request(path,body){
  const token=localStorage.getItem('tk777_token')||'';
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
  let response,raw;
  try{
   response=await fetch('/api'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:controller.signal});
@@ -722,7 +725,7 @@ async function request(path,body){
   throw Error('সার্ভারের সঙ্গে সংযোগ হচ্ছে না। আবার চেষ্টা করুন।');
  }finally{clearTimeout(timeout)}
  let data;try{data=JSON.parse(raw)}catch(_){throw Error('সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি')}
- if(!response.ok)throw Error(data.error||'গেম চালু করা যায়নি');return data;
+ if(!response.ok){const error=Error(data.error||'গেম চালু করা যায়নি');error.status=response.status;throw error;}return data;
 }
 async function loadBalance(){
  draw(randomBoard());
@@ -810,7 +813,7 @@ async function play(){
  const stake=bet;
  if(stake>1000000){$('status').textContent='সর্বোচ্চ বেট ১,০০,০০০';return}
  if(freeSpins<=0&&balance<stake){$('status').textContent='পর্যাপ্ত ব্যালেন্স নেই';auto=false;return}
- busy=true;$('spin').disabled=true;update();totalWin=0;$('cascadeWin').textContent='0.00';$('win').textContent='0.00';$('win').parentElement.classList.remove('show');$('status').textContent='Spin';
+ busy=true;$('spin').disabled=true;$('spin').classList.add('spinning');$('status').textContent='কার্ড ঘুরছে...';update();totalWin=0;$('cascadeWin').textContent='0.00';$('win').textContent='0.00';$('win').parentElement.classList.remove('show');$('status').textContent='Spin';
  try{
   const pending=request('/play',{gameId:gameId,betAmount:bet,betMultiplier:1,freeSpin:freeSpins>0,requestId}).then(value=>({value}),error=>({error}));
   // Keep the landed board untouched until the server returns the real result.
@@ -874,8 +877,8 @@ async function play(){
   }
   const awarded=Number(result.freeSpinAward||0);if(awarded>0)showFreeSpinOffer();
   $('status').textContent=(awarded?'🎉 SCATTER BONUS · +'+awarded+' FREE SPINS · ':result.freeSpin?'FREE SPIN · ':'')+(Number(result.payout||0)>0?'WIN · MAX COMBO ×'+Number(result.maxCascadeX||1)+' · '+Number(result.cascadeCount||0)+' CASCADES':'NO WIN · TRY AGAIN')+(freeSpins?' · FREE SPINS LEFT '+freeSpins:'');
- }catch(e){$('status').textContent=e.message;try{const d=await request('/me');balance=Number(d.user.balance||0);update();sendBalanceToParent()}catch(_){}}
- finally{busy=false;$('spin').disabled=false;update();updateFreeSpinButton();if(freeSpinReady&&freeSpins>0){await sleep(turbo?180:500);if(freeSpinReady&&freeSpins>0)play()}else if(auto&&freeSpins<=0){await sleep(450);if(auto)play()}}
+ }catch(e){if(e.status&&e.status!==409&&e.status<500)pendingSpinId=null;$('status').textContent=e.message||'স্পিন সম্পন্ন হয়নি। আবার চেষ্টা করুন।';try{const d=await request('/me');balance=Number(d.user.balance||0);update();sendBalanceToParent()}catch(_){}}
+ finally{busy=false;$('spin').classList.remove('spinning');$('spin').disabled=false;update();updateFreeSpinButton();if(freeSpinReady&&freeSpins>0){await sleep(turbo?180:500);if(freeSpinReady&&freeSpins>0)play()}else if(auto&&freeSpins<=0){await sleep(450);if(auto)play()}}
 }
 function countWinAmount(startValue,targetValue,duration){
  return new Promise(resolve=>{
