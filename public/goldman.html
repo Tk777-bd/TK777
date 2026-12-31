@@ -127,7 +127,7 @@ const PAYLINES=[
 [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
 [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]
 ];
-let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0;
+let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0,pendingSpinId=null;
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function sendBalance(){try{parent.postMessage({type:'tk777-balance-update',balance},location.origin);}catch(_){}}
 async function request(path,body){
@@ -175,7 +175,9 @@ async function play(){
  if(!isFree){balance=Math.max(0,balance-stake);sendBalance();update();}
  busy=true;update();setStatus(isFree?'FREE SPIN RUNNING...':'SPINNING...');
  try{
-  const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:requestId()});
+  pendingSpinId=pendingSpinId||requestId();
+  const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId});
+  pendingSpinId=null;
   balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
   draw(result.grid,result.winningCells||[]);sendBalance();update();
   const cells=[...$('reels').children];cells.forEach((cell,i)=>{cell.classList.add('drop');setTimeout(()=>cell.classList.remove('drop'),320);});
@@ -190,6 +192,7 @@ async function play(){
   if(isFree&&freeSpins<=0)freeSpinReady=false;
   setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+(result.lineWins||[]).length+' WINNING LINES');
  }catch(e){
+  if(e.status&&e.status<500)pendingSpinId=null;
   setStatus(e.message||'SPIN FAILED');auto=false;
   try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}
  }finally{
