@@ -2414,7 +2414,7 @@ async function route(req, env) {
         };
         let grid=makeGrid(),initialGrid=[...grid],scatterCount=grid.filter(x=>x==="scatter").length;
         let cascadeCount=0,totalWin=0,frames=[];
-        if(isBuy){grid=Array.from({length:20},(_,i)=>Math.floor(i/5)===0&&i%5<3?"scatter":pick());initialGrid=[...grid];scatterCount=3;}
+        if(isBuy){grid=Array.from({length:20},(_,i)=>Math.floor(i/5)===0&&i%5<3?"scatter":pick(i%5));initialGrid=[...grid];scatterCount=3;}
         for(let step=0;step<12;step++){
           const found=winsFor(grid);if(!found.groups.length)break;
           const mult=Math.min(64,2**(step+1));
