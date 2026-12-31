@@ -120,7 +120,7 @@ function render(g,drop=[]){$('reels').innerHTML=g.map((x,i)=>cell(x,drop.include
 function multi(x){cascadeX=x;document.querySelectorAll('#multi span').forEach((e,i)=>e.classList.toggle('active',i===Math.max(0,Math.min(6,Math.log2(x)))));}
 function update(){$('balance').textContent=fmt(balance);$('freeCount').textContent=free>0?'FREE SPINS LEFT · '+free:'';$('bet').textContent=bet;$('betStat').textContent=fmt(bet);$('win').textContent=fmt(window.lastWin||0);$('spin').disabled=busy;$('auto').classList.toggle('on',auto);$('auto').innerHTML=auto?'AUTO<br>ON':'AUTO<br>OFF';$('buy').disabled=busy||free>0}
 function status(t){$('status').textContent=t}
-async function animateInitial(g){$('reels').innerHTML=Array.from({length:20},()=>'<div class="cell"></div>').join('');const cells=[...$('reels').children];for(let c=0;c<5;c++){for(let r=0;r<4;r++){const i=r*5+c;cells[i].outerHTML=cell(g[i],'drop');await sleep(65)}await sleep(360)}}
+async function animateInitial(g){$('reels').innerHTML=Array.from({length:20},()=>'<div class="cell"></div>').join('');const cells=[...$('reels').children];for(let c=0;c<5;c++){for(let r=0;r<4;r++){const i=r*5+c;cells[i].outerHTML=cell(g[i],'drop');await sleep(58)}await sleep(280)}}
 async function animateDrop(nextGrid,removedCells){
  // Match Super Ace: render the server's exact post-drop grid in its fixed cells.
  // Never move/reassign old DOM nodes between reel positions; that caused symbols to swap.
