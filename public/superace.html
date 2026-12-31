@@ -507,6 +507,20 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 .stage:before{font-size:4.8cqw/1.15 Georgia,serif!important;top:29%!important}
 .controls .spin{font-family:Arial,sans-serif!important}
 
+
+/* Requested Super Ace-only adjustments. */
+@media (min-width:391px) and (min-height:761px){
+ .close{position:fixed!important;left:4.3cqw!important;top:6.4cqh!important;transform:none!important;touch-action:none!important;cursor:grab!important}
+ .stage:after{display:none!important}
+ .spin{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.2cqh!important;padding:0!important;background:radial-gradient(circle at 34% 22%,#fffde0 0%,#ffe77e 20%,#f5b52e 49%,#bd6710 76%,#713308 100%)!important;border:4px solid #f9df91!important;box-shadow:0 0 0 2px #6c3c13,0 0 0 5px #b98a3c,0 0 15px #ffc24a,inset 0 0 0 2px #fff8,inset 0 -5px 7px #873a08!important}
+ .spin .spin-icon{display:block;font-family:Arial,sans-serif!important;font-size:8.2cqw!important;line-height:.82!important;font-weight:900!important;color:#fff0a0!important;text-shadow:0 1px 2px #7a3908,0 0 6px #fff3b0!important}
+ .spin .spin-label{display:block;font:bold 2.2cqw/1 Georgia,serif!important;letter-spacing:.18cqw!important;color:#fff0b7!important;text-shadow:0 1px 2px #713d05!important}
+ .spin .spin-count{font:bold 8cqw/1 Arial,sans-serif!important;color:#fff0a0!important;text-shadow:0 1px 2px #7a3908,0 0 6px #fff3b0!important}
+ .spin:after{display:none!important;content:none!important}
+ .bet-adjust button{width:54px!important;height:46px!important;font-size:27px!important;border-width:2px!important;box-shadow:inset 0 1px 3px #fff4,0 3px 5px #0009!important}
+}
+@media(max-width:390px){.stage:after{display:none!important}.bet-adjust button{width:52px!important;height:44px!important;font-size:26px!important}}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
@@ -516,7 +530,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 <section class="controls">
  <div class="gear-control" aria-hidden="true">⚙</div>
  <div class="ctrl bet-control"><button class="bet-value bet-open" id="betOpen" type="button" aria-label="Select bet amount"><small>BET ▾</small><b id="bet">50</b></button></div>
- <div class="ctrl spin-control"><button class="spin" id="spin" type="button">⟳</button></div>
+ <div class="ctrl spin-control"><button class="spin" id="spin" type="button"><span class="spin-icon" aria-hidden="true">⟳</span><span class="spin-label">SPIN</span></button></div>
  <div class="right-controls">
   <div class="ctrl"><button class="round" id="auto" type="button">⟳</button>Auto</div>
   <div class="ctrl"><button class="round" id="turbo" type="button">ϟ</button>Turbo</div>
@@ -904,9 +918,9 @@ async function showWinSequence(amount,showSuper,stake){
  await sleep(600);
 }
 function updateFreeSpinButton(){
- // During the bonus, show only the remaining count on the spin button.
- if(freeSpins>0){$('spin').textContent=String(freeSpins);}
- else $('spin').innerHTML='✦<br>SPIN';
+ // Keep the circular spin mark and label; show the count during free spins.
+ if(freeSpins>0){$('spin').innerHTML='<span class="spin-count">'+freeSpins+'</span>';}
+ else $('spin').innerHTML='<span class="spin-icon" aria-hidden="true">⟳</span><span class="spin-label">SPIN</span>';
 }
 function showFreeSpinOffer(){
  auto=false;$('auto').style.background='';
@@ -933,6 +947,21 @@ $('betOverlay').addEventListener('click',event=>{if(event.target===$('betOverlay
 $('betPanelMinus').addEventListener('click',()=>{if(busy)return;bet=Math.max(1,bet-10);update();});
 $('betPanelPlus').addEventListener('click',()=>{if(busy)return;bet=Math.min(1000000,bet+10);update();});
 window.addEventListener('beforeunload',()=>{auto=false});
+
+// Movable close button with a higher initial position and saved user placement.
+(function(){
+ const b=document.querySelector('.close');if(!b)return;
+ b.style.position='fixed';b.style.left='4.3cqw';b.style.top='6.4cqh';b.style.touchAction='none';
+ let moved=false,x0=0,y0=0,l0=0,t0=0;
+ try{const p=JSON.parse(localStorage.getItem('tk777_superace_close_position')||'null');if(p&&Number.isFinite(p.left)&&Number.isFinite(p.top)){b.style.left=p.left+'px';b.style.top=p.top+'px';}}catch(_){}
+ b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;moved=false;x0=e.clientX;y0=e.clientY;const r=b.getBoundingClientRect();l0=r.left;t0=r.top;b.setPointerCapture(e.pointerId);b.style.cursor='grabbing';e.preventDefault();});
+ b.addEventListener('pointermove',e=>{if(!b.hasPointerCapture(e.pointerId))return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;if(!moved)return;const l=Math.max(0,Math.min(innerWidth-b.offsetWidth,l0+dx)),t=Math.max(0,Math.min(innerHeight-b.offsetHeight,t0+dy));b.style.left=l+'px';b.style.top=t+'px';});
+ const finish=()=>{b.style.cursor='grab';if(moved){const r=b.getBoundingClientRect();try{localStorage.setItem('tk777_superace_close_position',JSON.stringify({left:r.left,top:r.top}));}catch(_){}b.dataset.dragged='1';}};
+ b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);
+ b.addEventListener('click',e=>{if(b.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();b.dataset.dragged='';}},true);
+ b.style.cursor='grab';
+})();
+
 loadBalance();
 const jiliLoading=$('jiliLoading');if(jiliLoading){setTimeout(()=>{jiliLoading.classList.add('hide');setTimeout(()=>jiliLoading.remove(),220);},1000);}
 })();
