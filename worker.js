@@ -249,6 +249,15 @@ async function ensureSuperAceSchema(env) {
   }
 }
 
+/* GOLD MAN: independent 5x3 slot state and idempotent spin requests. */
+async function ensureGoldManSchema(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS goldman_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 10)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS goldman_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
+    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS goldman_one_processing_per_user ON goldman_requests(user_id) WHERE status='processing'")
+  ]);
+}
+
 /* COMPATIBILITY LAYER: preserve the legacy integer user IDs and old records. */
 async function ensureLegacyCompatibleSchema(env) {
   const info = await env.DB.prepare("PRAGMA table_info(users)").all();
@@ -297,6 +306,7 @@ async function ensureLegacyCompatibleSchema(env) {
 
   await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,image_url,sort_order) VALUES('hot','Hot Games','',1),('favorites','Favorites','',2),('slots','Slots','',3),('live','Live','',4),('sports','Sports','',5),('esports','E-sports','',6),('poker','Poker','',7),('fish','Fish','',8),('lottery','Lottery','',9),('mission','Mission','',10),('vip','VIP','',11),('promotion','Promotion','',12)").run();
   await env.DB.prepare("INSERT OR IGNORE INTO games(id,name,category_id,image_url,game_type,sort_order) VALUES('aviator','Aviator','hot','','aviator',1),('super-ace','Super Ace','slots','','superace',2)").run();
+  await env.DB.prepare("INSERT INTO games(id,name,category_id,image_url,game_type,active,sort_order) VALUES('gold-man','Gold Man','slots','/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg','goldman',1,3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,category_id=excluded.category_id,image_url=excluded.image_url,game_type=excluded.game_type,active=1,sort_order=3").run();
   await env.DB.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('site_name','TK777'),('maintenance','false')").run();
 
   // Import legacy transactions once per database, not once per Worker isolate.
@@ -2329,6 +2339,92 @@ async function route(req, env) {
         transactions: rows.results,
         rounds: rounds.results
       });
+    }
+
+    if (p === "/api/goldman-state" && method === "GET") {
+      if(env.DB.dialect==="postgres")await ensureGoldManSchema(env);else await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
+      const state=await env.DB.prepare("SELECT free_spins,bet_amount FROM goldman_state WHERE user_id=?").bind(user.id).first();
+      return json({freeSpins:Number(state?.free_spins||0),betAmount:Number(state?.bet_amount||10)});
+    }
+
+    if (p === "/api/goldman-play" && method === "POST") {
+      await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
+      const body=await req.json();
+      const gameId=String(body.gameId||"");
+      if(gameId!=="gold-man")return json({error:"Gold Man game ID সঠিক নয়"},400);
+      const game=await env.DB.prepare("SELECT id,name,game_type FROM games WHERE id=? AND active=1").bind(gameId).first();
+      if(!game||game.game_type!=="goldman")return json({error:"Gold Man গেমটি পাওয়া যায়নি"},404);
+      const requestId=String(body.requestId||"").trim();
+      if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
+      const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM goldman_state WHERE user_id=?").bind(user.id).first();
+      const isFreeSpin=Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
+      const bet=isFreeSpin?Number(saved.bet_amount):Number(body.betAmount);
+      if(!Number.isSafeInteger(bet)||bet<10||bet>1000000)return json({error:"বেট ১০ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
+      const stake=bet,roundId=uid();
+      const symbols=[
+        {id:"chest",weight:0.13},{id:"coin",weight:0.14},{id:"orange",weight:0.13},{id:"blue",weight:0.13},
+        {id:"clover",weight:0.13},{id:"emerald",weight:0.12},{id:"crown",weight:0.10},{id:"goldbar",weight:0.08},
+        {id:"wild",weight:0.045},{id:"scatter",weight:0.025}
+      ];
+      const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
+      const grid=Array.from({length:15},()=>pickSymbol());
+      const paylines=[
+        [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
+        [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]
+      ];
+      const paytable={
+        chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
+        clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
+      };
+      const winningCells=new Set(),lineWins=[];
+      const lineBet=stake/10;
+      for(let lineIndex=0;lineIndex<paylines.length;lineIndex++){
+        const cells=paylines[lineIndex].map((row,col)=>row*5+col);
+        const firstRegular=grid[cells.find(ix=>grid[ix]!=="wild"&&grid[ix]!=="scatter")];
+        const target=firstRegular||"chest";
+        let count=0;
+        for(const ix of cells){if(grid[ix]===target||grid[ix]==="wild")count++;else break;}
+        if(count>=3){
+          const amount=Math.floor((paytable[target]?.[count]||0)*lineBet);
+          if(amount>0){const hit=cells.slice(0,count);hit.forEach(ix=>winningCells.add(ix));lineWins.push({line:lineIndex+1,symbol:target,count,amount,cells:hit});}
+        }
+      }
+      const scatterCount=grid.filter(x=>x==="scatter").length;
+      let scatterPayout=0,freeSpinAward=0;
+      if(scatterCount>=3){scatterPayout=Math.floor(lineBet*(scatterCount===3?2:scatterCount===4?5:10));freeSpinAward=scatterCount===3?10:scatterCount===4?12:15;}
+      const payout=Math.max(0,lineWins.reduce((sum,x)=>sum+x.amount,0)+scatterPayout);
+      const multiplier=Number((payout/stake).toFixed(2));
+      let freeSpins=isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
+      freeSpins+=freeSpinAward;
+      const staleBefore=new Date(Date.now()-20000).toISOString().slice(0,19).replace("T"," ");
+      await env.DB.prepare("DELETE FROM goldman_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
+      const prior=await env.DB.prepare("SELECT status,response_json FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
+      if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"এই Spin এখনো প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);}
+      const lock=await env.DB.prepare("INSERT OR IGNORE INTO goldman_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
+      if(!lock.meta.changes){const same=await env.DB.prepare("SELECT status,response_json FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();if(same?.status==="completed"&&same.response_json){try{return json(JSON.parse(same.response_json));}catch(_){}}return json({error:"আগের Spin এখনো প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);}
+      let debited=false;
+      try{
+        if(!isFreeSpin){
+          const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(stake,user.id,stake).run();
+          if(!debit.meta.changes){await env.DB.prepare("DELETE FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();return json({error:"পর্যাপ্ত ব্যালেন্স নেই"},400);}
+          debited=true;
+        }
+        await env.DB.prepare("INSERT INTO goldman_state(user_id,free_spins,bet_amount) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount").bind(user.id,freeSpins,bet).run();
+        if(payout>0)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(payout,user.id).run();
+        const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first();
+        const entries=[];
+        if(!isFreeSpin)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-stake,Number(bal.balance)-payout,"Gold Man বেট"));
+        if(payout>0)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payout,bal.balance,"Gold Man জয়"));
+        entries.push(env.DB.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)").bind(roundId,user.id,gameId,"goldman",isFreeSpin?0:stake,multiplier,payout));
+        await env.DB.batch(entries);
+        const responseData={ok:true,grid,winningCells:[...winningCells],lineWins,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Number(bal.balance),stake:isFreeSpin?0:stake,roundId};
+        await env.DB.prepare("UPDATE goldman_requests SET status='completed',response_json=? WHERE user_id=? AND request_id=?").bind(JSON.stringify(responseData),user.id,requestId).run();
+        return json(responseData);
+      }catch(error){
+        if(debited)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(stake,user.id).run().catch(()=>{});
+        await env.DB.prepare("DELETE FROM goldman_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run().catch(()=>{});
+        throw error;
+      }
     }
 
     if (p === "/api/superace-state" && method === "GET") {
