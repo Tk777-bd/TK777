@@ -31,10 +31,10 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true});
-            const page = await browser.newPage({viewport:{width:606,height:1280},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            const page = await browser.newPage({viewport:{width:606,height:1130},deviceScaleFactor:1,isMobile:true,hasTouch:true});
             await page.goto('https://tk777.7bd.workers.dev/superace.html', {waitUntil:'networkidle',timeout:90000});
             await page.waitForTimeout(3500);
-            await page.screenshot({path:'evidence/live-606x1280.png',fullPage:true});
+            await page.screenshot({path:'evidence/live-606x1130.png',fullPage:true});
             const info = await page.evaluate(() => ({
               innerWidth, innerHeight, dpr:devicePixelRatio,
               url:location.href,
