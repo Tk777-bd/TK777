@@ -2352,6 +2352,55 @@ async function route(req, env) {
       return json({ok:true,settled:results[0]?.meta?.changes?amount:0});
     }
 
+    /* SUPER ACE: Buy Bonus charges 42x the selected stake and awards the three-scatter entry board. */
+    if (p === "/api/superace-buy-bonus" && method === "POST") {
+      const body=await req.json();
+      const gameId=String(body.gameId||"");
+      const requestId=String(body.requestId||"").trim();
+      const bet=Number(body.betAmount);
+      if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Buy Bonus request ID সঠিক নয়"},400);
+      if(!Number.isSafeInteger(bet)||bet<1||bet>500)return json({error:"Buy Bonus-এর বেট ১ থেকে ৫০০ টাকার মধ্যে দিন"},400);
+      const price=bet*42;
+      const game=await env.DB.prepare("SELECT * FROM games WHERE id=? AND active=1").bind(gameId).first();
+      if(!game||game.game_type!=="superace")return json({error:"এই গেমের ধরন সঠিক নয়"},404);
+      if(env.DB.dialect==="postgres")await ensureSuperAceSchema(env);else await ensureSchemaOnce("superace",ensureSuperAceSchema,env);
+      const saved=await env.DB.prepare("SELECT free_spins FROM superace_state WHERE user_id=?").bind(user.id).first();
+      if(Number(saved?.free_spins||0)>0)return json({error:"আগের Free Spin শেষ হওয়ার পর Buy Bonus কিনুন"},400);
+      const prior=await env.DB.prepare("SELECT status,response_json FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
+      if(prior){
+        if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}
+        return json({error:"Buy Bonus প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);
+      }
+      const lock=await env.DB.prepare("INSERT OR IGNORE INTO superace_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
+      if(!lock.meta.changes)return json({error:"আগের অনুরোধটি এখনো প্রক্রিয়াধীন। একটু অপেক্ষা করুন।"},409);
+      let debited=false;
+      try{
+        const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(price,user.id,price).run();
+        if(!debit.meta.changes){
+          await env.DB.prepare("DELETE FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();
+          return json({error:"Buy Bonus কেনার জন্য পর্যাপ্ত ব্যালেন্স নেই"},400);
+        }
+        debited=true;
+        const cards=["ace","king","queen","jack","spade","heart","diamond","club"];
+        const grid=Array.from({length:20},()=>cards[Math.floor(rand()*cards.length)]);
+        const positions=Array.from({length:20},(_,i)=>i);
+        for(let i=positions.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+        for(const ix of positions.slice(0,3))grid[ix]="scatter";
+        const balanceAfter=Number((await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(user.id).first())?.balance||0);
+        const responseData={ok:true,betAmount:bet,price,balance:balanceAfter,freeSpins:10,grid};
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO superace_state(user_id,free_spins,bet_amount,bet_multiplier,free_spin_pending_win,free_spin_refund) VALUES(?,?,?,?,0,0) ON CONFLICT(user_id) DO UPDATE SET free_spins=excluded.free_spins,bet_amount=excluded.bet_amount,bet_multiplier=1,free_spin_pending_win=0,free_spin_refund=0").bind(user.id,10,bet,1),
+          env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"game",-price,balanceAfter,game.name+" Buy Bonus (42x)"),
+          env.DB.prepare("UPDATE superace_requests SET status='completed',response_json=? WHERE user_id=? AND request_id=?").bind(JSON.stringify(responseData),user.id,requestId)
+        ]);
+        return json(responseData);
+      }catch(error){
+        if(debited)await env.DB.prepare("UPDATE users SET balance=balance+? WHERE id=?").bind(price,user.id).run().catch(()=>{});
+        await env.DB.prepare("DELETE FROM superace_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run().catch(()=>{});
+        throw error;
+      }
+    }
+
     /* SUPER ACE: 5x4 ways game with Golden Card -> persistent Golden Joker cascades */
     if (p === "/api/play" && method === "POST") {
       const body = await req.json();
