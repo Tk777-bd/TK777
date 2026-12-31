@@ -150,6 +150,41 @@ const json = (data, status = 200) =>
 
 const uid = () => crypto.randomUUID();
 const rand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+
+const goldmanSymbols = [
+  {id:"chest",weight:0.023077},{id:"coin",weight:0.034615},{id:"orange",weight:0.051923},{id:"blue",weight:0.069231},
+  {id:"clover",weight:0.080769},{id:"emerald",weight:0.20364},{id:"crown",weight:0.22909},{id:"goldbar",weight:0.26727},
+  {id:"wild",weight:0.025962},{id:"scatter",weight:0.014423}
+];
+const goldmanPaytable = {
+  chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
+  clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
+};
+const goldmanMaxWinReels = board => {
+  let max=0;
+  for(const target of Object.keys(goldmanPaytable)){
+    let count=0;
+    for(let col=0;col<5;col++){
+      let found=false;
+      for(let row=0;row<3;row++){const id=board[row*5+col];if(id===target||id==="wild"){found=true;break;}}
+      if(!found)break;
+      count++;
+    }
+    max=Math.max(max,count);
+  }
+  return max;
+};
+// Target distribution per paid/free spin: 30% exactly three-reel wins, 2% four/five-reel wins, 68% no initial win.
+const goldmanBuildGrid = () => {
+  const total=goldmanSymbols.reduce((sum,x)=>sum+x.weight,0);
+  const pick=()=>{let n=rand()*total;for(const item of goldmanSymbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
+  const r=rand(),target=r<0.30?"three":r<0.32?"fourplus":"none";
+  for(let attempt=0;attempt<5000;attempt++){
+    const grid=Array.from({length:15},pick),max=goldmanMaxWinReels(grid);
+    if((target==="three"&&max===3)||(target==="fourplus"&&max>=4)||(target==="none"&&max===0))return grid;
+  }
+  return Array.from({length:15},pick);
+};
 const enc = new TextEncoder();
 
 async function sendAdminPush(env, title, body, tag) {
@@ -2356,14 +2391,7 @@ async function route(req, env) {
       if(!game)return json({error:"Gold Man গেমটি পাওয়া যায়নি"},404);
       const existing=await env.DB.prepare("SELECT grid_json FROM goldman_ready WHERE user_id=?").bind(user.id).first();
       if(existing)return json({ready:true});
-      const symbols=[
-        {id:"chest",weight:0.023077},{id:"coin",weight:0.034615},{id:"orange",weight:0.051923},{id:"blue",weight:0.069231},
-        {id:"clover",weight:0.080769},{id:"emerald",weight:0.20364},{id:"crown",weight:0.22909},{id:"goldbar",weight:0.26727},
-        {id:"wild",weight:0.025962},{id:"scatter",weight:0.014423}
-      ];
-      const total=symbols.reduce((sum,x)=>sum+x.weight,0);
-      const pick=()=>{let n=rand()*total;for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
-      const grid=Array.from({length:15},()=>pick());
+      const grid=goldmanBuildGrid();
       await env.DB.prepare("INSERT OR IGNORE INTO goldman_ready(user_id,grid_json) VALUES(?,?)").bind(user.id,JSON.stringify(grid)).run();
       return json({ready:true});
     }
@@ -2382,17 +2410,8 @@ async function route(req, env) {
       const bet=isFreeSpin?Number(saved.bet_amount):Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=bet,roundId=uid();
-      // Higher-paying symbols are deliberately rarer; lower-paying symbols appear more often.
-      const symbols=[
-        {id:"chest",weight:0.023077},{id:"coin",weight:0.034615},{id:"orange",weight:0.051923},{id:"blue",weight:0.069231},
-        {id:"clover",weight:0.080769},{id:"emerald",weight:0.20364},{id:"crown",weight:0.22909},{id:"goldbar",weight:0.26727},
-        {id:"wild",weight:0.025962},{id:"scatter",weight:0.014423}
-      ];
-      const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
-      const paytable={
-        chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
-        clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
-      };
+      const pickSymbol=()=>{let n=rand()*goldmanSymbols.reduce((sum,x)=>sum+x.weight,0);for(const item of goldmanSymbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
+      const paytable=goldmanPaytable;
       const findWays=board=>{
         const groups=[],all=[];
         for(const target of Object.keys(paytable)){
@@ -2409,8 +2428,8 @@ async function route(req, env) {
         return {groups,wins:[...new Set(all)]};
       };
       const readyRow=await env.DB.prepare("SELECT grid_json FROM goldman_ready WHERE user_id=?").bind(user.id).first();
-      let grid=Array.from({length:15},()=>pickSymbol());
-      if(readyRow?.grid_json){try{const prepared=JSON.parse(readyRow.grid_json);if(Array.isArray(prepared)&&prepared.length===15&&prepared.every(x=>symbols.some(s=>s.id===x)))grid=prepared;}catch(_){} }
+      let grid=goldmanBuildGrid();
+      if(readyRow?.grid_json){try{const prepared=JSON.parse(readyRow.grid_json);if(Array.isArray(prepared)&&prepared.length===15&&prepared.every(x=>goldmanSymbols.some(s=>s.id===x)))grid=prepared;}catch(_){} }
       let cascadeCount=0,totalWin=0,scatterCount=grid.filter(x=>x==="scatter").length,freeSpinAward=0;
       let maxCascadeX=0,scatterPayout=0;
       const frames=[],comboSteps=[1,2,3,5,10];
