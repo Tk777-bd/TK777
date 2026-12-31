@@ -2469,7 +2469,8 @@ function openGame(id) {
   const gameName = String(g.name || '');
   const gameType = String(g.game_type || '').toLowerCase();
   const isAviator = gameType === 'aviator' || /aviator/i.test(gameName);
-  const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);\n  const isGoldMan = gameType === 'goldman' || /gold\s*man/i.test(gameName);
+  const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);
+  const isGoldMan = gameType === 'goldman' || /gold\s*man/i.test(gameName);
   const isMiniGame = gameType === 'minigame';
   if (!isAviator && !isSuperAce && !isGoldMan && !isMiniGame) {
     isPlayingGame = false;
@@ -2511,7 +2512,8 @@ function openGame(id) {
     showAviatorLoading();
     window.setTimeout(() => aviator(g), 1000);
   }
-  else if (g.game_type === 'superace') superAce(g);\n  else if (g.game_type === 'goldman') goldMan(g);
+  else if (g.game_type === 'superace') superAce(g);
+  else if (g.game_type === 'goldman') goldMan(g);
   else if (g.game_type === 'minigame') miniGame(g);
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
