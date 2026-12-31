@@ -802,7 +802,6 @@ async function refillExisting(grid,cells){
   cell.style.setProperty('--fall-from','-115%');
   cell.classList.add('drop');
   await sleep(turbo?45:95);
-  cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
 }
@@ -876,7 +875,6 @@ async function animateReels(grid){
   cell.style.setProperty('--fall-from','-145%');
   cell.classList.add('drop');
   await sleep(turbo?38:82);
-  cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
 }
