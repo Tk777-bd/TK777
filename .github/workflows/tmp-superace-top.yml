@@ -1,0 +1,25 @@
+name: Temporary Extract Super Ace Top Artwork
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-superace-top.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract exact top frame from supplied reference video
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          mkdir -p public/assets
+          ffmpeg -y -ss 0 -i "public/SUPER ACE DELUXE(720P_HD).mp4" -vf "crop=606:295:0:50" -frames:v 1 public/assets/superace-reference-top.png
+      - name: Commit exact top artwork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/superace-reference-top.png
+          git commit -m "Add exact Super Ace reference top artwork"
+          git push
