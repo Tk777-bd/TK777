@@ -2363,10 +2363,10 @@ async function route(req, env) {
       const bet=isFreeSpin?Number(saved.bet_amount):Number(body.betAmount);
       if(!Number.isSafeInteger(bet)||bet<10||bet>1000000)return json({error:"বেট ১০ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=bet,roundId=uid();
-      // Premium high-multiplier symbols are much rarer; lower-multiplier symbols are more common.
+      // Higher-paying symbols are deliberately rarer; lower-paying symbols appear more often.
       const symbols=[
-        {id:"chest",weight:0.01},{id:"coin",weight:0.02},{id:"orange",weight:0.05},{id:"blue",weight:0.09},
-        {id:"clover",weight:0.14},{id:"emerald",weight:0.18},{id:"crown",weight:0.22},{id:"goldbar",weight:0.29},
+        {id:"chest",weight:0.04},{id:"coin",weight:0.06},{id:"orange",weight:0.09},{id:"blue",weight:0.12},
+        {id:"clover",weight:0.14},{id:"emerald",weight:0.16},{id:"crown",weight:0.18},{id:"goldbar",weight:0.21},
         {id:"wild",weight:0.045},{id:"scatter",weight:0.025}
       ];
       const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
