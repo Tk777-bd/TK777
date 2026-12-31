@@ -55,7 +55,7 @@ const $ = s => document.querySelector(s);
 
 window.addEventListener('message', event => {
   if (event.origin !== location.origin) return;
-  const frame = document.getElementById('superAceFrame');
+  const frame = document.getElementById('superAceFrame') || document.getElementById('goldManFrame');
   if (!frame || event.source !== frame.contentWindow) return;
   if (event.data?.type !== 'tk777-balance-update') return;
   const balance = Number(event.data.balance);
@@ -1096,7 +1096,7 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
   const type = String(g.game_type || '').toLowerCase();
   const name = String(g.name || '').toLowerCase();
   const id = String(g.id || '').toLowerCase();
-  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'minigame';
+  const playableException = type === 'aviator' || /aviator/i.test(name) || type === 'superace' || /super\s*ace/i.test(name) || type === 'goldman' || type === 'minigame';
   const cardClick = slotOptions ? `openSlotGameOptions('${esc(g.id)}','${esc(slotProviderName)}')` : type === 'jili-demo' ? `openJiliDemo('${esc(g.id)}')` : type === 'provider-demo' ? `openProviderDemo('${esc(g.id)}')` : playableException ? `openGame('${esc(g.id)}')` : 'showGameDepositPopup()';
   const liveArt = {
     'european-roulette': ['🎡', 'EUROPEAN ROULETTE', 'live-roulette'],
@@ -1141,7 +1141,7 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
   const cover = g.image_url || officialCover || liveCoverArt[id] || '';
   const placeholder = live
     ? `<div class="placeholder live-game-cover ${live[2]}"><span>${live[0]}</span><small>${esc(live[1])}</small></div>`
-    : `<div class="placeholder">${type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : '🎮'}</div>`;
+    : `<div class="placeholder">${type === 'aviator' ? '✈️' : type === 'superace' ? '🂡' : type === 'goldman' ? '👑' : '🎮'}</div>`;
   return `
     <button class="game" onclick="${cardClick}">
       <span class="favorite-toggle"
@@ -1152,7 +1152,7 @@ function gameCard(g, slotOptions = false, slotProviderName = '') {
         ? `<img ${live ? 'class="live-game-logo"' : ''} src="${esc(cover)}" data-fallback="${esc(liveCoverArt[id] || '')}" alt="${esc(g.name)}" loading="lazy" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.display='none'}">`
         : placeholder}
       <strong>${esc(g.name)}</strong>
-      <small>${type === 'jili-demo' ? 'OFFICIAL JILI DEMO' : live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : 'ARCADE GAME'}</small>
+      <small>${type === 'jili-demo' ? 'OFFICIAL JILI DEMO' : live ? 'LIVE CASINO' : type === 'aviator' ? 'CRASH GAME' : type === 'superace' ? 'CARD GAME' : type === 'goldman' ? 'TK777 ORIGINAL SLOT' : 'ARCADE GAME'}</small>
     </button>`;
 }
 
@@ -1255,9 +1255,11 @@ function homeGamesWithSlots() {
     providerGames.slice(0, Math.ceil(providerGames.length / 2)).map(g => ({...g, __tkSlotProviderName: provider.name}))
   );
   const list = games.filter(g => !providerGameIds.has(g.id) && g.game_type !== 'jili-demo' && (!isLiveGame(g) || String(g.game_type || '').toLowerCase() === 'minigame'));
-  const superAceIndex = list.findIndex(g => /super\s*ace/i.test(String(g.name || '')));
+  const goldManIndex = list.findIndex(g => String(g.id || '') === 'gold-man');
+  const goldManGame = goldManIndex >= 0 ? list.splice(goldManIndex, 1)[0] : null;
+  const superAceIndex = list.findIndex(g => /super\\s*ace/i.test(String(g.name || '')));
   const insertAt = superAceIndex < 0 ? list.length : superAceIndex + 1;
-  list.splice(insertAt, 0, ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
+  list.splice(insertAt, 0, ...(goldManGame ? [goldManGame] : []), ...homeProviderCopies, ...displaySlotGames.filter(g => !slotDisplayHidden.includes(g.id)));
   return list;
 }
 
@@ -2467,9 +2469,9 @@ function openGame(id) {
   const gameName = String(g.name || '');
   const gameType = String(g.game_type || '').toLowerCase();
   const isAviator = gameType === 'aviator' || /aviator/i.test(gameName);
-  const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);
+  const isSuperAce = gameType === 'superace' || /super\s*ace/i.test(gameName);\n  const isGoldMan = gameType === 'goldman' || /gold\s*man/i.test(gameName);
   const isMiniGame = gameType === 'minigame';
-  if (!isAviator && !isSuperAce && !isMiniGame) {
+  if (!isAviator && !isSuperAce && !isGoldMan && !isMiniGame) {
     isPlayingGame = false;
     showGameDepositPopup();
     return;
@@ -2509,7 +2511,7 @@ function openGame(id) {
     showAviatorLoading();
     window.setTimeout(() => aviator(g), 1000);
   }
-  else if (g.game_type === 'superace') superAce(g);
+  else if (g.game_type === 'superace') superAce(g);\n  else if (g.game_type === 'goldman') goldMan(g);
   else if (g.game_type === 'minigame') miniGame(g);
   else if (g.game_type === 'evolution-demo') evolutionDemo(g);
 }
@@ -3750,6 +3752,14 @@ function superAce(g) {
   shell(`
     <div class="superace-host">
       <iframe id="superAceFrame" class="superace-frame" title="Super Ace" src="/superace.html?gameId=${encodeURIComponent(g.id)}"></iframe>
+    </div>
+  `);
+}
+function goldMan(g) {
+  stopCrashMonitor();
+  shell(`
+    <div class="superace-host">
+      <iframe id="goldManFrame" class="superace-frame" title="Gold Man Original Slot" src="/goldman.html?gameId=${encodeURIComponent(g.id)}"></iframe>
     </div>
   `);
 }
