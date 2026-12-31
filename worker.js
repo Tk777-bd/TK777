@@ -2386,15 +2386,17 @@ async function route(req, env) {
       if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       const stake=isBuy?bet*100:bet;
       if(isBuy&&stake>100000000)return json({error:"Scatter Buy সীমার বাইরে"},400);
+      if(!body.demo){
       const staleBefore=new Date(Date.now()-30000).toISOString().slice(0,19).replace("T"," ");
       await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND status='processing' AND created_at<?").bind(user.id,staleBefore).run();
       const prior=await env.DB.prepare("SELECT status,response_json FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
       if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);}
       const lock=await env.DB.prepare("INSERT OR IGNORE INTO acejoker_requests(user_id,request_id,status) VALUES(?,?,'processing')").bind(user.id,requestId).run();
       if(!lock.meta.changes)return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);
+      }
       let debited=false;
       try{
-        if(!isFree){
+        if(!isFree&&!body.demo){
           const debit=await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=? AND balance>=?").bind(stake,user.id,stake).run();
           if(!debit.meta.changes){await env.DB.prepare("DELETE FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).run();return json({error:isBuy?"Scatter কিনতে পর্যাপ্ত ব্যালেন্স নেই":"পর্যাপ্ত ব্যালেন্স নেই"},400);}
           debited=true;
