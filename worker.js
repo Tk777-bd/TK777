@@ -233,6 +233,15 @@ async function ensureSchemaOnce(key, initializer, env) {
   return pending;
 }
 
+/* SUPER ACE: initialize its tables once per Worker isolate, not on every spin. */
+async function ensureSuperAceSchema(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 50,bet_multiplier INTEGER NOT NULL DEFAULT 1)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))"),
+    env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'")
+  ]);
+}
+
 /* COMPATIBILITY LAYER: preserve the legacy integer user IDs and old records. */
 async function ensureLegacyCompatibleSchema(env) {
   const info = await env.DB.prepare("PRAGMA table_info(users)").all();
@@ -2327,9 +2336,11 @@ async function route(req, env) {
     if (p === "/api/play" && method === "POST") {
       const body = await req.json();
       const gameId = String(body.gameId || "");
-      const game = await env.DB.prepare("SELECT * FROM games WHERE id=? AND active=1").bind(gameId).first();
+      const [game] = await Promise.all([
+        env.DB.prepare("SELECT * FROM games WHERE id=? AND active=1").bind(gameId).first(),
+        ensureSchemaOnce("superace", ensureSuperAceSchema, env)
+      ]);
       if (!game || game.game_type !== "superace") return json({ error: "এই গেমের ধরন সঠিক নয়" }, 404);
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_state (user_id TEXT PRIMARY KEY,free_spins INTEGER NOT NULL DEFAULT 0,bet_amount INTEGER NOT NULL DEFAULT 50,bet_multiplier INTEGER NOT NULL DEFAULT 1)").run();
       const saved = await env.DB.prepare("SELECT * FROM superace_state WHERE user_id=?").bind(user.id).first();
       const isFreeSpin = Boolean(body.freeSpin) && Number(saved?.free_spins || 0) > 0;
       const bet = isFreeSpin ? Number(saved.bet_amount) : Number(body.betAmount);
@@ -2466,8 +2477,6 @@ async function route(req, env) {
       freeSpins+=freeSpinAward;
       const requestId=String(body.requestId||"").trim();
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS superace_requests (user_id TEXT NOT NULL,request_id TEXT NOT NULL,status TEXT NOT NULL,response_json TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,request_id))").run();
-      await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS superace_one_processing_per_user ON superace_requests(user_id) WHERE status='processing'").run();
       // Recover a processing lock left behind by a terminated Worker request.
       // Spin calculation is complete before the lock is created, so two minutes is a safe expiry window.
       const staleBefore=new Date(Date.now()-20000).toISOString().slice(0,19).replace("T"," ");
