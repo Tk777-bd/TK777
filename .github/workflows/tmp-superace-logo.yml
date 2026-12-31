@@ -1,0 +1,48 @@
+name: Temporary Extract Super Ace Logo
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-superace-logo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Extract transparent logo from reference frame
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -m pip install --user pillow
+          ffmpeg -y -ss 0 -i "public/SUPER ACE DELUXE(720P_HD).mp4" -frames:v 1 /tmp/ref.png
+          python3 - <<'PY'
+          from PIL import Image, ImageFilter, ImageChops
+          im=Image.open('/tmp/ref.png').convert('RGB')
+          w,h=im.size
+          # Logo is centered in the wooden header, above the multiplier strip.
+          crop=im.crop((int(w*.28),int(h*.145),int(w*.70),int(h*.225))).convert('RGBA')
+          px=crop.load()
+          mask=Image.new('L',crop.size,0); mp=mask.load()
+          for y in range(crop.height):
+            for x in range(crop.width):
+              r,g,b=px[x,y][:3]
+              # Bright gold/cream lettering; dark stroke is restored by a small dilation.
+              if r>145 and g>82 and b<175 and r>g*1.12 and g>b*1.10 and (r-g)<150:
+                mp[x,y]=255
+          mask=mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(0.6))
+          crop.putalpha(mask)
+          bbox=mask.getbbox()
+          if bbox: crop=crop.crop(bbox)
+          crop.save('public/assets/superace-original-logo.png',optimize=True)
+          PY
+      - name: Commit logo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/superace-original-logo.png
+          git commit -m "Add extracted Super Ace Deluxe logo from reference video"
+          git push
