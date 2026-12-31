@@ -2423,10 +2423,10 @@ async function route(req, env) {
           frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
           frames.push({type:"remove",cells:found.cells});
           const removed=new Set(found.cells),next=Array(20).fill(null),refill=[],moved=[];
-          for(let c=0;c<6;c++){
-            const survivors=[];for(let r=4;r>=0;r--){const ix=r*6+c;if(!removed.has(ix))survivors.push({id:grid[ix],oldIx:ix});}
-            const empty=5-survivors.length;for(let r=0;r<empty;r++)refill.push(r*6+c);
-            survivors.forEach((v,i)=>{const nextIx=(5-survivors.length+i)*6+c;next[nextIx]=v.id;if(nextIx!==v.oldIx)moved.push(nextIx);});
+          for(let c=0;c<5;c++){
+            const survivors=[];for(let r=3;r>=0;r--){const ix=r*5+c;if(!removed.has(ix))survivors.push({id:grid[ix],oldIx:ix});}
+            const empty=4-survivors.length;for(let r=0;r<empty;r++)refill.push(r*5+c);
+            survivors.forEach((v,i)=>{const nextIx=(4-survivors.length+i)*5+c;next[nextIx]=v.id;if(nextIx!==v.oldIx)moved.push(nextIx);});
           }
           frames.push({type:"drop",grid:[...next],cells:moved});
           for(const ix of refill)next[ix]=pick();
