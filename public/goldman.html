@@ -23,10 +23,10 @@ button{font:inherit;touch-action:manipulation}
 .reel-frame{width:min(96vw,740px);padding:clamp(5px,1.4vw,10px);border:3px solid #b77b23;border-radius:13px;background:linear-gradient(145deg,#ffe39a 0,#a45d12 8%,#321b08 19%,#100b06 50%,#4b2a0b 82%,#f2c86b 100%);box-shadow:0 0 0 2px #4b290c,0 0 0 4px #c28c38,0 8px 22px #000e,inset 0 0 12px #000}
 .reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;width:100%;aspect-ratio:5/3;padding:5px;border:1px solid #e8c36f;border-radius:6px;background:radial-gradient(ellipse,#4d3516,#160e06 78%);overflow:hidden}
 .cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c79b4d;border-radius:5px;background:linear-gradient(145deg,#fff2c6 0,#cba45d 14%,#38230e 100%);box-shadow:inset 0 1px 5px #fff8,inset 0 -4px 7px #0009,0 1px 3px #000}
-.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;filter:brightness(1.07) saturate(1.16) contrast(1.04) drop-shadow(0 2px 3px #0009)}
+.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:0;filter:brightness(1.03) saturate(1.08) contrast(1.08);image-rendering:auto;transform:none}
 .cell.wild img{filter:brightness(1.48) saturate(1.8) contrast(1.18) drop-shadow(0 0 5px #fff1a8) drop-shadow(0 0 12px #ffb52c);animation:wildGlow .85s ease-in-out infinite alternate}
 @keyframes wildGlow{from{filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 5px #ffe18a)}to{filter:brightness(1.8) saturate(2.1) drop-shadow(0 0 9px #fff3a0) drop-shadow(0 0 16px #ffb52c)}}
-.reels.spinning .cell img{filter:blur(1.3px) drop-shadow(0 2px 2px #0009);transform:scaleY(.48);opacity:.78}
+/* Keep symbol artwork sharp during spins. */ .reels.spinning .cell img{filter:brightness(1.03) saturate(1.08) contrast(1.08);transform:none;opacity:1}
 .cell svg{width:86%;height:86%;filter:drop-shadow(0 2px 3px #000b)}
 .cell .sym-label{position:absolute;left:2px;right:2px;bottom:1px;text-align:center;font-size:clamp(6px,1.2vw,9px);font-weight:1000;letter-spacing:.7px;color:#fff0bd;text-shadow:0 1px 3px #000,0 0 4px #000}
 .cell.scatter{background:radial-gradient(circle,#fff4b2,#bb7615 68%,#351803);box-shadow:inset 0 0 0 1px #fff3a4,0 0 10px #ffc54e}
@@ -53,6 +53,24 @@ button{font:inherit;touch-action:manipulation}
 .bottom-note{flex:0 0 17px;text-align:center;color:#977a49;font-size:8px;letter-spacing:1px}
 .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;backdrop-filter:blur(4px)}
 .overlay.show{display:flex}
+.win-overlay{background:rgba(0,0,0,.24);backdrop-filter:none!important}
+.win-modal{position:relative;overflow:hidden;width:min(88vw,360px);padding:27px 18px 22px;border:3px solid #fff0a0;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#fff1a8 0%,#d99b27 18%,#75400e 42%,#211006 78%);box-shadow:inset 0 0 0 2px #8a4c0a,0 0 18px #ffe58a,0 0 55px #ffae2a99,0 14px 36px #000c;text-align:center;transform:translateY(35px) scale(.72);opacity:0}
+.win-overlay.show .win-modal{animation:goldWinEnter .62s cubic-bezier(.16,.85,.25,1.18) forwards}
+.win-modal:before{content:"";position:absolute;inset:-70% -80%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#fff9 50%,transparent 58%);transform:translateX(-65%) rotate(12deg);animation:goldWinShine 1.2s .2s ease-out forwards}
+.win-modal:after{content:"✦  ✧  ✦";position:absolute;left:0;right:0;top:8px;color:#fff5b6;font-size:17px;letter-spacing:14px;text-shadow:0 0 12px #ffdb62;animation:goldWinSpark .8s ease-in-out infinite alternate;pointer-events:none}
+.win-modal h2{position:relative;margin:7px 0 14px;color:#fff5b4;font:bold 32px Georgia,serif;letter-spacing:1.5px;text-shadow:0 2px 3px #5b2100,0 0 12px #ffb52a,0 0 25px #ff9b20;animation:goldWinTitle .55s .18s cubic-bezier(.2,.9,.25,1.3) both}
+.win-modal p{position:relative;margin:0 0 18px;color:#fff;font:1000 27px Arial,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #000,0 0 12px #ffe58a}
+.win-modal.mega{border-color:#fff;background:radial-gradient(ellipse at 50% 0%,#fffbd1 0%,#f3c74b 18%,#a65b10 43%,#241006 80%);box-shadow:inset 0 0 0 2px #fff0a0,0 0 25px #fff0a0,0 0 75px #ffb52a,0 14px 36px #000d}
+.win-modal.mega h2{color:#fffde1;text-shadow:0 0 10px #fff,0 0 25px #ffcb38}
+@keyframes goldWinEnter{to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes goldWinShine{to{transform:translateX(65%) rotate(12deg)}}
+@keyframes goldWinTitle{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes goldWinSpark{from{filter:brightness(.8);transform:scale(.95)}to{filter:brightness(1.8);transform:scale(1.08)}}
+.bet-overlay{z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(2px)}
+.bet-modal{width:min(92vw,340px);padding:16px;border:2px solid #f4d17c;border-radius:16px;background:radial-gradient(ellipse at top,#68451b,#1b1107 75%);box-shadow:0 0 26px #e9b84f88,0 12px 35px #000d;color:#fff;text-align:center}
+.bet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.bet-choice{padding:11px 5px;border:1px solid #b9822b;border-radius:8px;background:linear-gradient(180deg,#68451e,#2a190a);color:#ffe7a5;font-weight:900}
+.bet-choice.active{border:2px solid #fff0a0;background:linear-gradient(#fff2b2,#e4a52c);color:#4c2604;box-shadow:0 0 12px #ffc94e}
 .modal{width:min(92vw,390px);max-height:85dvh;overflow:auto;padding:18px;border:2px solid #e3bb63;border-radius:14px;background:radial-gradient(ellipse at top,#624018,#1b1107 70%);box-shadow:0 0 30px #d69b3670,0 15px 35px #000;color:#fff;text-align:center}
 .modal h2{margin:0 0 9px;color:#ffe6a0;font:1000 25px Georgia,serif;letter-spacing:1px;text-shadow:0 2px 5px #000}
 .modal p{margin:8px 0 15px;color:#f5e2ba;font-size:13px;line-height:1.5}
@@ -145,15 +163,11 @@ button{font:inherit;touch-action:manipulation}
     <div class="status" id="status">SERVER READY · GOOD LUCK</div>
     <div class="stats">
       <div class="stat"><small>BALANCE</small><b id="balance">৳0.00</b></div>
-      <div class="stat"><small>LAST WIN</small><b id="lastWin">৳0.00</b></div>
+      <div class="stat"><small>TOTAL WIN</small><b id="lastWin">৳0.00</b></div>
       <div class="stat"><small>BET / SPIN</small><b id="betStat">৳10</b></div>
     </div>
     <div class="controls">
-      <div class="betbox">
-        <button class="smallbtn" id="betMinus" type="button" aria-label="Decrease bet">−</button>
-        <div class="betvalue"><small>BET</small><b id="betValue">৳10</b></div>
-        <button class="smallbtn" id="betPlus" type="button" aria-label="Increase bet">+</button>
-      </div>
+      <div class="betbox"><button class="smallbtn bet-open" id="betOpen" type="button"><small>BET</small><b id="betValue">৳10</b></button></div>
       <button class="action paybtn" id="paytableBtn" type="button">PAYTABLE</button>
       <button class="spin" id="spin" type="button">SPIN</button>
       <button class="auto" id="auto" type="button">AUTO<br>OFF</button>
@@ -164,7 +178,8 @@ button{font:inherit;touch-action:manipulation}
 </div>
 
 <div class="overlay" id="freeOverlay"><div class="modal"><h2>SCATTER BONUS!</h2><p id="freeText">You have won 10 Free Spins.</p><button id="freeStart" type="button">START FREE SPINS</button></div></div>
-<div class="overlay" id="winOverlay"><div class="modal"><h2 id="winTitle">BIG WIN!</h2><p id="winText">৳0.00</p><button id="winClose" type="button">CONTINUE</button></div></div>
+<div class="overlay win-overlay" id="winOverlay"><div class="win-modal" id="winPanel"><h2 id="winTitle">BIG WIN!</h2><p id="winText">৳0.00</p><button id="winClose" type="button">CONTINUE</button></div></div>
+<div class="overlay bet-overlay" id="betOverlay"><div class="bet-modal"><h2>SELECT BET</h2><p>Choose your bet per spin</p><div class="bet-grid" id="betChoices"></div><button id="betClose" type="button">CONFIRM BET</button></div></div>
 <div class="overlay" id="payOverlay"><div class="modal"><h2>GOLD MAN PAYTABLE</h2><p>5 REELS × 3 ROWS · 3 OR MORE MATCHING SYMBOLS FROM LEFT TO RIGHT · PAYTABLE × BET × WAYS</p>
 <table class="paytable"><thead><tr><th>SYMBOL</th><th>3 IN A ROW</th><th>4 IN A ROW</th><th>5 IN A ROW</th></tr></thead><tbody id="payRows"></tbody></table>
 <div class="rules"><b>WILD:</b> Replaces any regular symbol to complete a winning line. It does not replace Scatter.<br><b>SCATTER:</b> 3 or more anywhere awards Free Spins and a Scatter prize (3 = ×2, 4 = ×5, 5 = ×10 of total bet).<br><b>FREE SPINS:</b> 3 Scatter = 10, 4 = 12, 5 = 15 Free Spins. Free Spin wins are credited after every spin.<br><b>WIN:</b> 3 or more matching symbols on consecutive reels pay from left to right. Multiple matching positions multiply the number of ways.</div><p>All spin results are generated by the TK777 game server.</p><button id="payClose" type="button">CLOSE</button></div></div>
@@ -289,7 +304,8 @@ async function playFrames(result){
  for(const frame of frames){
   if(frame.type==='win'){
    highlightExisting(frame.wins||[]);
-   $('status').textContent='WIN · '+fmt(frame.winAmount||0);
+   lastWin=Number(frame.totalWin||frame.winAmount||0);update();
+   $('status').textContent='WIN +'+fmt(frame.winAmount||0)+' · TOTAL WIN '+fmt(lastWin);
    await sleep(300);
   }else if(frame.type==='remove'){
    await removeWinningCells(frame.grid,frame.cells||[]);
@@ -309,7 +325,7 @@ async function playFrames(result){
 function update(){
  $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);
  $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'5×3 WAYS';
- $('betMinus').disabled=busy||!betReady||freeSpins>0;$('betPlus').disabled=busy||!betReady||freeSpins>0;
+ $('betOpen').disabled=busy||!betReady||freeSpins>0;
  $('spin').disabled=busy||!betReady;
  $('spin').textContent=freeSpins>0?(freeSpinReady?'FREE SPIN':'START FREE'):'SPIN';
  $('auto').classList.toggle('on',auto);$('auto').innerHTML=auto?'AUTO<br>ON':'AUTO<br>OFF';
@@ -326,17 +342,14 @@ async function play(){
  if(!isFree&&balance<bet){setStatus('INSUFFICIENT BALANCE');auto=false;update();return;}
  const stake=bet;
  if(!isFree){balance=Math.max(0,balance-stake);sendBalance();update();}
- busy=true;update();setStatus(isFree?'FREE SPIN RUNNING...':'SPINNING...');startSpinAnimation();
+ busy=true;lastWin=0;update();setStatus(isFree?'FREE SPIN RUNNING...':'SPINNING...');startSpinAnimation();
  try{
   pendingSpinId=pendingSpinId||requestId();
   const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId});
   pendingSpinId=null;
   balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
   await playFrames(result);sendBalance();update();
-  if(result.payout>0){
-   $('winTitle').textContent=result.payout>=bet*10?'MEGA WIN!':'YOU WIN!';
-   $('winText').textContent=fmt(result.payout);$('winOverlay').classList.add('show');
-  }
+  if(result.payout>=bet*6){await showWinSequence(Number(result.payout),Number(bet));}
   if(result.scatterCount>=3){
    $('winOverlay').classList.remove('show');
    freeSpinReady=false;setStatus('SCATTER BONUS · '+result.scatterCount+' SCATTER · '+freeSpins+' FREE SPINS');
@@ -358,17 +371,28 @@ async function play(){
 function renderPaytable(){
  $('payRows').innerHTML=ORDER.map(id=>{const s=SYMBOLS[id];if(!s.pay)return '';return '<tr><td>'+s.name+'</td><td>×'+s.pay[3]+'</td><td>×'+s.pay[4]+'</td><td>×'+s.pay[5]+'</td></tr>';}).join('');
 }
-function changeBet(direction){
- if(busy||!betReady||freeSpins>0)return;
- let index=BETS.indexOf(bet);if(index<0)index=0;
- index=Math.max(0,Math.min(BETS.length-1,index+direction));bet=BETS[index];update();
+function renderBetChoices(){
+ $('betChoices').innerHTML=BETS.map(amount=>'<button type="button" class="bet-choice'+(amount===bet?' active':'')+'" data-bet="'+amount+'">৳'+amount.toLocaleString('en-US')+'</button>').join('');
+ [...$('betChoices').querySelectorAll('[data-bet]')].forEach(button=>button.addEventListener('click',()=>{if(busy||freeSpins>0)return;bet=Number(button.dataset.bet);renderBetChoices();update();}));
 }
-$('betMinus').addEventListener('click',()=>changeBet(-1));
-$('betPlus').addEventListener('click',()=>changeBet(1));
+function openBetPicker(){if(busy||!betReady||freeSpins>0)return;renderBetChoices();$('betOverlay').classList.add('show');}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function countWinAmount(target,duration){
+ return new Promise(resolve=>{const el=$('winText'),start=performance.now();function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(tick);else{el.textContent=fmt(target);resolve();}}requestAnimationFrame(tick);});
+}
+async function showWinSequence(amount,stake){
+ const panel=$('winPanel'),overlay=$('winOverlay'),mega=amount>=stake*15;
+ panel.classList.toggle('mega',mega);$('winTitle').textContent=mega?'MEGA WIN!':'BIG WIN!';$('winText').textContent=fmt(0);
+ overlay.classList.add('show');await sleep(550);await countWinAmount(amount,mega?2600:2200);
+ await sleep(2600);overlay.classList.remove('show');await sleep(250);
+}
 $('spin').addEventListener('click',()=>{if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}play();});
 $('auto').addEventListener('click',()=>{auto=!auto;update();if(auto&&!busy)play();});
 $('freeStart').addEventListener('click',()=>{$('freeOverlay').classList.remove('show');freeSpinReady=true;update();play();});
 $('winClose').addEventListener('click',()=>$('winOverlay').classList.remove('show'));
+$('betOpen').addEventListener('click',openBetPicker);
+$('betClose').addEventListener('click',()=>$('betOverlay').classList.remove('show'));
+$('betOverlay').addEventListener('click',e=>{if(e.target===$('betOverlay'))$('betOverlay').classList.remove('show');});
 $('paytableBtn').addEventListener('click',()=>{$('payOverlay').classList.add('show');});
 $('payClose').addEventListener('click',()=>$('payOverlay').classList.remove('show'));
 $('payOverlay').addEventListener('click',e=>{if(e.target===$('payOverlay'))$('payOverlay').classList.remove('show');});
@@ -379,7 +403,7 @@ async function load(){
   const me=await request('/me');balance=Number(me.user.balance||0);
   const state=await request('/goldman-state');freeSpins=Number(state.freeSpins||0);
   const saved=Number(state.betAmount||10);bet=BETS.includes(saved)?saved:10;betReady=true;
-  update();sendBalance();
+  update();renderBetChoices();sendBalance();
   if(freeSpins>0){freeSpinReady=false;showFreeOffer();}
   else setStatus('SERVER READY · 5×3 WAYS · GOOD LUCK');
  }catch(e){setStatus(e.message||'LOGIN REQUIRED');$('balance').textContent='LOGIN REQUIRED';}
