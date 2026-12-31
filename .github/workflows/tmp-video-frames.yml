@@ -18,6 +18,7 @@ jobs:
       - name: Extract representative frames
         run: |
           mkdir -p /tmp/video-frames
+          ffmpeg -hide_banner -loglevel error -ss 0 -i 'public/SUPER ACE DELUXE(720P_HD).mp4' -frames:v 1 -q:v 2 reference-frame-000.jpg
           ffmpeg -hide_banner -loglevel error -i 'public/SUPER ACE DELUXE(720P_HD).mp4' -vf "fps=1/2,scale=606:-1" -q:v 2 /tmp/video-frames/frame-%03d.jpg
           python3 - <<'PY'
           from PIL import Image, ImageOps, ImageDraw
@@ -41,5 +42,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: superace-reference-frames
-          path: superace-reference-contact-sheet.jpg
+          path: |\n            superace-reference-contact-sheet.jpg\n            reference-frame-000.jpg
           retention-days: 1
