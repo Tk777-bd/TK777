@@ -536,12 +536,29 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   border:0!important;box-shadow:none!important;color:#f7e6bd!important;
   font-size:2.25cqw!important;z-index:8!important;pointer-events:none!important;
 }
+
+/* Keep falling cards clipped to their own tiles and inside the reel frame. */
+.stage{overflow:hidden!important}
+.board{overflow:hidden!important}
+.board>.tile{overflow:hidden!important}
+.tile.drop{animation:none!important;transform:none!important;will-change:auto!important}
+.tile.drop>img{animation:cardDrop .42s ease-out both!important;will-change:transform,opacity}
+.tile.drop.scatter-fallback{animation:none!important}
+/* Raise the spin control slightly without changing its size or the other controls. */
+.controls .spin-control{top:.8cqh!important}
+/* Show the current cascade win and accumulated total win together. */
+.win-line{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:.8cqw!important;white-space:nowrap!important;overflow:visible!important;
+ font-size:2.45cqw!important;line-height:1!important;
+}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
 <div class="multiplier-row"><div class="multis" id="comboMeter" aria-label="Combo multiplier"><div class="multi active" data-x="1">×1</div><div class="multi" data-x="2">×2</div><div class="multi" data-x="3">×3</div><div class="multi" data-x="5">×5</div><div class="multi" data-x="10">×10</div></div><div class="star-card" aria-hidden="true">★</div></div>
 <section class="stage"><div class="board" id="board"></div></section>
-<div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span><span id="win" hidden>0.00</span></div>
+<div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span>&nbsp; | &nbsp;TOTAL WIN&nbsp; <span id="win">0.00</span></div>
 <section class="controls">
  <div class="gear-control" aria-hidden="true">⚙</div>
  <div class="ctrl bet-control"><button class="bet-value bet-open" id="betOpen" type="button" aria-label="Select bet amount"><small>BET ▾</small><b id="bet">50</b></button></div>
@@ -788,21 +805,20 @@ async function animateReels(grid){
  if(!Array.isArray(grid)||grid.length!==20)return;
  const cells=[...$('board').children];
  if(cells.length!==20){draw(grid);return;}
- // Empty the old faces, then drop each new card from above into its own fixed cell.
- for(let i=0;i<20;i++){
-  const cell=cells[i];
-  cell.className='tile empty';
-  cell.innerHTML='';
- }
- const order=Array.from({length:20},(_,i)=>i);
- // Drop column-by-column, top to bottom: each card lands before the next follows.
- for(const index of order){
+ // Keep every tile face in place while its card artwork drops inside the tile.
+ // This prevents the reel background from showing through during a spin.
+ for(let i=0;i<20;i++)setCardFace(cells[i],grid[i]);
+ for(let index=0;index<20;index++){
   const cell=cells[index];
-  setCardFace(cell,grid[index]);
-  cell.style.setProperty('--fall-from','-145%');
-  cell.classList.add('drop');
-  await sleep(turbo?38:82);
-  cell.classList.remove('drop');
+  const img=cell.querySelector('img');
+  if(img){
+   cell.style.setProperty('--fall-from','-145%');
+   cell.classList.add('drop');
+   await sleep(turbo?38:82);
+   cell.classList.remove('drop');
+  }else{
+   await sleep(turbo?18:35);
+  }
  }
  visibleGrid=[...grid];
 }
