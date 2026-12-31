@@ -455,6 +455,20 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   .brand{visibility:hidden}
 }
 
+
+/* Pixel-matched top assembly: the complete header/multiplier/star/reel-cap artwork is taken from the supplied reference video. */
+@media (min-width:391px) and (min-height:761px){
+  .top{background:transparent;border:0;box-shadow:none}
+  .top:after{
+    content:"";position:absolute;z-index:20;pointer-events:none;
+    left:0;top:0;transform:none;width:606px;height:295px;
+    background:url("/assets/superace-reference-top.png") left top/100% 100% no-repeat;
+  }
+  .brand{visibility:hidden}
+  .close,.buy-bonus{opacity:0;z-index:30}
+  .multiplier-row .multis,.multiplier-row .star-card{opacity:0}
+}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
