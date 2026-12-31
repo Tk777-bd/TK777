@@ -34,6 +34,29 @@
 .modal button,.choice{border:2px solid #ffd35d;border-radius:8px;background:radial-gradient(circle at 35% 25%,#fff58a,#ffb21d 42%,#a64c08 82%,#542304);color:#6c2c06;font-weight:1000;text-shadow:0 1px #fff2b7;box-shadow:inset 0 0 0 1px #fff8,0 2px 7px #000b}
 .modal .close{background:linear-gradient(180deg,#6c2517,#32100b)!important;color:#fff1c5!important;border-color:#b88a42!important}
 
+
+/* Premium casino cabinet controls and illuminated meter panels */
+.stats{gap:4px;width:min(98vw,760px);padding:4px 5px;border:1px solid #9a7138;background:linear-gradient(180deg,#1c2428 0%,#090e13 100%);box-shadow:inset 0 1px 3px #ffffff18,0 3px 8px #000b}
+.stat{position:relative;overflow:hidden;min-width:0;padding:5px 3px 6px;border:1px solid #9b793f;border-radius:3px;background:linear-gradient(180deg,#111c22 0%,#05090d 100%);box-shadow:inset 0 0 0 1px #ffffff12,inset 0 -5px 9px #000c,0 1px 2px #000}
+.stat:before{content:"";position:absolute;left:4px;right:4px;top:2px;height:1px;background:linear-gradient(90deg,transparent,#e8ca83,transparent);opacity:.65}
+.stat small{font-size:8px;letter-spacing:1px;color:#c7a96b;text-shadow:0 1px 2px #000}
+.stat b{display:block;margin-top:2px;font-family:"Arial Narrow",Arial,sans-serif;font-size:clamp(14px,4vw,19px);font-weight:900;letter-spacing:.5px;color:#f5e5b9;text-shadow:0 0 5px #e8b94d66,0 1px 2px #000;font-variant-numeric:tabular-nums}
+.stat:first-child b{color:#b9f0d0;text-shadow:0 0 7px #38c98c55,0 1px 2px #000}
+.stat:last-child b{color:#ffe18b;text-shadow:0 0 7px #ffb82e66,0 1px 2px #000}
+.controls{position:relative;gap:6px;padding:7px 6px;border:1px solid #a77c3e;border-top:2px solid #d1ad65;border-radius:5px;background:linear-gradient(180deg,#29343a 0%,#111a20 22%,#080d12 100%);box-shadow:inset 0 1px 2px #ffffff22,inset 0 -5px 10px #000b,0 4px 12px #000c}
+.betbox{gap:4px;padding:3px 4px;border:1px solid #6e542f;border-radius:5px;background:linear-gradient(180deg,#0a1116,#20292d 50%,#080d11);box-shadow:inset 0 1px 4px #000c,0 1px 2px #ffffff12}
+.small{width:30px;height:32px;border:1px solid #e1c27a;border-radius:4px;background:linear-gradient(180deg,#f3d58d 0%,#bd8739 36%,#754313 88%,#482608 100%);color:#241407;font-size:20px;font-weight:1000;text-shadow:0 1px #fff8;box-shadow:inset 0 1px 2px #fff9,inset 0 -3px 4px #492609,0 2px 2px #000c}
+.small:active,.action:active,.auto:active,.spin:active{transform:translateY(1px);filter:brightness(1.12)}
+.bet{min-width:39px;padding:3px 2px;text-align:center}
+.bet small{display:block;color:#d6bd88;font-size:7px;letter-spacing:1px}
+.bet b{font-family:Arial,sans-serif;font-size:15px;color:#fff1c7;text-shadow:0 0 5px #e8bd5a66;font-variant-numeric:tabular-nums}
+.action,.buy{border:1px solid #f2d48a;border-radius:4px;background:linear-gradient(180deg,#ffe9a7 0%,#e3b653 23%,#a96b1d 68%,#60340d 100%);color:#291705;font-size:9px;font-weight:1000;letter-spacing:.35px;text-shadow:0 1px #fff8;box-shadow:inset 0 1px 2px #fff, inset 0 -3px 5px #61350d,0 2px 3px #000c,0 0 0 1px #3a230f}
+.buy{min-width:65px;padding:8px 5px}
+.spin{width:68px;height:68px;flex:0 0 68px;border:4px solid #f5dc99;border-radius:50%;background:radial-gradient(circle at 35% 22%,#fffbdc 0%,#ffe98a 17%,#f7ba3c 40%,#bd741c 68%,#663508 100%);color:#512707;font:1000 13px Georgia,serif;letter-spacing:.5px;text-shadow:0 1px 1px #fff8,0 -1px 1px #8b4a08;box-shadow:0 0 0 2px #4a2b12,0 0 0 4px #bd914b,0 4px 8px #000d,inset 0 2px 3px #fff,inset 0 -5px 7px #713908}
+.auto{min-width:48px;padding:9px 5px;border:1px solid #c9a45e;border-radius:4px;background:linear-gradient(180deg,#4b5558 0%,#202b30 45%,#0c1318 100%);color:#f1dca8;font-size:9px;font-weight:1000;letter-spacing:.4px;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px 2px #fff3,inset 0 -3px 4px #000a,0 2px 3px #000b}
+.auto.on{background:linear-gradient(180deg,#ffe49a 0%,#d69b35 45%,#75400f 100%);color:#321906;border-color:#ffe3a0;text-shadow:0 1px #fff8}
+.foot{color:#b89b69;letter-spacing:1.4px;text-shadow:0 1px 2px #000}
+
 </style></head>
 <body><main class="game"><header class="top"><button class="back" id="back">‹</button><div class="brand">ACE JOKER<small>TK777 · VIP CASCADE SLOT</small></div><div class="badge">6×5 WAYS</div></header><section class="stage"><div class="multi" id="multi"><span>1×</span><span>2×</span><span>4×</span><span>8×</span><span>16×</span><span>32×</span><span>64×</span></div><div class="frame"><div class="reels" id="reels"></div></div><div class="status" id="status">CONNECTING TO GAME SERVER…</div><div class="freeCount" id="freeCount"></div><div class="stats"><div class="stat"><small>BALANCE · BDT</small><b id="balance">—</b></div><div class="stat"><small>BET · BDT</small><b id="betStat">1</b></div><div class="stat"><small>WIN · BDT</small><b id="win">0</b></div></div><div class="controls"><div class="betbox"><button class="small" id="minus">−</button><div class="bet"><small>BET</small><b id="bet">1</b></div><button class="small" id="plus">+</button></div><button class="action buy" id="buy">BUY<br>SCATTER</button><button class="spin" id="spin">SPIN</button><button class="auto" id="auto">AUTO<br>OFF</button></div><div class="foot">ACE JOKER · TK777 ORIGINAL GAME</div></section></main>
 <div class="overlay" id="free"><div class="modal"><h2>SCATTER BONUS</h2><p id="freeText"></p><button class="action" id="freeStart">START FREE SPINS</button></div></div>
