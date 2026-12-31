@@ -856,12 +856,12 @@ function openSlotGameOptions(gameId, providerName = '') {
 function startSlotFreeTrial(gameId) {
   const game = games.find(item => item.id === gameId);
   if (!game) return toast('গেমটি পাওয়া যায়নি');
-  const type = String(game.game_type || '').toLowerCase();
+  const type = String(game.game_type || '').toLowerCase(), name=String(game.name||'');
   closeSlotGameOptions();
   if (type === 'jili-demo') return startJiliFreeTrial(gameId);
   if (type === 'provider-demo') return openProviderDemo(gameId);
-  const name = String(game.name || '');
-  if (type === 'aviator' || type === 'superace' || type === 'minigame' || /aviator|super\s*ace/i.test(name)) return openGame(gameId);
+  if (['superace','goldman','acejoker'].includes(type) || /super\\s*ace|gold\\s*man|ace\\s*joker/i.test(name)) return openGame(gameId,'demo');
+  if (type === 'aviator' || type === 'minigame' || /aviator/i.test(name)) return openGame(gameId);
   if (type === 'html' && game.html_content) return openGame(gameId);
   return toast('এই গেমের Free Trial লিংক এখনো যোগ করা হয়নি');
 }
