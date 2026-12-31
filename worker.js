@@ -2369,7 +2369,7 @@ async function route(req, env) {
       const configuredWinRate=Number(gameSettings.superace_win_rate_pct??30);
       const winRate=Number.isFinite(configuredWinRate)?Math.max(0,Math.min(100,configuredWinRate)):30;
       // Ordinary wild cards never drop. A winning yellow K creates a temporary wild.
-      const weights=[.7,.8,.9,1,1.15,1.15,1.15,1.15,.10];
+      const weights=[.7,.8,.9,1,1.15,1.15,1.15,1.15,.65];
       const pickBaseCard=()=>{const total=weights.reduce((x,y)=>x+y,0);let v=rand()*total;for(let i=0;i<cards.length;i++){v-=weights[i];if(v<=0)return cards[i].id;}return "ace";};
       // All eight distinct golden cards can appear only on the middle three reels (columns 2-4).
       const goldIds={ace:"goldenAce",king:"goldenCard",queen:"goldenQueen",jack:"goldenJack",spade:"goldenSpade",heart:"goldenHeart",diamond:"goldenDiamond",club:"goldenClub"};
