@@ -2378,12 +2378,12 @@ async function route(req, env) {
       if(!/^[0-9a-f-]{36}$/i.test(requestId))return json({error:"Spin request ID সঠিক নয়"},400);
       const isBuy=p==="/api/acejoker-buy-scatter";
       const saved=await env.DB.prepare("SELECT free_spins,bet_amount FROM acejoker_state WHERE user_id=?").bind(user.id).first();
-      const bet=Number(body.betAmount);
-      if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
       if(isBuy&&Number(saved?.free_spins||0)>0)return json({error:"আগের Free Spins শেষ হওয়ার পর Scatter কিনুন"},400);
-      const stake=isBuy?bet*50:bet;
       if(!isBuy&&Number(saved?.free_spins||0)>0&&!body.freeSpin)return json({error:"আগের Free Spins চালু করুন"},400);
       const isFree=!isBuy&&Boolean(body.freeSpin)&&Number(saved?.free_spins||0)>0;
+      const bet=isFree?Number(saved.bet_amount):Number(body.betAmount);
+      if(!Number.isSafeInteger(bet)||bet<1||bet>1000000)return json({error:"বেট ১ থেকে ১০,০০,০০০ টাকার মধ্যে দিন"},400);
+      const stake=isBuy?bet*50:bet;
       if(isBuy&&stake>100000000)return json({error:"Scatter Buy সীমার বাইরে"},400);
       const prior=await env.DB.prepare("SELECT status,response_json FROM acejoker_requests WHERE user_id=? AND request_id=?").bind(user.id,requestId).first();
       if(prior){if(prior.status==="completed"&&prior.response_json){try{return json(JSON.parse(prior.response_json));}catch(_){}}return json({error:"আগের অনুরোধটি প্রক্রিয়াধীন"},409);}
