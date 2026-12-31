@@ -875,6 +875,7 @@ async function animateReels(grid){
   cell.style.setProperty('--fall-from','-145%');
   cell.classList.add('drop');
   await sleep(turbo?38:82);
+  cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
 }
