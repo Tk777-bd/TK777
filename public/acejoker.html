@@ -13,6 +13,27 @@
 .cell{border:1px solid #7e9299;border-radius:2px;background:linear-gradient(145deg,#f5f6f2 0%,#dce7ed 54%,#b8cbd2 100%);box-shadow:inset 0 0 0 1px #ffffffc9,inset 0 -2px 3px #74858a55,0 1px 3px #0009}
 .stats,.controls,.foot{position:relative;top:2dvh}
 @media(max-height:650px){.top{height:42px;flex-basis:42px}.stage{gap:4px;padding:7px 0}.frame{flex-basis:51.61dvh;height:51.61dvh}.multi span{padding:4px 1px}.controls{padding:4px}.spin{width:55px;height:55px;flex-basis:55px}.stat{padding:3px}}
+
+/* Match Super Ace card faces and control styling. */
+.cell{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.cell img{filter:none!important;box-shadow:none!important}
+.cell.wild{filter:none!important}
+.cell.win{box-shadow:none!important}
+.controls{border-radius:0;border:0;border-top:3px solid #b48745;border-bottom:2px solid #573318;background:radial-gradient(ellipse at 50% -15%,rgba(115,76,34,.34),transparent 58%),repeating-linear-gradient(135deg,rgba(218,180,103,.035) 0 1px,transparent 1px 6px),linear-gradient(180deg,#111c23 0%,#0a1119 45%,#080b12 100%);box-shadow:inset 0 2px 4px #fff1,0 -5px 16px #000b;padding:4px 8px}
+.small{width:29px;height:29px;flex:0 0 29px;border-radius:50%;border:1px solid #d5ae61;background:radial-gradient(circle at 34% 24%,#f7d88c 0%,#a87935 38%,#392316 78%);color:#fff0b7;font-size:16px;font-weight:900;box-shadow:inset 0 1px 3px #fff8,0 2px 4px #000,0 0 0 1px #26160d}
+.bet{min-width:38px;padding:4px 3px;border:1px solid #795326;border-radius:7px;background:#100d12;color:#e9c98c}
+.bet small{font-size:8px;color:#f6dfa6}
+.bet b{font-size:12px;color:#fff}
+.action,.buy{border:2px solid #ffd35d;border-radius:8px;background:radial-gradient(circle at 35% 25%,#fff58a,#ffb21d 42%,#a64c08 82%,#542304);color:#6c2c06;font-weight:1000;text-shadow:0 1px #fff2b7;box-shadow:inset 0 0 0 1px #fff8,0 2px 7px #000b,0 0 8px #d99a39}
+.action{padding:8px 7px}
+.buy{padding:8px 6px}
+.spin{width:66px;height:66px;flex:0 0 66px;border-radius:50%;border:4px solid #f9df91;background:radial-gradient(circle at 34% 24%,#fffde0 0%,#ffe47b 22%,#f4ad25 52%,#a64c08 82%,#632908 100%);color:#6c2c06;font-weight:1000;font-size:12px;text-shadow:0 1px #fff2b7;box-shadow:0 0 0 2px #6c3c13,0 0 0 5px #b98a3c,0 0 15px #ffc24a,inset 0 0 0 2px #fff8,inset 0 -4px 6px #873a08}
+.auto{width:38px;height:38px;padding:3px;border-radius:50%;border:1px solid #d5ae61;background:radial-gradient(circle at 34% 24%,#f7d88c 0%,#a87935 38%,#392316 78%);color:#fff0b7;font-size:9px;font-weight:1000;box-shadow:inset 0 1px 3px #fff8,0 2px 4px #000,0 0 0 1px #26160d}
+.auto.on{background:radial-gradient(circle at 34% 24%,#fff1a4 0%,#c77a22 42%,#63210d 82%);color:#fff8d5}
+.back{border:1px solid #b9a17c;background:#171b28;color:#fff;border-radius:50%;box-shadow:0 1px 5px #000}
+.modal button,.choice{border:2px solid #ffd35d;border-radius:8px;background:radial-gradient(circle at 35% 25%,#fff58a,#ffb21d 42%,#a64c08 82%,#542304);color:#6c2c06;font-weight:1000;text-shadow:0 1px #fff2b7;box-shadow:inset 0 0 0 1px #fff8,0 2px 7px #000b}
+.modal .close{background:linear-gradient(180deg,#6c2517,#32100b)!important;color:#fff1c5!important;border-color:#b88a42!important}
+
 </style></head>
 <body><main class="game"><header class="top"><button class="back" id="back">‹</button><div class="brand">ACE JOKER<small>TK777 · VIP CASCADE SLOT</small></div><div class="badge">6×5 WAYS</div></header><section class="stage"><div class="multi" id="multi"><span>1×</span><span>2×</span><span>4×</span><span>8×</span><span>16×</span><span>32×</span><span>64×</span></div><div class="frame"><div class="reels" id="reels"></div></div><div class="status" id="status">CONNECTING TO GAME SERVER…</div><div class="freeCount" id="freeCount"></div><div class="stats"><div class="stat"><small>BALANCE · BDT</small><b id="balance">—</b></div><div class="stat"><small>BET · BDT</small><b id="betStat">1</b></div><div class="stat"><small>WIN · BDT</small><b id="win">0</b></div></div><div class="controls"><div class="betbox"><button class="small" id="minus">−</button><div class="bet"><small>BET</small><b id="bet">1</b></div><button class="small" id="plus">+</button></div><button class="action buy" id="buy">BUY<br>SCATTER</button><button class="spin" id="spin">SPIN</button><button class="auto" id="auto">AUTO<br>OFF</button></div><div class="foot">ACE JOKER · TK777 ORIGINAL GAME</div></section></main>
 <div class="overlay" id="free"><div class="modal"><h2>SCATTER BONUS</h2><p id="freeText"></p><button class="action" id="freeStart">START FREE SPINS</button></div></div>
