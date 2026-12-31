@@ -1,0 +1,47 @@
+name: Temporary Super Ace Measured Screenshot
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-superace-measured.yml'
+      - 'public/superace.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p evidence
+          cat > capture.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:606,height:1019},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            await page.goto('https://tk777.7bd.workers.dev/superace.html?measure=72f892', {waitUntil:'networkidle',timeout:90000});
+            await page.waitForTimeout(2500);
+            await page.screenshot({path:'evidence/superace-606x1019.png',fullPage:true});
+            const data=await page.evaluate(()=>({
+              width:innerWidth,height:innerHeight,scrollHeight:document.documentElement.scrollHeight,
+              rects:Object.fromEntries(['.game','.top','.brand','.close','.buy-bonus','.multiplier-row','.multis','.star-card','.stage','.board','.win-line','.controls','.gear-control','.bet-control','.spin-control','.right-controls','.balance'].map(sel=>{
+                const e=document.querySelector(sel);if(!e)return [sel,null];
+                const r=e.getBoundingClientRect();return [sel,{x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}];
+              }))
+            }));
+            require('fs').writeFileSync('evidence/layout.json',JSON.stringify(data,null,2));
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node capture.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: superace-measured-606x1019
+          path: evidence/
+          retention-days: 2
