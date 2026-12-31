@@ -463,6 +463,23 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
  .game{width:min(100vw,54.107dvh)!important}
 }
 
+
+/* Fine alignment measured against the supplied first-frame crop. */
+.top .brand{top:6.4cqh!important;font-size:9.8cqw!important;letter-spacing:-.35cqw!important}
+.top .brand small{font-size:2.7cqw!important}
+.top .buy-bonus{top:-1.0cqh!important}
+.controls .gear-control{top:3.5cqh!important}
+.controls .bet-control{left:26.5cqw!important;top:5.8cqh!important;width:7.5cqw!important;height:4.8cqh!important}
+.controls .bet-value.bet-open{width:7.0cqw!important;height:3.8cqh!important}
+.controls .spin-control{display:block!important;top:2.9cqh!important;height:11.1cqh!important}
+.controls .spin{
+  width:20.8cqw!important;height:11.1cqh!important;aspect-ratio:1/1!important;
+  flex:0 0 auto!important;min-height:0!important;max-height:none!important;
+  color:#fff0a0!important;font-size:11cqw!important;
+  text-shadow:0 1px 2px #7a3908,0 0 6px #fff3b0!important;
+}
+.controls .right-controls{right:15.8cqw!important;top:5.0cqh!important}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
@@ -742,6 +759,7 @@ function sendBalanceToParent(){
 let pendingSpinId=null;
 async function play(){
  if(busy)return;
+ if(!localStorage.getItem('tk777_token')){$('status').textContent='লগইন করুন';return;}
  if(!pendingSpinId){
   pendingSpinId=(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')
    ?crypto.randomUUID()
