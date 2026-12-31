@@ -655,7 +655,8 @@ function draw(grid,wins,drop,spinning,goldenCells,replaceCells,replaceType,moves
   const artKey=transforms.has(index)?'wild':cardKey==='goldencard'?'king':cardKey.startsWith('golden')?cardKey.slice(6):cardKey;
   img.onerror=()=>{if(cardKey==='scatter'){cell.classList.add('scatter-fallback');cell.innerHTML='<div class="scatter-coin"><b>★</b><small>SCATTER</small></div>';}else{img.onerror=null;img.src=art.ace;}};
   img.src=art[artKey]||art.ace;
-  // Keep the original gold King artwork from the reference game.
+  // Ordinary K uses the generated white artwork; goldenKing keeps the original gold artwork.
+  if(cardKey==='king')whiteKingArtPromise.then(src=>{if(img.isConnected)img.src=src;});
   cell.appendChild(img);$('board').appendChild(cell);
  });
 }
@@ -747,9 +748,8 @@ function setCardFace(cell,rawId){
   const artKey=(key==='goldenjoker'||key==='littlejoker')?'goldenJoker':key==='bigjoker'?'wild':key==='goldencard'?'king':key.startsWith('golden')?key.slice(6):key;
   img.alt=String(id);img.src=art[artKey]||art.ace;
   img.onerror=()=>{img.onerror=null;img.src=art.ace;};
-  // Keep the ordinary white King consistent during falling/cascade animations.
-  // The separate goldenCard must retain its original gold artwork.
-  // Keep the original gold King artwork from the reference game.
+  // Ordinary K remains white during falling/cascade animations; goldenKing stays gold.
+  if(key==='king')whiteKingArtPromise.then(src=>{if(img.isConnected)img.src=src;});
  }
  cell.appendChild(img);
 }
