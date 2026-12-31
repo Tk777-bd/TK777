@@ -118,7 +118,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 /* Measured Super Ace reference layout: content viewport excludes phone status/navigation overlays. */
 @media (min-width:391px) and (min-height:761px){
   .game{width:100vw;height:100vh;height:100dvh;min-height:0;overflow:hidden}
-  .top{flex:0 0 147px;height:147px;min-height:147px;position:relative;overflow:visible;background:repeating-linear-gradient(2deg,rgba(255,190,95,.055) 0 1px,transparent 1px 5px),repeating-linear-gradient(178deg,rgba(25,7,2,.22) 0 2px,transparent 2px 9px),radial-gradient(ellipse at 50% 82%,#873b19 0%,#5b210d 45%,#2b0d06 84%,#160805 100%);border:0;border-bottom:4px solid #7b3515;box-shadow:inset 0 -7px 10px #160701,0 2px 5px #000}
+  .top{flex:0 0 147px;height:147px;min-height:147px;position:relative;overflow:visible;background:url('/assets/superace-wood-texture.png') center top/100% 72px repeat-y,radial-gradient(ellipse at 50% 82%,#873b19 0%,#5b210d 45%,#2b0d06 84%,#160805 100%);border:0;border-bottom:4px solid #7b3515;box-shadow:inset 0 -7px 10px #160701,0 2px 5px #000}
   .brand{bottom:10px;font-size:48px;line-height:.9;letter-spacing:-1.7px;color:#ffe8a0;-webkit-text-stroke:1.2px #54210a;text-shadow:0 1px #fff8d1,0 3px #d18b31,0 5px 1px #3a1305,0 0 9px #ffc65b}
   .brand small{font-size:15px;margin-top:0;padding:0 8px}
   .close{left:48px;top:100%;transform:translateY(-50%);width:62px;height:62px;font-size:42px;line-height:55px;border:3px solid #eee;background:#fff;color:#080808;z-index:8;box-shadow:0 2px 5px #0008}
@@ -129,7 +129,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   .multi{font-size:25px;padding:3px 4px}
   .star-card{right:8%;top:-15px;width:11%;height:82px;min-width:62px;font-size:42px}
   .stage{flex:1 1 auto;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:52px 0 0;margin:0;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 40%,rgba(12,78,65,.58),rgba(3,30,29,.96) 78%),repeating-radial-gradient(ellipse at 50% 50%,rgba(185,205,157,.04) 0 1px,transparent 2px 8px),linear-gradient(180deg,#07352e,#031b1c);box-shadow:inset 0 0 34px #000d}
-  .stage:before{display:none}
+  .stage:before{display:block;content:"☆\\A SUPER ACE\\A DELUXE";white-space:pre;position:absolute;z-index:0;left:0;right:0;top:31%;text-align:center;color:rgba(91,190,166,.12);font:bold 39px/1.08 Georgia,serif;letter-spacing:1px;text-shadow:0 1px 3px #001d1b;pointer-events:none}
   .stage:after{height:98px;z-index:0;border:0;border-top:4px solid #e8c37a;border-radius:50% 50% 0 0/24% 24% 0 0;clip-path:none;background:linear-gradient(180deg,#d2a05a 0%,#8b5425 18%,#542b13 58%,#2a140b 100%);box-shadow:0 -2px 7px #0009,inset 0 5px 5px #ffe3a0}
   .board{position:relative;z-index:1;isolation:isolate;width:88vw;height:526px;max-width:536px;max-height:calc(100% - 52px);aspect-ratio:auto;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:6px 8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
   .board:before{display:none}
@@ -329,7 +329,7 @@ function draw(grid,wins,drop,spinning,goldenCells,replaceCells,replaceType,moves
   const artKey=transforms.has(index)?'wild':cardKey==='goldencard'?'king':cardKey.startsWith('golden')?cardKey.slice(6):cardKey;
   img.onerror=()=>{if(cardKey==='scatter'){cell.classList.add('scatter-fallback');cell.innerHTML='<div class="scatter-coin"><b>★</b><small>SCATTER</small></div>';}else{img.onerror=null;img.src=art.ace;}};
   img.src=art[artKey]||art.ace;
-  if(cardKey==='king')whiteKingArtPromise.then(src=>{if(img.isConnected&&cardKey==='king')img.src=src;});
+  // Keep the original gold King artwork from the reference game.
   cell.appendChild(img);$('board').appendChild(cell);
  });
 }
@@ -423,7 +423,7 @@ function setCardFace(cell,rawId){
   img.onerror=()=>{img.onerror=null;img.src=art.ace;};
   // Keep the ordinary white King consistent during falling/cascade animations.
   // The separate goldenCard must retain its original gold artwork.
-  if(key==='king')whiteKingArtPromise.then(src=>{if(img.isConnected&&key==='king'&&!customKingArt)img.src=src;});
+  // Keep the original gold King artwork from the reference game.
  }
  cell.appendChild(img);
 }
