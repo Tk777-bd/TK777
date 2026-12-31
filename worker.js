@@ -160,31 +160,6 @@ const goldmanPaytable = {
   chest:{3:2.5,4:6,5:15},coin:{3:2,4:5,5:12.5},orange:{3:1.5,4:4,5:10},blue:{3:1.25,4:3,5:7.5},
   clover:{3:1,4:2.5,5:6},emerald:{3:.75,4:2,5:5},crown:{3:.5,4:1.5,5:4},goldbar:{3:.4,4:1,5:2.5}
 };
-const goldmanMaxWinReels = board => {
-  let max=0;
-  for(const target of Object.keys(goldmanPaytable)){
-    let count=0;
-    for(let col=0;col<5;col++){
-      let found=false;
-      for(let row=0;row<3;row++){const id=board[row*5+col];if(id===target||id==="wild"){found=true;break;}}
-      if(!found)break;
-      count++;
-    }
-    max=Math.max(max,count);
-  }
-  return max;
-};
-// Target distribution per paid/free spin: 30% exactly three-reel wins, 2% four/five-reel wins, 68% no initial win.
-const goldmanBuildGrid = () => {
-  const total=goldmanSymbols.reduce((sum,x)=>sum+x.weight,0);
-  const pick=()=>{let n=rand()*total;for(const item of goldmanSymbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
-  const r=rand(),target=r<0.30?"three":r<0.32?"fourplus":"none";
-  for(let attempt=0;attempt<5000;attempt++){
-    const grid=Array.from({length:15},pick),max=goldmanMaxWinReels(grid);
-    if((target==="three"&&max===3)||(target==="fourplus"&&max>=4)||(target==="none"&&max===0))return grid;
-  }
-  return Array.from({length:15},pick);
-};
 const enc = new TextEncoder();
 
 async function sendAdminPush(env, title, body, tag) {
@@ -2415,7 +2390,23 @@ async function route(req, env) {
         }
         return {groups,wins:[...new Set(all)]};
       };
-      let grid=goldmanBuildGrid();
+      const gameSettingRows=await env.DB.prepare("SELECT value FROM settings WHERE key='superace_win_rate_pct'").all();
+      const configuredWinRate=Number(gameSettingRows.results?.[0]?.value??30);
+      const winRate=Number.isFinite(configuredWinRate)?Math.max(0,Math.min(100,configuredWinRate)):30;
+      const allowWin=rand()<(winRate/100);
+      const makeGrid=()=>Array.from({length:15},pickSymbol);
+      let grid=makeGrid();
+      for(let attempt=0;attempt<500;attempt++){
+        if((findWays(grid).groups.length>0)===allowWin)break;
+        grid=makeGrid();
+      }
+      if((findWays(grid).groups.length>0)!==allowWin){
+        const columnSymbols=["chest","coin","orange","blue","clover"];
+        grid=Array.from({length:15},(_,ix)=>{
+          const row=Math.floor(ix/5),col=ix%5;
+          return allowWin&&row===0&&col<3?"chest":columnSymbols[col];
+        });
+      }
       let cascadeCount=0,totalWin=0,scatterCount=grid.filter(x=>x==="scatter").length,freeSpinAward=0;
       let maxCascadeX=0,scatterPayout=0;
       const frames=[],comboSteps=[1,2,3,5,10];
