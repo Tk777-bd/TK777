@@ -86,6 +86,26 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 .bet-adjust{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:#e8c98e;font-size:10px;letter-spacing:.8px}
 .bet-adjust button{width:42px;height:34px;border:1px solid #e5bd68;border-radius:8px;background:linear-gradient(#9b672d,#4a2a13);color:#fff;font-size:21px;font-weight:900}
 .bet-confirm{width:100%;padding:12px;border:1px solid #fff0a3;border-radius:24px;background:linear-gradient(#fff0a8,#ffc33d 55%,#b96a12);color:#5c2807;font-weight:1000;letter-spacing:1px;box-shadow:0 3px 0 #713b0b,0 0 12px #ffca4b66}
+.buy-bonus{cursor:pointer;font-family:Arial,sans-serif}
+.buy-bonus:disabled{opacity:.45}
+.buy-overlay{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(3px)}
+.buy-overlay.show{display:flex}
+.buy-panel{width:min(92vw,360px);padding:0 14px 16px;overflow:hidden;border:2px solid #c99a45;border-radius:12px;background:linear-gradient(180deg,#252525,#101014 72%);box-shadow:0 0 0 1px #fff2a0,0 0 24px #e5ae3d55,0 14px 35px #000e;color:#fff}
+.buy-head{position:relative;margin:0 -14px 0;padding:11px 38px 10px;text-align:center;border-bottom:1px solid #8b672e;background:linear-gradient(180deg,#393027,#171516);color:#ffe28a;font:bold 21px Georgia,serif;text-shadow:0 2px 3px #000}
+.buy-close{position:absolute;right:9px;top:5px;width:29px;height:29px;border:1px solid #d7b15d;border-radius:50%;background:linear-gradient(#4a4033,#1a1715);color:#fff0b8;font-size:22px;line-height:22px}
+.buy-instruction{margin:0 -14px 12px;padding:8px 10px;text-align:center;background:linear-gradient(90deg,#4a3418,#241b12,#4a3418);color:#ffdb72;font-size:11px;line-height:1.35}
+.buy-icon{width:65px;height:65px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;border:3px solid #f8d36c;border-radius:12px;background:radial-gradient(circle at 35% 25%,#ffed9b,#e18b16 55%,#7b2607);box-shadow:inset 0 0 0 2px #8c3908,0 2px 8px #000;color:#fff0a0;font:bold 34px Georgia,serif;text-shadow:0 2px 3px #7b2607}
+.buy-select-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 6px;color:#f1dfb8;font-size:13px}
+.buy-bet-stepper{display:flex;align-items:center;gap:7px}
+.buy-bet-stepper button{width:34px;height:30px;border:1px solid #b8a17c;border-radius:4px;background:linear-gradient(#68645b,#302c28);color:#fff;font-size:21px;font-weight:900}
+.buy-bet-stepper strong{min-width:75px;padding:6px 8px;text-align:center;background:#111;border:1px solid #63533a;color:#fff;font-size:15px}
+.buy-bet-options{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 11px}
+.buy-bet-option{padding:7px 2px;border:1px solid #8c6a35;border-radius:5px;background:linear-gradient(#54412b,#28201a);color:#ffe5a7;font-size:12px;font-weight:900}
+.buy-bet-option.active{border:2px solid #fff0a0;background:linear-gradient(#fff0a8,#e9a42b);color:#542607}
+.buy-price-row{display:flex;align-items:center;justify-content:space-between;margin:6px 0;padding:7px 9px;border:1px solid #59482f;border-radius:4px;background:#101014;color:#e9d6b1;font-size:13px}
+.buy-price-row strong{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.buy-play{width:100%;margin-top:12px;padding:12px 8px;border:2px solid #ffe58b;border-radius:7px;background:linear-gradient(180deg,#9af36a,#42b526 52%,#168014);color:#123d08;font:bold 18px Georgia,serif;text-shadow:0 1px #e8ffc9;box-shadow:inset 0 1px 2px #fff9,0 3px 0 #145b0d,0 0 12px #70f34a66}
+.buy-play:disabled{opacity:.45;filter:grayscale(.6)}
 .win-popup{position:absolute;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;background:transparent;backdrop-filter:none;opacity:0;pointer-events:none}
 .win-popup.show{display:flex;animation:winOverlayIn .38s ease-out forwards}
 .win-popup-panel{position:relative;overflow:hidden;width:min(86vw,320px);padding:28px 16px;text-align:center;border:3px solid #fff0a6;border-radius:20px;background:linear-gradient(145deg,#fff4b8 0%,#e6a92e 12%,#9a570b 28%,#4b2608 48%,#c88718 68%,#5a2b06 84%,#f7d875 100%);box-shadow:inset 0 0 0 2px #7a4308,inset 0 0 22px #fff0a066,0 0 18px #ffdf70,0 0 55px #ffae2a99,0 12px 35px #000c;transform:translateY(35px) scale(.72);opacity:0;animation:winPanelIn .62s cubic-bezier(.16,.85,.25,1.18) forwards}
@@ -704,7 +724,7 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
-<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">Super Ace<small>DELUXE</small><span class="brand-number">2</span></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
+<header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">Super Ace<small>DELUXE</small><span class="brand-number">2</span></div><button class="buy-bonus" id="buyBonusOpen" type="button" aria-label="Buy Bonus">BUY<br>BONUS</button></header>
 <div class="multiplier-row"><div class="multis" id="comboMeter" aria-label="Combo multiplier"><div class="multi active" data-x="1">×1</div><div class="multi" data-x="2">×2</div><div class="multi" data-x="3">×3</div><div class="multi" data-x="5">×5</div><div class="multi" data-x="10">×10</div></div><div class="star-card" aria-hidden="true">★</div></div>
 <section class="stage"><div class="board" id="board"></div></section>
 <div class="status" id="status">কার্ড মিলিয়ে জিতুন</div><div class="win-line">WIN&nbsp; <span id="cascadeWin">0.00</span>&nbsp; | &nbsp;TOTAL WIN&nbsp; <span id="win">0.00</span></div>
@@ -728,6 +748,18 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
   <div class="bet-options" id="betOptions"></div>
   <div class="bet-adjust"><button type="button" id="betPanelMinus">−</button><span>BET AMOUNT</span><button type="button" id="betPanelPlus">+</button></div>
   <button type="button" class="bet-confirm" id="betConfirm">CONFIRM</button>
+ </div>
+</div>
+<div class="buy-overlay" id="buyOverlay" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+ <div class="buy-panel">
+  <div class="buy-head"><b id="buyTitle">Buy Bonus</b><button class="buy-close" id="buyClose" type="button" aria-label="Close">×</button></div>
+  <div class="buy-instruction">Select your bet amount to buy 3 Scatter cards and start the Free Spins feature.</div>
+  <div class="buy-icon" aria-hidden="true">✹</div>
+  <div class="buy-select-label"><span>Bet Amount (৳)</span><div class="buy-bet-stepper"><button id="buyBetMinus" type="button">−</button><strong id="buyBetValue">50</strong><button id="buyBetPlus" type="button">+</button></div></div>
+  <div class="buy-bet-options" id="buyBetOptions"></div>
+  <div class="buy-price-row"><span>Price (42× Bet)</span><strong id="buyUnitPrice">৳ 2,100</strong></div>
+  <div class="buy-price-row"><span>Total Price</span><strong id="buyTotalPrice">৳ 2,100</strong></div>
+  <button class="buy-play" id="buyPlay" type="button">BUY &amp; PLAY</button>
  </div>
 </div>
 <div class="win-popup" id="winPopup" aria-live="assertive">
@@ -877,6 +909,36 @@ function renderBetOptions(){
   button.addEventListener('click',()=>{if(busy||amount>balance)return;bet=amount;update();$('betOverlay').classList.remove('show');});
   host.appendChild(button);
  });
+}
+let buyBet=50,buyRequestId=null;
+function renderBuyBonus(){
+ $('buyBetValue').textContent=String(buyBet);
+ const price=buyBet*42;
+ $('buyUnitPrice').textContent='৳ '+price.toLocaleString('en-US');
+ $('buyTotalPrice').textContent='৳ '+price.toLocaleString('en-US');
+ $('buyBetOptions').innerHTML='';
+ BET_OPTIONS.filter(n=>n<=500).forEach(amount=>{
+  const b=document.createElement('button');b.type='button';b.className='buy-bet-option'+(amount===buyBet?' active':'');b.textContent=String(amount);
+  b.disabled=busy;b.addEventListener('click',()=>{buyBet=amount;renderBuyBonus();});$('buyBetOptions').appendChild(b);
+ });
+ $('buyPlay').disabled=busy||!betReady||freeSpins>0||balance<price;
+}
+function openBuyBonus(){if(busy||!betReady||freeSpins>0)return;buyBet=Math.min(500,Math.max(1,bet));renderBuyBonus();$('buyOverlay').classList.add('show');}
+function closeBuyBonus(){if(!busy)$('buyOverlay').classList.remove('show');}
+async function purchaseBuyBonus(){
+ if(busy||!betReady||freeSpins>0)return;
+ const price=buyBet*42;if(balance<price){$('status').textContent='Buy Bonus কেনার জন্য পর্যাপ্ত ব্যালেন্স নেই';return;}
+ buyRequestId=(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+ busy=true;$('buyPlay').disabled=true;$('spin').disabled=true;$('status').textContent='Buy Bonus প্রস্তুত হচ্ছে...';
+ try{
+  const result=await request('/superace-buy-bonus',{gameId,betAmount:buyBet,requestId:buyRequestId});
+  balance=Number(result.balance||0);bet=Number(result.betAmount||buyBet);freeSpins=Number(result.freeSpins||10);freeSpinReady=false;
+  $('buyOverlay').classList.remove('show');update();sendBalanceToParent();
+  await animateReels(result.grid);
+  update();updateFreeSpinButton();$('status').textContent='৩টি SCATTER · '+freeSpins+' FREE SPINS';
+  showFreeSpinOffer();
+ }catch(e){$('status').textContent=e.message||'Buy Bonus সম্পন্ন হয়নি';}
+ finally{busy=false;$('spin').disabled=false;renderBuyBonus();update();updateFreeSpinButton();}
 }
 function openBetPicker(){if(busy||!betReady)return;update();$('betOverlay').classList.add('show');}
 function closeBetPicker(){$('betOverlay').classList.remove('show');}
@@ -1154,6 +1216,13 @@ $('turbo').addEventListener('click',()=>{turbo=!turbo;paintModeButtons()});
 $('betOpen').addEventListener('click',openBetPicker);
 $('betClose').addEventListener('click',closeBetPicker);
 $('betConfirm').addEventListener('click',closeBetPicker);
+$('buyBonusOpen').addEventListener('click',openBuyBonus);
+$('buyClose').addEventListener('click',closeBuyBonus);
+$('buyOverlay').addEventListener('click',event=>{if(event.target===$('buyOverlay'))closeBuyBonus();});
+$('buyBetMinus').addEventListener('click',()=>{const opts=BET_OPTIONS.filter(n=>n<=500),ix=opts.indexOf(buyBet);buyBet=opts[Math.max(0,ix-1)];renderBuyBonus();});
+$('buyBetPlus').addEventListener('click',()=>{const opts=BET_OPTIONS.filter(n=>n<=500),ix=opts.indexOf(buyBet);buyBet=opts[Math.min(opts.length-1,ix+1)];renderBuyBonus();});
+$('buyPlay').addEventListener('click',purchaseBuyBonus);
+
 $('betOverlay').addEventListener('click',event=>{if(event.target===$('betOverlay'))closeBetPicker();});
 $('betPanelMinus').addEventListener('click',()=>{if(busy)return;bet=Math.max(1,bet-10);update();});
 $('betPanelPlus').addEventListener('click',()=>{if(busy)return;bet=Math.min(1000000,bet+10);update();});
