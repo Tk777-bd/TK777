@@ -128,7 +128,8 @@ const PAYLINES=[
 [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],
 [0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[0,1,1,1,0]
 ];
-let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0,pendingSpinId=null,spinTimer=null;\nlet stableGrid=['chest','coin','orange','blue','clover','emerald','crown','goldbar','wild','scatter','coin','chest','blue','clover','coin'];
+let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0,pendingSpinId=null,spinTimer=null;
+let stableGrid=['chest','coin','orange','blue','clover','emerald','crown','goldbar','wild','scatter','coin','chest','blue','clover','coin'];
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function sendBalance(){try{parent.postMessage({type:'tk777-balance-update',balance},location.origin);}catch(_){}}
 async function request(path,body){
