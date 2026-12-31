@@ -2348,7 +2348,7 @@ async function route(req, env) {
     }
 
     if (p === "/api/goldman-play" && method === "POST") {
-      await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
+      if(env.DB.dialect==="postgres")await ensureGoldManSchema(env);else await ensureSchemaOnce("goldman",ensureGoldManSchema,env);
       const body=await req.json();
       const gameId=String(body.gameId||"");
       if(gameId!=="gold-man")return json({error:"Gold Man game ID সঠিক নয়"},400);
