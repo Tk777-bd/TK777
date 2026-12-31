@@ -221,7 +221,7 @@ button{font:inherit;touch-action:manipulation}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const gameId=new URLSearchParams(location.search).get('gameId')||'gold-man';
+const gameId=new URLSearchParams(location.search).get('gameId')||'gold-man',DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const BETS=[1,2,3,4,5,6,8,10,20,50,100,200,500,1000,2000,5000];
 const SYMBOLS={
  chest:{name:'TREASURE CHEST',src:'/Gold%20Man/348be5d2-6732-4fc4-b29a-aadbc9667576.jpeg',pay:{3:5,4:12,5:30}},
@@ -239,10 +239,10 @@ const ORDER=['chest','coin','orange','blue','clover','emerald','crown','goldbar'
 const PAYLINES=[
 [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]
 ];
-let balance=0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0,pendingSpinId=null,spinTimer=null;
+let balance=DEMO?2000:0,bet=10,freeSpins=0,freeSpinReady=false,busy=false,auto=false,betReady=false,lastWin=0,pendingSpinId=null,spinTimer=null;
 let stableGrid=['chest','coin','orange','blue','clover','emerald','crown','goldbar','wild','scatter','coin','chest','blue','clover','coin'];
 function fmt(n){return '৳'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function sendBalance(){try{parent.postMessage({type:'tk777-balance-update',balance},location.origin);}catch(_){}}
+function sendBalance(){if(DEMO)return;try{parent.postMessage({type:'tk777-balance-update',balance},location.origin);}catch(_){}}
 async function request(path,body){
  const token=localStorage.getItem('tk777_token')||'';
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
@@ -369,12 +369,12 @@ async function play(){
  if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}
  const isFree=freeSpins>0&&freeSpinReady;
  if(!isFree&&balance<bet){setStatus('INSUFFICIENT BALANCE');auto=false;update();return;}
- const stake=bet;
+ const stake=bet,demoBalanceBefore=balance;
  if(!isFree){balance=Math.max(0,balance-stake);sendBalance();update();}
  busy=true;lastWin=0;update();setStatus(isFree?'FREE SPIN RUNNING...':'SPINNING...');startSpinAnimation();
  try{
   pendingSpinId=pendingSpinId||requestId();
-  const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId});
+  const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId,...(DEMO?{demo:true,demoBalance:demoBalanceBefore,demoFreeSpins:freeSpins,demoUsingFreeSpin:isFree}:{})});
   pendingSpinId=null;
   balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
   await playFrames(result);lastWin=Number(result.payout||0);sendBalance();update();
@@ -390,7 +390,7 @@ async function play(){
   stopSpinAnimation();
   if(e.status&&e.status!==409&&e.status<500)pendingSpinId=null;
   setStatus(e.message||'SPIN FAILED');auto=false;
-  try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}
+  if(!DEMO){try{const me=await request('/me');balance=Number(me.user.balance||0);sendBalance();}catch(_){}}
  }finally{
   if(spinTimer)stopSpinAnimation();
   busy=false;update();
@@ -433,12 +433,13 @@ renderPaytable();
 draw(stableGrid);
 async function load(){
  try{
-  const me=await request('/me');balance=Number(me.user.balance||0);
+  if(DEMO){balance=2000;freeSpins=0;bet=10;betReady=true;update();renderBetChoices();setStatus('FREE TRIAL · ৳2,000 VIRTUAL BALANCE');}
+  else{const me=await request('/me');balance=Number(me.user.balance||0);
   const state=await request('/goldman-state');freeSpins=Number(state.freeSpins||0);
   const saved=Number(state.betAmount||10);bet=BETS.includes(saved)?saved:10;betReady=true;
   update();renderBetChoices();sendBalance();
   if(freeSpins>0){freeSpinReady=false;showFreeOffer();}
-  else setStatus('SERVER READY · 5×3 WAYS · GOOD LUCK');
+  else setStatus('SERVER READY · 5×3 WAYS · GOOD LUCK');}
  }catch(e){setStatus(e.message||'LOGIN REQUIRED');$('balance').textContent='LOGIN REQUIRED';}
  finally{$('loading').classList.add('hide');}
 }
