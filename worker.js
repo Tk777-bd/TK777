@@ -2370,30 +2370,35 @@ async function route(req, env) {
       ];
       const pickSymbol=()=>{let n=rand()*symbols.reduce((sum,x)=>sum+x.weight,0);for(const item of symbols){n-=item.weight;if(n<=0)return item.id;}return "chest";};
       const grid=Array.from({length:15},()=>pickSymbol());
-      const paylines=[
-        [1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2]
-      ];
       const paytable={
         chest:{3:5,4:12,5:30},coin:{3:4,4:10,5:25},orange:{3:3,4:8,5:20},blue:{3:2.5,4:6,5:15},
         clover:{3:2,4:5,5:12},emerald:{3:1.5,4:4,5:10},crown:{3:1,4:3,5:8},goldbar:{3:.8,4:2,5:5}
       };
-      const winningCells=new Set(),lineWins=[];
-      const lineBet=stake/5;
-      for(let lineIndex=0;lineIndex<paylines.length;lineIndex++){
-        const cells=paylines[lineIndex].map((row,col)=>row*5+col);
-        const firstRegular=grid[cells.find(ix=>grid[ix]!=="wild"&&grid[ix]!=="scatter")];
-        const target=firstRegular||"chest";
-        let count=0;
-        for(const ix of cells){if(grid[ix]===target||grid[ix]==="wild")count++;else break;}
-        if(count>=3){
-          const amount=Math.floor((paytable[target]?.[count]||0)*lineBet);
-          if(amount>0){const hit=cells.slice(0,count);hit.forEach(ix=>winningCells.add(ix));lineWins.push({line:lineIndex+1,symbol:target,count,amount,cells:hit});}
+      // Super Ace-style 5x3 ways: match 3+ identical symbols on consecutive reels,
+      // counting every matching position in each reel. Wild substitutes regular symbols.
+      const winningCells=new Set(),waysWins=[];
+      for(const target of Object.keys(paytable)){
+        const reelCells=[];
+        for(let col=0;col<5;col++){
+          const cells=[];
+          for(let row=0;row<3;row++){
+            const ix=row*5+col;
+            if(grid[ix]===target||grid[ix]==="wild")cells.push(ix);
+          }
+          reelCells.push(cells);
+        }
+        let ways=1,reelCount=0;
+        for(const cells of reelCells){if(!cells.length)break;ways*=cells.length;reelCount++;}
+        if(reelCount>=3){
+          const hits=reelCells.slice(0,reelCount).flat();
+          const amount=Math.floor((paytable[target]?.[reelCount]||0)*ways*stake);
+          if(amount>0){hits.forEach(ix=>winningCells.add(ix));waysWins.push({symbol:target,reels:reelCount,ways,amount,cells:hits});}
         }
       }
       const scatterCount=grid.filter(x=>x==="scatter").length;
       let scatterPayout=0,freeSpinAward=0;
-      if(scatterCount>=3){scatterPayout=Math.floor(lineBet*(scatterCount===3?2:scatterCount===4?5:10));freeSpinAward=scatterCount===3?10:scatterCount===4?12:15;}
-      const payout=Math.max(0,lineWins.reduce((sum,x)=>sum+x.amount,0)+scatterPayout);
+      if(scatterCount>=3){scatterPayout=Math.floor(stake*(scatterCount===3?2:scatterCount===4?5:10));freeSpinAward=scatterCount===3?10:scatterCount===4?12:15;}
+      const payout=Math.max(0,waysWins.reduce((sum,x)=>sum+x.amount,0)+scatterPayout);
       const multiplier=Number((payout/stake).toFixed(2));
       let freeSpins=isFreeSpin?Math.max(0,Number(saved.free_spins)-1):Number(saved?.free_spins||0);
       freeSpins+=freeSpinAward;
@@ -2418,7 +2423,7 @@ async function route(req, env) {
         if(payout>0)entries.push(env.DB.prepare("INSERT INTO tk_transactions(id,user_id,type,amount,balance_after,note) VALUES(?,?,?,?,?,?)").bind(uid(),user.id,"win",payout,bal.balance,"Gold Man জয়"));
         entries.push(env.DB.prepare("INSERT INTO game_rounds(id,user_id,game_id,game_type,bet_amount,multiplier,payout) VALUES(?,?,?,?,?,?,?)").bind(roundId,user.id,gameId,"goldman",isFreeSpin?0:stake,multiplier,payout));
         await env.DB.batch(entries);
-        const responseData={ok:true,grid,winningCells:[...winningCells],lineWins,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Number(bal.balance),stake:isFreeSpin?0:stake,roundId};
+        const responseData={ok:true,grid,winningCells:[...winningCells],waysWins,scatterCount,scatterPayout,freeSpinAward,freeSpins,freeSpin:isFreeSpin,payout,balance:Number(bal.balance),stake:isFreeSpin?0:stake,roundId};
         await env.DB.prepare("UPDATE goldman_requests SET status='completed',response_json=? WHERE user_id=? AND request_id=?").bind(JSON.stringify(responseData),user.id,requestId).run();
         return json(responseData);
       }catch(error){
