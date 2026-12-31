@@ -160,6 +160,42 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 .balance b{color:#fff3c1}
 @media(max-height:590px){.top{height:78px;flex-basis:78px}.multiplier-row{height:58px;flex-basis:58px}.multis{height:37px}.multis:after{bottom:-25px;height:25px}.star-card{height:42px}.controls{flex-basis:78px;min-height:78px}.spin{width:64px;height:64px;flex-basis:64px}}
 
+
+/* Refined reel cabinet and curved lower wood lip — visual-only */
+.stage:after{
+  bottom:0;
+  height:10px;
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    linear-gradient(180deg,rgba(255,239,178,.9) 0%,#c58a43 22%,#754019 58%,#32190c 100%);
+  box-shadow:0 -1px 3px #f5d28a,0 -3px 7px #000b;
+  z-index:2
+}
+.board{
+  gap:4px;
+  padding:4px;
+  border:3px solid #aeb9b9;
+  background:
+    repeating-linear-gradient(90deg,
+      #657176 0%,#d8dfdc 1.2%,#7c898b 2.1%,
+      #283735 2.4%,#283735 19.7%,
+      #aeb9b9 20%,#647174 20.6%);
+  box-shadow:
+    0 0 0 2px #26312f,
+    0 0 0 4px #b88a42,
+    0 6px 18px #000d,
+    inset 0 0 0 1px #f5f0d8,
+    inset 0 0 12px #101a19
+}
+.tile{
+  border-color:#8e9a9b;
+  box-shadow:inset 0 0 0 1px #ffffffd9,inset 0 -2px 3px #53666a66,0 1px 3px #000a
+}
+@media(max-height:590px){
+  .stage:after{height:7px}
+  .board{gap:3px;padding:3px}
+}
+
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
