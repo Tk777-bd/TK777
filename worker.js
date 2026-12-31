@@ -2369,12 +2369,20 @@ async function route(req, env) {
       const configuredWinRate=Number(gameSettings.superace_win_rate_pct??30);
       const winRate=Number.isFinite(configuredWinRate)?Math.max(0,Math.min(100,configuredWinRate)):30;
       // Ordinary wild cards never drop. A winning yellow K creates a temporary wild.
-      const weights=[.7,.8,.9,1,1.15,1.15,1.15,1.15,.65];
+      const weights=[.7,.8,.9,1,1.15,1.15,1.15,1.15,0];
       const pickBaseCard=()=>{const total=weights.reduce((x,y)=>x+y,0);let v=rand()*total;for(let i=0;i<cards.length;i++){v-=weights[i];if(v<=0)return cards[i].id;}return "ace";};
       // All eight distinct golden cards can appear only on the middle three reels (columns 2-4).
       const goldIds={ace:"goldenAce",king:"goldenCard",queen:"goldenQueen",jack:"goldenJack",spade:"goldenSpade",heart:"goldenHeart",diamond:"goldenDiamond",club:"goldenClub"};
       const goldPool=Object.values(goldIds);
-      const pickCard=col=>{if(col>=1&&col<=3&&rand()<.13)return goldPool[Math.floor(rand()*goldPool.length)];return pickBaseCard();};
+      let scatterPickCount=0;
+      const pickCard=col=>{
+        if(scatterPickCount<3){
+          const scatterChance=scatterPickCount===0?.035:scatterPickCount===1?.01:.0005;
+          if(rand()<scatterChance){scatterPickCount++;return "scatter";}
+        }
+        if(col>=1&&col<=3&&rand()<.13)return goldPool[Math.floor(rand()*goldPool.length)];
+        return pickBaseCard();
+      };
       const findWins=grid=>{
         const groups=[],all=[];
         for(const symbol of cards.filter(c=>c.id!=="scatter")){
@@ -2398,7 +2406,17 @@ async function route(req, env) {
       // Admin-controlled server-side probability for a winning starting board.
       // The remaining rounds are generated without a starting match.
       const allowWin=rand()<(winRate/100);
-      const makeBoard=()=>Array.from({length:20},(_,ix)=>pickCard(ix%5));
+      const makeBoard=()=>{
+        scatterPickCount=0;
+        const board=Array.from({length:20},(_,ix)=>pickBaseCard());
+        const roll=rand();
+        const targetScatters=roll<.48?1:roll<.90?2:roll<.99?0:3;
+        const positions=Array.from({length:20},(_,ix)=>ix);
+        for(let i=positions.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+        for(let i=0;i<targetScatters;i++)board[positions[i]]="scatter";
+        scatterPickCount=targetScatters;
+        return board;
+      };
       let grid=makeBoard();
       for(let attempt=0;attempt<500;attempt++){
         const hasWin=findWins(grid).groups.length>0;
