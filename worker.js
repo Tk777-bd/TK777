@@ -2418,7 +2418,8 @@ async function route(req, env) {
         for(let step=0;step<12;step++){
           const found=winsFor(grid);if(!found.groups.length)break;
           const mult=Math.min(64,2**(step+1));
-          const amount=Math.floor(found.groups.reduce((sum,x)=>sum+x.rate*x.ways*bet*mult,0));
+          const baseAmount=found.groups.reduce((sum,x)=>sum+x.rate*x.ways*bet,0);
+          const amount=Math.floor(baseAmount*mult);
           totalWin+=amount;cascadeCount++;
           frames.push({type:"win",grid:[...grid],cells:found.cells,multiplier:mult,winAmount:amount});
           // Like Super Ace: only golden cards in a winning group transform into Wild.
