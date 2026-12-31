@@ -800,7 +800,7 @@ async function refillExisting(grid,cells){
   setCardFace(cell,grid[ix]);
   cell.style.setProperty('--fall-from','-115%');
   cell.classList.add('drop');
-  await sleep(turbo?28:45);
+  await sleep(turbo?45:95);
   cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
@@ -874,7 +874,7 @@ async function animateReels(grid){
   setCardFace(cell,grid[index]);
   cell.style.setProperty('--fall-from','-145%');
   cell.classList.add('drop');
-  await sleep(turbo?24:38);
+  await sleep(turbo?38:82);
   cell.classList.remove('drop');
  }
  visibleGrid=[...grid];
