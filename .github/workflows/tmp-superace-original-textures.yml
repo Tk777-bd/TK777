@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           mkdir -p public/assets
-          ffmpeg -y -ss 0 -i "public/SUPER ACE DELUXE(720P_HD).mp4" -vf "crop=iw*0.29:ih*0.065:0:ih*0.14,scale=350:160" -frames:v 1 public/assets/superace-wood-tile.png
+          ffmpeg -y -ss 0 -i "public/SUPER ACE DELUXE(720P_HD).mp4" -vf "crop=iw*0.30:ih*0.095:0:ih*0.11,scale=360:120" -frames:v 1 public/assets/superace-wood-tile.png
           ffmpeg -y -ss 0 -i "public/SUPER ACE DELUXE(720P_HD).mp4" -vf "crop=iw*0.082:ih*0.08:0:ih*0.82,scale=100:160" -frames:v 1 public/assets/superace-panel-tile.png
       - name: Commit original texture patches
         run: |
