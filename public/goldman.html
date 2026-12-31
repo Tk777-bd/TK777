@@ -65,6 +65,8 @@ button{font:inherit;touch-action:manipulation}
 .win-modal button{position:relative;padding:11px 24px;border:2px solid #fff1b0;border-radius:24px;background:linear-gradient(145deg,#fffbd8,#f4c34c 45%,#9a570b);color:#482505;font-weight:1000;box-shadow:inset 0 2px 5px #fff,0 0 16px #ffca4e,0 4px 9px #000b}
 .bet-open{width:auto!important;min-width:62px;height:42px!important;padding:4px 9px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px!important}
 .bet-open small{font-size:8px;font-weight:900}.bet-open b{font-size:13px;font-weight:1000}
+.win-modal.super{border-color:#fff3b0;box-shadow:inset 0 0 0 2px #f7b84a,0 0 22px #ffdc72,0 0 62px #ff941f,0 14px 36px #000d}
+.win-modal.super h2{color:#fff8d0;text-shadow:0 0 10px #fff0a0,0 0 25px #ff9e2a}
 .win-modal.mega{border-color:#fff;background:radial-gradient(ellipse at 50% 0%,#fffbd1 0%,#f3c74b 18%,#a65b10 43%,#241006 80%);box-shadow:inset 0 0 0 2px #fff0a0,0 0 25px #fff0a0,0 0 75px #ffb52a,0 14px 36px #000d}
 .win-modal.mega h2{color:#fffde1;text-shadow:0 0 10px #fff,0 0 25px #ffcb38}
 @keyframes goldWinEnter{to{transform:translateY(0) scale(1);opacity:1}}
@@ -407,9 +409,14 @@ function countWinAmount(target,duration){
  return new Promise(resolve=>{const el=$('winText'),start=performance.now();function tick(now){const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(tick);else{el.textContent=fmt(target);resolve();}}requestAnimationFrame(tick);});
 }
 async function showWinSequence(amount,stake){
- const panel=$('winPanel'),overlay=$('winOverlay'),mega=amount>=stake*15;
- panel.classList.remove('mega');$('winTitle').textContent=mega?'MEGA WIN!':'BIG WIN!';$('winText').textContent=fmt(0);
- overlay.classList.add('show');await sleep(550);await countWinAmount(amount,mega?2600:2200);
+ const panel=$('winPanel'),overlay=$('winOverlay'),multiple=stake>0?amount/stake:0;
+ const superWin=multiple>=15,mega=multiple>=30;
+ panel.classList.remove('super','mega');
+ if(superWin)panel.classList.add('super');
+ if(mega)panel.classList.add('mega');
+ $('winTitle').textContent=mega?'MEGA WIN!':superWin?'SUPER WIN!':'BIG WIN!';
+ $('winText').textContent=fmt(0);
+ overlay.classList.add('show');await sleep(550);await countWinAmount(amount,mega?3200:superWin?2800:2200);
  await sleep(1800);overlay.classList.remove('show');await sleep(250);
 }
 $('spin').addEventListener('click',()=>{if(freeSpins>0&&!freeSpinReady){showFreeOffer();return;}play();});
