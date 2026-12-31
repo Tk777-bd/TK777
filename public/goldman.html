@@ -23,7 +23,7 @@ button{font:inherit;touch-action:manipulation}
 .reel-frame{width:min(96vw,740px);padding:clamp(5px,1.4vw,10px);border:3px solid #b77b23;border-radius:13px;background:linear-gradient(145deg,#ffe39a 0,#a45d12 8%,#321b08 19%,#100b06 50%,#4b2a0b 82%,#f2c86b 100%);box-shadow:0 0 0 2px #4b290c,0 0 0 4px #c28c38,0 8px 22px #000e,inset 0 0 12px #000}
 .reels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;width:100%;aspect-ratio:5/3;padding:5px;border:1px solid #e8c36f;border-radius:6px;background:radial-gradient(ellipse,#4d3516,#160e06 78%);overflow:hidden}
 .cell{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #c79b4d;border-radius:5px;background:linear-gradient(145deg,#fff2c6 0,#cba45d 14%,#38230e 100%);box-shadow:inset 0 1px 5px #fff8,inset 0 -4px 7px #0009,0 1px 3px #000}
-.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;filter:brightness(1.18) saturate(1.32) contrast(1.08) drop-shadow(0 2px 3px #0009)}
+.cell img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;filter:brightness(1.07) saturate(1.16) contrast(1.04) drop-shadow(0 2px 3px #0009)}
 .cell.wild img{filter:brightness(1.48) saturate(1.8) contrast(1.18) drop-shadow(0 0 5px #fff1a8) drop-shadow(0 0 12px #ffb52c);animation:wildGlow .85s ease-in-out infinite alternate}
 @keyframes wildGlow{from{filter:brightness(1.35) saturate(1.6) drop-shadow(0 0 5px #ffe18a)}to{filter:brightness(1.8) saturate(2.1) drop-shadow(0 0 9px #fff3a0) drop-shadow(0 0 16px #ffb52c)}}
 .reels.spinning .cell img{filter:blur(1.3px) drop-shadow(0 2px 2px #0009);transform:scaleY(.48);opacity:.78}
@@ -220,8 +220,7 @@ function draw(grid,wins){
 }
 function startSpinAnimation(){
  $('reels').classList.add('spinning');
- if(spinTimer)clearInterval(spinTimer);
- spinTimer=setInterval(()=>{const visual=Array.from({length:15},()=>ORDER[Math.floor(Math.random()*8)]);draw(visual);},85);
+ if(spinTimer){clearInterval(spinTimer);spinTimer=null;}
 }
 function stopSpinAnimation(finalGrid){
  if(spinTimer){clearInterval(spinTimer);spinTimer=null;}
@@ -229,19 +228,84 @@ function stopSpinAnimation(finalGrid){
  if(Array.isArray(finalGrid)){stableGrid=[...finalGrid];draw(finalGrid);}
  else draw(stableGrid);
 }
-async function revealSpinResult(finalGrid,wins){
- if(spinTimer){clearInterval(spinTimer);spinTimer=null;}
- $('reels').classList.remove('spinning');
- if(!Array.isArray(finalGrid)||finalGrid.length!==15){draw(stableGrid);return;}
- stableGrid=[...finalGrid];const root=$('reels');root.innerHTML='';
- for(let i=0;i<15;i++){
-  const id=finalGrid[i]||'coin',cell=document.createElement('div');
-  cell.className='cell'+(id==='scatter'?' scatter':id==='wild'?' wild':'');
-  cell.innerHTML=symbolMarkup(id);root.appendChild(cell);cell.classList.add('drop');
-  await new Promise(resolve=>setTimeout(resolve,72));cell.classList.remove('drop');
- }
- const hits=new Set(wins||[]);[...root.children].forEach((cell,index)=>{if(hits.has(index))cell.classList.add('win');});
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function setSymbolCell(cell,id){
+ cell.className='cell'+(id==='scatter'?' scatter':id==='wild'?' wild':'');
+ cell.innerHTML=symbolMarkup(id);
 }
+async function animateReels(grid){
+ if(!Array.isArray(grid)||grid.length!==15)return;
+ const root=$('reels'),cells=[...root.children];
+ if(cells.length!==15){draw(Array(15).fill('coin'));}
+ const board=[...root.children];
+ board.forEach(cell=>{cell.className='cell empty';cell.innerHTML='';});
+ for(let i=0;i<15;i++){
+  setSymbolCell(board[i],grid[i]||'coin');
+  board[i].classList.add('drop');
+  await sleep(78);
+  board[i].classList.remove('drop');
+ }
+ stableGrid=[...grid];
+}
+function highlightExisting(wins){
+ const hit=new Set(wins||[]);
+ [...$('reels').children].forEach((cell,index)=>cell.classList.toggle('win',hit.has(index)));
+}
+async function removeWinningCells(grid,cells){
+ const root=$('reels'),board=[...root.children];
+ for(const ix of [...new Set((cells||[]).map(Number))]){
+  const cell=board[ix];if(!cell)continue;
+  cell.classList.add('win');
+ }
+ await sleep(260);
+ for(const ix of [...new Set((cells||[]).map(Number))]){
+  const cell=board[ix];if(!cell)continue;
+  cell.className='cell empty';cell.innerHTML='';
+ }
+ stableGrid=[...grid];
+}
+async function dropExisting(grid,cells){
+ const root=$('reels'),board=[...root.children],moving=new Set(cells||[]);
+ for(let i=0;i<15;i++){
+  if(!moving.has(i)){setSymbolCell(board[i],grid[i]||'coin');}
+  else {setSymbolCell(board[i],grid[i]||'coin');board[i].classList.add('drop');}
+ }
+ for(const ix of [...moving]){await sleep(65);board[ix]?.classList.remove('drop');}
+ stableGrid=[...grid];
+}
+async function refillExisting(grid,cells){
+ const root=$('reels'),board=[...root.children];
+ for(const ix of [...new Set((cells||[]).map(Number))]){
+  const cell=board[ix];if(!cell)continue;
+  setSymbolCell(cell,grid[ix]||'coin');cell.classList.add('drop');
+  await sleep(78);cell.classList.remove('drop');
+ }
+ stableGrid=[...grid];
+}
+async function playFrames(result){
+ const frames=Array.isArray(result.frames)?result.frames:[];
+ const first=frames[0]?.grid||result.grid||result.finalGrid;
+ if(first)await animateReels(first);
+ for(const frame of frames){
+  if(frame.type==='win'){
+   highlightExisting(frame.wins||[]);
+   $('status').textContent='WIN · '+fmt(frame.winAmount||0);
+   await sleep(300);
+  }else if(frame.type==='remove'){
+   await removeWinningCells(frame.grid,frame.cells||[]);
+  }else if(frame.type==='drop'){
+   await dropExisting(frame.grid,frame.cells||[]);
+   await sleep(100);
+  }else if(frame.type==='refill'){
+   $('status').textContent='NEW SYMBOLS FALLING...';
+   await refillExisting(frame.grid,frame.cells||[]);
+   await sleep(140);
+  }
+ }
+ const final=Array.isArray(result.finalGrid)?result.finalGrid:result.grid;
+ if(final&&JSON.stringify(stableGrid)!==JSON.stringify(final))draw(final);
+}
+
 function update(){
  $('balance').textContent=fmt(balance);$('betValue').textContent=fmt(bet);$('betStat').textContent=fmt(bet);$('lastWin').textContent=fmt(lastWin);
  $('freeBadge').textContent=freeSpins>0?'FREE SPINS '+freeSpins:'5×3 WAYS';
@@ -268,7 +332,7 @@ async function play(){
   const result=await request('/goldman-play',{gameId,betAmount:bet,freeSpin:isFree,requestId:pendingSpinId});
   pendingSpinId=null;
   balance=Number(result.balance||0);freeSpins=Number(result.freeSpins||0);lastWin=Number(result.payout||0);
-  await revealSpinResult(result.grid,result.winningCells||[]);sendBalance();update();
+  await playFrames(result);sendBalance();update();
   if(result.payout>0){
    $('winTitle').textContent=result.payout>=bet*10?'MEGA WIN!':'YOU WIN!';
    $('winText').textContent=fmt(result.payout);$('winOverlay').classList.add('show');
@@ -279,7 +343,7 @@ async function play(){
    showFreeOffer();return;
   }
   if(isFree&&freeSpins<=0)freeSpinReady=false;
-  setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+(result.lineWins||[]).length+' WINNING LINES');
+  setStatus((isFree?'FREE SPIN COMPLETE':'SPIN COMPLETE')+' · '+result.scatterCount+' SCATTER · '+Number(result.cascadeCount||0)+' CASCADES');
  }catch(e){
   stopSpinAnimation();
   if(e.status&&e.status!==409&&e.status<500)pendingSpinId=null;
