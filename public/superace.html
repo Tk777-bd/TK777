@@ -525,35 +525,26 @@ html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;backgr
 @media(max-width:390px){.stage:after{display:none!important}.bet-adjust button{width:52px!important;height:44px!important;font-size:26px!important}}
 
 
-/* Reference-video corrections: lift the reel frame and keep the final total-win line clear. */
-@media (min-width:391px) and (min-height:761px){
+/* Reference corrections: apply in portrait AND landscape; keep falling cards inside the reel frame. */
+@media (min-width:391px){
   .multiplier-row{top:16.55cqh!important}
   .stage{
-    top:25.85cqh!important;
-    height:60.04cqh!important;
+    top:25.85cqh!important;height:60.04cqh!important;overflow:visible!important;
     background:
-      radial-gradient(ellipse at 50% 42%,rgba(126,70,35,.20) 0%,rgba(43,20,11,.08) 44%,rgba(0,0,0,.58) 100%),
-      repeating-linear-gradient(0deg,rgba(244,190,120,.045) 0 1px,rgba(0,0,0,.14) 1px 3px,transparent 3px 9px),
-      repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 18px),
-      linear-gradient(180deg,#3a1c10 0%,#241108 46%,#100805 100%)!important;
+      radial-gradient(ellipse at 50% 42%,rgba(154,78,35,.34) 0%,rgba(91,42,20,.30) 38%,rgba(20,8,4,.68) 100%),
+      repeating-linear-gradient(0deg,rgba(255,194,125,.085) 0 1px,rgba(0,0,0,.18) 1px 3px,transparent 3px 8px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 16px),
+      linear-gradient(180deg,#512713 0%,#32170d 48%,#170a05 100%)!important;
     box-shadow:inset 0 0 34px #000d!important;
   }
-  .stage .board{top:.42cqh!important}
+  /* Clip moving tiles at the actual 5x4 reel boundary. */
+  .stage .board{top:.42cqh!important;overflow:hidden!important}
+  .stage .board>.tile{overflow:hidden!important}
   .win-line{top:80.45cqh!important}
   .controls{top:84.05cqh!important}
-  .controls .spin-control{
-    top:2.3cqh!important;
-    width:11.1cqh!important;
-    height:11.1cqh!important;
-  }
-  .controls .spin{
-    width:11.1cqh!important;
-    height:11.1cqh!important;
-    aspect-ratio:1/1!important;
-    flex:0 0 11.1cqh!important;
-  }
+  .controls .spin-control{top:1.7cqh!important;width:11.1cqh!important;height:11.1cqh!important}
+  .controls .spin{width:11.1cqh!important;height:11.1cqh!important;aspect-ratio:1/1!important;flex:0 0 11.1cqh!important}
 }
-
 </style></head><body><main class="game">
 <div class="jili-loading" id="jiliLoading" aria-label="JILI Super Ace 2026 loading"><div class="jili-logo">JILI</div><div class="jili-subtitle">Super Ace 2026</div><div class="jili-underline"></div></div>
 <header class="top"><button class="close" type="button" onclick="parent.home()" aria-label="Back">×</button><div class="brand">SuperAce<small>DELUXE</small></div><div class="buy-bonus" aria-hidden="true">BUY<br>BONUS</div></header>
